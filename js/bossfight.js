@@ -1,5 +1,6 @@
 'use strict';
 // Boss fights, PoE2 style: mechanics, not just life.
+//   Opening     phase I has a small mechanic of its own (BOSSES[k].open), so the fight escalates as the phases change.
 //   Phases      at 70% and 35% life. Crossing a threshold: life is held there (overflow is lost), the boss is immune
 //               for TRANS_T while it transitions (roar, shockwave, banner, sound), then the next phase's mechanic starts.
 //               No phase can be skipped.
@@ -82,7 +83,7 @@ function bossFrame(e,dt){const B=bossDef(e);
   if(e.ab)archTick(e,dt); // pinnacle.js: the Gravity Well's pull
   if(!e.enraged&&e.phase>=phaseAt(e).length&&e.hp<e.maxHp*ENRAGE_AT){e.enraged=true;e.spd*=1.25;toast(`${e.name} is enraged!`,(B.enrage||'').replace(/!$/,''));G.shake=Math.max(G.shake,10);}
   if(e.arena){const A=e.arena,p=G.p;A.r=Math.max(A.min,A.r-A.rate*dt);if(!p.dead&&Math.hypot(p.x-A.x,p.y-A.y)>A.r){A.tick=(A.tick||0)-dt;if(A.tick<=0){A.tick=0.5;dmgPlayer(e.dmg*0.35,e);}}}
-  const P=B.phases[e.phase-1];if(P&&P.tick)P.tick(e,dt);
+  const P=e.phase?B.phases[e.phase-1]:B.open;if(P&&P.tick&&e.aggro)P.tick(e,dt); /* phase I has its own small mechanic (BOSSES[k].open) */
   return false;}
 // ---------- drawing ----------
 // On the boss: tethers to shield adds, the shield, EXPOSED / STAGGERED / enraged looks, the transition aura.

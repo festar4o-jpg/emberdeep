@@ -1,6 +1,12 @@
 {
-  "latest": "1.0.171",
+  "latest": "1.0.172",
   "notes": [
+    {
+      "v": "1.0.172",
+      "t": [
+        "Every act boss now has its own small opening mechanic in the first phase: graves open under Varrok, ash falls on the Ash Tyrant's target, spores creep from Mother of Rot, a cold snap hits under Rimeheart's target, and the Cinder King fires one slow ember jet"
+      ]
+    },
     {
       "v": "1.0.171",
       "t": [
