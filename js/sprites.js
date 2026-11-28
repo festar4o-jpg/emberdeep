@@ -280,7 +280,14 @@ const BOSS_SCALE=1.4;
 // The first time a boss comes into view: the screen darkens and shakes, the boss rises out of a dust ring with a roar,
 // its name is carved across the screen, and it can't act or be hurt until it has fully risen.
 function bossIntro(e){e.introT=2.4;G.bossIntro={e,t:0};G.shake=Math.max(G.shake,10);G.fx.push({type:'pillar',x:e.x,y:e.y,t:0,max:2.2,col:ACTS[e.kind||0].col,w:90,h:460}); /* fx.js: it rises in a column of light */
-  G.fx.push({type:'ring',x:e.x,y:e.y,r0:e.r,r1:e.r*6,t:0,max:0.9,col:ACTS[e.kind||0].col});burst(e.x,e.y,40,'#8a7a62',260);}
+  G.fx.push({type:'ring',x:e.x,y:e.y,r0:e.r,r1:e.r*6,t:0,max:0.9,col:ACTS[e.kind||0].col});burst(e.x,e.y,40,'#8a7a62',260);if(!e.ab&&ENTRY[e.kind||0])ENTRY[e.kind||0](e);}
+// v1.0.172: each act boss arrives its own way, on top of the shared rise: sound, rings, cracks and dust in its colours.
+const ENTRY=[
+  e=>{playSfx('entry_bell');fxCracks(e.x,e.y,150,'#9ab0d8');for(let k=0;k<5;k++)bossLater(e,k*0.4,()=>burst(e.x+rand(-90,90),e.y+rand(-60,60),12,'#cfd6e8',110));}, // Varrok: graves crack open, pale wisps rise to a tolling bell
+  e=>{playSfx('entry_wind');G.shake=Math.max(G.shake,16);for(let k=0;k<4;k++)bossLater(e,k*0.45,()=>{burst(e.x,e.y,30,'#e0b070',360);G.fx.push({type:'ring',x:e.x,y:e.y,r0:e.r,r1:e.r*(5+k),t:0,max:0.8,col:'#e0a860'});});}, // Ash Tyrant: a sandstorm tears in
+  e=>{playSfx('entry_squelch');fxCracks(e.x,e.y,200,'#a8e060');for(let k=0;k<4;k++)bossLater(e,k*0.5,()=>burst(e.x+rand(-110,110),e.y+rand(-80,80),14,'#9fe04a',70));}, // Mother of Rot: the ground bursts with spores
+  e=>{playSfx('entry_crack');for(let k=0;k<3;k++)bossLater(e,k*0.55,()=>{G.fx.push({type:'ring',x:e.x,y:e.y,r0:e.r,r1:e.r*(4+2*k),t:0,max:0.7,col:'#dff4ff'});burst(e.x,e.y,26,'#dff4ff',300);});}, // Rimeheart: the ice cracks outward in rings
+  e=>{playSfx('entry_boom');G.shake=Math.max(G.shake,22);G.hitStop=0.1;fxExplosion(e.x,e.y,260,'#ff6a1a');fxCracks(e.x,e.y,260,'#ffb060');bossLater(e,0.9,()=>fxExplosion(e.x,e.y,200,'#ffcc66'));}]; // Cinder King: the floor erupts
 function drawBossIntro(){const B=G.bossIntro;if(!B)return;B.t=Math.max(B.t,0);const e=B.e,u=(2.4-(e.introT||0))/2.4;if(e.dead||u>=1||!(e.introT>0)||!G.enemies.includes(e)){G.bossIntro=null;return;} /* introT stops at 0, so u never passes 1 */
   const a=u<0.15?u/0.15:u>0.75?Math.max(0,(1-u)/0.25):1;
   ctx.fillStyle=`rgba(0,0,0,${0.35*a})`;ctx.fillRect(0,0,CW,CH);

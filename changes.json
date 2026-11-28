@@ -1,6 +1,12 @@
 {
-  "latest": "1.0.172",
+  "latest": "1.0.173",
   "notes": [
+    {
+      "v": "1.0.173",
+      "t": [
+        "Each act boss now makes its own entrance: graves crack open and a bell tolls for Varrok, a sandstorm tears in for the Ash Tyrant, spores burst for Mother of Rot, the ice cracks outward for Rimeheart, and the floor erupts for the Cinder King"
+      ]
+    },
     {
       "v": "1.0.172",
       "t": [
