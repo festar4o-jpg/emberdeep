@@ -63,7 +63,7 @@ function staggerBoss(e){e.staggerT=STAG_T;e.stun=Math.max(e.stun||0,STAG_T);e.st
   G.fx.push({type:'ring',x:e.x,y:e.y,r0:e.r,r1:e.r*2.6,t:0,max:0.35,col:'#ffd54a'});}
 // A big attack: warning horn, the boss rears back for `wind` seconds (cast() draws the telegraphs and schedules the
 // hit), then it is exposed for PUNISH_T.
-function bigAttack(e,wind,cast,act,hitAt){playSfx('warn');e.wind=wind;e.act=act||(()=>{});const h=hitAt??wind+0.25;e.busy=h+PUNISH_T+0.1;cast();
+function bigAttack(e,wind,cast,act,hitAt){const mv=bossDef(e).moves.find(m=>m.name===e.last);playSfx(mv&&mv.snd?'warn_'+mv.snd:'warn');if(e.last)floatText(e.x,e.y-e.r*2.4,e.last,ACTS[e.kind||0].col,true); /* the attack's name and its own horn, so players learn to tell them apart */e.wind=wind;e.act=act||(()=>{});const h=hitAt??wind+0.25;e.busy=h+PUNISH_T+0.1;cast();
   bossLater(e,h,()=>{if(e.transT>0)return;e.punishT=PUNISH_T;e.punishes++;floatText(e.x,e.y-e.r*1.6,'EXPOSED','#ffe08a',false);});}
 // Adds that hold up a shield on the boss until they are all dead (tethered to it on screen).
 function shieldAdds(e,type,n,name,hpK){e.shieldBy=true;e.shieldT=9999;e.hpLock=e.hp;

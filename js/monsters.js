@@ -27,9 +27,9 @@ const BOSSES=[
     loot:{n:2,rare:1,unique:0,ilvl:2,gold:60},
     phases:[
       {name:'Bone Ward',enter(e){shieldAdds(e,'grunt',4,'Bone Warden',2);}},
-      {name:'Crypt Collapse',tick(e,dt){e.colT=(e.colT||1)-dt;if(e.colT<=0){e.colT=e.enraged?0.8:1.1;for(let i=0;i<2;i++){const [x,y]=i?near(160):[G.p.x+rand(-30,30),G.p.y+rand(-30,30)];groundStrike(e,x,y,50,1,e.dmg*1.1,'#9ab0d8',()=>burst(x,y,10,'#8a7a62',150));}}}}],
+      {name:'Crypt Collapse',tick(e,dt){e.colT=(e.colT??1.8)-dt;if(e.colT<=0){e.colT=e.enraged?1.2:1.7;for(let i=0;i<2;i++)bossLater(e,i*0.45,()=>{const [x,y]=i?near(160):[G.p.x+rand(-30,30),G.p.y+rand(-30,30)];groundStrike(e,x,y,50,1,e.dmg*1.1,'#9ab0d8',()=>burst(x,y,10,'#8a7a62',150));});}}}],
     moves:[
-    {name:'Grave Cleave',w:3,cd:1.4,big:1,fn(e){const a=Math.atan2(G.p.y-e.y,G.p.x-e.x);e.lockA=a;bigAttack(e,1.5,()=>lineStrike(e,e.x-Math.cos(a)*20,e.y-Math.sin(a)*20,a,250,150,1.5,BIG(e)*1.1,'#ff6a3a'));}},
+    {name:'Grave Cleave',snd:'line',w:3,cd:1.4,big:1,fn(e){const a=Math.atan2(G.p.y-e.y,G.p.x-e.x);e.lockA=a;bigAttack(e,1.5,()=>lineStrike(e,e.x-Math.cos(a)*20,e.y-Math.sin(a)*20,a,250,150,1.5,BIG(e)*1.1,'#ff6a3a'));}},
     {name:'Bone Spiral',w:3,cd:1.2,fn(e){const arms=e.phase?2:1,off=rand(0,TAU);e.busy=2.1;for(let i=0;i<24;i++)bossLater(e,i*0.08,()=>{for(let a=0;a<arms;a++)enemyShoot(e,off+i*0.33+a*Math.PI,210,'#e8e0c0',e.dmg*0.5,6);});}},
     {name:'Raise Dead',w:2,cd:2,fn(e){e.wind=0.8;e.tele={r:e.r+30,col:'#9ab0d8'};e.act=()=>{bossSummon(e,'grunt',e.phase?4:3,6);if(e.phase)bossSummon(e,'archer',1,7);};}},
     {name:'Grave Hands',w:3,cd:1.6,fn(e){const n=e.phase?7:5;e.busy=0.5;for(let i=0;i<n;i++)bossLater(e,i*0.15,()=>{const [x,y]=i===0?[G.p.x,G.p.y]:near(110);groundStrike(e,x,y,58,0.9,e.dmg*0.9,'#9ab0d8');});}}]},
@@ -42,12 +42,12 @@ const BOSSES=[
       {name:'Closing Storm',enter(e){e.arena={x:e.homeX,y:e.homeY,r:540,min:210,rate:15};toast('The storm closes in','Stay inside the ring');},
         tick(e,dt){e.trT=(e.trT||0)-dt;if(e.trT<=0){e.trT=0.5;addEHaz(e.x,e.y,30,3,e.dmg*0.4,'fire');}}}],
     moves:[
-    {name:'Sundering Charge',w:3,cd:1.4,big:1,fn(e){const a=Math.atan2(G.p.y-e.y,G.p.x-e.x);e.lockA=a;
+    {name:'Sundering Charge',snd:'line',w:3,cd:1.4,big:1,fn(e){const a=Math.atan2(G.p.y-e.y,G.p.x-e.x);e.lockA=a;
       bigAttack(e,1.2,()=>G.fx.push({type:'tline',x:e.x,y:e.y,a,len:440,w:e.r*2.2,t:0,max:1.2,col:'#e0a860'}),()=>{e.dash=0.55;e.dashHit=false;e.dashDmg=BIG(e);e.dvx=Math.cos(a)*800;e.dvy=Math.sin(a)*800;},1.8);}},
-    {name:'Chained Charges',w:2,cd:1.3,fn(e){const n=e.phase?3:2;e.busy=n*1.05;for(let k=0;k<n;k++)bossLater(e,k*1.05,()=>{const a=Math.atan2(G.p.y-e.y,G.p.x-e.x);e.wind=0.5;e.act='charge';e.chargeA=a;e.dashDmg=null;
-        G.fx.push({type:'tline',x:e.x,y:e.y,a,len:300,w:e.r*2,t:0,max:0.5,col:'#e0a860'});});}},
+    {name:'Chained Charges',w:2,cd:1.3,fn(e){const n=e.phase?3:2;e.busy=n*1.05+0.3;for(let k=0;k<n;k++)bossLater(e,k*1.05+(k?0.3:0),()=>{const a=Math.atan2(G.p.y-e.y,G.p.x-e.x),w=k?0.5:0.8; /* the first charge warns longer, with a horn */e.wind=w;e.act='charge';e.chargeA=a;e.dashDmg=null;if(!k)playSfx('warn_line');
+        G.fx.push({type:'tline',x:e.x,y:e.y,a,len:300,w:e.r*2,t:0,max:w,col:'#e0a860'});});}},
     {name:'Ash Meteors',w:3,cd:1.4,fn(e){const n=e.phase?8:6;e.busy=0.8;for(let i=0;i<n;i++)bossLater(e,i*0.2,()=>{const [x,y]=i===0?[G.p.x,G.p.y]:near(150);groundStrike(e,x,y,55,1,e.dmg,'#ff9a4a',()=>addEHaz(x,y,42,2.5,e.dmg*0.35,'fire'));});}},
-    {name:'Blink Slam',w:2,cd:1,big:1,fn(e){if(!blinkNear(e))return;bigAttack(e,1.1,()=>{e.tele={r:130,col:'#e0a860'};},()=>{if(dist(e,G.p)<130+G.p.r)dmgPlayer(BIG(e)*0.85,e);G.shake=Math.max(G.shake,10);burst(e.x,e.y,24,'#c8a070',220);fxCracks(e.x,e.y,130,'#ffb060');
+    {name:'Blink Slam',snd:'slam',w:2,cd:1,big:1,fn(e){if(!blinkNear(e))return;bigAttack(e,1.1,()=>{e.tele={r:130,col:'#e0a860'};},()=>{if(dist(e,G.p)<130+G.p.r)dmgPlayer(BIG(e)*0.85,e);G.shake=Math.max(G.shake,10);burst(e.x,e.y,24,'#c8a070',220);fxCracks(e.x,e.y,130,'#ffb060');
         if(e.phase)ring(e,12,240,'#f0c878',e.dmg*0.45,6,rand(0,TAU));});}}]},
   { // Act 3: Mother of Rot, slow, fills the arena with poison and spawn
     elem:['pres',0.6],hp:1.37,dmg:1.05,pace:0.95,spd:0.6,enrage:'bursts with festering rot!',
@@ -57,7 +57,7 @@ const BOSSES=[
       {name:'Brood Cocoon',enter(e){shieldAdds(e,'vinelasher',2,'Brood Sac',1.8);bossSummon(e,'sporetoad',2,5);}},
       {name:'Rising Rot',tick(e,dt){e.rotT=(e.rotT??1)-dt;if(e.rotT<=0){e.rotT=e.enraged?3.2:4.3;for(let i=0;i<3;i++){const [x,y]=i?near(280):[G.p.x,G.p.y];groundStrike(e,x,y,75,1.3,e.dmg*0.6,'#9fe04a',()=>addEHaz(x,y,75,6.5,e.dmg*0.32,'poison'));}}}}],
     moves:[
-    {name:'Rot Eruption',w:3,cd:1.5,big:1,fn(e){bigAttack(e,1.5,()=>groundStrike(e,e.x,e.y,230,1.5,BIG(e)*1.05,'#9fe04a',()=>{fxCracks(e.x,e.y,230,'#a8e060');for(let k=0;k<5;k++)addEHaz(e.x+rand(-120,120),e.y+rand(-120,120),50,4,e.dmg*0.4,'poison');}));}},
+    {name:'Rot Eruption',snd:'slam',w:3,cd:1.5,big:1,fn(e){bigAttack(e,1.5,()=>groundStrike(e,e.x,e.y,230,1.5,BIG(e)*1.05,'#9fe04a',()=>{fxCracks(e.x,e.y,230,'#a8e060');for(let k=0;k<5;k++)addEHaz(e.x+rand(-120,120),e.y+rand(-120,120),50,4,e.dmg*0.4,'poison');}));}},
     {name:'Poison Globs',w:3,cd:1.3,fn(e){const n=e.phase?6:4;e.busy=0.6;for(let i=0;i<n;i++)bossLater(e,i*0.18,()=>{const [x,y]=i===0?[G.p.x,G.p.y]:near(170);
         groundStrike(e,x,y,60,1.1,e.dmg*0.6,'#9fe04a',()=>addEHaz(x,y,65,5,e.dmg*0.45,'poison'));});}},
     {name:'Spore Nova',w:2,cd:1.3,fn(e){const off=rand(0,TAU);ring(e,18,170,'#a8e060',e.dmg*0.5,7,off,0,{slow:0.35});if(e.phase)bossLater(e,0.35,()=>ring(e,18,170,'#a8e060',e.dmg*0.5,7,off+TAU/36,0,{slow:0.35}));e.busy=0.6;}},
@@ -70,8 +70,8 @@ const BOSSES=[
       {name:'Ice Ward',enter(e){shieldAdds(e,'frostwraith',3,'Rime Warden',2.2);},tick(e,dt){e.snowT=(e.snowT??2)-dt;if(e.snowT<=0){e.snowT=2.6;for(let i=0;i<3;i++)bossLater(e,i*0.2,()=>{const [x,y]=near(220);groundStrike(e,x,y,45,0.8,e.dmg*0.8,'#dff4ff',()=>slowPlayer(0.3,0.8));});}}},
       {name:'Shattering Floor',tick(e,dt){e.shT=(e.shT??1)-dt;if(e.shT<=0){e.shT=e.enraged?1.1:1.6;const [x,y]=Math.random()<0.5?[G.p.x,G.p.y]:near(220);groundStrike(e,x,y,72,1.2,e.dmg*0.9,'#bfe8ff',()=>addEHaz(x,y,72,8,e.dmg*0.35,'frost'));}}}],
     moves:[
-    {name:'Glacial Lances',w:3,cd:1.3,big:1,fn(e){const n=e.phase?5:3,a=Math.atan2(G.p.y-e.y,G.p.x-e.x);bigAttack(e,1.25,()=>{for(let k=0;k<n;k++)lineStrike(e,e.x,e.y,a+(k-(n-1)/2)*0.34,560,50,1.25,BIG(e)*0.8,'#bfe8ff');});}},
-    {name:'Avalanche',w:2,cd:1.4,big:1,fn(e){const x=G.p.x,y=G.p.y;bigAttack(e,1.4,()=>groundStrike(e,x,y,125,1.4,BIG(e),'#dff4ff',()=>{fxCracks(x,y,125,'#bfe8ff');slowPlayer(0.4,1.2);}));}},
+    {name:'Glacial Lances',snd:'line',w:3,cd:1.3,big:1,fn(e){const n=e.phase?5:3,a=Math.atan2(G.p.y-e.y,G.p.x-e.x);bigAttack(e,1.25,()=>{for(let k=0;k<n;k++)lineStrike(e,e.x,e.y,a+(k-(n-1)/2)*0.34,560,50,1.25,BIG(e)*0.8,'#bfe8ff');});}},
+    {name:'Avalanche',snd:'slam',w:2,cd:1.4,big:1,fn(e){const x=G.p.x,y=G.p.y;bigAttack(e,1.4,()=>groundStrike(e,x,y,125,1.4,BIG(e),'#dff4ff',()=>{fxCracks(x,y,125,'#bfe8ff');slowPlayer(0.4,1.2);}));}},
     {name:'Frost Ring',w:2,cd:1.2,fn(e){const off=rand(0,TAU);ring(e,24,200,'#bfe8ff',e.dmg*0.5,6,off,0,{slow:0.4});if(e.phase)bossLater(e,0.4,()=>ring(e,24,200,'#bfe8ff',e.dmg*0.5,6,off+TAU/48,0,{slow:0.4}));e.busy=0.6;}},
     {name:'Shardlings',w:2,cd:1.6,fn(e){e.wind=0.8;e.tele={r:e.r+30,col:'#8fd0f8'};e.act=()=>bossSummon(e,'shardling',e.phase?4:3,6);}}]},
   { // Act 5: The Cinder King: Cataclysm with one safe wedge, meteors, burning charges; a molten shield; the Core melts down
@@ -82,13 +82,13 @@ const BOSSES=[
       {name:'Molten Shield',enter(e){shieldAdds(e,'magmabrute',2,'Molten Warden',1.3);e.jetA=rand(0,TAU);e.jetDir=Math.random()<0.5?1:-1;},tick(e,dt){cinderJets(e,dt,2);}},
       {name:'Core Meltdown',enter(e){e.arena={x:e.homeX,y:e.homeY,r:500,min:190,rate:14};toast('The Core melts down','Stay inside the ring');},tick(e,dt){cinderJets(e,dt,e.enraged?4:3);}}],
     moves:[
-    {name:'Cataclysm',w:2,cd:1.6,big:1,fn(e){const a=rand(0,TAU),half=0.6;bigAttack(e,2.2,()=>{G.fx.push({type:'cata',x:e.x,y:e.y,a,half,t:0,max:2.2});
+    {name:'Cataclysm',snd:'room',w:2,cd:1.6,big:1,fn(e){const a=rand(0,TAU),half=0.6;bigAttack(e,2.2,()=>{G.fx.push({type:'cata',x:e.x,y:e.y,a,half,t:0,max:2.2});
       bossLater(e,2.2,()=>{const p=G.p,pa=Math.atan2(p.y-e.y,p.x-e.x);if(Math.abs(angDiff(pa,a))>half&&!p.dodge)dmgPlayer(BIG(e)*1.25,e);G.shake=Math.max(G.shake,14);fxExplosion(e.x,e.y,200,'#ff6a1a');
         for(let k=0;k<6;k++){const r=rand(80,400),b=a+Math.PI+rand(-2.4,2.4);addEHaz(e.x+Math.cos(b)*r,e.y+Math.sin(b)*r,45,2.5,e.dmg*0.24,'fire');}});});}},
     {name:'Meteor Rain',w:3,cd:1.5,fn(e){const n=e.phase?9:7;e.busy=0.8;for(let i=0;i<n;i++)bossLater(e,i*0.18,()=>{const [x,y]=i===0?[G.p.x,G.p.y]:near(180);groundStrike(e,x,y,70,1.1,e.dmg*1.2,'#ff6a1a',()=>addEHaz(x,y,55,3,e.dmg*0.26,'fire'));});}},
-    {name:'Burning Charge',w:2,cd:1.2,big:1,fn(e){const a=Math.atan2(G.p.y-e.y,G.p.x-e.x);e.lockA=a;bigAttack(e,1.1,()=>G.fx.push({type:'tline',x:e.x,y:e.y,a,len:400,w:e.r*2.2,t:0,max:1.1,col:'#ff7a3a'}),
+    {name:'Burning Charge',snd:'line',w:2,cd:1.2,big:1,fn(e){const a=Math.atan2(G.p.y-e.y,G.p.x-e.x);e.lockA=a;bigAttack(e,1.1,()=>G.fx.push({type:'tline',x:e.x,y:e.y,a,len:400,w:e.r*2.2,t:0,max:1.1,col:'#ff7a3a'}),
       ()=>{e.dash=0.55;e.dashHit=false;e.dashDmg=BIG(e);e.dvx=Math.cos(a)*760;e.dvy=Math.sin(a)*760;for(let i=0;i<8;i++)bossLater(e,i*0.06,()=>addEHaz(e.x,e.y,30,3,e.dmg*0.26,'fire'));},1.7);}},
-    {name:'Supernova',w:4,cd:2,big:1,ph:2,fn(e){e.busy=0;bigAttack(e,2.4,()=>{G.fx.push({type:'nova',x:e.x,y:e.y,r:115,t:0,max:2.4});toast('Supernova!','Get close to him');
+    {name:'Supernova',snd:'room',w:4,cd:2,big:1,ph:2,fn(e){e.busy=0;bigAttack(e,2.4,()=>{G.fx.push({type:'nova',x:e.x,y:e.y,r:115,t:0,max:2.4});toast('Supernova!','Get close to him');
       bossLater(e,2.4,()=>{const p=G.p;if(Math.hypot(p.x-e.x,p.y-e.y)>115+p.r*0.5&&!p.dodge)dmgPlayer(BIG(e)*1.5,e);G.shake=Math.max(G.shake,18);G.hitStop=0.12;fxExplosion(e.x,e.y,320,'#ffcc66');
         G.fx.push({type:'ring',x:e.x,y:e.y,r0:115,r1:700,t:0,max:0.6,col:'#ffcc66'});});});}},
     {name:'Flame Wave',w:3,cd:1.3,fn(e){const off=rand(0,TAU);ring(e,30,190,'#ff8a2a',e.dmg*0.42,8,off,6);if(e.phase)bossLater(e,0.6,()=>ring(e,30,190,'#ff8a2a',e.dmg*0.42,8,off+Math.PI,6));e.busy=0.7;}}]}

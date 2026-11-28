@@ -30,6 +30,8 @@ $('verTxt').textContent='Emberdeep v'+GAME_VERSION;
 if(typeof location!=='undefined'&&/[?&]autotest=1(&|$)/.test(location.search||'')){const s=document.createElement('script');s.src='debug/autotest.js';document.head.appendChild(s);}
 // Debug: ?grail=1 drops an Emberforged item next to the hero (debug/grail.js; not shipped either, like the autotest).
 if(typeof location!=='undefined'&&/[?&]grail=1(&|$)/.test(location.search||'')){const s=document.createElement('script');s.src='debug/grail.js';document.head.appendChild(s);}
+// Debug: ?bosses=1 shows five boss buttons and stops saving (debug/bosses.js; not shipped).
+if(typeof location!=='undefined'&&/[?&]bosses=1(&|$)/.test(location.search||'')){const s=document.createElement('script');s.src='debug/bosses.js';document.head.appendChild(s);}
 // v1.0.121: the tap-to-start screen waits for a tap everywhere, the Android app included (the user wants it there)
 // Service worker for "Add to Home Screen" and offline play (only on https or localhost).
 if(typeof navigator!=='undefined'&&'serviceWorker' in navigator&&typeof location!=='undefined'&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1'))

@@ -38,6 +38,10 @@ const SFX={
   rune:(a,t)=>{tone(a,1320,t,0.25,0.06,'square');tone(a,1980,t+0.02,0.3,0.04);tone(a,660,t,0.4,0.05);},
   // boss cues: a low warning horn before a big attack, a deep boom at a phase change, a crack on a stagger
   warn:(a,t)=>{tone(a,98,t,0.9,0.1,'sawtooth');tone(a,147,t+0.05,0.8,0.05,'sawtooth');tone(a,196,t+0.1,0.6,0.03);},
+  // v1.0.171: three horns so a big attack can be told by ear: a rising sweep (a line or charge), a double thud (a slam on the ground), a swelling chord (the whole room)
+  warn_line:(a,t)=>{tone(a,120,t,0.7,0.1,'sawtooth',320);tone(a,180,t+0.05,0.6,0.04,'sawtooth',480);},
+  warn_slam:(a,t)=>{for(const d of [0,0.28]){tone(a,70,t+d,0.35,0.16,'sine',40);noise(a,t+d,0.2,0.1,'lowpass',400,100,1);}tone(a,98,t,0.5,0.05,'sawtooth');},
+  warn_room:(a,t)=>{for(const f of [82,123,185])tone(a,f,t,1.6,0.06,'sawtooth');tone(a,370,t+0.2,1.3,0.03,'triangle');},
   phase:(a,t)=>{tone(a,55,t,1.4,0.2);tone(a,82,t,1.1,0.1);tone(a,330,t,0.5,0.03,'triangle');noise(a,t,1.2,0.12,'lowpass',300,60);},
   stagger:(a,t)=>{tone(a,420,t,0.15,0.08,'square');tone(a,210,t+0.02,0.35,0.07,'triangle');tone(a,840,t,0.12,0.03,'square');},
   // attacks: a whoosh by weapon style (heavy two-handers lower and longer, stabs short and thin)
@@ -99,9 +103,9 @@ const SFX={
 };
 // Minimum seconds between two plays of the same sound (anything not listed: 0.06).
 const GAP={swing:0.05,heavy:0.08,stab:0.05,flesh:0.045,bone:0.045,armor:0.06,ice:0.05,chitin:0.045,sap:0.05,magma:0.06,crit:0.06,kill:0.05,shatter:0.08,hurt:0.12,
-  heart:0.5,gold:0.09,pickup:0.05,click:0.04,warn:0.3,levelup:0.5,unique:0.5,set:0.5};
+  heart:0.5,gold:0.09,pickup:0.05,click:0.04,warn:0.3,warn_line:0.3,warn_slam:0.3,warn_room:0.3,levelup:0.5,unique:0.5,set:0.5};
 // Sounds that may cut in even when the voice limit is reached.
-const SFX_MUST=new Set(['grail','unique','set','rare','rune','warn','phase','levelup','death','bossdie','portal']);
+const SFX_MUST=new Set(['grail','unique','set','rare','rune','warn','warn_line','warn_slam','warn_room','phase','levelup','death','bossdie','portal']);
 // Recorded sounds (CC0, art/sfx/: one file holding every clip, packed by tools/sfx/build.sh from tools/sfx/clips.txt).
 // A key with clips (flesh1, flesh2...) plays one at random, a little re-pitched; keys without clips, and every key until
 // the file has loaded (or when it can't), use the synth above (MIX keys: both). THUMP keys get a low synth thump underneath, for weight.

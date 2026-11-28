@@ -1,6 +1,12 @@
 {
-  "latest": "1.0.170",
+  "latest": "1.0.171",
   "notes": [
+    {
+      "v": "1.0.171",
+      "t": [
+        "Bosses are easier to learn: each big attack shows its name and has its own warning sound (sweep = a line or charge, double thud = a ground slam, swell = the whole room). The Ash Tyrant's first chained charge warns longer, and Varrok's Crypt Collapse strikes come slower and spread out"
+      ]
+    },
     {
       "v": "1.0.170",
       "t": [
