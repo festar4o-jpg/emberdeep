@@ -1,6 +1,12 @@
 {
-  "latest": "1.0.180",
+  "latest": "1.0.181",
   "notes": [
+    {
+      "v": "1.0.181",
+      "t": [
+        "Every panel now opens scrolled to the top, even if you scrolled down last time"
+      ]
+    },
     {
       "v": "1.0.180",
       "t": [

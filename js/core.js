@@ -14,7 +14,7 @@ const angDiff=(a,b)=>{let d=(a-b)%TAU;if(d>Math.PI)d-=TAU;if(d<-Math.PI)d+=TAU;r
 
 // ---------- saves ----------
 // Game version: shown in the pause menu; bump it (and VERSION in sw.js) after every change.
-const GAME_VERSION='1.0.180';
+const GAME_VERSION='1.0.181';
 const SAVE_KEY='emberdeep_v1';
 let SAVES=[];
 try{SAVES=JSON.parse(localStorage.getItem(SAVE_KEY))||[];}catch(e){SAVES=[];}
@@ -29,7 +29,7 @@ function storeSafe(k,v){for(let n=0;n<20;n++){try{localStorage.setItem(k,v);retu
 function dropOldestBackup(){try{const ks=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.includes('_backup'))ks.push(k);}
   if(!ks.length)return false;const ver=k=>{if(k.includes('prerestore'))return 1e9; /* the copy kept before a restore: last to go */const m=/_backup_v(\d+)/.exec(k);return m?+m[1]:0;};ks.sort((a,b)=>ver(a)-ver(b));localStorage.removeItem(ks[0]);return true;}catch(e){return false;}}
 function storeSaves(){storeSafe(SAVE_KEY,JSON.stringify(SAVES));backupSoon();}
-// v1.0.180: crashes stay on the phone. The last 20 errors are kept in ed_crashlog (not part of backups); Settings can copy them
+// v1.0.181: crashes stay on the phone. The last 20 errors are kept in ed_crashlog (not part of backups); Settings can copy them
 // so a player can send them in. Nothing is ever sent anywhere by the game.
 if(typeof window!=='undefined'){const logErr=(m,w)=>{try{const L=JSON.parse(localStorage.getItem('ed_crashlog')||'[]');L.push({t:new Date().toISOString(),v:typeof GAME_VERSION!=='undefined'?GAME_VERSION:'?',m:String(m).slice(0,300),w:String(w||'').slice(0,160)});localStorage.setItem('ed_crashlog',JSON.stringify(L.slice(-20)));}catch(e){}};
   window.addEventListener('error',e=>logErr(e.message,(e.filename||'').split('/').pop()+':'+e.lineno));window.addEventListener('unhandledrejection',e=>logErr(e.reason&&e.reason.message||e.reason,'promise'));}

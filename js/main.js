@@ -43,3 +43,5 @@ if(typeof navigator!=='undefined'&&'serviceWorker' in navigator&&typeof location
     const hadOld=!!navigator.serviceWorker.controller;let reloaded=false;
     navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!hadOld||reloaded||G.char)return;reloaded=true;location.reload();});
     navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});});
+/* Every panel opens at the top: when an overlay loses 'hidden', scroll it and everything inside it back to 0. */
+if(typeof MutationObserver!=="undefined")new MutationObserver(ms=>ms.forEach(m=>{const o=m.target;if(o.classList.contains('overlay')&&!o.classList.contains('hidden')&&/\bhidden\b/.test(m.oldValue||''))o.querySelectorAll('*').forEach(e=>{if(e.scrollTop)e.scrollTop=0;});})).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class'],attributeOldValue:true});
