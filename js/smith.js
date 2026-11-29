@@ -53,7 +53,7 @@ const SMITH_OPS={
   hone:{name:'Hone',desc:'Same stat, new number (it can come out lower)',cost:it=>({gold:15+it.ilvl*4,...matCost(it,{dust:3,...(it.rarity===3||it.rarity===5?{primal:1}:it.rarity===2?{essence:1}:{})})})},
   quality:{name:'Quality',desc:'Superior: +15% base damage or armor',cost:it=>({gold:15+it.ilvl*4,...matCost(it,{scrap:8})})},
   socket:{name:'Add Socket',desc:'Give an item without sockets one socket',cost:it=>({gold:100+it.ilvl*20,...matCost(it,{scrap:10,dust:10,essence:5})})},
-  add:{name:'Add Stat',desc:it=>it.addOpts&&it.addOpts.length?'Pick the stat you rolled (already paid)':'Roll 3 new stats, pick one to add',cost:it=>it.addOpts&&it.addOpts.length?{gold:0}:({gold:20+it.ilvl*7,...matCost(it,{dust:4,...(statCount(it)>=2?{essence:3}:{})})})},
+  add:{name:'Add Stat',desc:it=>it.addOpts&&it.addOpts.length?'Pick the stat you rolled (already paid)':'Roll 3 new stats, pick one to add',cost:it=>it.addOpts&&it.addOpts.length?{gold:0}:addPrice(it)},
   remove:{name:'Remove Stat',desc:'Take off the chosen stat',cost:it=>({gold:15+it.ilvl*4,...matCost(it,{scrap:4,dust:3})})},
   upbase:{name:'Upgrade Base',desc:it=>it.tier>=1&&it.tier<5?`Same ${baseKindName(it)}, Tier ${TIER_NAME[it.tier-1]} → ${TIER_NAME[it.tier]}: stronger base stats`:'Raise the base one tier',cost:it=>upbaseCost(it)}
 };
@@ -66,7 +66,7 @@ const statCount=it=>it.affs.filter(a=>a.k!=='skill').length;
 // Rarity and name follow the stats: 0 white, 1-2 magic (prefix/suffix name), 3+ rare (a rare keeps its name).
 function restat(it){const was=it.rarity,n=it.affs.length;it.rarity=n>=3?2:n?1:0;
   const plain=String(it.base||'').replace(/^Superior /,''),sup=it.sup?'Superior ':'';
-  if(it.rarity===0){it.base=sup+plain;it.name=it.base;delete it.addOpts;return;}
+  if(it.rarity===0){it.base=sup+plain;it.name=it.base;delete it.addOpts;delete it.addRr;return;}
   it.base=plain;
   if(it.rarity===1){const st=it.affs.filter(a=>a.k!=='skill'),a0=st[0]&&AFF[st[0].k],a1=st[1]&&AFF[st[1].k];it.name=sup+(a0?a0.pre+' ':'')+plain+(a1?' '+a1.suf:'');}
   else if(was!==2)it.name=sup+pick(RARE_A)+' '+pick(RARE_B[it.slot]);}
@@ -74,9 +74,16 @@ function restat(it){const was=it.rarity,n=it.affs.length;it.rarity=n>=3?2:n?1:0;
 // Stats Add Stat can roll: not already on the item, with an open prefix or suffix slot for the rarity it will have (items.js).
 const addPool=it=>{const have=new Set(it.affs.map(a=>a.k)),r=statCount(it)+1>=3?2:1;return affPool(it).filter(k=>!have.has(k)&&(k==='resist'?!RES_KEYS.every(x=>have.has(x)):true)&&affFits(it,k,r));};
 const smithT=it=>it.rarity<=2?{il:it.ilvl}:null; // tiers on white, magic and rare crafts (uniques keep their old way)
+const rollAddOpts=it=>addPool(it).sort(()=>Math.random()-0.5).slice(0,ADD_OPTS).map(k=>rollAff(k,affLvl(it.ilvl,it.tier),1,{il:it.ilvl}));
+// v1.0.182: new options for a pending Add Stat. No craft used; each reroll of the same offer costs 50% more (it.addRr).
+const REROLL_STEP=1.5;
+const addPrice=it=>({gold:20+it.ilvl*7,...matCost(it,{dust:4,...(statCount(it)>=2?{essence:3}:{})})});
+function rerollCost(it){const m=REROLL_STEP**(it.addRr||0),o=addPrice(it);for(const k in o)o[k]=Math.round(o[k]*m);return o;}
+function rerollAdd(it){const c=G.char;if(it.corrupt||!it.addOpts||!it.addOpts.length||statCount(it)>=MAX_STATS||!addPool(it).length)return false;
+  const cost=rerollCost(it);if(!canPay(c,cost))return false;pay(c,cost);it.addRr=(it.addRr||0)+1;it.addOpts=rollAddOpts(it);saveChar();return true;}
 // Picks one of the rolled options (free: Add Stat already paid). Returns true on success.
 function chooseAdd(it,i){const o=it.addOpts&&it.addOpts[i];if(!o||statCount(it)>=MAX_STATS)return false;
-  it.affs.push(o.t?{k:o.k,v:o.v,t:o.t}:{k:o.k,v:o.v});delete it.addOpts;restat(it);refreshStats();saveChar();return true;}
+  it.affs.push(o.t?{k:o.k,v:o.v,t:o.t}:{k:o.k,v:o.v});delete it.addOpts;delete it.addRr;restat(it);refreshStats();saveChar();return true;}
 // ---------- Upgrade Base ----------
 // Cost of the step to the next tier; Tier IV and V need Primal Shards. A unique or set item pays 3x gold, 2x materials and 5 more Primal Shards.
 const UPBASE_STEP={2:{gold:175,scrap:15,dust:6},3:{gold:500,scrap:30,dust:12,essence:4},4:{gold:1250,scrap:50,dust:20,essence:8,primal:3},5:{gold:3200,scrap:80,dust:30,essence:12,primal:6}};
@@ -132,7 +139,7 @@ const affPool=it=>(TYPES[it.slot].pool||AFF_KEYS).filter(k=>affCls(k,it.cls)&&(!
 function smith(op,it,affIdx){const c=G.char;if(smithBlock(op,it,affIdx))return false;if(op==='add'&&it.addOpts&&it.addOpts.length)return false;
   const cost=SMITH_OPS[op].cost(it,affIdx);if(!canPay(c,cost))return false;pay(c,cost);
   const rm=it.rarity===3?1.3:1;if(CRAFT_OPS.has(op)&&craftLimited(it))it.crafts=(it.crafts||0)+1;
-  if(op==='add')it.addOpts=addPool(it).sort(()=>Math.random()-0.5).slice(0,ADD_OPTS).map(k=>rollAff(k,affLvl(it.ilvl,it.tier),1,{il:it.ilvl}));
+  if(op==='add')it.addOpts=rollAddOpts(it);
   else if(op==='remove'){it.affs.splice(affIdx,1);restat(it);}
   else   if(op==='reforge')reforgeAffs(it,affIdx,rm);
   else if(op==='hone'){const a=it.affs[affIdx];it.affs[affIdx]=rollAff(a.k,affLvl(it.ilvl,it.tier),rm,smithT(it));}
@@ -271,9 +278,11 @@ function askUpbase(it){const c=G.char;if(smithBlock('upbase',it))return;const co
 // Add Stat: pick one of the rolled stats. Already paid, so there is no cancel; closing keeps the options for later.
 function askAdd(it){if(!it.addOpts||!it.addOpts.length)return;const cls=it.cls||G.char.cls;
   askSmith(`<h3>Add a stat to ${esc(it.name)}</h3><p class="fdim">Pick one. ${it.affs.length+1>=3&&it.rarity<2?'It becomes a Rare.':!it.affs.length?'It becomes Magic.':''}</p>
-    <div class="smops">${it.addOpts.map((a,i)=>`<div class="btn sm" data-add="${i}">${esc(affText(a,affMul(it),cls))}${tierTag(a)}</div>`).join('')}</div>`,'Later',()=>{});
+    <div class="smops">${it.addOpts.map((a,i)=>`<div class="btn sm" data-add="${i}">${esc(affText(a,affMul(it),cls))}${tierTag(a)}</div>`).join('')}</div>
+    <div class="btn sm${canPay(G.char,rerollCost(it))&&!it.corrupt?'':' dis'}" data-reroll="1">🎲 Reroll all three</div><div class="fdim">${costHtml(rerollCost(it))} · uses no craft</div>`,'Later',()=>{});
   $('smithAskNo').classList.add('hidden');
-  $('smithAskBody').querySelectorAll('[data-add]').forEach(el=>el.onclick=()=>{if(chooseAdd(it,+el.dataset.add)){toast('Stat added',it.name);cancelBulk();renderSmith();}});}
+  $('smithAskBody').querySelectorAll('[data-add]').forEach(el=>el.onclick=()=>{if(chooseAdd(it,+el.dataset.add)){toast('Stat added',it.name);cancelBulk();renderSmith();}});
+  $('smithAskBody').querySelectorAll('[data-reroll]').forEach(el=>el.onclick=()=>{if(rerollAdd(it)){renderSmith();askAdd(it);}});}
 // Confirmation popup for a bulk salvage: what goes and what you get.
 function askBulk(r){const c=G.char,p=bulkSalvagePreview(c,r);if(!p.items.length)return;
   const html=`<h3 style="color:${RCOL[r]}">Salvage all ${BULK[r].label}?</h3>

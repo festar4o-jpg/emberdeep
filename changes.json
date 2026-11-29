@@ -1,6 +1,14 @@
 {
-  "latest": "1.0.181",
+  "latest": "1.0.182",
   "notes": [
+    {
+      "v": "1.0.182",
+      "t": [
+        "Balance: crit chance, crit damage, attack and cast speed, cooldown reduction and move speed on items stop growing past item level 40. Stronger items you own are lowered to match (your old save is kept as a backup). Move speed is now at most 50%",
+        "Freeze: after thawing, enemies can't be frozen again for 4s (bosses 10s). No freeze lasts over 2.5s, and Deep Freeze is now 50% longer instead of double",
+        "Smith, Add Stat: you can now reroll the three offered stats. It uses no craft, and each reroll costs 50% more"
+      ]
+    },
     {
       "v": "1.0.181",
       "t": [

@@ -29,7 +29,7 @@ const SKILL_MODS={
     [{k:'ignite',name:'Ignite',t:'Fireball always sets enemies burning (normally a 20% chance): 25% of its damage per second for 3s'},
      {k:'bigbang',name:'Big Bang',t:'Fireball is bigger and slower, with a 60% wider blast and 25% more damage'},
      {k:'rapid',name:'Rapid Fire',t:'Fireball flies 40% faster and costs half as much Mana, but deals 20% less damage'}],
-    [{k:'deepfreeze',name:'Deep Freeze',t:'Frost Nova freezes for twice as long'},
+    [{k:'deepfreeze',name:'Deep Freeze',t:'Frost Nova freezes 50% longer (2.5s at most)'},
      {k:'coldsnap',name:'Cold Snap',t:'Frost Nova\'s cooldown is halved, but instead of freezing it slows enemies to half speed for 3s'},
      {k:'icearmour',name:'Ice Armour',t:'After casting Frost Nova, take 30% less damage for 4s'}],
     [{k:'fork',name:'Fork',t:'Chain Lightning starts as two bolts aimed at different enemies (75% damage each, never the same enemy twice)'},

@@ -66,7 +66,7 @@ const UPOW={
   boneNova:{t:`Every ${BONE_KILLS} kills, a Bone Nova bursts from you`,d:()=>pwDet(BONE_MULT,`to every enemy around you · ${G.p&&G.p.boneN||0}/${BONE_KILLS} kills`)},
   ashChain:{t:`${Math.round(ASH_CH*100)}% of your hits lash a second enemy nearby with a chain of ash`,d:()=>pwDet(ASH_MULT,'to the second enemy')},
   rotBurst:{t:'Enemies you kill burst into a rot cloud that eats at other enemies',d:()=>pwDet(2*ROT_MULT,'per second for 3s in the cloud')+` · up to ${ROT_MAX} clouds`},
-  rimeSkin:{t:'An enemy that hits you is frozen solid (each enemy every 4s at most)',d:()=>'Frozen for 1.5s (bosses 0.5s): frozen enemies can\'t move or attack'},
+  rimeSkin:{t:'An enemy that hits you is frozen solid (each enemy every 4s at most)',d:()=>'Frozen for 1.5s (bosses 0.5s): frozen enemies can\'t move or attack. After thawing they can\'t be frozen for a while'},
   boneWard:{t:`Each kill adds a bone shard: ${BONE_WARD}% less damage taken per shard, up to ${BONE_WARD_MAX}; they fade ${BONE_WARD_T}s after your last kill`,d:()=>{const n=G.p&&G.p.wardT>0?G.p.wardN||0:0;return `Up to ${BONE_WARD*BONE_WARD_MAX}% less damage · now ${n} shards (${BONE_WARD*n}%)`;}},
   dodgeFury:{t:`After you dodge, your next ${FURY_HITS} hits deal ${Math.round((FURY_MUL-1)*100)}% more damage (for ${FURY_T}s)`,d:()=>`${G.p&&G.p.dfT>0?G.p.dfN||0:0} empowered hits left`},
   plagueSpread:{t:`+${PLAGUE_CH}% chance to Poison, and a poisoned enemy that dies passes its poison to every enemy nearby`,d:()=>`Spreads to enemies within ${PLAGUE_R / TILE | 0} tiles`},
@@ -281,7 +281,7 @@ function trophyKill(e){const p=G.p;if(p.dead)return;
 function ashChain(e){let o=null,bd=170;for(const x of G.enemies){if(x===e||x.dead||x.hidden||x.spawnT>0)continue;const d=Math.hypot(x.x-e.x,x.y-e.y);if(d<bd){bd=d;o=x;}}
   if(!o)return;G.fx.push({type:'lflash',x:e.x,y:e.y,a:Math.atan2(o.y-e.y,o.x-e.x),len:bd,w:8,t:0,max:0.2,col:'#e0a860'});hitEnemy(o,ASH_MULT,{splashed:true,chained:true});}
 // Shard of the Frozen King: whoever hits you freezes.
-function rimeSkin(src){if(!src||src.dead||G.time-(src.rimeAt??-99)<4)return;src.rimeAt=G.time;src.frozen=Math.max(src.frozen||0,src.type==='boss'?0.5:1.5);
+function rimeSkin(src){if(!src||src.dead||G.time-(src.rimeAt??-99)<4)return;src.rimeAt=G.time;if(!freezeEnemy(src,1.5))return;
   floatText(src.x,src.y-src.r-16,'Frozen','#bfe4ff',false);burst(src.x,src.y,10,'#dff4ff',140);}
 // The act 5 boss: 40% chance of one extra Relics of the Ember Core piece.
 function emberCoreDrop(e){if(Math.random()>=0.4)return;const si=pick(SETS.embercore.items);dropItem(e.x+rand(-40,40),e.y+rand(-40,40),genItem(PD()+3,G.char.cls,0,null,0,null,5,si));}

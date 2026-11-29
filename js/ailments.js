@@ -3,6 +3,7 @@
 //   Ignite (fire)   burning: 25% of the hit per second for 3s (the stronger fire wins; also the Ignite power, uniques.js)
 //   Shock (light)   +10% damage taken per stack, up to 3 stacks, 4s (a new shock renews it)
 //   Chill (cold)    slowed (30%, Cold Snap 50%) for 2s; every cold hit adds a stack, 4 stacks freeze for 1s (bosses 0.35s)
+//                   Every freeze goes through freezeEnemy: 2.5s at most, then a grace period it can't be frozen again
 //   Poison (any)    20% of the hit per second for 3s, every hit its own stack (no limit but AIL_POISON_MAX for speed)
 //   Bleed (phys)    from weapons and Cleave powers (game.js hitEnemy), unchanged
 // A skill's element (SKILL_ELEM) gives its own chance; item stats igniteCh / shockCh / poisonCh add to any hit.
@@ -33,12 +34,19 @@ function applyAilments(e,d,opts){if(e.dead||opts.dot||opts.haz||opts.splashed)re
   if((s.poisonCh||0)>0&&Math.random()*100<s.poisonCh)poisonHit(e,d);}
 function igniteHit(e,d){const dps=d*IGNITE_DPS*(1-(e.dr||0))*(1+(G.stats&&G.stats.embPyre||0)/100); /* embers.js: Pyre */e.burnDps=e.burnT>0?Math.max(e.burnDps,dps):dps;e.burnT=Math.max(e.burnT||0,IGNITE_DUR);}
 function shockHit(e,n){const was=e.shockT>0;e.shockN=Math.min(shockMax(),(was?e.shockN||0:0)+n); /* subclasses.js: High Voltage */e.shockT=SHOCK_DUR;if(!was)floatText(e.x,e.y-e.r-16,'Shocked',AIL_COL.shock,false);}
-function chillHit(e,amt,t,noFreeze){e.chillAmt=Math.max(e.chillT>0?e.chillAmt||0:0,amt);e.chillT=Math.max(e.chillT||0,t);if(noFreeze)return;e.chillN=(e.chillN||0)+1;
-  if(e.chillN>=freezeAt()){ /* subclasses.js: Quick Freeze */e.chillN=0;e.frozen=Math.max(e.frozen,e.type==='boss'?0.35:1);floatText(e.x,e.y-e.r-16,'Frozen',AIL_COL.chill,false);}}
+// v1.0.182: the only way to freeze an enemy. t is the length on a normal monster; bosses (zone bosses too) get 35%.
+// While it is frozen, and for the grace time after it thaws (freezeImm, ticked in ailTick), nothing freezes it again.
+const FREEZE_MAX=2.5,FREEZE_BOSS=0.35,FREEZE_GRACE=4,FREEZE_GRACE_BOSS=10;
+const isBossE=e=>e.type==='boss'||!!e.zb;
+const freezeImmune=e=>e.frozen>0||e.freezeImm>0;
+function freezeEnemy(e,t){if(freezeImmune(e))return false;const b=isBossE(e);e.frozen=Math.min(t,FREEZE_MAX)*(b?FREEZE_BOSS:1);e.freezeImm=b?FREEZE_GRACE_BOSS:FREEZE_GRACE;return true;}
+function chillHit(e,amt,t,noFreeze){e.chillAmt=Math.max(e.chillT>0?e.chillAmt||0:0,amt);e.chillT=Math.max(e.chillT||0,t);if(noFreeze||freezeImmune(e))return;e.chillN=(e.chillN||0)+1;
+  if(e.chillN>=freezeAt()){ /* subclasses.js: Quick Freeze */e.chillN=0;if(freezeEnemy(e,1))floatText(e.x,e.y-e.r-16,'Frozen',AIL_COL.chill,false);}}
 function poisonHit(e,d){if(!e.pois)e.pois=[];if(!e.pois.length)floatText(e.x,e.y-e.r-16,'Poisoned',AIL_COL.poison,false);
   e.pois.push({dps:d*POISON_DPS*poisonMul()*(1-(e.dr||0)),t:POISON_DUR}); /* subclasses.js: Venom Blood */if(e.pois.length>AIL_POISON_MAX)e.pois.shift();}
 // per frame for each living enemy; true when the poison killed it
 function ailTick(e,dt){
+  if(e.freezeImm>0&&!(e.frozen>0))e.freezeImm-=dt;
   if(e.shockT>0){e.shockT-=dt;if(e.shockT<=0)e.shockN=0;else if(Math.random()<dt*5)G.parts.push({x:e.x+rand(-e.r,e.r),y:e.y+rand(-e.r,e.r)*0.6,vx:rand(-40,40),vy:rand(-40,40),life:0.15,max:0.15,col:AIL_COL.shock,s:2});}
   if(e.chillT>0){e.chillT-=dt;if(e.chillT<=0){e.chillAmt=0;e.chillN=0;}else if(Math.random()<dt*6)G.parts.push({x:e.x+rand(-e.r,e.r),y:e.y+rand(-e.r,e.r)*0.5,vx:0,vy:-20,life:0.5,max:0.5,col:AIL_COL.chill,s:3});}
   if(e.pois&&e.pois.length){let dps=0;for(const q of e.pois){q.t-=dt;if(q.t>0)dps+=q.dps;}e.pois=e.pois.filter(q=>q.t>0);

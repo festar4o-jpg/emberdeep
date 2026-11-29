@@ -23,7 +23,7 @@ function hitEnemy(e,mult,opts={}){
   if(opts.ignite||(hasPw('ignite')&&!opts.splashed&&!opts.dot))ignite(e);
   if(opts.stun&&e.type!=='boss')e.stun=Math.max(e.stun,opts.stun);
   if(opts.stun&&e.type==='boss')e.stun=Math.max(e.stun,opts.stun*0.3);
-  if(opts.freeze)e.frozen=Math.max(e.frozen,e.type==='boss'?opts.freeze*0.35:opts.freeze);
+  if(opts.freeze)freezeEnemy(e,opts.freeze);
   bossPwAfter(e,opts); // uniques.js: Rimebound Seal chill, Grasp of the Cinder King
   perkHitAfter(e,opts); // subclasses.js: Storm Siphon (before this hit's own shock)
   applyAilments(e,r.d,opts); // ailments.js: Ignite, Shock, Chill, Poison

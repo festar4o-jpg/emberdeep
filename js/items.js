@@ -201,17 +201,21 @@ const CLASSES={
 
 // One resistance roll at affix level l (see the resistances in AFF).
 const resRoll=l=>rand(3,6)+l*0.25+Math.max(0,l-25)*0.35;
+// v1.0.182: these percent stats stop growing at affix level PCT_LVL (Hell and map gear stacked them far too high).
+// PCT_OLD: how each used to grow, so items rolled before can be brought down to match (shrinkPct).
+const PCT_LVL=40,MOVE_CAP=50,pl=l=>Math.min(l,PCT_LVL);
+const PCT_OLD={crit:l=>1+0.035*(l-1),critd:l=>15+1.1*l,aspd:l=>1+0.03*(l-1),cspd:l=>1+0.03*(l-1),cdr:l=>1+0.025*(l-1),move:l=>1+0.025*(l-1)};
 const AFF={
   life:{ps:'p',t:'+{v} Life',pre:'Hale',suf:'of the Bear',roll:l=>rand(6,12)+l*3.5},
   res:{ps:'p',t:'+{v} Max Fury/Mana',pre:'Spirited',suf:'of the Mind',roll:l=>rand(5,10)+l*0.8},
   dmg:{ps:'p',t:'+{v}% Damage',pre:'Cruel',suf:'of Wrath',roll:l=>rand(5,11)+l*0.75},
   armor:{ps:'p',t:'+{v} Armor',pre:'Sturdy',suf:'of Iron',roll:l=>rand(4,8)+l*2.5},
-  crit:{ps:'s',t:'+{v}% Crit Chance',pre:'Keen',suf:'of Precision',roll:l=>rand(2,4.5)*(1+0.035*(l-1)),dec:1},
-  critd:{ps:'s',t:'+{v}% Crit Damage',pre:'Deadly',suf:'of Ruin',roll:l=>rand(10,20)+l*1.1},
-  aspd:{ps:'s',t:'+{v}% Attack Speed',pre:'Swift',suf:'of Haste',roll:l=>rand(4.5,10)*(1+0.03*(l-1)),cls:['warden','ranger']}, // v1.0.101: not the Arcanist (Cast Speed is his); v1.0.124: the Ranger too
-  cspd:{ps:'s',t:'+{v}% Cast Speed',pre:'Quickened',suf:'of Incantation',roll:l=>rand(4.5,10)*(1+0.03*(l-1)),cls:'arcanist'}, // v1.0.101: Arcane Bolt and Fireball
-  cdr:{ps:'s',t:'+{v}% Cooldown Reduction',pre:'Focused',suf:'of Ages',roll:l=>rand(3,7)*(1+0.025*(l-1))},
-  move:{ps:'s',t:'+{v}% Move Speed',pre:'Fleet',suf:'of the Wind',roll:l=>rand(4,9)*(1+0.025*(l-1))},
+  crit:{ps:'s',t:'+{v}% Crit Chance',pre:'Keen',suf:'of Precision',roll:l=>rand(2,4.5)*(1+0.035*(pl(l)-1)),dec:1},
+  critd:{ps:'s',t:'+{v}% Crit Damage',pre:'Deadly',suf:'of Ruin',roll:l=>rand(10,20)+pl(l)*1.1},
+  aspd:{ps:'s',t:'+{v}% Attack Speed',pre:'Swift',suf:'of Haste',roll:l=>rand(4.5,10)*(1+0.03*(pl(l)-1)),cls:['warden','ranger']}, // v1.0.101: not the Arcanist (Cast Speed is his); v1.0.124: the Ranger too
+  cspd:{ps:'s',t:'+{v}% Cast Speed',pre:'Quickened',suf:'of Incantation',roll:l=>rand(4.5,10)*(1+0.03*(pl(l)-1)),cls:'arcanist'}, // v1.0.101: Arcane Bolt and Fireball
+  cdr:{ps:'s',t:'+{v}% Cooldown Reduction',pre:'Focused',suf:'of Ages',roll:l=>rand(3,7)*(1+0.025*(pl(l)-1))},
+  move:{ps:'s',t:'+{v}% Move Speed',pre:'Fleet',suf:'of the Wind',roll:l=>rand(4,9)*(1+0.025*(pl(l)-1))},
   loh:{ps:'p',t:'+{v} Life on Hit',pre:'Vampiric',suf:'of Leeching',roll:l=>rand(1,3)+l*0.4},
   regen:{ps:'s',t:'+{v} Life per Second',pre:'Mending',suf:'of Renewal',roll:l=>rand(1,2)+l*0.35,dec:1},
   // flat: never multiplied (upgrades on rings and amulets)
@@ -497,7 +501,7 @@ function pickAffKeys(pool,n,p,q){const out=[];let np=0,ns=0;for(const k of pool.
 // It was +4% until v1.0.52, and +10 gear then out-powered next-act drops. Rings and amulets have no base and no tier:
 // upgrades give their affixes +4% per level instead. Items from before v1.0.48 (upgrades were +10% to everything, and
 // v1.0.47 gave affixes +4% per tier) are reset to the current rules when they load (bakeUpgrades, v1.0.49).
-const UPG_STEP=0.02,JEWEL_STEP=0.04,UPG_VER=3;
+const UPG_STEP=0.02,JEWEL_STEP=0.04,UPG_VER=4; // 4: percent stats capped (shrinkPct)
 const upgStep=it=>it.tier?UPG_STEP:JEWEL_STEP;
 const upgRaw=it=>1+upgStep(it)*(it.upg||0);
 const upgMul=it=>upgRaw(it)*ancM(it); // base damage, armour, implicits (and Ancient)
@@ -515,7 +519,15 @@ function baseInflated(it){if(!(it.upg>0)||!it.tier)return false;const bl=baseLvl
   if(it.slot==='weapon'&&WEAPONS[it.wt]){const exp=(5+bl*2.4)*WEAPONS[it.wt].dmg*([1,1,1.1,1.25,1,1.2][it.rarity]||1)*sup;return (it.dmin+it.dmax)/2/exp>1.18;}
   const km=KINDS[it.slot]&&KINDS[it.slot][it.kind]?KINDS[it.slot][it.kind].arm||1:1,my=it.myth?1.25:1; /* base kinds and Mythic bases have more armor on purpose */
   const A=it.slot==='body'&&BODY[it.kind]?(6+bl*3)*BODY[it.kind].arm:ARM[it.slot]?(ARM[it.slot][0]+bl*ARM[it.slot][1])*km:0;return !!(A&&it.arm)&&it.arm/(A*sup*my)>1.13;}
-function bakeUpgrades(it){if(it.slot==='charm'||it.uv>=UPG_VER){if(it.slot!=='charm')it.uv=UPG_VER;return it;} /* charms are never upgraded */
+// v1.0.182: a stat rolled above PCT_LVL comes down by the same share its range did. A value already inside the new range
+// of its tier is left alone (an Upgrade Base item rolled lower than its tier now says). Unique charms have fixed stats.
+function shrinkPct(it){const ch=it.slot==='charm';if(it.uc)return;const al=ch?it.ilvl:affLvl(it.ilvl,it.tier);if(!(al>PCT_LVL))return;
+  for(const a of (it.affs||[]).concat(it.addOpts||[])){const f=PCT_OLD[a.k];if(!f)continue;const rm=ch?CHARM[it.size].m:affRm(it,a.k),[lo,hi]=rollRange(a.k,al);
+    const k=f(PCT_LVL)/f(al),top=a.t?affMid(a.k,al)*TIER_BAND[a.t][1]*rm:hi*rm;
+    if(a.t||it.tierUp){if(a.v>top+0.5)a.v=fmtAff(a.k,Math.min(top,a.v*k));}
+    else a.v=fmtAff(a.k,Math.min(top,Math.max(a.v*k,Math.min(a.v,lo*rm))));}}
+function bakeUpgrades(it){if(it.uv>=UPG_VER)return it;
+  if(it.slot==='charm'||it.uv===3){shrinkPct(it);it.uv=UPG_VER;return it;} /* charms are never upgraded */
   const al=affLvl(it.ilvl,it.tier);
   if(it.uv===2){const fits=a=>{const [lo,hi]=rollRange(a.k,al),m=affRm(it,a.k);return a.v>=lo*m-1.01&&a.v<=hi*m+1.01;};
     if(it.affs.filter(scaledAff).every(fits)&&!baseInflated(it)){it.uv=UPG_VER;return it;} // rolled under the new rules
@@ -533,7 +545,7 @@ const TIER_COL=[null,'#ffb347','#f2d04a','#e8dcc4','#b8a888','#a09070','#8c7c64'
 const tierTag=a=>a&&a.t?` <span class="atier" style="color:${TIER_COL[a.t]}">(T${a.t})</span>`:'';
 
 // ---------- save migration (v1: weapon/helm/armor/ring → v2: 10 slots) ----------
-const SAVE_VER=16; // 16: Ember gems (c.emb, none on old heroes) · 15: second skills (c.alt, all first skills on old heroes) · 14: Ember Rifts (c.rift) · 13: passive tree (c.pas empty, c.pasBoss from progress) · 12: subclasses (c.sub, none on old heroes) · 11: skill modifiers (c.mods, none picked on old heroes) · 10: affix tiers (each old stat gets the tier its value fits) · 9: 9: difficulties (c.diff, c.diffDone, c.dsave) and the endless reach apart (c.endMax) · 8: items reset to the v1.0.48 affix and upgrade rules (each old save is kept as a backup)
+const SAVE_VER=17; // 17: percent stats capped at affix level 40 (old items shrunk; old save backed up) · 16: Ember gems (c.emb, none on old heroes) · 15: second skills (c.alt, all first skills on old heroes) · 14: Ember Rifts (c.rift) · 13: passive tree (c.pas empty, c.pasBoss from progress) · 12: subclasses (c.sub, none on old heroes) · 11: skill modifiers (c.mods, none picked on old heroes) · 10: affix tiers (each old stat gets the tier its value fits) · 9: 9: difficulties (c.diff, c.diffDone, c.dsave) and the endless reach apart (c.endMax) · 8: items reset to the v1.0.48 affix and upgrade rules (each old save is kept as a backup)
 const OLD_BODY_KIND={'Robe':'robe','Leather Vest':'leather','Chain Mail':'chain','Scale Coat':'chain','Plate Armor':'plate'};
 function migrateItem(it){
   if(!it||typeof it!=='object')return null;
@@ -556,6 +568,7 @@ function migrateItem(it){
   if(it.q!=null){it.q=clamp(Math.round(+it.q)||0,0,20);if(!it.q)delete it.q;} // quality (currency.js)
   if(it.cat!=null&&!(typeof CURS!=='undefined'&&CURS[it.cat]&&CURS[it.cat].cat))delete it.cat; // a catalyst waiting on the item
   if(it.addOpts){it.addOpts=(Array.isArray(it.addOpts)?it.addOpts:[]).filter(a=>a&&AFF[a.k]&&Number.isFinite(a.v)).slice(0,3);if(!it.addOpts.length)delete it.addOpts;}
+  if(it.addRr!=null&&!(it.addOpts&&it.addRr>0))delete it.addRr;
   if(it.sockets!=null){it.sockets=clamp(Math.floor(+it.sockets)||0,0,4);if(!it.sockets)delete it.sockets;}
   if(it.socketed){it.socketed=(Array.isArray(it.socketed)?it.socketed:[]).filter(s=>s&&(s.r?RUNES[s.r]:GEMS[s.g]&&s.q>=1&&s.q<=5)).slice(0,it.sockets||0);if(!it.socketed.length)delete it.socketed;}
   if(it.rb&&!RUNEBINDS[it.rb]){delete it.rb;if(it.rarity===4)it.rarity=0;}
@@ -647,6 +660,7 @@ function calcStats(c,swap,at){
   shrineStats(s);
   if(typeof mapStats==='function')mapStats(s); // sigils.js: a map's modifiers on you
   if(typeof seasonStats==='function')seasonStats(c,s); // seasons.js: this hero's season twist
+  s.move=Math.min(s.move,MOVE_CAP);
   return s;
 }
 // Resistance to one element after the difficulty's penalty (maps.js resPenalty), at most 75%; can go below 0.

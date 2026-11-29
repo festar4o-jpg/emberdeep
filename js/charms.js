@@ -30,7 +30,7 @@ const UCHARMS={
   ember:{name:"The Cinder King's Ember",act:5,stats:[['allsk',1,1],['dmg',14,20],['fres',30,40],['rarity',20,30]],lore:'The last spark of a dead god of fire.'}
 };
 const UCHARM_CH=0.15;
-function genUCharm(k,ilvl,cls){const U=UCHARMS[k],it={id:++ITEM_ID,slot:'charm',size:'large',ilvl,cls,upg:0,rarity:3,uc:k,affs:[]};
+function genUCharm(k,ilvl,cls){const U=UCHARMS[k],it={id:++ITEM_ID,slot:'charm',size:'large',ilvl,cls,upg:0,uv:UPG_VER,rarity:3,uc:k,affs:[]};
   for(const [s,lo,hi] of U.stats)it.affs.push({k:s,v:AFF[s].dec?+rand(lo,hi).toFixed(1):randi(lo,hi)});it.name=U.name;return it;}
 // An act boss in Hell may drop its charm.
 function dropUCharm(e){const c=G.char;if(!c||(G.depth||1)>25||diffHere()!==2||Math.random()>=UCHARM_CH)return;const a=actIdx(G.depth)+1,k=Object.keys(UCHARMS).find(x=>UCHARMS[x].act===a);
@@ -41,7 +41,7 @@ const charmUsed=c=>charmsOf(c).reduce((a,it)=>a+charmSlots(it),0);
 const charmFits=(c,it)=>charmUsed(c)+charmSlots(it)<=CHARM_SLOTS;
 function rollCharmSize(boss){let r=Math.random()*100;if(boss&&r<10)return 'grand';for(const [k,C] of Object.entries(CHARM)){r-=C.w;if(r<0)return k;}return 'small';}
 function genCharm(ilvl,cls,size){
-  const C=CHARM[size],it={id:++ITEM_ID,slot:'charm',size,ilvl,cls,upg:0,rarity:size==='grand'?2:1,affs:[]};
+  const C=CHARM[size],it={id:++ITEM_ID,slot:'charm',size,ilvl,cls,upg:0,uv:UPG_VER,rarity:size==='grand'?2:1,affs:[]};
   const keys=charmPool(it,cls).sort(()=>Math.random()-0.5).slice(0,randi(C.n[0],C.n[1]));
   for(const k of keys)it.affs.push(charmAff(it,k)); // items.js: affix tiers
   if(size==='grand')it.affs.unshift({k:'skill',s:randi(0,4),v:1});
