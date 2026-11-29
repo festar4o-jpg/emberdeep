@@ -69,6 +69,7 @@
   <p class="sub">Descend. Loot. Grow stronger.</p>
   <div id="slots"></div>
   <div class="btn wide" id="newBtn">+ New Character</div>
+  <div class="btn wide" id="hallBtn">☠ Hall of the Fallen</div>
   <div class="row" id="backupRow"><div class="btn sm" id="backupBtn">💾 Backup</div><div class="btn sm" id="restoreBtn">📂 Restore backup</div></div>
   <div class="fdim ver" id="backupInfo"></div>
   <input type="file" id="restoreFile" accept=".json,application/json" class="hidden">
@@ -78,6 +79,8 @@
   <h2>New Character</h2>
   <div class="classes" id="classPick"></div>
   <input id="nameIn" maxlength="14" placeholder="Character name" autocomplete="off">
+  <div class="chk" id="hcPick"></div>
+  <div class="chk" id="seasonPick"></div>
   <div class="row"><div class="btn" id="createBack">Back</div><div class="btn" id="createGo">Create</div></div>
 </div></div>
 
@@ -156,7 +159,23 @@
   <div class="plegend" id="pouchRuneLegend"></div>
   <div class="bag pgrid" id="pouchMats" style="margin-top:10px"></div>
   <div class="pinfo" id="pouchInfo"></div>
-  <div class="row"><div class="btn sm" id="bookBtn">📖 Book</div><div class="btn sm" id="pouchClose">Close</div></div>
+  <div class="row"><div class="btn sm" id="boxBtn">🧪 Box</div><div class="btn sm" id="compBtn">⚔ Companion</div><div class="btn sm" id="bookBtn">📖 Book</div><div class="btn sm" id="pouchClose">Close</div></div>
+</div></div>
+
+<div id="compOv" class="overlay hidden" style="z-index:14"><div class="panel">
+  <h2>Companion</h2>
+  <div id="compBody"></div>
+  <div class="btn wide" id="compClose" style="margin-top:10px">Close</div>
+</div></div>
+
+<div id="boxOv" class="overlay hidden" style="z-index:14"><div class="panel">
+  <h2>Crafting Box</h2>
+  <p class="sub">Put three things in and combine. If nothing happens, nothing is lost. Try things.</p>
+  <div class="row" id="boxSlots"></div>
+  <div class="btn wide" id="boxGo">Combine</div>
+  <div id="boxPool" style="margin:8px 0"></div>
+  <div class="filt"><b style="color:var(--gold)">Recipes found</b><div id="boxRecipes"></div></div>
+  <div class="btn wide" id="boxClose">Close</div>
 </div></div>
 
 <div id="bookOv" class="overlay hidden" style="z-index:13"><div class="panel">
@@ -218,6 +237,7 @@
 
 <div id="menuOv" class="overlay hidden"><div class="panel">
   <h2>Paused</h2>
+  <div class="filt"><div class="btn sm" id="achBtn">🏆 Achievements</div> <div class="btn sm hidden" id="setSkin"></div><div id="achList" class="hidden"></div></div>
   <div class="filt"><b style="color:var(--gold)">Game version</b> <span id="updVer" class="fdim"></span>
     <div class="row"><div class="btn sm" id="updCheck">🔄 Check for updates</div><div class="btn sm" id="updNews">What's new</div></div></div>
   <div class="filt">
@@ -235,6 +255,7 @@
     <div class="chk" id="setSound"><span class="box"></span> Sound: music and effects</div>
     <div class="vol">🔊 Effects <input type="range" id="setSfxVol" min="0" max="100" step="5"></div>
     <div class="vol">🎵 Music <input type="range" id="setMusVol" min="0" max="100" step="5"></div>
+    <div class="btn sm" id="setLog">Copy crash log</div>
     <div class="chk" id="setVib"><span class="box"></span> Vibration: crits, heavy hits, level-ups, boss kills and good drops</div>
     <div class="chk" id="setHints"><span class="box"></span> Hints: short tips the first time something new happens</div>
     <div class="btn sm" id="setHintsAgain">Show hints again</div>
@@ -325,6 +346,12 @@
   <div class="btn wide" id="winExit">Save &amp; Exit</div>
 </div></div>
 
+<div id="hallOv" class="overlay hidden"><div class="panel">
+  <h2 id="hallTitle">Hall of the Fallen</h2>
+  <div id="hallBody" style="max-height:60vh;overflow-y:auto"></div>
+  <div class="btn wide" id="hallBack">Back</div>
+</div></div>
+
 <div id="deathOv" class="overlay hidden"><div class="panel" style="text-align:center">
   <h2 style="color:#d33">You Have Fallen</h2>
   <p class="sub">You lose 10% of your gold. The depth reshapes itself.</p>
@@ -365,6 +392,12 @@
 <script src="js/music.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/stash.js"></script>
+<script src="js/hardcore.js"></script>
+<script src="js/seasons.js"></script>
+<script src="js/gamepad.js"></script>
+<script src="js/achieve.js"></script>
+<script src="js/craftbox.js"></script>
+<script src="js/companion.js"></script>
 <script src="js/sockets.js"></script>
 <script src="js/charms.js"></script>
 <script src="js/smith.js"></script>

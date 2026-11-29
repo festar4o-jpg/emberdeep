@@ -62,7 +62,7 @@ function setupBackupUi(){
   // an older app without the bridge can neither download nor pick files: hide the buttons there
   const oldApp=!APP&&typeof navigator!=='undefined'&&/\bEmberdeepApp\b/.test(navigator.userAgent||'');
   $('backupRow').classList.toggle('hidden',oldApp);
-  $('backupInfo').textContent=APP?'Auto-backup: Download/Emberdeep/emberdeep-save.json':'';
+  $('backupInfo').textContent=(APP?'Auto-backup: Download/Emberdeep/emberdeep-save.json. ':'')+'New phone? Copy the backup file over and tap Restore backup.';
   $('backupBtn').onclick=backupButton;$('restoreBtn').onclick=restoreButton;
   $('restoreFile').onchange=ev=>{const f=ev.target.files&&ev.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>restoreFrom(String(r.result));r.readAsText(f);ev.target.value='';};
 }

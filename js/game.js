@@ -103,7 +103,7 @@ function tryDodge(){const p=G.p;if(hasKs('unwavering'))return false; /* passives
 const BLINK_DIST=175;
 // el: the hit's element (a resistance key) when not the attacker's own (src.elem, src.elemS share of the hit).
 function dmgPlayer(raw,src,el){
-  const p=G.p;if(p.dead||p.leap||p.dodge)return false;raw*=underMul()*bossTakenMul();
+  const p=G.p;if(p.dead||p.leap||p.dodge)return false;raw*=underMul()*bossTakenMul()*seasonTaken(); /* seasons.js */
   if(G.stats.evade>0&&Math.random()*100<G.stats.evade){floatText(p.x,p.y-p.r-8,'Evade','#a8e0c0',false);return false;} // v1.0.70: evasion
   raw*=1-(G.stats.dr||0)/100; // less damage taken /* bossfight.js: underleveled for the area, boss matchup */
   raw*=modTakenMul()*playerShockMul()*perkTakenMul()*boneWardMul(); // uniques.js: Ossuary Mantle
@@ -116,7 +116,7 @@ function dmgPlayer(raw,src,el){
   if(p.barrier>0){const a=Math.min(p.barrier,d);p.barrier-=a;d-=a;if(!d){floatText(p.x,p.y-p.r-8,'Absorbed','#ffd27a',false);return true;}} // Warlord's Visage
   if(hasPw('manaShield')&&p.res>0){const m=Math.min(p.res,Math.floor(d*0.25));p.res-=m;d-=m;} // Mantle of Sorrows
   if(hasPw('thornBurst')&&G.time-(p.tbT||-9)>=1){p.tbT=G.time;aoe(p.x,p.y,110,0.6,{});G.fx.push({type:'ring',x:p.x,y:p.y,r0:10,r1:115,t:0,max:0.3,col:'#8ac060'});}
-  p.hp-=d;p.hurt=0.15;playSfx('hurt');if(E)playerAilHit(E,sh,d); /* ailments.js: burning, chill/freeze, shock, poison on you */if(p.tpCast)portalInterrupt(); /* portal.js: a hit breaks the cast */
+  p.hp-=d;G.killer=src&&src.name||'the dark';p.hurt=0.15;playSfx('hurt');if(E)playerAilHit(E,sh,d); /* ailments.js: burning, chill/freeze, shock, poison on you */if(p.tpCast)portalInterrupt(); /* portal.js: a hit breaks the cast */
   floatText(p.x,p.y-p.r-8,d,E&&sh>=0.5?RES_COL[E]:'#ff5a5a',false);
   {const L=G.stats.life,big=src&&(src.type==='boss'||src.zb);if(d>=L*0.2||(big&&d>=L*0.08))buzz('heavy');else if(d>=L*0.08)buzz('hurt');} // vibration (sfx.js)
   if(src&&!src.dead&&hasAff(src,'vampiric')){src.hp=Math.min(src.maxHp,src.hp+d*2);floatText(src.x,src.y-src.r-8,'+'+Math.round(d*2),'#e04060',false);}
@@ -124,9 +124,9 @@ function dmgPlayer(raw,src,el){
   if(hasPw('frostward'))autoNova();if(hasPw('rimeSkin'))rimeSkin(src);if(hasPw('lastBreath'))lastBreath();
   checkDeath(p);return true;
 }
-function checkDeath(p){if(p.hp<=0&&!p.dead){p.hp=0;p.dead=true;playSfx('death');setTimeout(()=>{if(G.p!==p||!p.dead)return;G.paused=true;$('deathOv').classList.remove('hidden');},600);}}
+function checkDeath(p){if(p.hp<=0&&!p.dead){p.hp=0;p.dead=true;playSfx('death');setTimeout(()=>{if(G.p!==p||!p.dead)return;if(G.char&&G.char.hc){hcDeath();return;} /* hardcore.js: one life */G.paused=true;$('deathOv').classList.remove('hidden');},600);}}
 // Lava ignores armor and block.
-function burnPlayer(v,col){const p=G.p;if(p.dead)return;const d=Math.max(1,Math.round(v));p.hp-=d;p.hurt=Math.max(p.hurt,0.12);floatText(p.x+rand(-6,6),p.y-p.r-8,d,col||'#ff9a3a',false);checkDeath(p);}
+function burnPlayer(v,col){const p=G.p;if(p.dead)return;const d=Math.max(1,Math.round(v));p.hp-=d;G.killer='fire and ruin';p.hurt=Math.max(p.hurt,0.12);floatText(p.x+rand(-6,6),p.y-p.r-8,d,col||'#ff9a3a',false);checkDeath(p);}
 function slowPlayer(amt,t){const p=G.p;if(hasKs('unwavering'))return; /* passives.js */p.slowAmt=Math.max(p.slowT>0?p.slowAmt:0,amt);p.slowT=Math.max(p.slowT||0,t);}
 // Enemy ground hazards (poison clouds, fire patches) damage the player over time.
 // A hazard's damage taken through its element's resistance.
@@ -141,7 +141,7 @@ function explodeAt(x,y,rad,mult){fxExplosion(x,y,rad);spellImpact(x,y,'#ff9a3a',
 
 function gainXp(v){
   const c=G.char;v*=1+(G.stats&&G.stats.xp||0)/100; /* charms: Experience */if(c.lvl>=MAX_LVL)return gainParagon(Math.round(shrineXp(v)));c.xp+=Math.round(shrineXp(v));
-  while(c.lvl<MAX_LVL&&c.xp>=xpNeed(c.lvl)){c.xp-=xpNeed(c.lvl);c.lvl++;c.skillPts++;buzz('levelup');playSfx('levelup');refreshStats();G.p.hp=G.stats.life;G.p.res=G.stats.res;
+  while(c.lvl<MAX_LVL&&c.xp>=xpNeed(c.lvl)){c.xp-=xpNeed(c.lvl);c.lvl++;c.skillPts++;hcLevelCheck(c);buzz('levelup');playSfx('levelup');refreshStats();G.p.hp=G.stats.life;G.p.res=G.stats.res;
     const newSk=SKILL_REQ.indexOf(c.lvl);if(c.lvl===SUB_LVL)hintPath();toast('Level '+c.lvl+'!',c.lvl===SUB_LVL&&!c.sub&&hasPaths(c)?'Choose your path: tap ✨, then Path':newSk>0?'New skill available — tap ✨':'+1 skill point, +1 passive point',true); /* subclasses.js */
     G.fx.push({type:'ring',x:G.p.x,y:G.p.y,r0:10,r1:120,t:0,max:0.6,col:'#ffd54a'});G.fx.push({type:'pillar',x:G.p.x,y:G.p.y,t:0,max:1.1,col:'#ffd54a',w:60,h:340});screenFlash('#ffd54a',0.25);burst(G.p.x,G.p.y,30,'#ffd54a',200);buildSkillBar();saveChar();}
 }
@@ -169,7 +169,7 @@ function newChar(name,cls){
   if(cls==='arcanist'){const o=genItem(1,cls,0,'focus');o.rarity=0;o.affs=[];delete o.uq;o.kind='orb';o.base=o.name='Orb';o.imp=[{k:'spell',v:10}];c.equip.offhand=o;}
   return c;
 }
-function startGame(c){G.pets=[]; /* ranger.js: a new hero has no wolf yet */
+function startGame(c){G.pets=[];compInit(c); /* companion.js */{const S=seasonOf(c);if(S)setTimeout(()=>toast(`Season ${S.n}: ${S.tw.name}`,S.tw.d),800);} /* seasons.js */{const k=c.hc?'emberdeep_stash_hc':c.season?'emberdeep_stash_'+c.season:'emberdeep_stash'; /* seasons.js: a season is a fresh start */if(k!==STASH_KEY){STASH_KEY=k;loadStash();}} /* hardcore.js: Hardcore heroes have their own stash */ /* ranger.js: a new hero has no wolf yet */
   migrateZones(c);G.char=c;G.stats=calcStats(c);noteSetPieces(EQ_SLOTS.map(s=>c.equip[s]).concat(c.bag));
   G.p={x:0,y:0,r:15,hp:G.stats.life,res:CLASSES[c.cls].res==='Fury'?20:G.stats.res,face:0,cd:[0,0,0,0,0],cdMax:[1,1,1,1,1],potions:c.potions??3+G.stats.pot,potCd:0,buffT:0,buffAmt:0,spin:0,leap:null,hurt:0,dead:false};
   $('mpb').classList.toggle('fury',CLASSES[c.cls].res==='Fury');
@@ -219,6 +219,7 @@ function update(dt){
   bannerTick(p,dt);skzTick(p,dt); // skillalts.js: Battle Banner, Ice Barrier, Storm Orb, Black Hole
   if(p.stormT>0)p.stormT-=dt; // embers.js: Storm
   petTick(dt); // ranger.js: the wolf
+  compTick(dt); // companion.js: the hired fighter
   // timers
   for(let i=0;i<5;i++)if(p.cd[i]>0)p.cd[i]-=dt;
   p.potCd-=dt;p.hurt-=dt;if(p.buffT>0)p.buffT-=dt;modTick(p,dt);playerAilTick(p,dt);perkTick(p,dt);bossPwTick(p,dt); /* skillmods.js, ailments.js, subclasses.js, uniques.js */if(p.barrierT>0){p.barrierT-=dt;if(p.barrierT<=0)p.barrier=0;}if(p.souls>0){p.soulT-=dt;if(p.soulT<=0){p.souls--;p.soulT=1;}}G.bagFullT-=dt;

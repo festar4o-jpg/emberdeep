@@ -646,6 +646,7 @@ function calcStats(c,swap,at){
   pasFinal(c,s); // passives.js: keystones
   shrineStats(s);
   if(typeof mapStats==='function')mapStats(s); // sigils.js: a map's modifiers on you
+  if(typeof seasonStats==='function')seasonStats(c,s); // seasons.js: this hero's season twist
   return s;
 }
 // Resistance to one element after the difficulty's penalty (maps.js resPenalty), at most 75%; can go below 0.

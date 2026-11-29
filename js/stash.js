@@ -3,7 +3,7 @@
 // (not inside a character), so deleting a character never touches it. Tap an item (stash or bag) to see its card with
 // a comparison and Move / Equip / Lock buttons; double-tap or hold to move it at once. Filters and sorting only change
 // what the stash grid shows, never where items are stored.
-const STASH_KEY='emberdeep_stash',STASH_TABS=3,STASH_SLOTS=40,BAG_SIZE=30;
+let STASH_KEY='emberdeep_stash';const STASH_TABS=3,STASH_SLOTS=40,BAG_SIZE=30;
 let STASH=null,stashTab=0;
 const emptyStash=()=>({ver:SAVE_VER,tabs:Array.from({length:STASH_TABS},()=>Array(STASH_SLOTS).fill(null))});
 // Loads the stash at boot. Items go through the same migration as character items; a stash that

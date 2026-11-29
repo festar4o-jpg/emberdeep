@@ -69,11 +69,12 @@ function render(){
   drawCorpses(); // sprites.js: falling bodies
   drawTraps(onScreen);drawCaltrops(onScreen); // ranger.js: traps, caltrops, Explosive Arrows
   if(G.pets)for(const w of G.pets)if(onScreen(w.x,w.y,40))ents.push(w); // ranger.js: the wolf
+  if(G.comp&&!G.comp.dead&&onScreen(G.comp.x,G.comp.y,40))ents.push(G.comp); // companion.js
   for(const l of G.loot)if(onScreen(l.x,l.y,40)&&!(l.item&&lootHidden(l.item)))ents.push({loot:l,y:l.y});
   if(walls3d){wallRows(ents,x0,y0,x1,y1);drawTorches(onScreen,ents);}
   ents.sort((a,b)=>a.y-b.y);
   for(const e of ents){if(e.loot){drawLootAt(e.loot);continue;}if(e.wrow!=null){drawWallRow(e);continue;}if(e.torch){drawTorch(e.torch);continue;}if(e.stand){drawStand(e.stand);continue;}if(e.feat){drawFeat(e.feat);continue;}if(e.npc){upr(e.x,e.y);e.npc();ctx.restore();continue;}if(e.draw){e.draw();continue;}
-    upr(e.x,e.y);if(e===p)drawPlayer();else if(e.folk)drawFolk(e);else if(e.kind==='wolf'||e.kind==='hawk')drawPet(e);else drawEnemy(e);ctx.restore();}
+    upr(e.x,e.y);if(e===p)drawPlayer();else if(e.folk)drawFolk(e);else if(e.kind==='merc')drawMerc(e);else if(e.kind==='wolf'||e.kind==='hawk')drawPet(e);else drawEnemy(e);ctx.restore();}
   drawMarks(onScreen); // ranger.js: Hawk's Mark
   // projectiles
   drawProjectiles(); // fx.js

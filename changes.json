@@ -1,6 +1,51 @@
 {
-  "latest": "1.0.173",
+  "latest": "1.0.180",
   "notes": [
+    {
+      "v": "1.0.180",
+      "t": [
+        "🌱 Seasons: every three months has one twist (Season 1: Glass Cannons, you deal and take 35% more). Tick Season when you make a hero: it lives under that twist and has its own stash"
+      ]
+    },
+    {
+      "v": "1.0.179",
+      "t": [
+        "⚔ Companion: in town, from the Pouch screen, hire a sellsword for gold. They fight at your side and wear a weapon, body armour and helm you give them: better gear, stronger companion. They fall in a fight and come back after a while"
+      ]
+    },
+    {
+      "v": "1.0.178",
+      "t": [
+        "🧪 Crafting Box (in town, from the Pouch): put three things in and combine. Find the recipes by trying: nothing is lost when a mix does nothing"
+      ]
+    },
+    {
+      "v": "1.0.177",
+      "t": [
+        "🏆 Achievements: 15 goals (levels, acts, kills, gold, Hardcore challenges), listed in the Paused menu",
+        "Hard ones unlock cosmetic looks for every hero: Frostbound, Gilded, Verdant, Stormlit and the Hardcore Ashen Shroud. Wear one from Paused › Hero look"
+      ]
+    },
+    {
+      "v": "1.0.176",
+      "t": [
+        "🎮 Controller support: connect a Bluetooth or USB gamepad. Stick moves, A attacks, B dodges, X potion, Y use, bumpers and triggers cast skills 2-5, Back opens the bag, Start the menu"
+      ]
+    },
+    {
+      "v": "1.0.175",
+      "t": [
+        "A slow phone is told once where the lighter graphics are",
+        "Settings › Copy crash log: errors stay on your phone and you can copy them to send in",
+        "New: a privacy policy page, and moving to a new phone is explained next to the backup buttons"
+      ]
+    },
+    {
+      "v": "1.0.174",
+      "t": [
+        "☠ Hardcore heroes: tick Hardcore when you make a new hero. One life: if it dies it is gone for good and goes to the Hall of the Fallen (button on the title screen). Hardcore heroes have their own stash. Reach level 30 alive with one to unlock the Ashen Shroud look for every hero (Settings)"
+      ]
+    },
     {
       "v": "1.0.173",
       "t": [

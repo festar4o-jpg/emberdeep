@@ -11,7 +11,10 @@ const PERF={n:0,acc:0,work:0,worst:0,t:0,shown:'',idleAt:-1e9,draws:0};
 const FPS_CAPS=[30,60,0],FPS_SLACK_MS=4;
 function capSkip(gapMs){const c=SETTINGS.fpsCap;return c>0&&gapMs<1000/c-FPS_SLACK_MS;}
 const IDLE_DRAW_MS=250; // main.js: with a menu open the scene is redrawn 4 times a second instead of every frame
-function perfFrame(gapMs,workMs){if(!SETTINGS.fps)return;const P=PERF;P.n++;P.acc+=gapMs;P.work+=workMs;P.worst=Math.max(P.worst,gapMs);
+// v1.0.175: a phone that can't keep up is told once, after 10 seconds of play, where the lighter graphics are.
+function slowWatch(gapMs){const P=PERF;if(P.slowDone||G.paused||!G.char||!G.p||gapMs>500||SETTINGS.fpsCap===30||saverOn())return;P.sn=(P.sn||0)+1;P.sa=(P.sa||0)+gapMs;
+  if(P.sa<10000)return;const fps=P.sn*1000/P.sa;P.sn=0;P.sa=0;if(fps<35){P.slowDone=true;toast('Running slowly?','Settings › Performance: Battery saver or lighter graphics');}}
+function perfFrame(gapMs,workMs){slowWatch(gapMs);if(!SETTINGS.fps)return;const P=PERF;P.n++;P.acc+=gapMs;P.work+=workMs;P.worst=Math.max(P.worst,gapMs);
   if(P.acc<500)return;const fps=P.n*1000/P.acc,txt=`${Math.round(fps)} fps · ${(P.work/P.n).toFixed(1)} ms · slowest ${Math.round(P.worst)} ms`;
   P.n=0;P.acc=0;P.work=0;P.worst=0;if(txt!==P.shown){P.shown=txt;const el=$('fpsTxt');if(el)el.textContent=txt;}}
 function applyPerfSettings(){const el=$('fpsTxt');if(el)el.classList.toggle('hidden',!SETTINGS.fps);PERF.shown='';applySaver();}

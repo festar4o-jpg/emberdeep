@@ -121,7 +121,7 @@ function respawnHero(){$('deathOv').classList.add('hidden');G.char.deaths=(G.cha
   if(G.zone&&ZONES[G.zone].layout!=='boss')zoneRespawn();else if(G.zone)startZone(G.zone,'respawn');else startDepth(G.depth);}
 tap('respawnBtn',respawnHero);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){releaseInputs();saveChar();if(G.char&&!G.paused)toggleMenu();}});
-function anyPanel(){return ['updOv','treeOv','questOv','invOv','skOv','menuOv','itemOv','deathOv','shopOv','stashOv','smithOv','benchOv','wayOv','smithAsk','pouchOv','bookOv','actOv','winOv'].some(i=>!$(i).classList.contains('hidden'));}
+function anyPanel(){return ['updOv','treeOv','questOv','invOv','skOv','menuOv','itemOv','deathOv','shopOv','stashOv','smithOv','boxOv','compOv','benchOv','wayOv','smithAsk','pouchOv','bookOv','actOv','winOv'].some(i=>!$(i).classList.contains('hidden'));}
 function setPause(){const panel=anyPanel();G.paused=panel||!G.char;for(let i=0;i<5;i++)held[i]=false;if(panel)G.texts=[];}
 let actTimer=0;
 function showActTitle(d){const A=ACTS[actIdx(d)],cy=cycleOf(d);
@@ -371,22 +371,24 @@ function renderSettings(){
   $('setSaver').classList.toggle('on',saverOn());$('setSaverTxt').textContent=PERF.autoSaver&&!SETTINGS.saver?' (on by itself: battery low)':'';
   $('setSaver').onclick=()=>{if(saverOn()){PERF.autoSaver=false;PERF.autoDismissed=true;setSetting('saver',false);}else setSetting('saver',true);}; // perf.js
   $('setFps').classList.toggle('on',SETTINGS.fps===true);$('setFps').onclick=()=>setSetting('fps',!SETTINGS.fps); // perf.js
+  renderAch(); // achieve.js: the list, and the Hero look button
+  $('setLog').onclick=()=>{let t='(no errors recorded)';try{t=localStorage.getItem('ed_crashlog')||t;}catch(e){}try{navigator.clipboard.writeText(t).then(()=>toast('Crash log copied',''),()=>toast('Could not copy',''));}catch(e){toast('Could not copy','');}};
   $('setVib').classList.toggle('on',SETTINGS.vib!==false);$('setVib').onclick=()=>{setSetting('vib',SETTINGS.vib===false);if(SETTINGS.vib)buzz('heavy');};
   for(const [id,k] of [['setSfxVol','sfxVol'],['setMusVol','musVol']]){const el=$(id);el.value=Math.round((SETTINGS[k]??0.7)*100);
     el.oninput=()=>{SETTINGS[k]=+el.value/100;if(k==='sfxVol')playSfx('gold');}; // live while dragging
     el.onchange=()=>{SETTINGS[k]=+el.value/100;storeSettings();};}}
 function showTitle(){
   $('titleOv').classList.remove('hidden');
-  $('slots').innerHTML=SAVES.length?SAVES.map((c,i)=>`<div class="slot"><div class="ic">${CLASSES[c.cls].icon}</div><div class="info"><b>${esc(c.name)}</b><div>Level ${lvlLabel(c)} ${titleOf(c)} · ${c.diff&&c.depth<=25?DIFFS[c.diff].name+' ':''}${ACTS[actIdx(c.depth)].name} ${depthLabel(c.depth)} (best ${depthLabel(c.endMax||c.maxDepth)})</div></div><div class="btn sm" data-play="${i}">Play</div><div class="btn sm red" data-del="${i}">✕</div></div>`).join(''):'<p class="sub">No heroes yet. Create your first one.</p>';
+  $('slots').innerHTML=SAVES.length?SAVES.map((c,i)=>`<div class="slot"><div class="ic">${CLASSES[c.cls].icon}</div><div class="info"><b>${c.hc?'☠ ':''}${c.season?'🌱 ':''}${esc(c.name)}</b><div>Level ${lvlLabel(c)} ${titleOf(c)} · ${c.diff&&c.depth<=25?DIFFS[c.diff].name+' ':''}${ACTS[actIdx(c.depth)].name} ${depthLabel(c.depth)} (best ${depthLabel(c.endMax||c.maxDepth)})</div></div><div class="btn sm" data-play="${i}">Play</div><div class="btn sm red" data-del="${i}">✕</div></div>`).join(''):'<p class="sub">No heroes yet. Create your first one.</p>';
   $('slots').querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>startGame(SAVES[+b.dataset.play]));
   $('slots').querySelectorAll('[data-del]').forEach(b=>{let armed=false;b.onclick=()=>{if(!armed){armed=true;b.textContent='Delete?';setTimeout(()=>{armed=false;b.textContent='✕';},2500);return;}SAVES.splice(+b.dataset.del,1);storeSaves();showTitle();};});
   $('newBtn').classList.toggle('dis',SAVES.length>=6);
 }
 function renderClassPick(){$('classPick').innerHTML=Object.entries(CLASSES).map(([k,C])=>`<div class="cls${k===pickCls?' sel':''}" data-c="${k}"><div class="ic">${C.icon}</div><b>${C.name}</b><p>${C.desc}</p></div>`).join('');
   $('classPick').querySelectorAll('.cls').forEach(el=>el.onclick=()=>{pickCls=el.dataset.c;renderClassPick();});}
-tap('newBtn',()=>{if(SAVES.length>=6)return;$('titleOv').classList.add('hidden');$('createOv').classList.remove('hidden');$('nameIn').value='';renderClassPick();});
+tap('newBtn',()=>{if(SAVES.length>=6)return;pickHc=false;renderHcPick();pickSeason=false;renderSeasonPick();$('titleOv').classList.add('hidden');$('createOv').classList.remove('hidden');$('nameIn').value='';renderClassPick();});
 tap('createBack',()=>{$('createOv').classList.add('hidden');showTitle();});
-tap('createGo',()=>{const name=$('nameIn').value.trim()||CLASSES[pickCls].name;$('nameIn').blur();const c=newChar(name.slice(0,14),pickCls);SAVES.push(c);storeSaves();startGame(c);introStart();}); /* intro.js: the opening, once */
+tap('createGo',()=>{const name=$('nameIn').value.trim()||CLASSES[pickCls].name;$('nameIn').blur();const c=newChar(name.slice(0,14),pickCls);if(pickHc)c.hc=1;if(pickSeason)c.season=seasonNow().id;SAVES.push(c);storeSaves();startGame(c);introStart();}); /* intro.js: the opening, once */
 // ---------- compact item compare (v1.0.64) ----------
 // A bag item next to what it would replace: both side by side on one screen, one row per stat (matching stats on the
 // same row), tiers small, the difference in green or red, and a summary of what equipping it does to your character

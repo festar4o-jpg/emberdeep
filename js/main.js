@@ -16,13 +16,15 @@ function frame(now){
   if(G.char&&!$('invOv').classList.contains('hidden'))drawDoll(now); // heroart.js: the hero on the character screen
   hintTick(Math.min(1,gap/1000),idle); // hints.js
   musicTick(dt); // music.js
+  padTick(); // gamepad.js
+  achTick(gap/1000); // achieve.js
   perfFrame(gap,performance.now()-t0); // perf.js: FPS counter
   requestAnimationFrame(frame);
 }
 watchBattery();loadHints();$('hintBox').onclick=()=>nextHint(); // hints.js
 startUpdates(); // updates.js: the update check
  // perf.js: Battery saver turns on by itself on low battery
-migrateSaves();loadStash();loadCur();loadSigils();loadEngs();loadBook();loadSettings();setupBackupUi();if(floorOn())floorLoad(); /* floorart.js: the town floors early, so the first town is painted on them */
+migrateSaves();loadHc();loadAch();loadBox();loadStash();loadCur();loadSigils();loadEngs();loadBook();loadSettings();setupBackupUi();if(floorOn())floorLoad(); /* floorart.js: the town floors early, so the first town is painted on them */
 resize();showTitle();requestAnimationFrame(frame);
 $('verTxt').textContent='Emberdeep v'+GAME_VERSION;
 // Debug autotest (a bot that plays and reports; see debug/autotest.js): only with ?autotest=1 in the URL. The file is not in
