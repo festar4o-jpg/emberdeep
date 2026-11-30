@@ -1,6 +1,12 @@
 {
-  "latest": "1.0.185",
+  "latest": "1.0.186",
   "notes": [
+    {
+      "v": "1.0.186",
+      "t": [
+        "Seasons are put away until the full release. A season hero you already have keeps its twist and its stash"
+      ]
+    },
     {
       "v": "1.0.185",
       "t": [
