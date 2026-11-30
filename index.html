@@ -96,7 +96,7 @@
   </div><div class="col">
   <div class="row" style="justify-content:space-between;margin-top:0">
     <span>🪙 <b id="goldv" style="color:var(--gold);font-weight:normal"></b> &nbsp;<span style="color:var(--dim);font-size:13px" id="bagCount"></span></span>
-    <div class="btn sm" id="pouchBtn">💎 Pouch</div><div class="btn sm" id="bagBookBtn">📖 Book</div><div class="btn sm" id="curBtn">✦ Currency</div><div class="btn sm" id="salvAll">Salvage white & blue</div>
+    <div class="btn sm" id="pouchBtn">💎 Pouch</div><div class="btn sm" id="bagCompBtn">⚔ Merc</div><div class="btn sm" id="bagBookBtn">📖 Book</div><div class="btn sm" id="curBtn">✦ Currency</div><div class="btn sm" id="salvAll">Salvage white & blue</div>
   </div>
   <div class="bag" id="bag"></div>
   </div></div>
@@ -159,11 +159,11 @@
   <div class="plegend" id="pouchRuneLegend"></div>
   <div class="bag pgrid" id="pouchMats" style="margin-top:10px"></div>
   <div class="pinfo" id="pouchInfo"></div>
-  <div class="row"><div class="btn sm" id="boxBtn">🧪 Box</div><div class="btn sm" id="compBtn">⚔ Companion</div><div class="btn sm" id="bookBtn">📖 Book</div><div class="btn sm" id="pouchClose">Close</div></div>
+  <div class="row"><div class="btn sm" id="boxBtn">🧪 Box</div><div class="btn sm" id="compBtn">⚔ Mercenary</div><div class="btn sm" id="bookBtn">📖 Book</div><div class="btn sm" id="pouchClose">Close</div></div>
 </div></div>
 
-<div id="compOv" class="overlay hidden" style="z-index:14"><div class="panel">
-  <h2>Companion</h2>
+<div id="compOv" class="overlay hidden" style="z-index:14"><div class="panel two">
+  <h2>Mercenary</h2>
   <div id="compBody"></div>
   <div class="btn wide" id="compClose" style="margin-top:10px">Close</div>
 </div></div>
@@ -256,6 +256,7 @@
     <div class="vol">🔊 Effects <input type="range" id="setSfxVol" min="0" max="100" step="5"></div>
     <div class="vol">🎵 Music <input type="range" id="setMusVol" min="0" max="100" step="5"></div>
     <div class="btn sm" id="setLog">Copy crash log</div>
+    <div class="chk" id="setPauseHit"><span class="box"></span> Hit pause: crits and heavy hits freeze the action for a split second</div>
     <div class="chk" id="setVib"><span class="box"></span> Vibration: crits, heavy hits, level-ups, boss kills and good drops</div>
     <div class="chk" id="setHints"><span class="box"></span> Hints: short tips the first time something new happens</div>
     <div class="btn sm" id="setHintsAgain">Show hints again</div>

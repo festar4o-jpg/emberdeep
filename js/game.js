@@ -1,7 +1,7 @@
 'use strict';
 // Combat, effects, starting characters/depths/town, and the per-frame update.
 // ---------- combat ----------
-function rollDmg(mult,hand){const s=G.stats;const h=hand==='oh'&&s.oh?s.oh:hand==='mh'&&s.mh?s.mh:null;let d=(h?rand(h.dmin,h.dmax):rand(s.dmin,s.dmax))*s.levelMul*(1+s.dmg/100)*(1+s.spell/100)*mult;if(G.p.buffT>0)d*=1+G.p.buffAmt;if(G.p.bannerOn)d*=1+G.p.bannerOn; /* skillalts.js: Battle Banner */if(hasPw('bloodrage')&&(G.p.hp<s.life*0.5||G.p.rageT>0))d*=1.25;if(G.p.wrathT>0)d*=1.3;if(G.p.pyreT>0&&G.p.pyreN)d*=1+0.03*G.p.pyreN;if(G.sk!=null){const v=s['skd'+G.sk];if(v)d*=1+v/100;}if(G.p.souls&&hasPw('soulHarvest'))d*=1+0.02*G.p.souls; /* +% damage with this skill (G.sk: the skill this hit comes from) */if(s.more)d*=s.more; /* passives.js: Glass Cannon */const crit=!s.noCrit&&(Math.random()*100<s.crit||firstSk(2)&&hasPw('whirlCrit')); /* Elemental Overload: never */if(crit)d*=1+s.critd/100;return {d:Math.max(1,Math.round(d)),crit};}
+function rollDmg(mult,hand){const s=G.stats;const h=hand==='oh'&&s.oh?s.oh:hand==='mh'&&s.mh?s.mh:null;let d=(h?rand(h.dmin,h.dmax):rand(s.dmin,s.dmax))*s.levelMul*(1+s.dmg/100)*(1+s.spell/100)*mult;if(G.p.buffT>0)d*=1+G.p.buffAmt;d*=1+compAura('might'); /* companion.js: the Dune Guard's aura */if(G.p.bannerOn)d*=1+G.p.bannerOn; /* skillalts.js: Battle Banner */if(hasPw('bloodrage')&&(G.p.hp<s.life*0.5||G.p.rageT>0))d*=1.25;if(G.p.wrathT>0)d*=1.3;if(G.p.pyreT>0&&G.p.pyreN)d*=1+0.03*G.p.pyreN;if(G.sk!=null){const v=s['skd'+G.sk];if(v)d*=1+v/100;}if(G.p.souls&&hasPw('soulHarvest'))d*=1+0.02*G.p.souls; /* +% damage with this skill (G.sk: the skill this hit comes from) */if(s.more)d*=s.more; /* passives.js: Glass Cannon */const crit=!s.noCrit&&(Math.random()*100<s.crit+compAura('aim')||firstSk(2)&&hasPw('whirlCrit')); /* Elemental Overload: never */if(crit)d*=1+s.critd/100;return {d:Math.max(1,Math.round(d)),crit};}
 function hitEnemy(e,mult,opts={}){
   if(e.dead||e.hidden||e.spawnT>0||e.introT>0)return;
   if(e.transT>0){if(!opts.quiet&&G.time-(e.immT||-9)>0.4){e.immT=G.time;floatText(e.x,e.y-e.r-6,'Immune',ACTS[e.kind||0].col,false);}return;} /* a boss between phases */
@@ -96,6 +96,8 @@ function dropGold(x,y,v){v=Math.round(v*lootHere().gold);G.loot.push({x:x+rand(-
 function moveInput(){let mx=0,my=0;if(joy.active){mx=joy.dx;my=joy.dy;}
   if(keys.KeyW||keys.ArrowUp)my-=1;if(keys.KeyS||keys.ArrowDown)my+=1;if(keys.KeyA||keys.ArrowLeft)mx-=1;if(keys.KeyD||keys.ArrowRight)mx+=1;
   const ml=Math.hypot(mx,my);if(ml>1){mx/=ml;my/=ml;}return [mx,my];}
+// v1.0.190: seconds to reach full speed and to stop. Short on purpose: the controls must feel immediate.
+const PACE_UP=0.1,PACE_DOWN=0.07,PACE_MON=0.15;
 // Dodge: a quick dash (about 140px) in the move direction (or facing), untouchable while it lasts.
 const DODGE_CD=1.4,DODGE_DUR=0.26,DODGE_SPD=540;
 function tryDodge(){const p=G.p;if(hasKs('unwavering'))return false; /* passives.js */if(G.paused||!p||p.dead||playerFrozen()||p.leap||p.dodge||p.spin>0||p.dodgeCd>0||(G.char&&portraitBlocked()))return false;
@@ -114,7 +116,7 @@ function dmgPlayer(raw,src,el){
   // subclasses.js: Last Stand // skillmods.js: Iron Landing, Ice Armour; ailments.js: Shocked
   const blk=G.stats.block+(p.spin>0&&hasMod('bladeward')?25:0);
   if(blk>0&&Math.random()*100<blk){floatText(p.x,p.y-p.r-8,'Block','#cfd6dc',false);playSfx('block');perkBlock(src); /* subclasses.js: Block Heal, Block Stun */if(hasPw('kingsWrath'))p.wrathT=3;if(hasPw('counter'))counterBlast();if(hasPw('doorCharge'))doorBlock();trRun('block');return false;}
-  const red=Math.min(0.75,G.stats.armor/(G.stats.armor+30+10*PD()));
+  const arm=G.stats.armor*(1+compAura('defy')),red=Math.min(0.75,arm/(arm+30+10*PD()));
   const E=el||src&&src.elem,sh=el?1:src&&src.elemS||1,rm=E?1-sh*resOf(G.stats,E)/100:1; // items.js: resistances (penalty included)
   let d=Math.max(1,Math.round(raw*(1-red)*rm*rand(0.9,1.1)));
   if(p.barrier>0){const a=Math.min(p.barrier,d);p.barrier-=a;d-=a;if(!d){floatText(p.x,p.y-p.r-8,'Absorbed','#ffd27a',false);return true;}} // Warlord's Visage
@@ -124,7 +126,7 @@ function dmgPlayer(raw,src,el){
   floatText(p.x,p.y-p.r-8,d,E&&sh>=0.5?RES_COL[E]:'#ff5a5a',false);
   {const L=G.stats.life,big=src&&(src.type==='boss'||src.zb);if(d>=L*0.2||(big&&d>=L*0.08))buzz('heavy');else if(d>=L*0.08)buzz('hurt');} // vibration (sfx.js)
   if(src&&!src.dead&&hasAff(src,'vampiric')){src.hp=Math.min(src.maxHp,src.hp+d*2);floatText(src.x,src.y-src.r-8,'+'+Math.round(d*2),'#e04060',false);}
-  if(G.stats.thorns&&src&&!src.dead&&src.hp!=null&&src.type!=='nest'){const t=Math.round(G.stats.thorns*(src.type==='boss'?0.5:1));src.hp-=t;src.flash=0.06;if(src.type==='boss')bossGate(src);if(src.hp<=0&&!src.dead)killEnemy(src);} // thorns
+  const th=G.stats.thorns+compAura('thorns');if(th&&src&&!src.dead&&src.hp!=null&&src.type!=='nest'){const t=Math.round(th*(src.type==='boss'?0.5:1));src.hp-=t;src.flash=0.06;if(src.type==='boss')bossGate(src);if(src.hp<=0&&!src.dead)killEnemy(src);} // thorns
   if(hasPw('frostward'))autoNova();if(hasPw('rimeSkin'))rimeSkin(src);if(hasPw('lastBreath'))lastBreath();trRun('hurt',src,d); /* traits.js */
   checkDeath(p);return true;
 }
@@ -234,6 +236,7 @@ function update(dt){
   heartTick(dt,p.dead?0:p.hp,s.life); // sfx.js: heartbeat at low life
   // movement
   const [mx,my]=moveInput(),ml=Math.hypot(mx,my);if(p.dodgeCd>0)p.dodgeCd-=dt;
+  if(p.dead||p.dodge||p.charge||p.leap){p.pace=1;p.gx=p.gy=0;} // after these: full speed if still steering, no glide if not
   if(p.dead){}
   else if(playerFrozen()){} // ailments.js: frozen in place
   else if(p.dodge){const D=p.dodge;D.t+=dt;if(!D.blink)moveEnt(p,Math.cos(D.a)*DODGE_SPD*dt,Math.sin(D.a)*DODGE_SPD*dt);p.face=D.a;
@@ -243,7 +246,8 @@ function update(dt){
   else if(p.leap){const L=p.leap;L.t+=dt;const t=Math.min(1,L.t/L.dur);p.x=L.sx+(L.tx-L.sx)*t;p.y=L.sy+(L.ty-L.sy)*t;
     if(t>=1&&L.vault){p.leap=null;vaultLand(p,L);} /* ranger.js: Vault lands softly (Parting Shot) */
     else if(t>=1){p.leap=null;G.sk=L.sk??null;aoe(p.x,p.y,95,L.mult,{stun:1});if(hasPw('doorCharge'))doorRelease();if(hasPw('leapFire'))G.hazards.push({sk:G.sk,x:p.x,y:p.y,r:85,t:3,tick:0,mult:0.35});G.sk=null;G.shake=10;G.hitStop=0.06;fxCracks(p.x,p.y,100);burst(p.x,p.y,28,'#c8a070',220);G.fx.push({type:'ring',x:p.x,y:p.y,r0:10,r1:105,t:0,max:0.35,col:'#ffcc88'});if(hasPw('quake'))earthshatterAt(p.x,p.y);leapMods(p,L);}}
-  else if(ml>0.08){const spd=165*(1+s.move/100)*(p.spin>0?1.3:1)*(G.terrain[tileIdx(p.x,p.y)]===T_POISON?0.55:1)*(p.slowT>0?1-p.slowAmt:1);moveEnt(p,mx*spd*dt,my*spd*dt);if(p.spin<=0)p.face=Math.atan2(my,mx);}
+  else if(ml>0.08){p.pace=Math.min(1,(p.pace||0)+dt/PACE_UP);const spd=165*(1+s.move/100)*(p.spin>0?1.3:1)*(G.terrain[tileIdx(p.x,p.y)]===T_POISON?0.55:1)*(p.slowT>0?1-p.slowAmt:1)*(0.5+0.5*p.pace);p.gx=mx*spd;p.gy=my*spd;moveEnt(p,p.gx*dt,p.gy*dt);if(p.spin<=0)p.face=Math.atan2(my,mx);}
+  else if(p.pace>0){p.pace=Math.max(0,p.pace-dt/PACE_DOWN);moveEnt(p,(p.gx||0)*p.pace*dt,(p.gy||0)*p.pace*dt);} // a very short slide to a stop
   if(!G.inTown&&!p.dead&&!p.leap){const t=G.terrain[tileIdx(p.x,p.y)];
     if(t===T_LAVA){p.burnT=(p.burnT||0)-dt;if(p.burnT<=0){p.burnT=0.4;burnPlayer(s.life*0.04*resMul('fres'));burst(p.x,p.y,5,'#ff8a2a',90);}}else p.burnT=0;
     if(t===T_POISON&&Math.random()<dt*8)G.parts.push({x:p.x+rand(-12,12),y:p.y+rand(-6,10),vx:0,vy:-30,life:0.5,max:0.5,col:'#9fe04a',s:3});}
@@ -294,7 +298,8 @@ function update(dt){
       else if(act==='slam'){if(d<120+p.r)dmgPlayer(e.dmg*1.3,e);G.shake=10;G.fx.push({type:'ring',x:e.x,y:e.y,r0:10,r1:125,t:0,max:0.3,col:'#ff4a3a'});}
       else if(d<e.r+p.r+T.range+14)dmgPlayer(e.dmg,e);}continue;}
     const slow=(G.terrain[tileIdx(e.x,e.y)]===T_POISON?0.6:1)*chillMul(e); // ailments.js
-    const step=(ang,mul)=>moveEnt(e,Math.cos(ang)*e.spd*mul*slow*dt,Math.sin(ang)*e.spd*mul*slow*dt);
+    if(!e.stepped)e.pace=0;e.stepped=false; // a monster that stood still gets going over PACE_MON seconds
+    const step=(ang,mul)=>{e.stepped=true;e.pace=Math.min(1,(e.pace||0)+dt/PACE_MON);const v=e.spd*mul*slow*(0.35+0.65*e.pace)*dt;moveEnt(e,Math.cos(ang)*v,Math.sin(ang)*v);};
     const chase=()=>{const a=d<TILE*1.6?toP:(flowDir(e)??toP);step(a,1);};
     AI[T.ai](e,T,d,toP,step,chase,e.cdMul||1,dt);
     if(T.trail){e.trailT=(e.trailT||0)-dt;if(e.trailT<=0){e.trailT=0.35;addEHaz(e.x,e.y,24,2.6,e.dmg*0.5,'fire');}}
@@ -311,6 +316,8 @@ function update(dt){
     if(q.from==='p'){let hit=false;G.sk=q.sk??null;for(const e of G.enemies){if(e.dead||e.hidden)continue;if(Math.hypot(e.x-q.x,e.y-q.y)<e.r+q.r){if(q.hits&&q.hits.has(e))continue;const life=q.life;q.life=0;hit=true;if(q.explode){explodeAt(q.x,q.y,q.explode,q.mult,q.boom);if(q.onboom)q.onboom(q.x,q.y);if(q.onhit)q.onhit();}else{if(!q.arrow)spellImpact(q.x,q.y,q.col,q.r>=10?1.3:1); /* fx.js */hitEnemy(e,q.mult*arrowMul(q,e)*pointBlankMul(q),Object.assign({weapon:q.weapon,bleed:q.bleed},q.hitOpts));if(q.arrow)arrowAfter(q,e); /* uniques.js: Falconer's Hood, Stormstring */ /* subclasses.js: Long Shot, Headshot */if(q.onhit)q.onhit(e); /* q.bleed: Serrated (skillalts.js) */ /* the enemy hit (skillalts.js Ice Shards) */
         if(q.pierce>0){q.pierce--;q.life=life;hit=false;(q.hits||(q.hits=new Set())).add(e);continue;}}break;}}
       if(!hit&&q.life<=0&&q.explode){explodeAt(q.x,q.y,q.explode,q.mult,q.boom);if(q.onboom)q.onboom(q.x,q.y);}G.sk=null;}
+    else if(q.from==='m'){for(const e of G.enemies){if(e.dead||e.hidden||Math.hypot(e.x-q.x,e.y-q.y)>=e.r+q.r)continue;q.life=0;compHit(e,q.dmg,q.crit,q.el);break;}} /* companion.js */
+    else if(compBlocks(q)){q.life=0;}
     else if(!p.dead&&Math.hypot(p.x-q.x,p.y-q.y)<p.r+q.r){q.life=0;if(dmgPlayer(q.dmg,q.src)&&q.slow)slowPlayer(q.slow,1.6);if(q.r>=7)burst(q.x,q.y,8,q.col,120);}
   }
   G.proj=G.proj.filter(q=>q.life>0);

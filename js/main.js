@@ -14,6 +14,7 @@ function frame(now){
   if(!idle||now-PERF.idleAt>=IDLE_DRAW_MS){PERF.idleAt=now;PERF.draws++;render();
     if(G.char&&G.p){updateHud();G.mmT-=idle?IDLE_DRAW_MS/1000:dt;if(G.mmT<=0){G.mmT=0.2;drawMinimap();}}}
   if(G.char&&!$('invOv').classList.contains('hidden'))drawDoll(now); // heroart.js: the hero on the character screen
+  if(G.char&&!$('compOv').classList.contains('hidden'))drawCompDoll(now); // heroart.js: the sellsword on their screen
   hintTick(Math.min(1,gap/1000),idle); // hints.js
   musicTick(dt); // music.js
   padTick(); // gamepad.js

@@ -241,7 +241,7 @@ const canEquipIn=(c,it,sl)=>(is2h(it)||slotOpen(c.equip,sl))&&clashFree(c,it,sl)
 function equipFromBag(c,it,sl){const cur=c.equip[sl],drop=sl==='mainhand'&&is2h(it)?c.equip.offhand:null;
   if(c.bag.length-1+(cur?1:0)+(drop?1:0)>30){toast('Bag is full','Make room for your Off Hand item');return false;}
   c.bag.splice(c.bag.indexOf(it),1);if(cur)c.bag.push(cur);if(drop){c.bag.push(drop);c.equip.offhand=null;}c.equip[sl]=it;return true;}
-function closeItem(){$('itemOv').classList.add('hidden');setPause();}
+function closeItem(){$('itemOv').classList.add('hidden');$('itemOv').style.zIndex=11;setPause();}
 
 // ---------- merchant ----------
 function potionPrice(){return 15+PD()*3;} // v1.0.51: was 20+4/depth
@@ -332,9 +332,9 @@ document.addEventListener('fullscreenchange',fsLabel);document.addEventListener(
 addEventListener('orientationchange',()=>{releaseInputs();setTimeout(resize,200);});
 // ---------- settings (shared by all characters) ----------
 const SETTINGS_KEY='emberdeep_settings',JOY_SIZES={s:44,m:55,l:68};
-let SETTINGS={joy:'m',lefty:false,sound:true,vib:true,sfxVol:0.7,musVol:0.7,fps:false,fpsCap:60,saver:false,hints:true,cam:'angled',hero:'painted',mons:'painted',props:'painted',floors:'painted',houses:'detailed',sharp:'high',parts:'many',light:'full',glow:'all'};
+let SETTINGS={joy:'m',lefty:false,sound:true,vib:true,hitPause:false,sfxVol:0.7,musVol:0.7,fps:false,fpsCap:60,saver:false,hints:true,cam:'angled',hero:'painted',mons:'painted',props:'painted',floors:'painted',houses:'detailed',sharp:'high',parts:'many',light:'full',glow:'all'};
 const vol01=(v,d)=>typeof v==='number'&&v>=0&&v<=1?v:d;
-function loadSettings(){try{const o=JSON.parse(localStorage.getItem(SETTINGS_KEY));if(o&&typeof o==='object')SETTINGS={joy:JOY_SIZES[o.joy]?o.joy:'m',lefty:o.lefty===true,sound:o.sound!==false,vib:o.vib!==false,sfxVol:vol01(o.sfxVol,0.7),musVol:vol01(o.musVol,0.7),fps:o.fps===true,fpsCap:FPS_CAPS.includes(o.fpsCap)?o.fpsCap:60,saver:o.saver===true,hints:o.hints!==false,cam:o.cam==='top'?'top':'angled',hero:o.hero==='drawn'?'drawn':'painted',mons:o.mons==='drawn'?'drawn':'painted',props:o.props==='drawn'?'drawn':'painted',floors:o.floors==='drawn'?'drawn':'painted',houses:o.houses==='simple'?'simple':'detailed',...Object.fromEntries(Object.keys(GFX_DEF).map(k=>[k,GFX[k][o[k]]!=null?o[k]:GFX_DEF[k]]))};}catch(e){}applySettings();}
+function loadSettings(){try{const o=JSON.parse(localStorage.getItem(SETTINGS_KEY));if(o&&typeof o==='object')SETTINGS={joy:JOY_SIZES[o.joy]?o.joy:'m',lefty:o.lefty===true,sound:o.sound!==false,vib:o.vib!==false,hitPause:o.hitPause===true,sfxVol:vol01(o.sfxVol,0.7),musVol:vol01(o.musVol,0.7),fps:o.fps===true,fpsCap:FPS_CAPS.includes(o.fpsCap)?o.fpsCap:60,saver:o.saver===true,hints:o.hints!==false,cam:o.cam==='top'?'top':'angled',hero:o.hero==='drawn'?'drawn':'painted',mons:o.mons==='drawn'?'drawn':'painted',props:o.props==='drawn'?'drawn':'painted',floors:o.floors==='drawn'?'drawn':'painted',houses:o.houses==='simple'?'simple':'detailed',...Object.fromEntries(Object.keys(GFX_DEF).map(k=>[k,GFX[k][o[k]]!=null?o[k]:GFX_DEF[k]]))};}catch(e){}applySettings();}
 const SETTINGS_NOW=()=>SETTINGS; // (tests: SETTINGS is a let)
 function storeSettings(){try{localStorage.setItem(SETTINGS_KEY,JSON.stringify(SETTINGS));}catch(e){}backupSoon();}
 function setSetting(k,v){SETTINGS[k]=v;storeSettings();releaseInputs();applySettings();renderSettings();}
@@ -369,6 +369,7 @@ function renderSettings(){
   $('setFps').classList.toggle('on',SETTINGS.fps===true);$('setFps').onclick=()=>setSetting('fps',!SETTINGS.fps); // perf.js
   renderAch(); // achieve.js: the list, and the Hero look button
   $('setLog').onclick=()=>{let t='(no errors recorded)';try{t=localStorage.getItem('ed_crashlog')||t;}catch(e){}try{navigator.clipboard.writeText(t).then(()=>toast('Crash log copied',''),()=>toast('Could not copy',''));}catch(e){toast('Could not copy','');}};
+  $('setPauseHit').classList.toggle('on',SETTINGS.hitPause===true);$('setPauseHit').onclick=()=>setSetting('hitPause',SETTINGS.hitPause!==true);
   $('setVib').classList.toggle('on',SETTINGS.vib!==false);$('setVib').onclick=()=>{setSetting('vib',SETTINGS.vib===false);if(SETTINGS.vib)buzz('heavy');};
   for(const [id,k] of [['setSfxVol','sfxVol'],['setMusVol','musVol']]){const el=$(id);el.value=Math.round((SETTINGS[k]??0.7)*100);
     el.oninput=()=>{SETTINGS[k]=+el.value/100;if(k==='sfxVol')playSfx('gold');}; // live while dragging

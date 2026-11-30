@@ -187,6 +187,7 @@ function bodyLift(e){if(TILT===1)return 0;const h=e._top!=null?e.y-e._top:e.r*2;
 // v1.0.148: with the angled camera the spray, sparks and an impact flash burst from the body (bodyLift), not the feet;
 // blood still lands on the floor.
 function hitFeel(e,d,crit,opts){if(opts&&opts.dot)return;const mat=matOf(e),M=MAT[mat],p=G.p,a=Math.atan2(e.y-p.y,e.x-p.x),heavy=!!(crit||(opts&&opts.kb>=95)||d>=e.maxHp*0.25);
+  if(!(opts&&opts.splashed))recoil(e,a,heavy);
   const ox=e.x-Math.cos(a)*e.r*0.4,oy=e.y-Math.sin(a)*e.r*0.4-bodyLift(e);
   if(!(opts&&opts.splashed))G.fx.push({type:'hit',x:ox,y:oy,a,t:0,max:heavy?0.16:0.11,r:heavy?22:13,col:crit?'#ffd04a':M.sparkCol||'#fff0d8'});
   if(!(opts&&opts.splashed)){playSfx(mat);if(crit)playSfx('crit');} // sfx.js: a hit sound by material
@@ -195,7 +196,7 @@ function hitFeel(e,d,crit,opts){if(opts&&opts.dot)return;const mat=matOf(e),M=MA
   for(let k=0;k<(sp?Math.round((heavy?8:4)*sp)+1:0);k++){const b=a+Math.PI+fr(-1.2,1.2),v=fr(150,340);part(ox,oy,Math.cos(b)*v,Math.sin(b)*v,fr(0.12,0.28),M.sparkCol||'#ffe0a0',fr(1.2,2.2));}
   if(M.dust)dustPuff(e.x,e.y,e.r*0.6,3);
   if(M.blood&&fxRnd()<0.75)splat(e.x+Math.cos(a)*fr(4,e.r*1.4),e.y+Math.sin(a)*fr(4,e.r*1.2),fr(3,6)*(heavy?1.5:1),M.blood);
-  if(heavy){G.hitStop=Math.max(G.hitStop||0,crit?0.06:0.045);G.shake=Math.max(G.shake,crit?5:3);}if(crit)buzz('crit');}
+  if(heavy){if(SETTINGS.hitPause)G.hitStop=Math.max(G.hitStop||0,crit?0.06:0.045); /* Settings › Hit pause */G.shake=Math.max(G.shake,crit?5:3);}if(crit)buzz('crit');}
 // Dust kicked up by impacts: soft, slow, spreading puffs.
 function dustPuff(x,y,r,n,col){for(let k=0;k<n;k++){const a=fr(0,TAU),v=fr(15,60);part(x+Math.cos(a)*r*fr(0.3,1),y+Math.sin(a)*r*fr(0.3,1)*0.6,Math.cos(a)*v,Math.sin(a)*v*0.6-8,fr(0.6,1.1),col||'#6e604c',fr(6,11),{soft:1});}}
 // ---------- blood on the floor ----------
@@ -227,7 +228,26 @@ function fxExplosion(x,y,r,col){col=col||'#ff8a2a';playSfx('boom');G.fx.push({ty
 // Ground torn open (Earthshatter, Leap Slam): dark cracks glowing from inside, fading out.
 function fxCracks(x,y,r,col){const L=[];for(let k=0;k<9;k++){let a=k/9*TAU+fr(-0.2,0.2),px=0,py=0;const pts=[[0,0]];for(let s=0;s<4;s++){a+=fr(-0.4,0.4);const d=r*fr(0.18,0.3);px+=Math.cos(a)*d;py+=Math.sin(a)*d;pts.push([px,py]);}L.push(pts);}
   G.fx.push({type:'cracks',x,y,r,L,t:0,max:1.6,col:col||'#ff7a2a'});dustPuff(x,y,r*0.6,10);}
+// v1.0.190: the mark under your feet when you cast a skill from the tree (ids 5 and up): a different figure for each
+// element, with 5 to 9 points depending on the skill, so no two neighbours look alike.
+const CAST_MARK_FROM=5;
+function castMark(id){if(id<CAST_MARK_FROM)return;const el=arcElem(id)||'phys',p=G.p;G.fx.push({type:'sigil',x:p.x,y:p.y,el,n:5+id%5,spin:id%2?1:-1,t:0,max:0.55,col:ELEM_COL[el]});playSfx('el_'+el);}
+function drawSigil(f,t){const k=t<0.15?t/0.15:1-(t-0.15)/0.85,R=24+22*(1-(1-t)*(1-t)),n=f.n,P=(a,r)=>[Math.cos(a)*r,Math.sin(a)*r];
+  const path=(pts,close)=>{ctx.beginPath();pts.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));if(close)ctx.closePath();ctx.stroke();};
+  const ring=(x,y,r)=>{ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.stroke();};
+  ctx.save();ctx.translate(f.x,f.y);ctx.rotate(f.spin*t*1.4);ctx.globalCompositeOperation='lighter';ctx.globalAlpha=Math.max(0,k)*0.85;ctx.strokeStyle=f.col;ctx.lineWidth=2.4;ctx.lineJoin=ctx.lineCap='round';
+  ring(0,0,R*0.62);
+  if(f.el==='light'){const z=[];for(let i=0;i<n*2;i++)z.push(P(i*Math.PI/n,i%2?R*0.62:R*1.2));path(z,true);} // a jagged star
+  else for(let i=0;i<n;i++){const a=i*TAU/n,w=Math.PI/n;
+    if(f.el==='cold'){path([P(a,R*0.62),P(a,R*1.2)]);for(const s of [-1,1])path([P(a,R*0.92),P(a+s*w*0.35,R*1.08)]);} // snowflake spokes
+    else if(f.el==='fire')path([P(a-w*0.6,R*0.62),P(a+w*0.5,R*0.95),P(a+w*0.15,R*1.3),P(a+w*0.75,R*0.66)]); // licking flames
+    else if(f.el==='pois'){const q=P(a,R*(i%2?1.05:0.88));ring(q[0],q[1],i%2?5:3);} // bubbles
+    else if(f.el==='blood'){const q=P(a,R*1.18);path([P(a-w*0.28,R*0.7),q,P(a+w*0.28,R*0.7)]);ring(q[0],q[1],2.2);} // drops flung out
+    else if(f.el==='arcane')path([P(a,R*1.15),P(a+TAU*Math.floor(n/2)/n,R*1.15)]); // a woven star
+    else{path([P(a,R*0.74),P(a,R*1.04)]);path([P(a-w*0.5,R*1.14),P(a+w*0.5,R*1.14)]);}} // plain steel: ticks
+  ctx.restore();}
 function drawSkillFx(f,t){
+  if(f.type==='sigil'){drawSigil(f,t);return;}
   if(f.type==='boom'){const k=1-t,R=f.r*(0.45+0.75*Math.sqrt(t));ctx.globalCompositeOperation='lighter';
     if(t<0.25){ctx.globalAlpha=(1-t/0.25);const W=f.r*0.9;ctx.drawImage(sparkSprite('255,250,235'),f.x-W,f.y-W,W*2,W*2);}
     ctx.globalAlpha=k*0.9;ctx.drawImage(falloff(rgbOf(f.col)),f.x-R,f.y-R,R*2,R*2);ctx.globalCompositeOperation='source-over';

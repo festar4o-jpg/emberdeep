@@ -50,6 +50,14 @@ const SFX={
   entry_boom:(a,t)=>{tone(a,45,t,2.2,0.28,'sine',25);noise(a,t,1.8,0.2,'lowpass',500,60,1,0.01);tone(a,110,t+0.1,1.4,0.08,'sawtooth',50);},
   phase:(a,t)=>{tone(a,55,t,1.4,0.2);tone(a,82,t,1.1,0.1);tone(a,330,t,0.5,0.03,'triangle');noise(a,t,1.2,0.12,'lowpass',300,60);},
   stagger:(a,t)=>{tone(a,420,t,0.15,0.08,'square');tone(a,210,t+0.02,0.35,0.07,'triangle');tone(a,840,t,0.12,0.03,'square');},
+  // v1.0.190: a layer by element over a tree skill's own sound (fx.js castMark), low enough to sit under it
+  el_phys:(a,t)=>{tone(a,vr(1250),t+0.03,0.22,0.03,'triangle',900);tone(a,95,t,0.18,0.07,'sine',50);},
+  el_fire:(a,t)=>{noise(a,t,0.45,0.08,'lowpass',500,2200,1,0.1);for(let k=0;k<4;k++)noise(a,t+0.08+k*0.07,0.03,0.07,'highpass',vr(2600,0.3),4000,2);},
+  el_cold:(a,t)=>{[1760,2349,3136].forEach((f,i)=>tone(a,vr(f,0.03),t+0.04+i*0.05,0.35,0.022,'sine'));noise(a,t,0.3,0.04,'highpass',5000,8000,1,0.1);},
+  el_light:(a,t)=>{for(let k=0;k<3;k++){noise(a,t+k*0.06,0.035,0.1,'bandpass',vr(3500,0.3),1800,6);tone(a,vr(900,0.4),t+k*0.06,0.05,0.025,'sawtooth',250);}},
+  el_pois:(a,t)=>{for(let k=0;k<4;k++)tone(a,vr(240,0.35),t+0.03+k*0.07,0.09,0.05,'sine',vr(520,0.3));noise(a,t,0.35,0.05,'lowpass',700,250,3,0.08);},
+  el_blood:(a,t)=>{noise(a,t,0.18,0.1,'lowpass',vr(800),180,3,0.01);tone(a,68,t,0.22,0.12,'sine',42);tone(a,60,t+0.17,0.2,0.07,'sine',38);},
+  el_arcane:(a,t)=>{tone(a,440,t,0.45,0.03,'sine',880);tone(a,663,t+0.03,0.4,0.022,'triangle',1320);},
   // attacks: a whoosh by weapon style (heavy two-handers lower and longer, stabs short and thin)
   swing:(a,t)=>noise(a,t,0.17,0.13,'bandpass',vr(700),vr(2200),1.4,0.05),
   heavy:(a,t)=>{noise(a,t,0.3,0.16,'bandpass',vr(300),vr(1100),1.2,0.09);tone(a,90,t+0.05,0.2,0.04,'sine',55);},

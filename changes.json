@@ -1,6 +1,42 @@
 {
-  "latest": "1.0.189",
+  "latest": "1.0.194",
   "notes": [
+    {
+      "v": "1.0.194",
+      "t": [
+        "Mercenary auras: the Dune Guard carries Might, Defiance, Prayer, Thorns or Holy Frost (you pick); the Crypt Scout has Keen Eye and picks fire or frost arrows"
+      ]
+    },
+    {
+      "v": "1.0.193",
+      "t": [
+        "Mercenaries replace the sellsword: they have their own damage, Life, armour and resistances, and their gear's stats count",
+        "Crypt Scout (bow, hired in Act 1) and Dune Guard (spear or great axe, hired in Act 2); if you already had one, pick a type for free",
+        "They wear weapon, helm, body, gloves and boots; monster shots and ground fire now hurt them",
+        "Fixed a crossbow drawing the wrong body; circlets now show on the head"
+      ]
+    },
+    {
+      "v": "1.0.192",
+      "t": [
+        "Your sellsword has a screen like your inventory: see them, their gear and what a swap would change (⚔ Merc in the inventory, in town)",
+        "Crits no longer freeze the action; turn Hit pause on in Settings if you liked it"
+      ]
+    },
+    {
+      "v": "1.0.191",
+      "t": [
+        "Your sellsword is now painted and shows the gear you give them",
+        "Monsters jolt back when you hit them, more on heavy blows",
+        "The skills from the skill tree now have their own cast marks and element sounds"
+      ]
+    },
+    {
+      "v": "1.0.190",
+      "t": [
+        "Smoother movement: monsters and the wolf look where they walk, turns are cleaner, starts and stops are softer, and leg speed matches each monster's size"
+      ]
+    },
     {
       "v": "1.0.189",
       "t": [

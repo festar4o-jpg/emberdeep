@@ -562,7 +562,7 @@ const TIER_COL=[null,'#ffb347','#f2d04a','#e8dcc4','#b8a888','#a09070','#8c7c64'
 const tierTag=a=>a&&a.t?` <span class="atier" style="color:${TIER_COL[a.t]}">(T${a.t})</span>`:'';
 
 // ---------- save migration (v1: weapon/helm/armor/ring → v2: 10 slots) ----------
-const SAVE_VER=19; // 19: Warden and Ranger skill trees (c.mods, c.amods, c.alt gone; points given back) · 18: the Arcanist's skill tree (c.bar, c.sm; skill points given back) · 17: percent stats capped at affix level 40 (old items shrunk; old save backed up) · 16: Ember gems (c.emb, none on old heroes) · 15: second skills (c.alt, all first skills on old heroes) · 14: Ember Rifts (c.rift) · 13: passive tree (c.pas empty, c.pasBoss from progress) · 12: subclasses (c.sub, none on old heroes) · 11: skill modifiers (c.mods, none picked on old heroes) · 10: affix tiers (each old stat gets the tier its value fits) · 9: 9: difficulties (c.diff, c.diffDone, c.dsave) and the endless reach apart (c.endMax) · 8: items reset to the v1.0.48 affix and upgrade rules (each old save is kept as a backup)
+const SAVE_VER=20; // 20: mercenaries have a type and gloves and boots slots (companion.js compInit) · 19: Warden and Ranger skill trees (c.mods, c.amods, c.alt gone; points given back) · 18: the Arcanist's skill tree (c.bar, c.sm; skill points given back) · 17: percent stats capped at affix level 40 (old items shrunk; old save backed up) · 16: Ember gems (c.emb, none on old heroes) · 15: second skills (c.alt, all first skills on old heroes) · 14: Ember Rifts (c.rift) · 13: passive tree (c.pas empty, c.pasBoss from progress) · 12: subclasses (c.sub, none on old heroes) · 11: skill modifiers (c.mods, none picked on old heroes) · 10: affix tiers (each old stat gets the tier its value fits) · 9: 9: difficulties (c.diff, c.diffDone, c.dsave) and the endless reach apart (c.endMax) · 8: items reset to the v1.0.48 affix and upgrade rules (each old save is kept as a backup)
 const OLD_BODY_KIND={'Robe':'robe','Leather Vest':'leather','Chain Mail':'chain','Scale Coat':'chain','Plate Armor':'plate'};
 const ITEM_ELEM_OLD={igniteCh:'fireAdd',shockCh:'lightAdd',poisonCh:'poisAdd'};
 function migrateItem(it){
@@ -644,14 +644,8 @@ const clashFree=(c,it,sl)=>!pwClash(c,it,[sl,sl==='mainhand'&&is2h(it)?'offhand'
 function bestSlot(c,it){const fits=fitsFor(c,it).filter(s=>(is2h(it)||slotOpen(c.equip,s))&&clashFree(c,it,s));if(fits.length<=1)return fits[0]||null;
   const empty=fits.find(s=>!c.equip[s]);if(empty)return empty;
   let best=fits[0],bp=-1;for(const s of fits){const p=power(calcStats(c,it,s));if(p>bp){bp=p;best=s;}}return best;}
-function calcStats(c,swap,at){
-  const C=CLASSES[c.cls],L=c.lvl;
-  const s={life:C.hp+C.hpL*(L-1),res:C.mp+C.mpL*(L-1),dmg:0,armor:0,crit:5,critd:50,aspd:0,cspd:0,cdr:0,move:0,loh:0,regen:0.5+L*0.1,block:0,pot:c.potUp||0,spell:0,bleed:0,poisonCh:0,shockCh:0,igniteCh:0,fireAdd:0,coldAdd:0,lightAdd:0,poisAdd:0,stunCh:0,stunDur:0,pw:{},gold:0,rarity:0,skd0:0,skd1:0,skd2:0,skd3:0,skd4:0,bossdmg:0,lifepct:0,thorns:0,evade:0,dr:0,xp:0,lpk:0,potheal:0,maxres:0,fres:0,cres:0,lres:0,pres:0,ares:0,splash:0,pierce:0,explode:0,dmin:3,dmax:5,wspd:1,mh:null,oh:null,skill:Array(SKILLS[c.cls].length).fill(0),bar:c.bar}; // by skill id
-  for(let i=5;i<SKILLS[c.cls].length;i++)s['skd'+i]=0;
-  s.cls=c.cls; // power() and set bonuses: which speed stat counts
-  s.evade+=C.evade||0;s.move+=C.move||0; // v1.0.124: the Ranger's built-in evasion and speed
-  if(swap&&at===undefined)at=bestSlot(c,swap);
-  const eq=Object.assign({},c.equip);if(swap&&at)eq[at]=swap;if(is2h(eq.mainhand))eq.offhand=null;
+// What worn items add to a stat sheet (the hero's, and the mercenary's in companion.js).
+function addItemStats(s,eq,cls){
   for(const sl of EQ_SLOTS){
     const it=eq[sl];if(!it)continue;
     const m=upgMul(it),qm=1+(it.q||0)/100; // quality (currency.js Whetstone): base damage and armor
@@ -660,11 +654,21 @@ function calcStats(c,swap,at){
       s.splash+=w.splash||0;s.pierce=Math.max(s.pierce,w.pierce||0);s.explode=Math.max(s.explode,w.explode||0);}
     for(const k of itemPowers(it))s.pw[k]=true;
     if(it.arm)s.armor+=it.arm*m*qm;
-    if(it.socketed){const h=hostOf(it);for(const sg of it.socketed){const a=stoneStat(sg,h,c.cls);s[a.k]+=a.v;}} // gems and runes: flat, not upgraded
+    if(it.socketed){const h=hostOf(it);for(const sg of it.socketed){const a=stoneStat(sg,h,cls);s[a.k]+=a.v;}} // gems and runes: flat, not upgraded
     const am=affMul(it); /* affixes: upgrades and the tier bonus; implicits: upgrades only */
-    const fx=spdFixed(it);const fm=ancM(it);for(const a of it.affs){if(a.k==='skill')s.skill[a.s]+=ancSkill(it,a.v);else s[fx?spdKey(a.k,c.cls):a.k]+=a.v*(AFF[a.k].flat?fm:am);}
-    for(const a of it.imp||[]){if(a.k==='skill')s.skill[a.s]+=ancSkill(it,a.v);else if(a.k==='allsk')s.skill=s.skill.map(x=>x+a.v); /* Sunfire Crucible */else s[spdKey(a.k,c.cls)]+=a.v*(AFF[a.k].flat?fm:m);}
+    const fx=spdFixed(it);const fm=ancM(it);for(const a of it.affs){if(a.k==='skill')s.skill[a.s]+=ancSkill(it,a.v);else s[fx?spdKey(a.k,cls):a.k]+=a.v*(AFF[a.k].flat?fm:am);}
+    for(const a of it.imp||[]){if(a.k==='skill')s.skill[a.s]+=ancSkill(it,a.v);else if(a.k==='allsk')s.skill=s.skill.map(x=>x+a.v); /* Sunfire Crucible */else s[spdKey(a.k,cls)]+=a.v*(AFF[a.k].flat?fm:m);}
   }
+}
+function calcStats(c,swap,at){
+  const C=CLASSES[c.cls],L=c.lvl;
+  const s={life:C.hp+C.hpL*(L-1),res:C.mp+C.mpL*(L-1),dmg:0,armor:0,crit:5,critd:50,aspd:0,cspd:0,cdr:0,move:0,loh:0,regen:0.5+L*0.1,block:0,pot:c.potUp||0,spell:0,bleed:0,poisonCh:0,shockCh:0,igniteCh:0,fireAdd:0,coldAdd:0,lightAdd:0,poisAdd:0,stunCh:0,stunDur:0,pw:{},gold:0,rarity:0,skd0:0,skd1:0,skd2:0,skd3:0,skd4:0,bossdmg:0,lifepct:0,thorns:0,evade:0,dr:0,xp:0,lpk:0,potheal:0,maxres:0,fres:0,cres:0,lres:0,pres:0,ares:0,splash:0,pierce:0,explode:0,dmin:3,dmax:5,wspd:1,mh:null,oh:null,skill:Array(SKILLS[c.cls].length).fill(0),bar:c.bar}; // by skill id
+  for(let i=5;i<SKILLS[c.cls].length;i++)s['skd'+i]=0;
+  s.cls=c.cls; // power() and set bonuses: which speed stat counts
+  s.evade+=C.evade||0;s.move+=C.move||0; // v1.0.124: the Ranger's built-in evasion and speed
+  if(swap&&at===undefined)at=bestSlot(c,swap);
+  const eq=Object.assign({},c.equip);if(swap&&at)eq[at]=swap;if(is2h(eq.mainhand))eq.offhand=null;
+  addItemStats(s,eq,c.cls);
   addSetStats(EQ_SLOTS.map(sl=>eq[sl]).filter(Boolean),s); // set bonuses
   addCharmStats(c,s); // charm pouch
   if(!s.mh&&s.oh){s.mh=s.oh;s.oh=null;} // off-hand weapon with empty main hand acts as the main weapon

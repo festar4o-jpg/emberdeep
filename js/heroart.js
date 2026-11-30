@@ -63,7 +63,7 @@ function drawHeroArt(p,C2,W,A,u,spin,ang,fx,fy,alpha){if(!haOn())return false;ha
       fi=Math.min(HA.idx.anims[an].n-1,Math.floor(u*HA.idx.anims[an].n));}
     else if(spin){an='swing';fi=Math.floor(G.time*16)%HA.idx.anims.swing.n;}
     else if(p.hurt>0){an='hit';fi=p.hurt>0.07?0:1;}
-    else if(p._hs>0){an='run';fi=Math.floor((p._ha||0)*HA.idx.anims.run.n)%HA.idx.anims.run.n;}
+    else if(p._run){an='run';fi=Math.floor((p._ph||0)*HA.idx.anims.run.n)%HA.idx.anims.run.n;}
     else fi=haFrame('stance',G.time);}
   const D=HA_DRAW;fy-=HA_LIFT*D;ctx.save();if(alpha<1)ctx.globalAlpha=alpha;
   const back=Math.sin(ang)>-0.25,live=!p.dead; // facing the camera: the back (quiver) is behind the body
@@ -72,11 +72,15 @@ function drawHeroArt(p,C2,W,A,u,spin,ang,fx,fy,alpha){if(!haOn())return false;ha
   for(const slot of HA_ORDER[d]){const n=look.L[slot];if(!n)continue;const Ly=HA.idx.layers[n];
     if(slot==='main'&&look.xbow){if(an==='die')continue;const g=Ly.xb&&Ly.xb[an]&&Ly.xb[an][d]&&Ly.xb[an][d][fi];if(g)haCrossbow(g,fx,fy,D,look.xbow==='repeater');continue;}
     const fr=Ly.a[an]&&Ly.a[an][d]&&Ly.a[an][d][fi];if(!fr)continue;
-    haPiece(n,fr,fx-fr[4]*D,fy-fr[5]*D,fr[2]*D,fr[3]*D,look.it[slot],alpha);}
+    haPiece(n,fr,fx-fr[4]*D,fy-fr[5]*D,fr[2]*D,fr[3]*D,look.it[slot],alpha);if(slot==='head'&&live)haCirclet(look.it.head,fr,fx,fy,D,d);}
   if(live&&look.quiver&&!back)haQuiver(look.quiver,ang,fx,fy);
   if(fz&&fz.near)haFocus(look.focus,fz);
   if(playerFrozen()){ctx.fillStyle='rgba(150,210,255,.30)';ctx.strokeStyle='rgba(225,245,255,.8)';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(fx,fy-36*D/0.9,19*D/0.9,40*D/0.9,0,0,TAU);ctx.fill();ctx.stroke();} // ailments.js
   ctx.restore();return true;}
+// A circlet has no picture of its own: a gold band with a stone across the brow of the bare head (facing 7 = toward us).
+function haCirclet(it,fr,fx,fy,D,d){if(!it||it.kind!=='circlet')return;const w=fr[2]*D*0.34,x=fx-fr[4]*D+fr[2]*D/2,y=fy-fr[5]*D+fr[3]*D*0.36,col=HA_TINT[it.tier]||'#ffd24a';
+  ctx.lineCap='round';ctx.strokeStyle='#201408';ctx.lineWidth=2.6;ctx.beginPath();ctx.ellipse(x,y,w,w*0.38,0,0.1,Math.PI-0.1);ctx.stroke();ctx.strokeStyle=col;ctx.lineWidth=1.4;ctx.stroke();
+  if(d>=6||d===0){ctx.fillStyle=it.rarity===3?'#ffb24a':it.rarity===5?'#5dff8a':'#9fe0ff';ctx.beginPath();ctx.arc(x,y+w*0.38,1.5,0,TAU);ctx.fill();}}
 // A heavy crossbow at the bow hand, its stock running back to the chin: g = [grip x, grip y, bow line x, y] (art px from the feet).
 function haCrossbow(g,fx,fy,D,rep){const gx=fx+g[0]*D,gy=fy+g[1]*D,hx=fx,hy=fy-59*D;let sx=hx-gx,sy=hy-gy;const dl=Math.hypot(sx,sy)||1;sx/=dl;sy/=dl;
   let ux=g[2],uy=g[3];const dot=ux*sx+uy*sy;ux-=dot*sx;uy-=dot*sy;const ul=Math.hypot(ux,uy);if(ul<0.35){ux=-sy;uy=sx;}else{ux/=ul;uy/=ul;}
@@ -135,6 +139,20 @@ function haFocus(f,z){const col=HA_TINT[f.tier]||(f.rarity===3?'#ffa83a':f.rarit
     ctx.strokeStyle='#d9b25a';ctx.lineWidth=0.8;ctx.strokeRect(-2.6,-1.8,5.2,3.6);ctx.fillStyle=col;ctx.fillRect(-0.7,-0.7,1.4,1.4);ctx.restore();return;}
   const g=ctx.createRadialGradient(z.x-1.2,z.y-1.4,0.3,z.x,z.y,4);g.addColorStop(0,'#ffffff');g.addColorStop(0.35,col);g.addColorStop(1,'#141020');
   ctx.fillStyle='#0c0907';ctx.beginPath();ctx.arc(z.x,z.y,4.6,0,TAU);ctx.fill();ctx.fillStyle=g;ctx.beginPath();ctx.arc(z.x,z.y,3.9,0,TAU);ctx.fill();}
+// v1.0.190: the hired mercenary (companion.js), from the same layers and showing the gear you gave them. v1.0.193: each
+// type has its own figure (COMP_TYPES: the Scout is the woman, who has the bows; the others the man) and its own plain
+// outfit and weapon until you give them gear. False while loading.
+function compLook(g,type){const T=COMP_TYPES[type]||COMP_TYPES.guard,B=T.bare;
+  const eq={body:g.body||B.body,helm:g.helm,gloves:g.gloves,boots:g.boots||B.boots,mainhand:g.weapon||B.weapon},look=heroArtLook({cls:T.fig,equip:eq});
+  if(!look.L.main||look.L.main[0]!==look.L.chest[0]){look.L.main=(T.fig==='ranger'?'f_longbow':'m_longsword');look.xbow=null;}return look;}
+function drawCompArt(m,g,type){if(TILT===1||!haOn())return false;haLoadIndex();if(!HA.idx)return false;const look=compLook(g,type);
+  let ok=true;for(const n of Object.values(look.L))if(!haImg(n))ok=false;if(!ok)return false;
+  const hit=m.swing>0;gait(m,m.face,HA_STRIDE,hit,false); // monart.js
+  const bow=(COMP_TYPES[type]||{}).range>0,an=hit?(bow?'shoot':'swing'):m._run?'run':'stance',n=HA.idx.anims[an].n,fi=hit?Math.min(n-1,Math.floor((1-m.swing/COMP_SWING)*n)):m._run?Math.floor(m._ph*n)%n:haFrame('stance',G.time+0.5),D=HA_DRAW,fy=m.y-HA_LIFT*D;
+  for(const slot of HA_ORDER[m._d]){const L=look.L[slot];if(!L)continue;const Ly=HA.idx.layers[L];
+    if(slot==='main'&&look.xbow){const q=Ly.xb&&Ly.xb[an]&&Ly.xb[an][m._d]&&Ly.xb[an][m._d][fi];if(q)haCrossbow(q,m.x,fy,D,look.xbow==='repeater');continue;}
+    const fr=Ly.a[an]&&Ly.a[an][m._d]&&Ly.a[an][m._d][fi];if(!fr)continue;haPiece(L,fr,m.x-fr[4]*D,fy-fr[5]*D,fr[2]*D,fr[3]*D,look.it[slot],ctx.globalAlpha);if(slot==='head')haCirclet(look.it.head,fr,m.x,fy,D,m._d);}
+  return true;}
 // v1.0.142: the hero on the character screen (2.5D step 3). The painted hero stands large above the gear slots,
 // wearing what is equipped (act colours and shimmer included), breathing; every few seconds he shows his weapon
 // (a swing, cast or shot), and a tap turns him around. Drawn each frame while the inventory is open (main.js frame);
@@ -152,9 +170,21 @@ function drawDoll(now){const cv=DOLL.cv||(DOLL.cv=$('dollCv'));if(!cv||!G.char)r
   try{x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,cv.width,cv.height);
     const g=x.createRadialGradient(cv.width/2,cv.height*0.82,4,cv.width/2,cv.height*0.82,cv.height*0.6);g.addColorStop(0,'rgba(255,190,120,.16)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,cv.width,cv.height); // a warm pool of light
     const k=R*h*0.8/120/HA_DRAW;x.setTransform(k,0,0,k,cv.width/2,cv.height*0.86);
-    const p={x:0,y:0,hurt:0,dead:false,_hs:0,_ha:0};
+    const p={x:0,y:0,hurt:0,dead:false,_run:false,_ph:0};
     const ok=drawHeroArt(p,C2,W,u>0?{t:u,dur:1,style:W?W.anim:'swing'}:null,u,false,ang,0,0,1);
     if(!ok){x.setTransform(R,0,0,R,0,0);x.fillStyle='#a89a80';x.font='13px sans-serif';x.textAlign='center';x.fillText('Loading your hero…',w/2,h/2);}}
+  finally{[ctx,G.time,TILT]=keep;}}
+// v1.0.192: the sellsword on their screen (companion.js), like the hero's doll: a strike every 5 s, a tap turns them.
+const CDOLL={d:6,t0:0};
+function drawCompDoll(now){const cv=$('compDollCv'),c=G.char;if(!cv||!c||!c.comp||!c.comp.type)return;const box=$('compDoll');
+  if(!haOn()){box.classList.add('hidden');return;}
+  if(!cv.onclick)cv.onclick=()=>{CDOLL.d=(CDOLL.d+1)%8;CDOLL.t0=-1e9;};
+  const w=cv.clientWidth||300,h=cv.clientHeight||170,R=window.devicePixelRatio||1;if(cv.width!==Math.round(w*R)){cv.width=Math.round(w*R);cv.height=Math.round(h*R);}
+  const t=now/1000;if(!CDOLL.t0)CDOLL.t0=t;const show=(t-CDOLL.t0)%5,keep=[ctx,G.time,TILT],x=cv.getContext('2d');
+  ctx=x;G.time=t;TILT=TILT_ANGLED;
+  try{x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,cv.width,cv.height);const k=R*h*0.8/120/HA_DRAW;x.setTransform(k,0,0,k,cv.width/2,cv.height*0.86);
+    const m={x:0,y:0,face:maAng(CDOLL.d),swing:show>0.05&&show<COMP_SWING*2?COMP_SWING*(1-show/(COMP_SWING*2)):0};
+    if(!drawCompArt(m,c.comp.gear,c.comp.type)){x.setTransform(R,0,0,R,0,0);x.fillStyle='#a89a80';x.font='13px sans-serif';x.textAlign='center';x.fillText('Loading…',w/2,h/2);}}
   finally{[ctx,G.time,TILT]=keep;}}
 // v1.0.152: town folk, built from the hero's layers so they walk and turn like the hero: a man or a woman in peasant
 // clothes, leather or a robe (picked from f.line, so each keeps the same look), the clothes in the town's colours
