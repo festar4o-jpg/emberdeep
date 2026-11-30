@@ -74,7 +74,7 @@ function restat(it){const was=it.rarity,n=it.affs.length;it.rarity=n>=3?2:n?1:0;
 // Stats Add Stat can roll: not already on the item, with an open prefix or suffix slot for the rarity it will have (items.js).
 const addPool=it=>{const have=new Set(it.affs.map(a=>a.k)),r=statCount(it)+1>=3?2:1;return affPool(it).filter(k=>!have.has(k)&&(k==='resist'?!RES_KEYS.every(x=>have.has(x)):true)&&affFits(it,k,r));};
 const smithT=it=>it.rarity<=2?{il:it.ilvl}:null; // tiers on white, magic and rare crafts (uniques keep their old way)
-const rollAddOpts=it=>addPool(it).sort(()=>Math.random()-0.5).slice(0,ADD_OPTS).map(k=>rollAff(k,affLvl(it.ilvl,it.tier),1,{il:it.ilvl}));
+const rollAddOpts=it=>addPool(it).sort(()=>Math.random()-0.5).slice(0,ADD_OPTS).map(k=>rollAff(k,affLvl(it.ilvl,it.tier),1,{il:it.ilvl},it.cls));
 // v1.0.182: new options for a pending Add Stat. No craft used; each reroll of the same offer costs 50% more (it.addRr).
 const REROLL_STEP=1.5;
 const addPrice=it=>({gold:20+it.ilvl*7,...matCost(it,{dust:4,...(statCount(it)>=2?{essence:3}:{})})});
@@ -144,7 +144,7 @@ function smith(op,it,affIdx){const c=G.char;if(smithBlock(op,it,affIdx))return f
   else   if(op==='reforge')reforgeAffs(it,affIdx,rm);
   else if(op==='hone'){const a=it.affs[affIdx];it.affs[affIdx]=rollAff(a.k,affLvl(it.ilvl,it.tier),rm,smithT(it));}
   else if(op==='enchant'){const have=new Set(it.affs.map(a=>a.k)),old=it.affs[affIdx].k,same=k=>old==='skill'||isPre(k)===isPre(old),opts=affPool(it).filter(k=>!have.has(k)&&same(k)); // a prefix stays a prefix
-    it.affs[affIdx]=opts.length?rollAff(pick(opts),affLvl(it.ilvl,it.tier),rm,smithT(it)):rollAff(old==='skill'?pick(affPool(it)):old,affLvl(it.ilvl,it.tier),rm,smithT(it));
+    it.affs[affIdx]=opts.length?rollAff(pick(opts),affLvl(it.ilvl,it.tier),rm,smithT(it),it.cls):rollAff(old==='skill'?pick(affPool(it)):old,affLvl(it.ilvl,it.tier),rm,smithT(it),it.cls);
     if(it.rarity===1)restat(it);}
   else if(op==='quality'){it.sup=true;if(it.slot==='weapon'){it.dmin*=1.15;it.dmax*=1.15;}if(it.arm)it.arm*=1.15;it.name='Superior '+it.name;if(it.rarity===0)it.base='Superior '+it.base;}
   else if(op==='socket')it.sockets=1;
@@ -154,12 +154,12 @@ function smith(op,it,affIdx){const c=G.char;if(smithBlock(op,it,affIdx))return f
 // Reforge: every stat rerolled; a kept stat (keep = its index) stays as it is, in its place, and the new stats
 // fill the prefix/suffix room it leaves (never the same stat twice). A kept +1 skill means no second one.
 function reforgeAffs(it,keep,rm){const K=keep!=null?it.affs[keep]:null,L=affLvl(it.ilvl,it.tier),T=smithT(it),n=randi(3,4);
-  if(!K){it.affs=pickAffKeys(affPool(it),n,MAX_PRE,MAX_SUF).map(k=>rollAff(k,L,rm,T));if(Math.random()<0.3)it.affs.push({k:'skill',s:randi(0,4),v:1});return;}
+  if(!K){it.affs=pickAffKeys(affPool(it),n,MAX_PRE,MAX_SUF).map(k=>rollAff(k,L,rm,T,it.cls));if(Math.random()<0.3)it.affs.push({k:'skill',s:rndSkill(it.cls),v:1});return;}
   const sk=K.k==='skill',pre=!sk&&isPre(K.k),pool=affPool(it).filter(k=>k!==K.k);
-  const out=[];for(const k of pickAffKeys(pool,sk?n:n-1,MAX_PRE-(pre?1:0),MAX_SUF-(!sk&&!pre?1:0))){let a=rollAff(k,L,rm,T);
-    for(let t=0;t<12&&(a.k===K.k||out.some(b=>b.k===a.k));t++)a=rollAff(k,L,rm,T); // 'resist' / 'skdmg' pick a kind when rolled
+  const out=[];for(const k of pickAffKeys(pool,sk?n:n-1,MAX_PRE-(pre?1:0),MAX_SUF-(!sk&&!pre?1:0))){let a=rollAff(k,L,rm,T,it.cls);
+    for(let t=0;t<12&&(a.k===K.k||out.some(b=>b.k===a.k));t++)a=rollAff(k,L,rm,T,it.cls); // 'resist' / 'skdmg' pick a kind when rolled
     if(a.k!==K.k&&!out.some(b=>b.k===a.k))out.push(a);}
-  if(!sk&&Math.random()<0.3)out.push({k:'skill',s:randi(0,4),v:1});
+  if(!sk&&Math.random()<0.3)out.push({k:'skill',s:rndSkill(it.cls),v:1});
   out.splice(Math.min(keep,out.length),0,K);it.affs=out;}
 
 // ---------- salvage ----------

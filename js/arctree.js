@@ -1,7 +1,7 @@
 'use strict';
 // Skill trees (v1.0.183). The engine for every class, and the Arcanist's own tree. The Warden's and the Ranger's
 // trees are in classtrees.js. Any learned skill can sit on any of the 5 buttons. SKILLS[cls] is indexed by skill id;
-// ids 0-4 are each class's old first five, so "+to skill" / "+% damage with skill" stats and uniques follow the skill
+// ids 0-4 are each class's old first five, so uniques and "+to skill" / "+% damage with skill" stats follow the skill
 // to any button (for the Warden and Ranger, ids 5-9 are the old second skills). G.sk and rk(id) mean a skill id;
 // p.cd[b] and the HUD are per button (skillId(c, b)).
 // Hero data: c.skills (ranks by id), c.bar (5 ids or null), c.sm {id: [change picked in each tier, or null]}.

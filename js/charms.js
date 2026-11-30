@@ -17,7 +17,7 @@ const CHARM_POOL=['life','res','dmg','armor','crit','critd','aspd','cspd','cdr',
 // What a charm of this size can roll, and a stat's value multiplier on it (nom: the same on every size).
 const charmPool=(it,cls)=>CHARM_POOL.filter(k=>affCls(k,cls)&&(!AFF[k].lg||it.size==='large'||it.size==='grand'));
 const charmRm=(it,k)=>AFF[k].nom?1:CHARM[it.size].m;
-const charmAff=(it,k)=>rollAff(k,it.ilvl,charmRm(it,k),{il:it.ilvl});
+const charmAff=(it,k)=>rollAff(k,it.ilvl,charmRm(it,k),{il:it.ilvl},it.cls);
 function charmName(it){if(it.uc)return UCHARMS[it.uc].name;const C=CHARM[it.size],st=it.affs.filter(x=>x.k!=='skill'),a=st[0],b=st[1],sk=it.affs.find(x=>x.k==='skill');
   return it.size==='grand'&&sk?`${a?AFF[a.k].pre+' ':''}Grand Charm of ${skName(it.cls,sk.s)}`:`${a?AFF[a.k].pre+' ':''}${C.name}${b?' '+AFF[b.k].suf:''}`;}
 // ---------- unique charms: one per act boss, dropping in Hell (Waystone "Boss only" makes it a farm) ----------
@@ -44,7 +44,7 @@ function genCharm(ilvl,cls,size){
   const C=CHARM[size],it={id:++ITEM_ID,slot:'charm',size,ilvl,cls,upg:0,uv:UPG_VER,rarity:size==='grand'?2:1,affs:[]};
   const keys=charmPool(it,cls).sort(()=>Math.random()-0.5).slice(0,randi(C.n[0],C.n[1]));
   for(const k of keys)it.affs.push(charmAff(it,k)); // items.js: affix tiers
-  if(size==='grand')it.affs.unshift({k:'skill',s:randi(0,4),v:1});
+  if(size==='grand')it.affs.unshift({k:'skill',s:rndSkill(it.cls),v:1});
   it.name=charmName(it);return it;
 }
 // Own roll, separate from item drops (so slot weights and bad-luck protection are untouched).

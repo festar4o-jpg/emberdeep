@@ -266,6 +266,13 @@ const RES_KEYS=['fres','cres','lres','pres'],RES_CAP=75;
 const resCap=s=>RES_CAP+(s&&s.maxres||0); // charms can raise it
 const RES_NAME={fres:'Fire',cres:'Cold',lres:'Lightning',pres:'Poison'},RES_COL={fres:'#ff9a3a',cres:'#9fd8ff',lres:'#ffe45a',pres:'#9fe04a'};
 const AFF_KEYS=Object.keys(AFF).filter(k=>!AFF[k].meta&&!AFF[k].charm); // gear (charm stats stay on charms)
+// v1.0.184: "+to skill" and "+% skill damage" roll over every skill of the item's class (before: ids 0-4 only).
+// SKILL_N = skills per class; NO_DMG = skills that hit nothing, so they never roll "+% damage".
+const SKILL_N={warden:18,arcanist:22,ranger:23},NO_DMG={warden:[3,8],arcanist:[],ranger:[]};
+const rndSkill=cls=>randi(0,(SKILL_N[cls]||5)-1);
+const rndSkd=cls=>{let i;do i=rndSkill(cls);while((NO_DMG[cls]||[]).includes(i));return 'skd'+i;};
+// skd5 and up: copies of skd0, added after AFF_KEYS so open pools don't get extra skill entries
+for(let i=5;i<Math.max(...Object.values(SKILL_N));i++)AFF['skd'+i]=Object.assign({},AFF.skd0,{skd:i});
 // Per-tier base names (Tier I … V); amulets and rings are untiered.
 const BASES={quiver:[['Hip Quiver','Leather Quiver'],['Sandhide Quiver','Bandolier'],['Bogreed Quiver','Rotwood Quiver'],['Rime Quiver','Frostfletch Quiver'],['Cinder Quiver','Demonhide Quiver']],shield:[['Buckler','Round Shield'],['Kite Shield','Sandstone Targe'],['Heater','Rotwood Pavise'],['Tower Shield','Frostward Shield'],['Ember Bulwark','Demon Aegis']],
   helm:[['Cap','Hood'],['Helm','Desert Circlet'],['Great Helm','Bog Coif'],['Frost Helm','Winged Helm'],['Cinder Crown','Demon Horns']],
@@ -401,7 +408,7 @@ function rollDrop0(c,ilvl,boost=0,minRarity=0,opt={}){
 }
 // T (magic, rare and charm stats): {il: item level, boost, best, worst} rolls a tier (see affix tiers); without T the old
 // way (uniques, set items, implicits).
-function rollAff(k,ilvl,rm=1,T){if(k==='resist')k=pick(RES_KEYS);if(k==='skdmg')k='skd'+randi(0,4);const a=AFF[k];
+function rollAff(k,ilvl,rm=1,T,cls){if(k==='resist')k=pick(RES_KEYS);if(k==='skdmg')k=rndSkd(cls);const a=AFF[k];
   if(T&&tiered(k)){const t=rollAffTier(T.il,T.boost||0,T);return {k,v:tierVal(k,ilvl,t,rm),t};}
   const v=a.roll(ilvl)*rm;return {k,v:a.dec?+v.toFixed(1):Math.max(1,Math.round(v))};}
 // tier: base tier 1..5 for tiered types (default: the tier of the item level's act). forceSet: make this set piece.
@@ -428,7 +435,7 @@ function genItem(ilvl,cls,boost=0,forceType,minRarity=0,forceWt,tier,forceSet,fo
     it.tier=t;bl=baseLvl(t,ilvl);
   }
   if(slot==='weapon'){const W=WEAPONS[it.wt];it.base=W.bases[it.tier-W.act];const b=(5+bl*2.4)*W.dmg*rand(0.85,1.15)*(rarity===2?1.1:rarity===3?1.25:rarity===5?1.2:1);it.dmin=b*0.8;it.dmax=b*1.2;
-    if(W.skill)it.imp=[{k:'skill',s:randi(0,4),v:W.skill}];}
+    if(W.skill)it.imp=[{k:'skill',s:rndSkill(cls),v:W.skill}];}
   else if(slot==='focus'){it.kind=FX&&FX.kind||pick(Object.keys(FOCUS));it.base=pick(FOCUS[it.kind].bases[it.tier-1]);
     it.imp=it.kind==='orb'?[{k:'spell',v:Math.round(rand(10,16)+Math.min(10,bl*0.3))}]:[{k:'cdr',v:randi(4,7)},rollAff('res',bl)];}
   else if(slot==='body'){it.kind=FX&&FX.kind||pick(Object.keys(BODY));const K=BODY[it.kind];it.base=pick(K.bases[it.tier-1]);it.arm=(6+bl*3)*K.arm*rand(0.9,1.1);if(K.imp)it.imp=[rollAff(K.imp,bl)];}
@@ -443,8 +450,8 @@ function genItem(ilvl,cls,boost=0,forceType,minRarity=0,forceWt,tier,forceSet,fo
   const pool=(TYPES[slot].pool||AFF_KEYS).filter(k=>affCls(k,cls)&&(!AFF[k].myth||it.myth)); // myth stats: Mythic bases only
   const keys=SI?SET_ITEMS[SI].affs.map(k=>spdKey(k,cls)):U?pool.slice().sort(()=>Math.random()-0.5).slice(0,n):pickAffKeys(pool,n,rarity<=1?1:MAX_PRE,rarity<=1?1:MAX_SUF); // magic 1+1, rare 2+2
   const TT=!U&&!SI?{il:ilvl,boost,mt:mapTilt()}:null; // tiers on magic and rare items only
-  for(const k of keys)it.affs.push(rollAff(k,affLvl(ilvl,it.tier),rm,TT));it.uv=UPG_VER;
-  if((rarity===2&&Math.random()<0.3)||rarity===3)it.affs.push({k:'skill',s:randi(0,4),v:rarity===3?randi(1,2):1});
+  for(const k of keys)it.affs.push(rollAff(k,affLvl(ilvl,it.tier),rm,TT,cls));it.uv=UPG_VER;
+  if((rarity===2&&Math.random()<0.3)||rarity===3)it.affs.push({k:'skill',s:rndSkill(cls),v:rarity===3?randi(1,2):1});
   if(U)it.name=UNIQUES[U].name;
   else if(SI)it.name=SET_ITEMS[SI].name;
   else if(rarity===2)it.name=pick(RARE_A)+' '+pick(RARE_B[slot]);
@@ -633,7 +640,8 @@ function bestSlot(c,it){const fits=fitsFor(c,it).filter(s=>(is2h(it)||slotOpen(c
   let best=fits[0],bp=-1;for(const s of fits){const p=power(calcStats(c,it,s));if(p>bp){bp=p;best=s;}}return best;}
 function calcStats(c,swap,at){
   const C=CLASSES[c.cls],L=c.lvl;
-  const s={life:C.hp+C.hpL*(L-1),res:C.mp+C.mpL*(L-1),dmg:0,armor:0,crit:5,critd:50,aspd:0,cspd:0,cdr:0,move:0,loh:0,regen:0.5+L*0.1,block:0,pot:c.potUp||0,spell:0,bleed:0,poisonCh:0,shockCh:0,igniteCh:0,fireAdd:0,coldAdd:0,lightAdd:0,poisAdd:0,stunCh:0,stunDur:0,pw:{},gold:0,rarity:0,skd0:0,skd1:0,skd2:0,skd3:0,skd4:0,bossdmg:0,lifepct:0,thorns:0,evade:0,dr:0,xp:0,lpk:0,potheal:0,maxres:0,fres:0,cres:0,lres:0,pres:0,ares:0,splash:0,pierce:0,explode:0,dmin:3,dmax:5,wspd:1,mh:null,oh:null,skill:Array(SKILLS[c.cls].length).fill(0)}; // by skill id
+  const s={life:C.hp+C.hpL*(L-1),res:C.mp+C.mpL*(L-1),dmg:0,armor:0,crit:5,critd:50,aspd:0,cspd:0,cdr:0,move:0,loh:0,regen:0.5+L*0.1,block:0,pot:c.potUp||0,spell:0,bleed:0,poisonCh:0,shockCh:0,igniteCh:0,fireAdd:0,coldAdd:0,lightAdd:0,poisAdd:0,stunCh:0,stunDur:0,pw:{},gold:0,rarity:0,skd0:0,skd1:0,skd2:0,skd3:0,skd4:0,bossdmg:0,lifepct:0,thorns:0,evade:0,dr:0,xp:0,lpk:0,potheal:0,maxres:0,fres:0,cres:0,lres:0,pres:0,ares:0,splash:0,pierce:0,explode:0,dmin:3,dmax:5,wspd:1,mh:null,oh:null,skill:Array(SKILLS[c.cls].length).fill(0),bar:c.bar}; // by skill id
+  for(let i=5;i<SKILLS[c.cls].length;i++)s['skd'+i]=0;
   s.cls=c.cls; // power() and set bonuses: which speed stat counts
   s.evade+=C.evade||0;s.move+=C.move||0; // v1.0.124: the Ranger's built-in evasion and speed
   if(swap&&at===undefined)at=bestSlot(c,swap);
@@ -681,7 +689,7 @@ const spdKey=(k,cls)=>k==='aspd'&&cls==='arcanist'?'cspd':k;
 const spdA=(a,cls)=>a.k==='aspd'&&cls==='arcanist'?Object.assign({},a,{k:'cspd'}):a; // for item card text
 const spdFixed=it=>!!it.rb||typeof isCharm==='function'&&isCharm(it); // whose rolled stats count as fixed
 const spdOf=s=>s.cls==='arcanist'?(s.cspd||0):(s.aspd||0);
-function power(s){const avg=(s.dmin+s.dmax)/2*s.levelMul;const off=avg*(1+s.dmg/100)*(1+s.crit/100*s.critd/100)*(1+spdOf(s)/100)*(1+s.skill.slice(0,5).reduce((a,b)=>a+b,0)*0.08)*(1+s.cdr/200)*s.wspd*(1+s.spell/100)*(1+s.bleed/100*0.8)*(1+s.stunCh/200)*(1+s.splash/200)*(1+s.pierce*0.1)*(1+s.explode/400)*(1+Object.keys(s.pw).length*0.15)*(1+(s.skd0+s.skd1+s.skd2+s.skd3+s.skd4)/500)*(1+s.bossdmg/400)*(1+addedPct(s)*1.2/100); /* added elemental damage and what it triggers */
+function power(s){const avg=(s.dmin+s.dmax)/2*s.levelMul;const off=avg*(1+s.dmg/100)*(1+s.crit/100*s.critd/100)*(1+spdOf(s)/100)*(1+(s.bar||[0,1,2,3,4]).reduce((a,id)=>a+(s.skill[id]||0),0)*0.08)*(1+s.cdr/200)*s.wspd*(1+s.spell/100)*(1+s.bleed/100*0.8)*(1+s.stunCh/200)*(1+s.splash/200)*(1+s.pierce*0.1)*(1+s.explode/400)*(1+Object.keys(s.pw).length*0.15)*(1+(s.skd0+s.skd1+s.skd2+s.skd3+s.skd4)/500)*(1+s.bossdmg/400)*(1+addedPct(s)*1.2/100); /* added elemental damage and what it triggers */
   const def=(s.life*(1+s.armor/150)/(1-s.block/100)*(1+s.pot*0.04)+s.loh*20+s.regen*10)*(1+RES_KEYS.reduce((a,k)=>a+Math.max(0,Math.min(RES_CAP,(s[k]||0)+(s.ares||0))),0)/600);return off*Math.sqrt(def/(1-s.evade/100)/(1-s.dr/100))*(1+s.move/400);}
 // ---------- loot filter (per character, set in the menu) ----------
 // c.filter = {min, rares, autoSalv}: autoSalv salvages plain white items on pickup (see smith.js).

@@ -1,6 +1,18 @@
 {
-  "latest": "1.0.183",
+  "latest": "1.0.185",
   "notes": [
+    {
+      "v": "1.0.185",
+      "t": [
+        "Three new Crafting Box recipes to discover. Rares you carry can now go into the box; lock the ones you want to keep"
+      ]
+    },
+    {
+      "v": "1.0.184",
+      "t": [
+        "New items can give +skill ranks and +skill damage for every skill in your class's tree, not just the oldest five (items you already have stay the same)"
+      ]
+    },
     {
       "v": "1.0.183",
       "t": [

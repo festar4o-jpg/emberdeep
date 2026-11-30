@@ -56,7 +56,7 @@ function curAddPool(it,rar=it.rarity){const have=new Set(it.affs.map(a=>a.k)),fr
   return affPool(it).filter(k=>fresh(k)&&affFits(it,k,rar));}
 // The catalyst on the item: tiers T1-T3 (precision) and/or a stat group one new stat must come from.
 const catT=it=>it.cat==='precision'?{il:it.ilvl,worst:3}:{il:it.ilvl};
-const newAff=(it,k)=>isCharm(it)?(it.cat==='precision'?rollAff(k,it.ilvl,charmRm(it,k),{il:it.ilvl,worst:3}):charmAff(it,k)):rollAff(k,affLvl(it.ilvl,it.tier),1,catT(it));
+const newAff=(it,k)=>isCharm(it)?(it.cat==='precision'?rollAff(k,it.ilvl,charmRm(it,k),{il:it.ilvl,worst:3},it.cls):charmAff(it,k)):rollAff(k,affLvl(it.ilvl,it.tier),1,catT(it),it.cls);
 // A stat from the catalyst's group that can go on the item ('resist' in a pool allows each element), or null.
 function catPick(it,pool){const C=it.cat&&CURS[it.cat],g=C&&Array.isArray(C.cat)?C.cat:null;if(!g)return null;
   const ok=g.filter(k=>pool.includes(k)||RES_KEYS.includes(k)&&pool.includes('resist'));return ok.length?pick(ok):null;}
@@ -102,7 +102,7 @@ function useCur(k,it){if(curCount(k)<1||curBlock(k,it))return null;let msg='';co
   else if(k==='crown'){const P=curAddPool(it,2);it.affs.push(newAff(it,catPick(it,P)||pick(P)));msg='Ascended: now rare';}
   else if(k==='shard'){const P=curAddPool(it),a=newAff(it,catPick(it,P)||pick(P));it.affs.push(a);msg='Added '+affText(a,1,it.cls)+(a.t?` (T${a.t})`:'');}
   else if(k==='cinder'){if(isCharm(it)){const C=CHARM[it.size],sk=it.affs.filter(a=>a.k==='skill');it.affs=sk.concat(keysWithCat(it,charmPool(it,it.cls),randi(C.n[0],C.n[1]),9,9).map(x=>newAff(it,x)));}
-    else it.affs=keysWithCat(it,affPool(it),randi(3,4),MAX_PRE,MAX_SUF).map(x=>newAff(it,x)).concat(Math.random()<0.3?[{k:'skill',s:randi(0,4),v:1}]:[]);msg='Every stat rerolled';}
+    else it.affs=keysWithCat(it,affPool(it),randi(3,4),MAX_PRE,MAX_SUF).map(x=>newAff(it,x)).concat(Math.random()<0.3?[{k:'skill',s:rndSkill(it.cls),v:1}]:[]);msg='Every stat rerolled';}
   else if(k==='tear'){for(const a of tieredAffs(it))a.v=reTier(it,a);msg='Values rerolled, tiers kept';}
   else if(k==='ash'){const st=it.affs.filter(a=>a.k!=='skill'),a=pick(st);it.affs.splice(it.affs.indexOf(a),1);msg='Removed '+affText(a,1,it.cls);}
   else if(k==='star'){const best=bestTierFor(it),a=pick(tieredAffs(it).filter(x=>x.t>best));a.t--;a.v=reTier(it,a);msg=`${affText(a,1,it.cls)} rose to T${a.t}`;}
@@ -178,12 +178,12 @@ const CORRUPT_IMP={quiver:[['aspd',10],['critd',20],['evade',5]],weapon:[['skd'+
   helm:[['maxres',1],['lifepct',8],['evade',6]],body:[['maxres',2],['lifepct',10],['dr',6]],gloves:[['aspd',9],['critd',20],['bossdmg',12]],boots:[['move',8],['evade',6],['ares',12]],
   belt:[['lifepct',8],['potheal',30],['pot',1]],ring:[['ares',10],['bossdmg',12],['crit',2.5]],amulet:[['allsk',1],['lifepct',8],['ares',12]]};
 function corruptItem(it){it.corrupt=true;const r=Math.random(),uq=it.rarity===3||it.rarity===5;delete it.addOpts;
-  const imp=()=>{const P=CORRUPT_IMP[it.slot]||CORRUPT_IMP.ring,[k0,v]=pick(P),k=k0==='skd0'?'skd'+randi(0,4):k0;it.imp=(it.imp||[]).concat([{k,v,corrupt:1}]);return `Corrupted: ${affText({k,v},1,it.cls||G.char.cls)}`;};
+  const imp=()=>{const P=CORRUPT_IMP[it.slot]||CORRUPT_IMP.ring,[k0,v]=pick(P),k=k0==='skd0'?rndSkd(it.cls||G.char.cls):k0;it.imp=(it.imp||[]).concat([{k,v,corrupt:1}]);return `Corrupted: ${affText({k,v},1,it.cls||G.char.cls)}`;};
   if(uq){if(r<0.25&&it.rarity===3){const have=new Set(itemPowers(it)),cls=it.cls||G.char.cls,ks=Object.keys(UPOW).filter(k=>!have.has(k)&&(!UPOW[k].cls||UPOW[k].cls===cls));
       if(ks.length){it.cpw=pick(ks);return `Corrupted: a new power! ${UPOW[it.cpw].t}`;}}
     if(r<0.5)return imp();if(r<0.75){for(const a of it.affs)if(a.k!=='skill'&&AFF[a.k]&&!AFF[a.k].flat||AFF[a.k]&&AFF[a.k].flat&&!['pot','block','maxres','allsk'].includes(a.k))a.v=fmtAff(a.k,a.v*rand(1.15,1.25));return 'Corrupted: its stats grew stronger';}
     return 'Corrupted: nothing happened';}
   if(r<0.25)return imp();
   if(r<0.5){const T=it.affs.filter(a=>a.t>1&&tiered(a.k));if(T.length){const a=pick(T);a.t--;a.v=reTier(it,a);return `Corrupted: ${affText(a,1,it.cls)} rose to T${a.t}`;}return 'Corrupted: nothing happened';}
-  if(r<0.75&&it.rarity>=1){const n=Math.max(1,it.affs.filter(a=>a.k!=='skill').length);it.affs=pickAffKeys(affPool(it),n,it.rarity===1?1:MAX_PRE,it.rarity===1?1:MAX_SUF).map(k=>rollAff(k,affLvl(it.ilvl,it.tier),1,{il:it.ilvl,worst:3}));restat(it);return 'Corrupted: every stat rerolled at T1–T3';}
+  if(r<0.75&&it.rarity>=1){const n=Math.max(1,it.affs.filter(a=>a.k!=='skill').length);it.affs=pickAffKeys(affPool(it),n,it.rarity===1?1:MAX_PRE,it.rarity===1?1:MAX_SUF).map(k=>rollAff(k,affLvl(it.ilvl,it.tier),1,{il:it.ilvl,worst:3},it.cls));restat(it);return 'Corrupted: every stat rerolled at T1–T3';}
   return 'Corrupted: nothing happened';}
