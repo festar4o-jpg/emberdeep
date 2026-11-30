@@ -202,7 +202,7 @@ function openItem(it,equipped,price,full){
   const fits=fitsFor(c,it),target=equipped?null:bestSlot(c,it),multi=fits.length>1;
   const curT=!equipped&&target?c.equip[target]:null,compact=!!curT&&price==null; // compact: the side-by-side compare (v1.0.75)
   let h=compact?compareTwo(c,it,curT,target,multi,full):card(it);
-  if(!equipped&&!fits.length)h+=`<div class="cmp dn">${CLASSES[c.cls].name}s can't use this. Salvage or sell it.</div>`;
+  if(!equipped&&!fits.length)h+=compCanWear(c,it)?`<div class="cmp up">${esc(c.comp.name)}, your mercenary, can use this.</div>`:`<div class="cmp dn">${CLASSES[c.cls].name}s can't use this. Salvage it, or stash it for another hero.</div>`;
   else if(!equipped&&!target)h+=`<div class="cmp dn">Your two-handed weapon blocks the Off Hand.</div>`;
   if(!equipped&&target&&!compact){const cur=c.equip[target];
     if(cur)h+=`<div class="isub" style="margin:4px 0">Currently equipped${multi?' ('+SLOT_NAME[target]+')':''}:</div>`+card(cur);
@@ -249,7 +249,7 @@ function closeItem(){$('itemOv').classList.add('hidden');$('itemOv').style.zInde
 function potionPrice(){return 15+PD()*3;} // v1.0.51: was 20+4/depth
 function rollShop(d){
   const c=G.char,out=[];
-  for(const t of typesFor(c.cls).sort(()=>Math.random()-0.5).slice(0,8)){const it=genItem(d,c.cls,1,t,1);out.push({it,price:Math.round(salvageValue(it)*(3/SALV_GOLD)*rand(0.9,1.1))});}
+  for(const t of typesFor(c.cls).sort(()=>Math.random()-0.5).slice(0,8)){const it=genItem(d,c.cls,1,t,1);out.push({it,price:shopPrice(it)});}
   return out.sort((a,b)=>TYPE_KEYS.indexOf(a.it.slot)-TYPE_KEYS.indexOf(b.it.slot)||a.it.rarity-b.it.rarity);
 }
 function openShop(){if(!G.char||G.paused||!G.inTown)return;$('shopOv').classList.remove('hidden');renderShop();setPause();}
@@ -260,6 +260,7 @@ function renderShop(){
   $('potInfo').textContent=`You carry ${p.potions}/${potMax()}`;
   const pb=$('buyPot');pb.textContent=p.potions>=potMax()?'Full':`Buy (${pp}🪙)`;pb.classList.toggle('dis',c.gold<pp||p.potions>=potMax());
   renderGamble();
+  renderWares();
   const grid=$('shopGrid');
   if(!G.shop.length){grid.innerHTML='<p class="sub" style="grid-column:1/-1">Sold out — come back next time.</p>';return;}
   grid.innerHTML=G.shop.map(w=>`<div class="cell" style="border-color:${itCol(w.it)}">${itemIcon(w.it)}${isBetter(w.it)?'<span class="better">▲</span>':''}<span class="price${c.gold<w.price?' no':''}">${w.price}</span></div>`).join('');
@@ -269,11 +270,23 @@ tap('buyPot',()=>{const c=G.char,p=G.p,pp=potionPrice();if(c.gold<pp||p.potions>
 function buyItem(it,price){
   const c=G.char;if(c.gold<price)return;
   if(c.bag.length>=30){toast('Bag is full','Salvage items in 🎒');return;}
-  const i=G.shop.findIndex(w=>w.it===it);if(i<0)return;
-  c.gold-=price;G.shop.splice(i,1);c.bag.push(it);noteSetPiece(it);
+  const list=[G.shop,...Object.values(G.wares||{})].find(L=>L.some(w=>w.it===it));if(!list)return;
+  c.gold-=price;list.splice(list.findIndex(w=>w.it===it),1);c.bag.push(it);noteSetPiece(it);
   closeItem();renderShop();saveChar();toast('Purchased',it.name);
 }
 tap('shopClose',closeShop);
+// ---------- other classes (v1.0.196) ----------
+// Every weapon type of a class that exists by now, and its off-hand, magic only: for the mercenary, or another hero
+// (through the stash). Rolled when first looked at, kept until the next town visit (game.js startTown).
+const shopPrice=it=>Math.round(salvageValue(it)*(3/SALV_GOLD)*rand(0.9,1.1));
+function rollWares(cls){const d=PD(),act=dropAct(d),make=(t,wt)=>{DROP_R=1;const it=genItem(d,cls,0,t,0,wt);return {it,price:shopPrice(it)};};
+  return Object.keys(WEAPONS).filter(k=>WEAPONS[k].cls===cls&&WEAPONS[k].act<=act).map(k=>make('weapon',k)).concat([make(OFF_TYPE[cls]),make(OFF_TYPE[cls])]);}
+function renderWares(){const c=G.char,cls=G.wareCls,W=G.wares||(G.wares={});
+  $('waresRow').innerHTML=Object.keys(CLASSES).map(k=>`<div class="btn sm"${k===cls?' style="border-color:var(--gold);color:var(--gold)"':''} data-w="${k}">${CLASSES[k].icon} ${CLASSES[k].name}</div>`).join('');
+  $('waresRow').querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{G.wareCls=G.wareCls===b.dataset.w?null:b.dataset.w;renderWares();});
+  const grid=$('waresGrid'),list=cls?W[cls]||(W[cls]=rollWares(cls)):[];
+  grid.innerHTML=list.map(w=>`<div class="cell" style="border-color:${itCol(w.it)}">${itemIcon(w.it)}${isBetter(w.it)||compCanWear(c,w.it)&&compBetter(c,w.it)?'<span class="better">▲</span>':''}<span class="price${c.gold<w.price?' no':''}">${w.price}</span></div>`).join('');
+  [...(grid.children||[])].forEach((el,i)=>el.onclick=()=>{const w=list[i];if(w)openItem(w.it,false,w.price);});}
 // ---------- gambling (v1.0.170): gold for a hidden item of the type you pick, revealed at once ----------
 // Odds (GAMBLE_ODDS): magic 62%, rare 30%, set 4%, unique 4% (a type with no set or unique for you gives a rare);
 // a set or unique is Ancient 1 time in 25 once Hell is open. Never Emberforged: the grail only drops. The price grows

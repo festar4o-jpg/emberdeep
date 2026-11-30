@@ -1,6 +1,26 @@
 {
-  "latest": "1.0.195",
+  "latest": "1.0.198",
   "notes": [
+    {
+      "v": "1.0.198",
+      "t": [
+        "Mercenaries now get the powers of their uniques and sets (those that need no skill, potion, dodge or cooldown); their screen and item cards show which work"
+      ]
+    },
+    {
+      "v": "1.0.197",
+      "t": [
+        "Every unique now rolls its extra trait at random, so two copies of the same unique can differ (its first power stays the same); endgame uniques roll strong powers",
+        "Uniques you already own keep their traits; you still can't wear two of the same name"
+      ]
+    },
+    {
+      "v": "1.0.196",
+      "t": [
+        "The merchant now sells every weapon type and off-hand for all three classes (magic), for your mercenary or another hero",
+        "Weapons and off-hands for other classes drop twice as often: 60% are now for your class (was 80%)"
+      ]
+    },
     {
       "v": "1.0.195",
       "t": [

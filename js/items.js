@@ -327,7 +327,7 @@ const DROP_W={weapon:20,body:14,helm:10,gloves:10,boots:10,belt:10,offhand:10,ri
 const DROP_KEYS=Object.keys(DROP_W),DROP_TOT=DROP_KEYS.reduce((a,k)=>a+DROP_W[k],0);
 const OFF_TYPE={warden:'shield',arcanist:'focus',ranger:'quiver'};
 const otherCls=cls=>Object.keys(CLASSES).filter(k=>k!==cls); // weapons and off-hands for the other classes (stash finds)
-const OWN_CLASS_CHANCE=0.8; // weapons and off-hands: 80% for your class, 20% for the other
+const OWN_CLASS_CHANCE=0.6; // weapons and off-hands: 60% for your class, 20% for each of the others (v1.0.196: was 80%; mercenaries and other heroes need them)
 const PITY=15;              // a slot missing from the last 15 drops is guaranteed next
 const dropSlotOf=it=>isOff(it.slot)?'offhand':it.slot;
 function pickDropSlot(){let r=Math.random()*DROP_TOT;for(const k of DROP_KEYS){r-=DROP_W[k];if(r<0)return k;}return 'weapon';}
@@ -425,7 +425,7 @@ function genItem(ilvl,cls,boost=0,forceType,minRarity=0,forceWt,tier,forceSet,fo
   // set pieces: one that can drop for this type, class and act (and zone), or a rare when there is none
   let SI=forceSet||null;if(rarity===5&&!SI){const ks=setItemsFor(slot,cls,uact).filter(k=>!forceWt||SET_ITEMS[k].wt===forceWt);if(ks.length){SI=pick(ks);forceWt=SET_ITEMS[SI].wt||forceWt;}else rarity=2;}
   const FX=U?UNIQUES[U]:SI?SET_ITEMS[SI]:null; // fixed kind (body/focus) for named items
-  const it={id:++ITEM_ID,slot,rarity,ilvl,cls,upg:0,affs:[]};if(U)it.uq=U;if(SI)it.si=SI;
+  const it={id:++ITEM_ID,slot,rarity,ilvl,cls,upg:0,affs:[]};if(U){it.uq=U;const tr=rollTraits(U);if(tr)it.tr=tr;}if(SI)it.si=SI; // uniques.js: random extra traits
   const rm=rarity===3?1.3:rarity===5?1.2:1;
   let bl=ilvl;
   if(TIERED.has(slot)){
@@ -562,7 +562,7 @@ const TIER_COL=[null,'#ffb347','#f2d04a','#e8dcc4','#b8a888','#a09070','#8c7c64'
 const tierTag=a=>a&&a.t?` <span class="atier" style="color:${TIER_COL[a.t]}">(T${a.t})</span>`:'';
 
 // ---------- save migration (v1: weapon/helm/armor/ring → v2: 10 slots) ----------
-const SAVE_VER=20; // 20: mercenaries have a type and gloves and boots slots (companion.js compInit) · 19: Warden and Ranger skill trees (c.mods, c.amods, c.alt gone; points given back) · 18: the Arcanist's skill tree (c.bar, c.sm; skill points given back) · 17: percent stats capped at affix level 40 (old items shrunk; old save backed up) · 16: Ember gems (c.emb, none on old heroes) · 15: second skills (c.alt, all first skills on old heroes) · 14: Ember Rifts (c.rift) · 13: passive tree (c.pas empty, c.pasBoss from progress) · 12: subclasses (c.sub, none on old heroes) · 11: skill modifiers (c.mods, none picked on old heroes) · 10: affix tiers (each old stat gets the tier its value fits) · 9: 9: difficulties (c.diff, c.diffDone, c.dsave) and the endless reach apart (c.endMax) · 8: items reset to the v1.0.48 affix and upgrade rules (each old save is kept as a backup)
+const SAVE_VER=21; // 21: a unique's extra traits are its own (it.tr, uniques.js) · 20: mercenaries have a type and gloves and boots slots (companion.js compInit) · 19: Warden and Ranger skill trees (c.mods, c.amods, c.alt gone; points given back) · 18: the Arcanist's skill tree (c.bar, c.sm; skill points given back) · 17: percent stats capped at affix level 40 (old items shrunk; old save backed up) · 16: Ember gems (c.emb, none on old heroes) · 15: second skills (c.alt, all first skills on old heroes) · 14: Ember Rifts (c.rift) · 13: passive tree (c.pas empty, c.pasBoss from progress) · 12: subclasses (c.sub, none on old heroes) · 11: skill modifiers (c.mods, none picked on old heroes) · 10: affix tiers (each old stat gets the tier its value fits) · 9: 9: difficulties (c.diff, c.diffDone, c.dsave) and the endless reach apart (c.endMax) · 8: items reset to the v1.0.48 affix and upgrade rules (each old save is kept as a backup)
 const OLD_BODY_KIND={'Robe':'robe','Leather Vest':'leather','Chain Mail':'chain','Scale Coat':'chain','Plate Armor':'plate'};
 const ITEM_ELEM_OLD={igniteCh:'fireAdd',shockCh:'lightAdd',poisonCh:'poisAdd'};
 function migrateItem(it){
@@ -580,6 +580,7 @@ function migrateItem(it){
   if(it.myth!==true)delete it.myth;if(it.corrupt!==true)delete it.corrupt;if(it.cpw&&!(typeof UPOW!=='undefined'&&UPOW[it.cpw]))delete it.cpw;
   if(it.rarity===3&&!it.uq){const k=Object.keys(UNIQUES).find(k=>UNIQUES[k].name===it.name&&UNIQUES[k].type===it.slot&&(!UNIQUES[k].wt||UNIQUES[k].wt===it.wt));if(k)it.uq=k;}
   if(it.uq&&!UNIQUES[it.uq])delete it.uq;
+  if(it.tr!=null&&!(it.uq&&Array.isArray(it.tr)&&it.tr.every(k=>UPOW[k])))delete it.tr;
   if(it.rarity===5&&!SET_ITEMS[it.si])it.rarity=2; // a set piece this version doesn't know stays as a rare
   if(it.si&&it.rarity!==5)delete it.si;
   if(!(it.rarity>=0&&it.rarity<RNAME.length))it.rarity=it.affs.length?2:0;

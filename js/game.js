@@ -214,7 +214,7 @@ function startTown(next){
   const c=G.char;G.depth=next;c.depth=next;c.town=1; // quitting in town resumes in town (portal.js: a kept zone waits behind the return portal)
   resetArea();G.inTown=true;
   genTown();placeElder();placeTpBack();G.cam.x=G.p.x;G.cam.y=G.p.y;
-  G.shop=rollShop(next);
+  G.shop=rollShop(next);G.wares={};G.wareCls=null; /* ui.js: gear for every class */
   saveChar();setPause();
   const T=townOf(next);toast(T.name,T.sub);
 }

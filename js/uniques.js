@@ -313,7 +313,20 @@ function setView(it,c){const k=setOf(it);if(!k)return null;const S=SETS[k],eq=EQ
     bonus:(S.bonus||[]).map(([need,l])=>({need,text:txt(l),on:n>=need})).concat(S.full&&S.full.length?[{need:S.items.length,full:true,text:txt(S.full),on:n>=S.items.length}]:[])};}
 // Uniques of this item type that can drop for a character of cls in act/tier `act`.
 const uniquesFor=(type,cls,act)=>Object.keys(UNIQUES).filter(k=>{const U=UNIQUES[k];return U.boss==null&&U.type===type&&U.act<=act&&(!U.cls||U.cls===cls);});
-const itemPowers=it=>!it?[]:it.uq&&UNIQUES[it.uq]?(it.cpw&&UPOW[it.cpw]?UNIQUES[it.uq].pw.concat([it.cpw]):UNIQUES[it.uq].pw):it.rb&&RUNEBINDS[it.rb]&&RUNEBINDS[it.rb].pw||[]; // uniques and Runebinds
+const itemPowers=it=>!it?[]:it.uq&&UNIQUES[it.uq]?uqPowers(it).concat(it.cpw&&UPOW[it.cpw]?[it.cpw]:[]):it.rb&&RUNEBINDS[it.rb]&&RUNEBINDS[it.rb].pw||[]; // uniques and Runebinds
+// ---------- random extra traits (v1.0.197) ----------
+// A unique's first power is its own; the rest are rolled for each copy (it.tr). A copy from before then has no it.tr and
+// keeps the original ones (UNIQUES[..].pw). Normal uniques roll the lighter second traits (traits.js). Endgame uniques
+// (boss is a name: maps, the Citadel, the Hollow Sun) roll the strong main powers. TR_BOUND only work beside their own
+// unique's first power, so only it can have them.
+const uqPowers=it=>it.tr?[UNIQUES[it.uq].pw[0],...it.tr]:UNIQUES[it.uq].pw;
+const TR_EXTRA=['bleedHook','cryEcho','doorCharge'] /* light ones that are not in TRAITS */,TR_BOUND=['rubble','miasma','frostSeal','bleedHook','doorCharge'];
+const uqEndgame=k=>typeof UNIQUES[k].boss==='string';
+function traitPool(key){const U=UNIQUES[key],light=k=>!!TRAITS[k]||TR_EXTRA.includes(k);
+  const pool=Object.keys(UPOW).filter(k=>(uqEndgame(key)?!light(k):light(k)&&!TR_BOUND.includes(k))&&!(TRAITS[k]&&TRAITS[k].set));
+  return [...new Set(pool.concat(U.pw.slice(1)))].filter(k=>k!==U.pw[0]&&(!UPOW[k].cls||UPOW[k].cls===U.cls));}
+function rollTraits(key){const n=UNIQUES[key].pw.length-1;if(n<1)return null;const P=traitPool(key),out=[];
+  while(out.length<n&&P.length)out.push(P.splice(randi(0,P.length-1),1)[0]);return out;}
 const hasPw=k=>!!(G.stats&&G.stats.pw&&G.stats.pw[k]);
 const pwRank=i=>Math.max(1,rk(i)); // powers that cast a skill use its rank (at least 1, even if unlearned)
 

@@ -2,7 +2,7 @@
 // v1.0.179: a hired fighter, one per hero. v1.0.193: mercenaries with their own stats, like Diablo 2's: one type per act,
 // hired in that act's town (acts 3-5 come later). c.comp = {name, type, pick, gear:{weapon, helm, body, gloves, boots}}.
 // Their level is yours. Their damage, Life, armour and resistances come from their level and their own gear (the same
-// item stats as yours; unique and set powers do nothing for them), and monster hits, shots and ground fire hurt them
+// item stats as yours, and the powers that need no skill: comppowers.js), and monster hits, shots and ground fire hurt them
 // through their armour and resistances. They fall after a while (back after COMP_REVIVE seconds or in town).
 // A hero who hired before the types (type null) picks one for free; until then they wait.
 const COMP_SLOTS=['weapon','helm','body','gloves','boots'],COMP_REVIVE=20,COMP_SWING=0.35,COMP_BITE=1.2,COMP_LEASH=270,COMP_FAR=620,COMP_SPD=205;
@@ -56,17 +56,20 @@ function compHurt(m,raw,src,el){const S=m.S;if(!S||m.dead)return;
   if(S.evade>0&&Math.random()*100<S.evade){floatText(m.x,m.y-30,'Evade','#a8e0c0',false);return;}
   if(S.block>0&&Math.random()*100<S.block){floatText(m.x,m.y-30,'Block','#cfd6dc',false);return;}
   const E=el||src&&src.elem,sh=el?1:src&&src.elemS||1,rm=E?1-sh*resOf(S,E)/100:1;
-  m.hp-=Math.max(1,raw*(1-compRed(S))*rm*(1-S.dr/100));m.hurt=0.15;}
+  let d=Math.max(1,raw*(1-compRed(S))*rm*(1-S.dr/100)*cpMul(m,'taken'));if(m.barrier>0){const a=Math.min(m.barrier,d);m.barrier-=a;d-=a;}
+  m.hp-=d;m.hurt=0.15;cpRun(m,'hurt',src,d);}
 // A monster shot that reaches the mercenary stops there.
 function compBlocks(q){const m=G.comp;if(!m||m.dead||G.inTown||Math.hypot(m.x-q.x,m.y-q.y)>=m.r+q.r)return false;compHurt(m,q.dmg,q.src);return true;}
-// Their own hit on a monster: their numbers only, none of the hero's powers.
-function compHit(e,d,crit,el){const m=G.comp;
+// Their own hit on a monster: their numbers and their powers only, none of the hero's. o.side: from one of their powers
+// or thorns (no on-hit powers); o.quiet: no number or spray.
+function compHit(e,d,crit,el,o={}){const m=G.comp;
   if(e.dead||e.hidden||e.spawnT>0||e.introT>0||e.transT>0)return;if(e.shieldT>0){aggroPack(e);return;}
   if(m&&m.S){if(m.S.bossdmg&&(e.type==='boss'||e.zb))d*=1+m.S.bossdmg/100;if(m.S.loh)m.hp=Math.min(m.maxHp,m.hp+m.S.loh);}
-  if(e.dr)d*=1-e.dr;d=dmgTo(e,Math.max(1,Math.round(d)),crit,{});e.hp-=d;bossGate(e);e.flash=0.1;e.lastHit=G.time;aggroPack(e);
-  recoil(e,m?Math.atan2(e.y-m.y,e.x-m.x):0,crit);burst(e.x,e.y,4,el==='fire'?'#ff8a2a':el==='cold'?'#bfe8ff':'#d8d0c0',90);floatText(e.x+rand(-8,8),e.y-e.r-6,d,crit?'#ffd54a':'#d8c8a0',false);
+  if(e.dr)d*=1-e.dr;if(m)d*=cpMul(m,'mul',e);d=dmgTo(e,Math.max(1,Math.round(d)),crit,o.quiet?{dot:true}:{});e.hp-=d;bossGate(e);e.lastHit=G.time;aggroPack(e);
+  if(!o.quiet){e.flash=0.1;recoil(e,m?Math.atan2(e.y-m.y,e.x-m.x):0,crit);burst(e.x,e.y,4,el==='fire'?'#ff8a2a':el==='cold'?'#bfe8ff':'#d8d0c0',90);floatText(e.x+rand(-8,8),e.y-e.r-6,d,crit?'#ffd54a':'#d8c8a0',false);}
   if(el==='fire'){const dps=d*0.4/3;e.burnDps=e.burnT>0?Math.max(e.burnDps||0,dps):dps;e.burnT=3;}else if(el==='cold')chillHit(e,0.3,2,true);
-  if(e.hp<=0)killEnemy(e);}
+  if(!o.side&&m)cpRun(m,'hit',e,d,crit);
+  if(e.hp<=0&&!e.dead){killEnemy(e);if(m)cpRun(m,'kill',e);}}
 function compInit(c){G.comp=null;if(!c.comp||typeof c.comp!=='object'||!c.comp.gear){c.comp=null;return;}const g=c.comp.gear;
   for(const s of COMP_SLOTS)if(g[s])try{g[s]=migrateItem(g[s]);}catch(e){}else g[s]=null;
   if(!COMP_TYPES[c.comp.type]){c.comp.type=null;setTimeout(()=>{if(G.char===c)toast(c.comp.name+' awaits a new calling','In town: Inventory, then ⚔ Merc');},2500);}}
@@ -92,7 +95,8 @@ function compTick(dt){const c=G.char,p=G.p,T=compType(c);if(!T||!p||p.dead)retur
   const S=m.S;
   if(m.dead){m.back-=dt;if(m.back<=0||G.inTown){m.dead=false;m.hp=m.maxHp;m.x=p.x;m.y=p.y;}return;}
   if(!G.inTown)for(const h of G.ehaz||[])if(Math.hypot(m.x-h.x,m.y-h.y)<h.r+m.r*0.4)m.hp-=h.dps*dt*0.5*(1-resOf(S,HAZ_RES[h.kind])/100);
-  if(m.hp<=0){m.dead=true;m.back=COMP_REVIVE;burst(m.x,m.y,16,'#8a8070',180);floatText(m.x,m.y-20,c.comp.name+' falls','#c8b088',false);return;}
+  if(m.hp<=0){m.dead=true;m.back=COMP_REVIVE;m.st={};m.zones=[];m.barrier=0;burst(m.x,m.y,16,'#8a8070',180);floatText(m.x,m.y-20,c.comp.name+' falls','#c8b088',false);return;}
+  cpTick(m,dt); // comppowers.js
   const heal=compAura('prayer');if(heal)p.hp=Math.min(G.stats.life,p.hp+G.stats.life*heal*dt);
   m.hurt=Math.max(0,m.hurt-dt);m.bite-=dt;m.hp=Math.min(m.maxHp,m.hp+(m.maxHp*(0.02+heal)+S.regen)*dt);
   const slow=compAura('frost');if(slow)for(const e of G.enemies)if(!e.dead&&!e.hidden&&Math.hypot(e.x-m.x,e.y-m.y)<FROST_R+e.r)chillHit(e,slow,0.3,true);
@@ -104,7 +108,7 @@ function compTick(dt){const c=G.char,p=G.p,T=compType(c);if(!T||!p||p.dead)retur
   const dx=gx-m.x,dy=gy-m.y,dd=Math.hypot(dx,dy);if(dd>8){const st=Math.min(dd,COMP_SPD*(t?1.1:dp>120?1.3:1)*dt);moveEnt(m,dx/dd*st,dy/dd*st);m.walk+=st;if(!t)m.face=Math.atan2(dy,dx);}
   m.swing=Math.max(0,(m.swing||0)-dt);
   for(const e of G.enemies){if(e.dead||e.hidden||!e.aggro||!(e.dmg>0))continue;if(Math.hypot(e.x-m.x,e.y-m.y)>e.r+m.r+8)continue;
-    e.compT=(e.compT||0)-dt;if(e.compT<=0){e.compT=(ETYPES[e.type].cd||1.4)*1.3;compHurt(m,e.dmg*0.8,e);const th=S.thorns+compAura('thorns');if(th)compHit(e,th,false);if(m.hp<=0)break;}}}
+    e.compT=(e.compT||0)-dt;if(e.compT<=0){e.compT=(ETYPES[e.type].cd||1.4)*1.3;compHurt(m,e.dmg*0.8,e);const th=S.thorns+compAura('thorns');if(th)compHit(e,th,false,null,{side:true});if(m.hp<=0)break;}}}
 // One attack: a blow up close, or an arrow.
 function compStrike(c,m,t,T){const S=m.S,crit=Math.random()*100<S.crit+compAura('aim'),d=rand(S.dmin,S.dmax)*(1+compAura('might'))*(crit?1+S.critd/100:1);
   if(!T.range){compHit(t,d,crit);return;}
@@ -162,7 +166,8 @@ function compHtml(c){const offer=compOffer(),ok=c.gold>=compCost(c);
     <div class="eqgrid compgrid" id="compEq">${COMP_SLOTS.map(s=>compCell(c,G2[s],COMP_SLOT[s],s)).join('')}</div>
     <div class="stats">${names}</div>
     <div class="stats">${rows.map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')}</div><p class="compres">${compRes(S)}</p>
-    <p class="fdim">Their level is yours. Their gear's stats count for them as for you; unique and set powers do not. Uses ${T.use}.</p>
+    ${Object.keys(S.pw).some(compWorks)?`<div class="stats">${Object.keys(S.pw).filter(compWorks).map(k=>`<div class="up" style="font-size:13px">✓ ${esc(UPOW[k].t)}</div>`).join('')}</div>`:''}
+    <p class="fdim">Their level is yours. Their gear's stats count for them as for you, and so do unique and set powers that need no skill, potion, dodge or cooldown. Uses ${T.use}.</p>
     </div><div class="col">${compPickHtml(c)}<div class="row" style="justify-content:space-between;margin-top:0"><b style="color:var(--gold)">They can wear, from your bag</b><span class="fdim">▲ stronger for them</span></div>
     ${bag.length?`<div class="bag" id="compBag">${bag.map(it=>compCell(c,it,'')).join('')}</div>`:`<p class="fdim">Nothing in your bag that they can wear: ${T.use}, helms, body armour, gloves or boots.</p>`}
     ${other}<div class="btn sm red" id="compBye" style="margin-top:14px">Dismiss</div></div></div>`;}
@@ -174,7 +179,7 @@ function compPickHtml(c){const guard=c.comp.type==='guard',now=compPicked(c),A=C
 function compPickBind(c){for(const k of compPicks(c.comp.type))$('compPick_'+k).onclick=()=>{compSetPick(k);renderComp();};}
 // The item card: what they wear (take it back) or a bag piece next to theirs (give it).
 function openCompItem(s,it){const c=G.char,cur=c.comp.gear[s],worn=cur===it,S=compStats(c),after=compWith(c,s,worn?null:it);
-  let h=`<div class="cvsum"><b>${worn?'If you take it back':'If '+esc(c.comp.name)+' wears it'}:</b> ${compDelta(S,after)}</div>`;
+  let h=`<div class="cvsum"><b>${worn?'If you take it back':'If '+esc(c.comp.name)+' wears it'}:</b> ${compDelta(S,after)}${compPwHtml(c,it)}</div>`;
   h+=!worn&&cur?`<div class="tipcmp"><div class="tipcol"><div class="tiplab">New</div>${tipCard(it,c)}</div><div class="tipcol"><div class="tiplab">They wear</div>${tipCard(cur,c)}</div></div>`:tipCard(it,c);
   h+=`<div class="row"><div class="btn sm" id="compDo">${worn?'Take back':'Give to '+esc(c.comp.name)}</div><div class="btn sm" id="iClose">Close</div></div>`;
   const o=$('itemOv');o.style.zIndex=15; /* over this screen; closeItem puts it back */
