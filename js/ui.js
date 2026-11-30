@@ -94,13 +94,15 @@ addEventListener('keyup',ev=>{keys[ev.code]=false;});
 function releaseInputs(){for(const k in keys)keys[k]=false;held.fill(false);skillEls.forEach(el=>el.classList.remove('pressed'));mouseJoy=false;joyEnd();}
 addEventListener('blur',releaseInputs);
 const tap=(id,fn)=>$(id).addEventListener('click',fn);
+// Buttons pressed while the other thumb holds the stick: phones send no click for a second finger, so act on the touch itself.
+const tapNow=(id,fn)=>{$(id).addEventListener('touchstart',ev=>{ev.preventDefault();fn();},{passive:false});$(id).addEventListener('mousedown',()=>fn());};
 $('potBtn').addEventListener('touchstart',ev=>{ev.preventDefault();usePotion();},{passive:false});$('potBtn').addEventListener('mousedown',usePotion);
 $('dodgeBtn').addEventListener('touchstart',ev=>{ev.preventDefault();tryDodge();},{passive:false});$('dodgeBtn').addEventListener('mousedown',()=>tryDodge());
-tap('descBtn',descend);
+tapNow('descBtn',descend);
 function descend(){if(G.paused)return;if(G.zone&&!G.inTown)return zoneDescend(); /* zones.js */
   if(G.inTown&&G.atTp)return takePortalBack(); /* portal.js */
   if(!G.portal.active)return;if(G.inTown){const z=townGateZone();if(z)startZone(z);else startDepth(G.depth);}else startTown(G.depth+1);}
-tap('shopBtn',openShop);
+tapNow('shopBtn',openShop);
 tap('bagBtn',toggleInv);tap('skBtn',toggleSkills);tap('menuBtn',toggleMenu);
 tap('resumeBtn',toggleMenu);
 tap('quitBtn',()=>{saveChar();G.paused=true;G.char=null;G.p=null;G.mapCv=null;$('menuOv').classList.add('hidden');$('hud').classList.add('hidden');showTitle();});

@@ -1,6 +1,12 @@
 {
-  "latest": "1.0.194",
+  "latest": "1.0.195",
   "notes": [
+    {
+      "v": "1.0.195",
+      "t": [
+        "Shrine, chest, shop and Descend buttons now work while your other thumb is still walking"
+      ]
+    },
     {
       "v": "1.0.194",
       "t": [

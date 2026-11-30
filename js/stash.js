@@ -97,5 +97,5 @@ function putInStash(i){
   if(j<0){toast(`Tab ${stashTab+1} is full`,'Pick another tab');return false;}
   tab[j]=it;c.bag.splice(i,1);storeStash();saveChar();renderStash();return true;
 }
-tap('stashBtn',openStash);
+tapNow('stashBtn',openStash);
 tap('stashClose',closeStash);

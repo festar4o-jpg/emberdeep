@@ -156,7 +156,7 @@ function renderBench(){const c=G.char,items=benchItems();if(benchSel&&!items.inc
   $('benchInfo').querySelectorAll('[data-cur]').forEach(el=>el.onclick=()=>{const k=el.dataset.cur,msg=useCur(k,it);if(!msg)return;
     toast(CURS[k].name,msg);refreshStats();renderInv();saveChar();renderBench();});}
 tap('benchClose',closeBench);
-tap('benchBtn',openBench);
+tapNow('benchBtn',openBench);
 // The bench in town: a dark table with a glowing rune cloth and a few floating orbs of currency.
 function drawBench(){const {x,y}=G.bench,t=G.time;
   if(propArt(ctx,'lectern',x,y+12,1.25)){const g=0.55+0.45*Math.sin(t*2.3); /* propart.js: a lectern with an open book of recipes */

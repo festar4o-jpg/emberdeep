@@ -44,6 +44,6 @@ function wayGo(d,town){if(!G.char||d<1||(d<=25?d>wayMax():d>endMax()))return fal
   startDepth(d,d%5===0?wayMode:'all');return true;}
 // From the pause menu, anywhere outside a boss fight: back to this act's town (zones are kept for the return portal).
 function returnToTown(){if(!G.char||G.inTown)return;$('menuOv').classList.add('hidden');if(bossFightOn()){setPause();toast('No portal now','Not during a boss fight');return;}openPortal();} /* portal.js: same as a portal, without the cast */
-tap('wayBtn',openWay);
+tapNow('wayBtn',openWay);
 tap('wayClose',closeWay);
 tap('townBtn',returnToTown);

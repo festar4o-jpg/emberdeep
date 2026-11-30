@@ -293,7 +293,7 @@ function askBulk(r){const c=G.char,p=bulkSalvagePreview(c,r);if(!p.items.length)
   askSmith(html,'Salvage',()=>{const res=bulkSalvage(G.char,r);if(res.n)toast(`Salvaged ${res.n} items`,`+${res.gold} gold ${matText(res.mats)}`);smithSel=null;renderSmith();});}
 function confirmBulk(){const fn=smithAskFn;$('smithAsk').classList.add('hidden');smithAskFn=null;if(fn)fn();}
 function cancelBulk(){$('smithAsk').classList.add('hidden');smithAskFn=null;}
-tap('smithBtn',openSmith);
+tapNow('smithBtn',openSmith);
 tap('smithClose',closeSmith);
 tap('smithAskYes',confirmBulk);
 tap('smithAskNo',cancelBulk);

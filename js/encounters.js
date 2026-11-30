@@ -149,7 +149,7 @@ function encounterTick(dt){if(typeof inMap==='function'&&inMap())mapTick(); /* s
   const lbl=G.inTown&&G.elderNear?'📜 '+G.elder.who.name:G.nearFeat?G.nearFeat.use?G.nearFeat.label:(G.nearFeat.kind==='shrine'?'✦ '+SHRINES[G.nearFeat.type].name:'☠ Open Cursed Chest'):'';
   if(lbl!==useLabel){useLabel=lbl;$('useBtn').textContent=lbl;$('useBtn').classList.toggle('hidden',!lbl);}
 }
-tap('useBtn',useFeature);
+tapNow('useBtn',useFeature);
 
 // ---------- drawing ----------
 function drawFeatures(onScreen,list){ // list: queue the features for render.js's back-to-front pass instead
