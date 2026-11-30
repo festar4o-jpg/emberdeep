@@ -14,9 +14,14 @@ const angDiff=(a,b)=>{let d=(a-b)%TAU;if(d>Math.PI)d-=TAU;if(d<-Math.PI)d+=TAU;r
 
 // ---------- saves ----------
 // Game version: shown in the pause menu; bump it (and VERSION in sw.js) after every change.
-const GAME_VERSION='1.0.182';
+const GAME_VERSION='1.0.183';
 const SAVE_KEY='emberdeep_v1';
 let SAVES=[];
+// v1.0.183: one fresh start with the skill tree (agreed: only test saves existed). Runs once, keeps Settings.
+// Never add another of these: from here on old saves are migrated (items.js migrateChar).
+const FRESH_KEY='ed_fresh183'; // not 'emberdeep…': Restore backup (backup.js) replaces those, and must not set off the wipe again
+try{if(!localStorage.getItem(FRESH_KEY)){const ks=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('emberdeep')&&k!=='emberdeep_settings')ks.push(k);}
+  for(const k of ks)localStorage.removeItem(k);localStorage.setItem(FRESH_KEY,'1');}}catch(e){}
 try{SAVES=JSON.parse(localStorage.getItem(SAVE_KEY))||[];}catch(e){SAVES=[];}
 // backupSoon(): every store*() calls it; js/backup.js sets the hook (the Android app copies saves outside the app)
 let backupHook=null;const backupSoon=()=>{if(backupHook)backupHook();};

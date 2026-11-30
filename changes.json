@@ -1,6 +1,17 @@
 {
-  "latest": "1.0.182",
+  "latest": "1.0.183",
   "notes": [
+    {
+      "v": "1.0.183",
+      "t": [
+        "Every class has a skill tree: the Arcanist (22 skills: Arcane, Fire, Frost, Lightning, Poison), the Warden (18: Core, Blood, Fire, Storm) and the Ranger (23: Core, Fire, Frost, Poison), with 383 changes that alter how skills work, bonuses for focusing a branch and combos for mixing two",
+        "An element only triggers if you have it: from a skill, or from gear. Items now add Fire, Frost, Lightning or Poison damage (instead of a chance); chance bonuses only raise it",
+        "Put any skill you have learned on any of the 5 buttons, the big one too",
+        "Tips sit at the bottom of the screen and stay until you do what they say or tap them",
+        "Blacksmith: after Reforge, your selection stays on the stat you kept",
+        "A fresh start: heroes and the stash from before this version are cleared once. Settings are kept"
+      ]
+    },
     {
       "v": "1.0.182",
       "t": [

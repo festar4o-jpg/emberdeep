@@ -6,14 +6,15 @@ function hitEnemy(e,mult,opts={}){
   if(e.dead||e.hidden||e.spawnT>0||e.introT>0)return;
   if(e.transT>0){if(!opts.quiet&&G.time-(e.immT||-9)>0.4){e.immT=G.time;floatText(e.x,e.y-e.r-6,'Immune',ACTS[e.kind||0].col,false);}return;} /* a boss between phases */
   if(e.shieldT>0){aggroPack(e);if(!opts.quiet&&G.time-(e.immT||-9)>0.4){e.immT=G.time;floatText(e.x,e.y-e.r-6,'Immune','#9ab0ff',false);}return;} // Shielded elite's bubble
-  const r=rollDmg(mult,opts.hand);if(G.stats.bossdmg&&(e.type==='boss'||e.zb))r.d*=1+G.stats.bossdmg/100;if(e.brokenUntil>G.time)r.d*=1.25; /* Quakeplate */if(firstSk(0)&&e.hp<e.maxHp*0.3&&hasMod('execute'))r.d*=1.5; /* skillmods.js: Executioner */r.d*=shockMul(e)*perkHitMul(e)*bossPwHitMul(e,opts)*emberHitMul(e)*markMul(e); /* ranger.js: Hawk's Mark */ /* embers.js: Glacier */ /* uniques.js: Tyrant's Stride, Rimebound Seal */ /* ailments.js: Shock; subclasses.js: Blood Scent */ /* +% damage to bosses */if(e.dr)r.d=Math.max(1,Math.round(r.d*(1-e.dr)));r.d=dmgTo(e,r.d,r.crit,opts);e.hp-=r.d;bossGate(e);emberOnHit(e,r.d,opts); /* embers.js: Leech, Storm */ /* bossfight.js: level rule, boss multipliers, hit cap, stagger, phase gates */
+  const r=rollDmg(mult,opts.hand);if(G.stats.bossdmg&&(e.type==='boss'||e.zb))r.d*=1+G.stats.bossdmg/100;if(e.brokenUntil>G.time)r.d*=1.25; /* Quakeplate */if(firstSk(0)&&e.hp<e.maxHp*0.3&&hasMod('execute'))r.d*=1.5; /* skillmods.js: Executioner */const hel=opts.el||hitElem();if(opts.frozenX&&e.frozen>0)r.d*=opts.frozenX;r.d*=arcHitMul(e,hel,opts)*shockMul(e)*perkHitMul(e)*bossPwHitMul(e,opts)*emberHitMul(e)*markMul(e); /* ranger.js: Hawk's Mark */ /* embers.js: Glacier */ /* uniques.js: Tyrant's Stride, Rimebound Seal */ /* ailments.js: Shock; subclasses.js: Blood Scent */ /* +% damage to bosses */if(!opts.dot&&!opts.haz&&!opts.splashed&&addedPct(G.stats)>0)r.d=Math.round(r.d*(1+addedPct(G.stats)/100)); /* ailments.js: elemental damage added by gear */if(e.dr)r.d=Math.max(1,Math.round(r.d*(1-e.dr)));r.d=dmgTo(e,r.d,r.crit,opts);e.hp-=r.d;bossGate(e);emberOnHit(e,r.d,opts); /* embers.js: Leech, Storm */ /* bossfight.js: level rule, boss multipliers, hit cap, stagger, phase gates */
   hitFeel(e,r.d,r.crit,opts); // fx.js: flash, spray, sparks, splat, hit-stop
   if(hasAff(e,'reflect')&&!opts.splashed)reflectHit(e,r.d);if(e.type==='thief')thiefHit(e);e.flash=0.1;e.lastHit=G.time;aggroPack(e);
   const st=G.stats;
   if(firstSk(4)&&hasPw('shatterArmor'))e.brokenUntil=G.time+5;
   if(firstSk(0)&&hasPw('cleaveBleed')&&!opts.dot&&!opts.splashed){const dps=r.d*0.8/3*bleedMul();e.bleedDps=e.bleedT>0?Math.max(e.bleedDps,dps):dps;e.bleedT=3;}
   if(firstSk(0)&&hasPw('boltChain')&&!opts.chained&&!opts.splashed&&!opts.dot){const o=nearest(e.x,e.y,220,new Set([e]));if(o){G.fx.push({type:'bolt',pts:[{x:e.x,y:e.y},{x:o.x,y:o.y}],t:0,max:0.18});hitEnemy(o,mult*0.6,{chained:true});}}
-  if((opts.bleed||st.bleed>0&&Math.random()*100<st.bleed)&&!opts.dot){ /* opts.bleed: always (skillalts.js Rending Strike); opts.bleedX: Deep Wounds */const dps=r.d*0.8/3*bleedMul()*(opts.bleedX||1); /* subclasses.js: Deep Cuts */e.bleedDps=e.bleedT>0?Math.max(e.bleedDps,dps):dps;e.bleedT=3;}
+  const bch=(st.bleed||0)+(hel==='blood'&&!opts.splashed?40+(focusOn('blood',1)?25:0):0); /* arctree.js: Blood hits */
+  if((opts.bleed||bch>0&&Math.random()*100<bch)&&!opts.dot){ /* opts.bleed: always (skillalts.js Rending Strike); opts.bleedX: Deep Wounds */const dps=r.d*0.8/3*bleedMul()*(opts.bleedX||1); /* subclasses.js: Deep Cuts */e.bleedDps=e.bleedT>0?Math.max(e.bleedDps,dps):dps;e.bleedT=3;}
   if(st.stunCh>0&&!opts.dot&&!(e.stunCd>0)&&Math.random()*100<st.stunCh){e.stun=Math.max(e.stun,e.type==='boss'?st.stunDur*0.3:st.stunDur);e.stunCd=1.5;floatText(e.x,e.y-e.r-20,'Stun','#ffd54a',false);}
   if(!opts.quiet)floatText(e.x+rand(-8,8),e.y-e.r-6,r.d,r.crit?'#ffd54a':'#fff',r.crit);
   else if(opts.dot)floatText(e.x+rand(-10,10),e.y-e.r-4,r.d,'#ff9a4a',false); // burning: small orange numbers
@@ -26,7 +27,7 @@ function hitEnemy(e,mult,opts={}){
   if(opts.freeze)freezeEnemy(e,opts.freeze);
   bossPwAfter(e,opts); // uniques.js: Rimebound Seal chill, Grasp of the Cinder King
   perkHitAfter(e,opts); // subclasses.js: Storm Siphon (before this hit's own shock)
-  applyAilments(e,r.d,opts); // ailments.js: Ignite, Shock, Chill, Poison
+  arcOnHit(e,mult,hel,opts);applyAilments(e,r.d,opts); // ailments.js: Ignite, Shock, Chill, Poison
   if(opts.kb&&!ETYPES[e.type].heavy){const a=Math.atan2(e.y-G.p.y,e.x-G.p.x);moveEnt(e,Math.cos(a)*opts.kb*0.3,Math.sin(a)*opts.kb*0.3);}
   if(!opts.quiet)for(let k=0;k<3;k++)G.parts.push({x:e.x,y:e.y,vx:rand(-90,90),vy:rand(-90,90),life:0.3,max:0.3,col:'#8a1a1a',s:3});
   // flail / thornstaff: weapon hits splash onto enemies around the target
@@ -51,6 +52,7 @@ function killEnemy(e){
   if(G.stats.lpk)healPlayer(G.stats.lpk,true); // charms: Life per Kill
   if(hasPw('soulHarvest')){G.p.souls=Math.min(10,(G.p.souls||0)+1);G.p.soulT=4;}
   if(e.frozen>0&&hasPw('shatter'))iceShards(e);
+  arcKill(e); // arctree.js: Frost and Fire focus
   if(T0.split&&(e.gen||0)<2)for(let k=0;k<2;k++){const a=rand(0,TAU);let x=e.x+Math.cos(a)*e.r*0.6,y=e.y+Math.sin(a)*e.r*0.6;if(blockedAt(x,y,10)){x=e.x;y=e.y;}
     const c=makeEnemy(e.type,x,y,G.depth,e.elite,e.pack,e.affs);c.chest=e.chest;c.gen=(e.gen||0)+1;c.r=Math.max(9,e.r*0.72);c.hp=c.maxHp=e.maxHp*0.45;c.dmg=e.dmg*0.7;c.xp=e.xp*0.35;c.spd=e.spd*1.1;
     c.aggro=true;c.spawnT=0.25;c.noLoot=true;c.name=e.name;G.enemies.push(c);burst(x,y,8,'#dff4ff',140);}
@@ -137,12 +139,12 @@ function shoot(a,spd,r,col,o){const p=G.p;const ang=Math.atan2(a.y-p.y,a.x-p.x);
 function enemyShoot(e,ang,spd,col,dmg,r,extra){G.proj.push(Object.assign({x:e.x,y:e.y,vx:Math.cos(ang)*spd,vy:Math.sin(ang)*spd,r:r||5,col,life:2.5,from:'e',dmg,src:e},extra));}
 function eShoot(e,ang){e._lunge=G.time; // sprites.js: recoil as the shot leaves
 const S=ETYPES[e.type].shot,n=S.n||1,sl=S.slow||0;for(let k=0;k<n;k++)enemyShoot(e,ang+(k-(n-1)/2)*0.16+rand(-0.05,0.05),S.spd,S.col,e.dmg*(n>1?0.75:1),S.r,sl?{slow:sl}:null);}
-function explodeAt(x,y,rad,mult){fxExplosion(x,y,rad);spellImpact(x,y,'#ff9a3a',Math.min(2.6,rad/40)); /* fx.js: the fireball, at body height */aoe(x,y,rad,mult,{});burst(x,y,22,'#ff8a2a',220);G.fx.push({type:'ring',x,y,r0:8,r1:rad,t:0,max:0.25,col:'#ffaa44'});G.shake=Math.max(G.shake,4);}
+function explodeAt(x,y,rad,mult,boom){const bc=boom&&boom.col||undefined;fxExplosion(x,y,rad,bc);spellImpact(x,y,'#ff9a3a',Math.min(2.6,rad/40)); /* fx.js: the fireball, at body height */aoe(x,y,rad,mult,Object.assign({},boom&&boom.opts));burst(x,y,22,bc||'#ff8a2a',220);G.fx.push({type:'ring',x,y,r0:8,r1:rad,t:0,max:0.25,col:bc||'#ffaa44'});G.shake=Math.max(G.shake,4);}
 
 function gainXp(v){
   const c=G.char;v*=1+(G.stats&&G.stats.xp||0)/100; /* charms: Experience */if(c.lvl>=MAX_LVL)return gainParagon(Math.round(shrineXp(v)));c.xp+=Math.round(shrineXp(v));
   while(c.lvl<MAX_LVL&&c.xp>=xpNeed(c.lvl)){c.xp-=xpNeed(c.lvl);c.lvl++;c.skillPts++;hcLevelCheck(c);buzz('levelup');playSfx('levelup');refreshStats();G.p.hp=G.stats.life;G.p.res=G.stats.res;
-    const newSk=SKILL_REQ.indexOf(c.lvl);if(c.lvl===SUB_LVL)hintPath();toast('Level '+c.lvl+'!',c.lvl===SUB_LVL&&!c.sub&&hasPaths(c)?'Choose your path: tap ✨, then Path':newSk>0?'New skill available — tap ✨':'+1 skill point, +1 passive point',true); /* subclasses.js */
+    const newSk=Object.values(treeOf(c).req).some(q=>q[0]===c.lvl);if(c.lvl===SUB_LVL)hintPath();toast('Level '+c.lvl+'!',c.lvl===SUB_LVL&&!c.sub&&hasPaths(c)?'Choose your path: tap ✨, then Path':newSk?'New skill available — tap ✨':'+1 skill point, +1 passive point',true); /* subclasses.js */
     G.fx.push({type:'ring',x:G.p.x,y:G.p.y,r0:10,r1:120,t:0,max:0.6,col:'#ffd54a'});G.fx.push({type:'pillar',x:G.p.x,y:G.p.y,t:0,max:1.1,col:'#ffd54a',w:60,h:340});screenFlash('#ffd54a',0.25);burst(G.p.x,G.p.y,30,'#ffd54a',200);buildSkillBar();saveChar();}
 }
 // After level 50 every bit of XP fills Paragon levels instead (leftover XP at 50 carries over).
@@ -163,10 +165,11 @@ function toast(a,b,big){const t=$('toast');t.classList.toggle('big',!!big);t.inn
 
 // ---------- start / depth ----------
 function newChar(name,cls){
-  const c={coach:1 /* coach.js: first-fight prompts and early loot */,id:'c'+Date.now(),name,cls,lvl:1,xp:0,gold:0,depth:1,maxDepth:1,skills:[1,0,0,0,0],mods:[null,null,null,null,null],amods:[null,null,null,null,null],alt:[0,0,0,0,0],emb:{own:{},slots:[null,null]},sub:null,pas:{n:[],ch:{}},pasBoss:0,skillPts:0,equip:Object.fromEntries(EQ_SLOTS.map(s=>[s,null])),bag:[],ver:SAVE_VER,actSeen:0,diff:0,diffDone:0,dsave:{}};
+  const c={coach:1 /* coach.js: first-fight prompts and early loot */,id:'c'+Date.now(),name,cls,lvl:1,xp:0,gold:0,depth:1,maxDepth:1,skills:[1],emb:{own:{},slots:[null,null]},sub:null,pas:{n:[],ch:{}},pasBoss:0,skillPts:0,equip:Object.fromEntries(EQ_SLOTS.map(s=>[s,null])),bag:[],ver:SAVE_VER,actSeen:0,diff:0,diffDone:0,dsave:{}};
   const w=genItem(1,cls,0,'weapon',0,cls==='warden'?'sword':cls==='ranger'?'shortbow':'wand');w.rarity=0;w.affs=[];delete w.uq;w.name=w.base;c.equip.mainhand=w;
   if(cls==='ranger'){const q=genItem(1,cls,0,'quiver');q.rarity=0;q.affs=[];delete q.uq;q.name=q.base;c.equip.offhand=q;} // v1.0.124: a plain quiver
   if(cls==='arcanist'){const o=genItem(1,cls,0,'focus');o.rarity=0;o.affs=[];delete o.uq;o.kind='orb';o.base=o.name='Orb';o.imp=[{k:'spell',v:10}];c.equip.offhand=o;}
+  fixTree(c); // arctree.js
   return c;
 }
 function startGame(c){G.pets=[];compInit(c); /* companion.js */{const S=seasonOf(c);if(S)setTimeout(()=>toast(`Season ${S.n}: ${S.tw.name}`,S.tw.d),800);} /* seasons.js */{const k=c.hc?'emberdeep_stash_hc':c.season?'emberdeep_stash_'+c.season:'emberdeep_stash'; /* seasons.js: a season is a fresh start */if(k!==STASH_KEY){STASH_KEY=k;loadStash();}} /* hardcore.js: Hardcore heroes have their own stash */ /* ranger.js: a new hero has no wolf yet */
@@ -303,9 +306,9 @@ function update(dt){
     if(q.home)homeIn(q,dt);
     q.x+=q.vx*dt;q.y+=q.vy*dt;q.life-=dt;
     if(wallAt(Math.floor(q.x/TILE),Math.floor(q.y/TILE))){q.life=0;if(q.from==='p'&&!q.arrow&&!q.explode)spellImpact(q.x-q.vx*dt,q.y-q.vy*dt,q.col,0.6); /* fx.js: a fizzle */if(q.explode)explodeAt(q.x-q.vx*dt,q.y-q.vy*dt,q.explode,q.mult);continue;}
-    if(q.from==='p'){let hit=false;G.sk=q.sk??null;for(const e of G.enemies){if(e.dead||e.hidden)continue;if(Math.hypot(e.x-q.x,e.y-q.y)<e.r+q.r){if(q.hits&&q.hits.has(e))continue;const life=q.life;q.life=0;hit=true;if(q.explode){explodeAt(q.x,q.y,q.explode,q.mult);if(q.onhit)q.onhit();}else{if(!q.arrow)spellImpact(q.x,q.y,q.col,q.r>=10?1.3:1); /* fx.js */hitEnemy(e,q.mult*arrowMul(q,e)*pointBlankMul(q),{weapon:q.weapon,bleed:q.bleed});if(q.arrow)arrowAfter(q,e); /* uniques.js: Falconer's Hood, Stormstring */ /* subclasses.js: Long Shot, Headshot */if(q.onhit)q.onhit(e); /* q.bleed: Serrated (skillalts.js) */ /* the enemy hit (skillalts.js Ice Shards) */
+    if(q.from==='p'){let hit=false;G.sk=q.sk??null;for(const e of G.enemies){if(e.dead||e.hidden)continue;if(Math.hypot(e.x-q.x,e.y-q.y)<e.r+q.r){if(q.hits&&q.hits.has(e))continue;const life=q.life;q.life=0;hit=true;if(q.explode){explodeAt(q.x,q.y,q.explode,q.mult,q.boom);if(q.onboom)q.onboom(q.x,q.y);if(q.onhit)q.onhit();}else{if(!q.arrow)spellImpact(q.x,q.y,q.col,q.r>=10?1.3:1); /* fx.js */hitEnemy(e,q.mult*arrowMul(q,e)*pointBlankMul(q),Object.assign({weapon:q.weapon,bleed:q.bleed},q.hitOpts));if(q.arrow)arrowAfter(q,e); /* uniques.js: Falconer's Hood, Stormstring */ /* subclasses.js: Long Shot, Headshot */if(q.onhit)q.onhit(e); /* q.bleed: Serrated (skillalts.js) */ /* the enemy hit (skillalts.js Ice Shards) */
         if(q.pierce>0){q.pierce--;q.life=life;hit=false;(q.hits||(q.hits=new Set())).add(e);continue;}}break;}}
-      if(!hit&&q.life<=0&&q.explode)explodeAt(q.x,q.y,q.explode,q.mult);G.sk=null;}
+      if(!hit&&q.life<=0&&q.explode){explodeAt(q.x,q.y,q.explode,q.mult,q.boom);if(q.onboom)q.onboom(q.x,q.y);}G.sk=null;}
     else if(!p.dead&&Math.hypot(p.x-q.x,p.y-q.y)<p.r+q.r){q.life=0;if(dmgPlayer(q.dmg,q.src)&&q.slow)slowPlayer(q.slow,1.6);if(q.r>=7)burst(q.x,q.y,8,q.col,120);}
   }
   G.proj=G.proj.filter(q=>q.life>0);
@@ -318,7 +321,7 @@ function update(dt){
   p.dotT=(p.dotT||0)-dt;if(p.dotT<=0){p.dotT=0.4;if(p.dotAcc>=1){burnPlayer(p.dotAcc,p.dotCol);p.dotAcc=0;}}
   // hazards
   const btm=burnTimeMul(); // subclasses.js: Long Burn
-  for(const h of G.hazards){h.t-=dt*btm;h.tick-=dt;if(h.tick<=0){h.tick=0.5;G.sk=h.sk??null;aoe(h.x,h.y,h.r,h.mult,h.quiet?{quiet:true,splashed:true,dot:true,haz:true}:{haz:true});G.sk=null;}if(Math.random()<0.5)G.parts.push({x:h.x+rand(-h.r,h.r)*0.8,y:h.y+rand(-h.r,h.r)*0.8,vx:0,vy:-40,life:0.5,max:0.5,col:h.rot?'#9fe04a':'#ff7a2a',s:3});}
+  for(const h of G.hazards){h.t-=dt*btm;h.tick-=dt;if(h.tick<=0){h.tick=0.5;G.sk=h.sk??null;aoe(h.x,h.y,h.r,h.mult,h.quiet?{quiet:true,splashed:true,dot:true,haz:true}:{haz:true,ign:h.ign,el:h.el});G.sk=null;}if(Math.random()<0.5)G.parts.push({x:h.x+rand(-h.r,h.r)*0.8,y:h.y+rand(-h.r,h.r)*0.8,vx:0,vy:-40,life:0.5,max:0.5,col:h.rot?'#9fe04a':h.zap?'#ffe24a':'#ff7a2a',s:3});}
   G.hazards=G.hazards.filter(h=>h.t>0);
   for(const dl of G.delayed){dl.t-=dt;if(dl.t<=0&&!dl.done){dl.done=true;const was=G.sk;G.sk=dl.sk??null;dl.fn();G.sk=was;}} // a delayed hit keeps its skill
   G.delayed=G.delayed.filter(dl=>!dl.done);

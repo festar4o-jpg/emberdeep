@@ -40,38 +40,7 @@ const SKILLS={
         G.delayed.push({sk:G.sk,t:0.35,fn:()=>{aoe(p.x,p.y,165,m,{stun:1.5});G.shake=14;G.hitStop=0.07;fxCracks(p.x,p.y,175);G.fx.push({type:'ring',x:p.x,y:p.y,r0:20,r1:175,t:0,max:0.4,col:'#ff7a2a'});burst(p.x,p.y,40,'#c8763a',260);
           shatterMods(p.x,p.y,165,m,r);}});}}
   ],
-  arcanist:[
-    {name:'Arcane Bolt',icon:'✴️',cd:0.45,cost:0, // v1.0.100: 15% slower (was 0.38)
-      desc:r=>`Fire a bolt for ${pct(0.95+0.12*(r-1))} weapon damage. Each hit restores 2 Mana.`,
-      cast(r){const a=aimPoint(560),wt=G.stats.mh&&G.stats.mh.wt,B=BOLT[wt]||BOLT.none,oc=boltCharge(),sip=hasMod('siphon'); // skillmods.js: Overcharge, Siphon, Pierce
-        shoot(a,B[0],B[1]*(oc?1.6:1),oc?'#ffe27a':B[2],{mult:(0.95+0.12*(r-1))*(oc?3:1),onhit:()=>{gainRes(2);if(sip)healPlayer(G.stats.life*0.01,true);},weapon:true,pierce:G.stats.pierce+(hasMod('pierce')?2:0),explode:hasPw('blast')?55:0,home:hasPw('homing')});
-        if(hasPw('arcaneFan')){const p=G.p,base=Math.atan2(a.y-p.y,a.x-p.x);for(const o of [-0.28,0.28])shoot({x:p.x+Math.cos(base+o)*300,y:p.y+Math.sin(base+o)*300},B[0],B[1]*0.8,B[2],{mult:(0.95+0.12*(r-1))*0.6,weapon:true});p.face=base;}}},
-    {name:'Fireball',icon:'🔥',cd:0.9,cost:12,
-      desc:r=>`Hurl a fireball that explodes for ${pct(1.7+0.22*(r-1))} damage in an area. Costs 12 Mana.`,
-      cast(r){const a=aimPoint(600),F=fireballMod(); // skillmods.js: Big Bang, Rapid Fire (speed, size, blast, damage)
-        if(hasPw('split')){const p=G.p,base=Math.atan2(a.y-p.y,a.x-p.x),L=Math.max(80,Math.hypot(a.x-p.x,a.y-p.y));for(const o of [-0.3,0,0.3])shoot({x:p.x+Math.cos(base+o)*L,y:p.y+Math.sin(base+o)*L},430*F.spd,9*F.size,'#ff8a2a',{mult:(1.7+0.22*(r-1))*0.75*F.mult,explode:70*F.blast});G.p.face=base;}
-        else shoot(a,430*F.spd,10*F.size,'#ff8a2a',{mult:(1.7+0.22*(r-1))*F.mult,explode:78*F.blast});}},
-    {name:'Frost Nova',icon:'❄️',cd:6,cost:20,
-      desc:r=>`Blast of frost around you: ${pct(0.8+0.1*(r-1))} damage and freezes enemies for ${Math.min(FREEZE_MAX,(1.8+0.1*r)*(hasMod('deepfreeze')?1.5:1)).toFixed(1)}s (then they can't be frozen again for ${FREEZE_GRACE}s, bosses ${FREEZE_GRACE_BOSS}s). Costs 20 Mana.`,
-      cast(r){const p=G.p;aoe(p.x,p.y,150,0.8+0.1*(r-1),hasMod('coldsnap')?{chill:3}:{freeze:(1.8+0.1*r)*(hasMod('deepfreeze')?1.5:1)});if(hasMod('icearmour')){p.iceArmT=4;G.fx.push({type:'ring',x:p.x,y:p.y,r0:p.r,r1:p.r+16,t:0,max:0.4,col:'#bfe8ff'});}if(hasPw('novaSpikes')){const f=p.face;for(let k=0;k<8;k++){const a=k*TAU/8;shoot({x:p.x+Math.cos(a)*300,y:p.y+Math.sin(a)*300},460,6,'#bfe8ff',{mult:0.5+0.05*(r-1)});}p.face=f;}G.fx.push({type:'ring',x:p.x,y:p.y,r0:10,r1:155,t:0,max:0.4,col:'#9fe4ff'});burst(p.x,p.y,30,'#bff0ff',240);}},
-    {name:'Chain Lightning',icon:'⚡',cd:2,cost:18,
-      desc:r=>`Lightning jumps between ${Math.min(8,3+Math.floor((r-1)/2))} enemies for ${pct(1.25+0.15*(r-1))} damage each. Costs 18 Mana.`,
-      cast(r){const p=G.p;let cur=nearest(p.x,p.y,340);if(!cur){G.p.res+=18;G.p.cd[3]=0.2;return;}
-        const hit=new Set(),pts=[{x:p.x,y:p.y}];const endless=hasPw('endless')&&p.res>G.stats.res*0.5,n=endless?30:Math.min(8,3+Math.floor((r-1)/2))+(hasPw('stormweave')?4:0)+(hasPerk('stormReach')?2:0); // subclasses.js: Storm Reach
-        const fork=hasMod('fork'),over=hasMod('overload'),m0=(1.25+0.15*(r-1))*(fork?0.75:1); // skillmods.js: Fork, Overload (Static: ailments.js)
-        const chainFrom=(cur,pts)=>{for(let k=0;k<n&&cur;k++){hit.add(cur);pts.push({x:cur.x,y:cur.y});hitEnemy(cur,m0*(over?Math.pow(1.15,k):1),{});cur=nearest(cur.x,cur.y,210,endless?new Set([cur]):hit);}}; // endless: may bounce back, just not onto the same enemy twice in a row
-        const second=fork?nearest(p.x,p.y,340,new Set([cur])):null;chainFrom(cur,pts);
-        if(second&&!second.dead){const pts2=[{x:p.x,y:p.y}];if(!hit.has(second))chainFrom(second,pts2);if(pts2.length>1)G.fx.push({type:'bolt',pts:pts2,t:0,max:0.22});}
-        if(hasPw('chainBlast')&&pts.length>1){const L=pts[pts.length-1];aoe(L.x,L.y,90,(1.25+0.15*(r-1))*1.5,{});fxExplosion(L.x,L.y,90,'#9fd8ff');}
-        G.fx.push({type:'bolt',pts,t:0,max:0.22});}},
-    {name:'Meteor',icon:'☄️',cd:10,cost:40,
-      desc:r=>`Call down a meteor for ${pct(3.8+0.45*(r-1))} damage. Leaves burning ground for 3s. Costs 40 Mana.`,
-      cast(r){const a=aimPoint(440);const x=a.x,y=a.y,ice=hasMod('comet'),molten=hasMod('moltencore'),fast=hasMod('swiftfall'),T=fast?0.15:0.8; // skillmods.js: Comet, Molten Core, Swift Fall
-        G.fx.push({type:'tele',x,y,r:120,t:0,max:T,col:ice?'#9fe4ff':'#ff5a1a',own:1,meteor:1});
-        G.delayed.push({sk:G.sk,t:T,fn:()=>{aoe(x,y,120,(3.8+0.45*(r-1))*(fast?0.8:1),ice?{freeze:1.5}:{});G.shake=12;G.hitStop=0.06;fxExplosion(x,y,120,ice?'#9fe4ff':undefined);burst(x,y,50,ice?'#bff0ff':'#ff8a2a',300);G.fx.push({type:'ring',x,y,r0:20,r1:130,t:0,max:0.35,col:ice?'#bfe8ff':'#ffb04a'});
-          if(!ice)G.hazards.push({sk:G.sk,x,y,r:molten?165:110,t:molten?6:3,tick:0,mult:0.3+0.04*(r-1)});}});
-        if(hasPw('meteorShower'))for(let k=0;k<3;k++){const a=rand(0,TAU),mx=x+Math.cos(a)*95,my=y+Math.sin(a)*95;G.delayed.push({sk:G.sk,t:1+k*0.15,fn:()=>{aoe(mx,my,70,(3.8+0.45*(r-1))*0.4,{});fxExplosion(mx,my,70);}});}}}
-  ],
+  arcanist:[], // arctree.js: the Arcanist's skill tree
   // v1.0.124: the Ranger. Arrow Shot works; the others come in the next steps (soon: shown, not learnable yet).
   ranger:[
     {name:'Arrow Shot',icon:'🏹',cd:0.5,cost:0,
@@ -98,27 +67,17 @@ const SKILLS={
       cast(r){const a=aimPoint(440);rainAt(a.x,a.y,0.8+0.17*(r-1),G.sk);}}
   ]
 };
-function rk(i){const c=G.char;return c.skills[i]>0?c.skills[i]+G.stats.skill[i]:0;}
-function skillCd(i){const sk=skillAt(G.char,i),w=G.char.cls==='warden';
-  if(i===3&&G.char.cls==='ranger'&&hasPerk('wildCall'))return sk.cd*0.7*(1-G.stats.cdr/100); // subclasses.js: Wild Call
-  if(altOn(G.char,i)&&G.char.cls==='ranger'&&(i===2&&hasMod('ftQuick')||i===4&&hasMod('exPayload')))return (i===2?sk.cd*0.5:sk.cd+3)*(1-G.stats.cdr/100); // skillalts.js: Quick Fuse, Payload
-  if(altOn(G.char,i))return i===0?sk.cd/(G.stats.wspd*(1+(G.char.cls!=='arcanist'?G.stats.aspd:(G.stats.cspd||0))/100)):sk.cd*(1-G.stats.cdr/100); // skillalts.js: second skills (their own rules come with them)
-  if(w&&i===1&&hasPw('bloodleap'))return 0.35;if(w&&i===4&&hasPw('faultline'))return sk.cd*0.5*(1-G.stats.cdr/100);
-  const p=G.p,mod=w&&i===0&&p?(1+(p.momT>0?0.06*(p.momN||0):0))*(p.buffT>0&&hasMod('battlefury')?1.25:1)*rushMul():1; // skillmods.js: Momentum, Battle Fury; subclasses.js: Kill Rush
-  if(G.char.cls==='arcanist'&&i===2)return sk.cd*(hasMod('coldsnap')?0.5:1)*(hasPerk('stormReach')?0.75:1)*(1-G.stats.cdr/100); // skillmods.js: Cold Snap; subclasses.js: Storm Reach
-  if(G.char.cls==='ranger'&&i===2&&hasMod('trHair'))return Math.max(0.5,(sk.cd-1.5)*(1-G.stats.cdr/100)); // skillmods.js: Hair Trigger
-  if(w&&i===1&&hasMod('longleap'))return Math.max(0.5,(sk.cd-1.5)*(1-G.stats.cdr/100));
-  if(G.char.cls==='arcanist'&&i===1)return sk.cd*(1-G.stats.cdr/100)/(1+(G.stats.cspd||0)/100); // v1.0.101: Cast Speed also speeds up Fireball
-  return i===0?sk.cd/(G.stats.wspd*(1+(G.char.cls==='arcanist'?(G.stats.cspd||0):G.stats.aspd)/100)*mod):sk.cd*(1-G.stats.cdr/100);} // Warden and Ranger: Attack Speed, Arcanist: Cast Speed
+function rk(i){const c=G.char;return c.skills[i]>0?c.skills[i]+(G.stats.skill[i]||0):0;} // i: a skill id (= the button, except for the Arcanist)
+function skillCd(i){const id=skillId(G.char,i);return id==null?1:arcCd(id);} // i: the button (arctree.js)
 // Attack animation: style from the weapon archetype (swing, stab, heavy, flick, thrust); duration fits inside the attack interval.
 const ATK_DUR={swing:0.24,stab:0.14,heavy:0.46,flick:0.2,thrust:0.28,bow:0.22};
 function startAtk(style,hand,i){const p=G.p,s=G.stats;if(!style){const w=wOf(G.char.equip.mainhand)||FIST;style=w.anim;}
-  const dur=Math.min(ATK_DUR[style]||0.24,i===0?skillCd(0)*0.95:0.5);p.atk={style,hand:hand||'mh',t:0,dur};
-  if(i===0&&G.char.cls==='warden')skillSfx('warden',0,style);} // sfx.js: the weapon's whoosh
+  const b=G.btn??i,id=skillId(G.char,b),dur=Math.min(ATK_DUR[style]||0.24,id!=null&&isBasic(G.char,id)?skillCd(b)*0.95:0.5);p.atk={style,hand:hand||'mh',t:0,dur};
+  if(id===0&&G.char.cls==='warden')skillSfx('warden',0,style);} // sfx.js: the weapon's whoosh
 function tryCast(i){
   const p=G.p;if(G.paused||!p||p.dead||playerFrozen())return; // ailments.js: no casting while frozen
   // v1.0.98: other skills can be used during Leap Slam (in the air) and Whirlwind; only Leap Slam waits for its own landing
-  const r=rk(i);if(r<=0||p.cd[i]>0||p.leap&&i===1)return;
+  const id=skillId(G.char,i),r=id==null?0:rk(id);if(r<=0||p.cd[i]>0||p.leap&&(id===1||id===6))return; // i: the button
   const sk=skillAt(G.char,i); // skillalts.js
   if(sk.soon)return; // v1.0.124: a skill that isn't ready yet
   const lc=lifeCost(i); // Bloodleap Greaves: pay Life instead of Fury
@@ -126,8 +85,8 @@ function tryCast(i){
   if(lc?p.hp<=lc+1:p.res<cost){if(!lc&&G.char.cls==='ranger')hintRanger('focus');return;} // hints.js
   if(lc){p.hp-=lc;floatText(p.x,p.y-p.r-8,'-'+lc,'#e04060',false);}else p.res-=cost;
   p.cd[i]=skillCd(i);p.cdMax[i]=p.cd[i];
-  if(i>0&&hasPw('ouroboros')&&Math.random()<0.3){p.cd[i]=0;floatText(p.x,p.y-p.r-24,'Free!','#ff9a3a',false);
+  if(!isBasic(G.char,id)&&hasPw('ouroboros')&&Math.random()<0.3){p.cd[i]=0;floatText(p.x,p.y-p.r-24,'Free!','#ff9a3a',false);
     if(combo('Eye of the Storm'))for(let j=1;j<5;j++)if(j!==i&&p.cd[j]>0)p.cd[j]=Math.max(0,p.cd[j]-1);}
-  G.sk=i;try{sk.cast(r);}finally{G.sk=null;}if(sk.sfx)playSfx(sk.sfx);else skillSfx(G.char.cls,i); /* skillalts.js: a second skill's own sound */ // sfx.js; G.sk: hits from this cast count as this skill (+% skill damage)
-  if(G.char.cls==='arcanist')startAtk(null,'mh',i);else if(G.char.cls==='ranger'){if(i>0)startAtk('bow','mh',i);}else if(i===1||i===4)startAtk(is2h(G.char.equip.mainhand)?'heavy':'swing','mh',i);
+  G.sk=id;G.btn=i;try{sk.cast(r);}finally{G.sk=null;G.btn=null;}if(sk.sfx)playSfx(sk.sfx);else skillSfx(G.char.cls,id); /* skillalts.js: a second skill's own sound */ // sfx.js; G.sk: hits from this cast count as this skill (+% skill damage)
+  if(G.char.cls==='arcanist')startAtk(null,'mh',i);else if(G.char.cls==='ranger'){if(!isBasic(G.char,id))startAtk('bow','mh',i);}else if(id===1||id===4||id>=10&&id!==17)startAtk(is2h(G.char.equip.mainhand)?'heavy':'swing','mh',i);
 }

@@ -237,7 +237,7 @@ function drawSkillFx(f,t){
       ctx.globalCompositeOperation='lighter';ctx.strokeStyle=f.col;ctx.globalAlpha=k*0.85;ctx.lineWidth=1.6;ctx.stroke();ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;}}}
 // Chain lightning: a wide soft glow, a bright channel and a white core, re-forking every frame, sparks at each jump.
 function drawBolt(f,t){const k=1-t,P=f.pts;const jag=()=>{ctx.beginPath();for(let i=0;i<P.length;i++){const a=P[i];if(!i){ctx.moveTo(a.x,a.y);continue;}const b=P[i-1];for(let m=1;m<=5;m++){const u=m/5;ctx.lineTo(b.x+(a.x-b.x)*u+(m<5?fr(-11,11):0),b.y+(a.y-b.y)*u+(m<5?fr(-11,11):0));}}};
-  ctx.globalCompositeOperation='lighter';ctx.lineJoin='round';jag();ctx.strokeStyle='rgba(120,180,255,1)';ctx.globalAlpha=0.28*k;ctx.lineWidth=12;ctx.stroke();ctx.globalAlpha=0.8*k;ctx.lineWidth=4;ctx.strokeStyle='#9fd0ff';ctx.stroke();
+  ctx.globalCompositeOperation='lighter';ctx.lineJoin='round';jag();ctx.strokeStyle=f.col||'rgba(120,180,255,1)';ctx.globalAlpha=0.28*k;ctx.lineWidth=12;ctx.stroke();ctx.globalAlpha=0.8*k;ctx.lineWidth=4;ctx.strokeStyle=f.col||'#9fd0ff';ctx.stroke();
   jag();ctx.globalAlpha=k;ctx.lineWidth=1.6;ctx.strokeStyle='#ffffff';ctx.stroke();
   for(let i=1;i<P.length;i++){const W=18*k+6;ctx.globalAlpha=k;ctx.drawImage(sparkSprite('170,210,255'),P[i].x-W,P[i].y-W,W*2,W*2);}
   ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;

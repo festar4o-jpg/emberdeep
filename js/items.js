@@ -7,17 +7,17 @@ const EQ_SLOTS=['mainhand','ring1','helm','amulet','offhand','gloves','ring2','b
 const SLOT_NAME={mainhand:'Main Hand',offhand:'Off Hand',helm:'Helm',body:'Body',gloves:'Gloves',belt:'Belt',boots:'Boots',amulet:'Amulet',ring1:'Ring 1',ring2:'Ring 2'};
 // Item types: which slots they fit, drop weight (w = % of drops; shield and focus share the off-hand 10%, one per class), and affix pool.
 const TYPES={
-  weapon:{name:'Weapon',slots:['mainhand','offhand'],w:20,pool:['dmg','crit','critd','aspd','cspd','loh','life','res','spell','skdmg','bossdmg','igniteCh','shockCh','poisonCh']},
+  weapon:{name:'Weapon',slots:['mainhand','offhand'],w:20,pool:['dmg','crit','critd','aspd','cspd','loh','life','res','spell','skdmg','bossdmg','fireAdd','coldAdd','lightAdd','poisAdd']},
   shield:{name:'Shield',slots:['offhand'],w:10,cls:'warden',pool:['armor','life','regen','block','res','loh','resist','ares','thorns','dr']},
-  focus:{name:'Focus',slots:['offhand'],w:10,cls:'arcanist',pool:['spell','cspd','res','cdr','crit','regen','life','skdmg','bossdmg','igniteCh','shockCh','poisonCh']},
-  quiver:{name:'Quiver',slots:['offhand'],w:10,cls:'ranger',pool:['aspd','crit','critd','dmg','loh','life','evade','move','skdmg','bossdmg','poisonCh','igniteCh']}, // v1.0.124: the Ranger's off hand
+  focus:{name:'Focus',slots:['offhand'],w:10,cls:'arcanist',pool:['spell','cspd','res','cdr','crit','regen','life','skdmg','bossdmg','fireAdd','coldAdd','lightAdd','poisAdd']},
+  quiver:{name:'Quiver',slots:['offhand'],w:10,cls:'ranger',pool:['aspd','crit','critd','dmg','loh','life','evade','move','skdmg','bossdmg','fireAdd','coldAdd','lightAdd','poisAdd']}, // v1.0.124: the Ranger's off hand
   helm:{name:'Helm',slots:['helm'],w:10,pool:['life','armor','crit','cdr','res','regen','resist','lifepct','evade']},
   body:{name:'Body Armor',slots:['body'],w:14,pool:['life','armor','regen','res','cdr','resist','lifepct','thorns','dr']},
-  gloves:{name:'Gloves',slots:['gloves'],w:10,pool:['aspd','cspd','crit','critd','dmg','loh','armor','resist','skdmg','evade','igniteCh','shockCh','poisonCh']},
+  gloves:{name:'Gloves',slots:['gloves'],w:10,pool:['aspd','cspd','crit','critd','dmg','loh','armor','resist','skdmg','evade','fireAdd','coldAdd','lightAdd','poisAdd']},
   belt:{name:'Belt',slots:['belt'],w:10,pool:['life','pot','armor','regen','res','resist','lifepct','dr']},
   boots:{name:'Boots',slots:['boots'],w:10,pool:['move','life','armor','regen','cdr','resist','evade']},
   amulet:{name:'Amulet',slots:['amulet'],w:6,pool:null}, // null = any affix
-  ring:{name:'Ring',slots:['ring1','ring2'],w:10,pool:['life','res','dmg','crit','critd','aspd','cspd','cdr','loh','regen','armor','spell','resist','ares','bossdmg','skdmg','igniteCh','shockCh','poisonCh']}
+  ring:{name:'Ring',slots:['ring1','ring2'],w:10,pool:['life','res','dmg','crit','critd','aspd','cspd','cdr','loh','regen','armor','spell','resist','ares','bossdmg','skdmg','fireAdd','coldAdd','lightAdd','poisAdd']}
 };
 // ---------- base tiers: each act adds a tier (Tier I in act 1 … Tier V in act 5) ----------
 // A base's tier sets its base level, which drives base damage, armor and implicit values; item level only nudges it
@@ -58,7 +58,7 @@ const WEAPONS={
   scepter:{name:'Scepter',cls:'arcanist',act:1,hands:1,dmg:1,spd:1,spell:10,anim:'flick',bases:['Iron Scepter','Sun Scepter','Bog Scepter','Crystal Scepter','Ember Scepter']},
   staff:{name:'Staff',cls:'arcanist',act:1,hands:2,dmg:1.4,spd:0.85,spell:20,anim:'thrust',bases:['Oak Staff','Runed Staff','Elder Staff','Frost Staff','Cinder Staff']},
   rod:{name:'Rod',cls:'arcanist',act:2,hands:1,dmg:0.95,spd:1.1,pierce:1,anim:'flick',bases:['Sand Rod','Bog Rod','Ice Rod','Magma Rod']},
-  thornstaff:{name:'Thornstaff',cls:'arcanist',act:3,hands:2,dmg:1.35,spd:0.85,spell:10,splash:35,poison:25,anim:'thrust',bases:['Thornstaff','Frostthorn Staff','Emberthorn Staff']},
+  thornstaff:{name:'Thornstaff',cls:'arcanist',act:3,hands:2,dmg:1.35,spd:0.85,spell:10,splash:35,poison:15,anim:'thrust',bases:['Thornstaff','Frostthorn Staff','Emberthorn Staff']},
   runewand:{name:'Runewand',cls:'arcanist',act:4,hands:1,dmg:0.9,spd:1.25,skill:1,anim:'flick',bases:['Runewand','Ember Runewand']},
   // v1.0.124: the Ranger's bows and crossbows (anim 'bow': held in the main hand, the off hand takes a quiver)
   shortbow:{name:'Shortbow',cls:'ranger',act:1,hands:1,bow:1,dmg:0.9,spd:1.2,crit:3,anim:'bow',bases:['Hunting Bow','Ash Bow','Bone Bow','Frost Bow','Ember Bow']},
@@ -185,7 +185,6 @@ function makeEmber(it){if(!it||it.anc===2||(it.rarity!==3&&it.rarity!==5))return
     const hi=rollRange(a.k,l)[1]*affRm(it,a.k);a.v=Math.max(a.v,A.dec?+hi.toFixed(1):Math.max(1,Math.round(hi)));}
   it.name='Emberforged '+it.name.replace(/^Ancient /,'');it.anc=2;return it;}
 const RNAME=['Common','Magic','Rare','Unique','Runebind','Set']; // Runebinds (4) never drop: they're forged from runes. Set items are 5.
-const SKILL_REQ=[1,2,4,7,10];
 const POT_MAX=10;
 
 
@@ -244,10 +243,15 @@ const AFF={
   lifepct:{ps:'p',t:'+{v}% maximum Life',pre:'Vigorous',suf:'of Vigour',roll:l=>rand(3,5)+l*0.06,flat:1},
   thorns:{ps:'p',t:'{v} damage to attackers when hit',pre:'Barbed',suf:'of Thorns',roll:l=>rand(6,12)+l*1.8,flat:1},
   evade:{ps:'s',t:'+{v}% chance to evade hits',pre:'Elusive',suf:'of Evasion',roll:l=>rand(2,4)+l*0.04,dec:1,flat:1},
-  // v1.0.83: ailment chances on any direct hit (ailments.js): Ignite, Shock, Poison. Cap AIL_CH_CAP each.
-  igniteCh:{ps:'s',t:'+{v}% chance to Ignite',pre:'Smouldering',suf:'of Embers',roll:l=>rand(4,7)+l*0.14,flat:1},
-  shockCh:{ps:'s',t:'+{v}% chance to Shock',pre:'Crackling',suf:'of Sparks',roll:l=>rand(4,7)+l*0.14,flat:1},
-  poisonCh:{ps:'s',t:'+{v}% chance to Poison',pre:'Venomous',suf:'of the Asp',roll:l=>rand(4,7)+l*0.14,flat:1},
+  // v1.0.183: added elemental damage, a % extra on every direct hit that can Ignite / Chill / Shock / Poison (ailments.js). Cap ADD_CAP each.
+  fireAdd:{ps:'s',t:'Adds {v}% damage as Fire',pre:'Smouldering',suf:'of Embers',roll:l=>rand(4,7)+l*0.14,flat:1},
+  coldAdd:{ps:'s',t:'Adds {v}% damage as Frost',pre:'Rimed',suf:'of Winter',roll:l=>rand(4,7)+l*0.14,flat:1},
+  lightAdd:{ps:'s',t:'Adds {v}% damage as Lightning',pre:'Crackling',suf:'of Sparks',roll:l=>rand(4,7)+l*0.14,flat:1},
+  poisAdd:{ps:'s',t:'Adds {v}% damage as Poison',pre:'Venomous',suf:'of the Asp',roll:l=>rand(4,7)+l*0.14,flat:1},
+  // chance bonuses (passive tree, paths, uniques): never on items; meta: only their texts are used
+  igniteCh:{ps:'s',t:'+{v}% chance to Ignite with Fire damage',pre:'',suf:'',roll:()=>0,flat:1,meta:1},
+  shockCh:{ps:'s',t:'+{v}% chance to Shock with Lightning damage',pre:'',suf:'',roll:()=>0,flat:1,meta:1},
+  poisonCh:{ps:'s',t:'+{v}% chance to Poison with Poison damage',pre:'',suf:'',roll:()=>0,flat:1,meta:1},
   dr:{ps:'s',t:'{v}% less damage taken',pre:'Unyielding',suf:'of Endurance',roll:l=>rand(1.5,3)+l*0.035,dec:1,flat:1,myth:1},
   // charm-only stats (v1.0.62, charms.js): never on gear. nom: not scaled by the charm's size; lg: large and grand only.
   rarity:{ps:'s',t:'+{v}% Item Rarity',pre:'Lucky',suf:'of Fortune',roll:l=>rand(8,13)+l*0.3,flat:1,charm:1},
@@ -545,13 +549,16 @@ const TIER_COL=[null,'#ffb347','#f2d04a','#e8dcc4','#b8a888','#a09070','#8c7c64'
 const tierTag=a=>a&&a.t?` <span class="atier" style="color:${TIER_COL[a.t]}">(T${a.t})</span>`:'';
 
 // ---------- save migration (v1: weapon/helm/armor/ring → v2: 10 slots) ----------
-const SAVE_VER=17; // 17: percent stats capped at affix level 40 (old items shrunk; old save backed up) · 16: Ember gems (c.emb, none on old heroes) · 15: second skills (c.alt, all first skills on old heroes) · 14: Ember Rifts (c.rift) · 13: passive tree (c.pas empty, c.pasBoss from progress) · 12: subclasses (c.sub, none on old heroes) · 11: skill modifiers (c.mods, none picked on old heroes) · 10: affix tiers (each old stat gets the tier its value fits) · 9: 9: difficulties (c.diff, c.diffDone, c.dsave) and the endless reach apart (c.endMax) · 8: items reset to the v1.0.48 affix and upgrade rules (each old save is kept as a backup)
+const SAVE_VER=19; // 19: Warden and Ranger skill trees (c.mods, c.amods, c.alt gone; points given back) · 18: the Arcanist's skill tree (c.bar, c.sm; skill points given back) · 17: percent stats capped at affix level 40 (old items shrunk; old save backed up) · 16: Ember gems (c.emb, none on old heroes) · 15: second skills (c.alt, all first skills on old heroes) · 14: Ember Rifts (c.rift) · 13: passive tree (c.pas empty, c.pasBoss from progress) · 12: subclasses (c.sub, none on old heroes) · 11: skill modifiers (c.mods, none picked on old heroes) · 10: affix tiers (each old stat gets the tier its value fits) · 9: 9: difficulties (c.diff, c.diffDone, c.dsave) and the endless reach apart (c.endMax) · 8: items reset to the v1.0.48 affix and upgrade rules (each old save is kept as a backup)
 const OLD_BODY_KIND={'Robe':'robe','Leather Vest':'leather','Chain Mail':'chain','Scale Coat':'chain','Plate Armor':'plate'};
+const ITEM_ELEM_OLD={igniteCh:'fireAdd',shockCh:'lightAdd',poisonCh:'poisAdd'};
 function migrateItem(it){
   if(!it||typeof it!=='object')return null;
   if(it.slot==='armor')it.slot='body';
   if(!TYPES[it.slot]&&!(it.slot==='charm'&&CHARM[it.size]))return null;
   if(it.slot==='body'&&!BODY[it.kind]){const b=String(it.base||'');it.kind=OLD_BODY_KIND[b]||(/robe|vestment/i.test(b)?'robe':/plate/i.test(b)?'plate':/chain|scale|mail/i.test(b)?'chain':'leather');}
+  // v1.0.183: item "chance to Ignite / Shock / Poison" became added damage of that element
+  for(const a of [].concat(it.affs||[],it.imp||[],it.addOpts||[]))if(a&&ITEM_ELEM_OLD[a.k])a.k=ITEM_ELEM_OLD[a.k];
   it.affs=(Array.isArray(it.affs)?it.affs:[]).filter(a=>a&&(a.k==='skill'||AFF[a.k]));
   if(it.imp&&!Array.isArray(it.imp))delete it.imp;
   if(it.slot==='weapon'&&!WEAPONS[it.wt])it.wt=BASE_WT[it.base]||(it.cls==='arcanist'?'staff':it.cls==='ranger'?'shortbow':'sword');
@@ -597,11 +604,10 @@ function migrateChar(c){
   if(c.diff==null){c.diff=0;c.diffDone=c.won?1:0;c.dsave={};if((c.maxDepth||1)>25){c.endMax=c.maxDepth;c.maxDepth=25;}}
   if(c.actSeen==null){const d=c.depth||1;c.actSeen=stageOf(d)===1?d-1:d-stageOf(d)+1;} // depth N is already Act ceil(N/5); only show titles for acts not yet entered
   migrateCharms(c);matsOf(c); // crafting materials
-  fixMods(c); // v11: skill modifiers (skillmods.js)
   if(c.sub===undefined)c.sub=null;fixSub(c); // v12: subclasses (subclasses.js)
   fixPassives(c); // v13: passive tree (passives.js)
   fixRift(c); // v14: Ember Rifts (rifts.js)
-  fixAlts(c); // v15: second skills (skillalts.js)
+  fixTree(c); // v18-19: skill trees (arctree.js): older heroes get their points back
   fixEmbers(c); // v16: Ember gems (embers.js)
   c.equip=eq;c.ver=SAVE_VER;return c;
 }
@@ -627,7 +633,7 @@ function bestSlot(c,it){const fits=fitsFor(c,it).filter(s=>(is2h(it)||slotOpen(c
   let best=fits[0],bp=-1;for(const s of fits){const p=power(calcStats(c,it,s));if(p>bp){bp=p;best=s;}}return best;}
 function calcStats(c,swap,at){
   const C=CLASSES[c.cls],L=c.lvl;
-  const s={life:C.hp+C.hpL*(L-1),res:C.mp+C.mpL*(L-1),dmg:0,armor:0,crit:5,critd:50,aspd:0,cspd:0,cdr:0,move:0,loh:0,regen:0.5+L*0.1,block:0,pot:c.potUp||0,spell:0,bleed:0,poisonCh:0,shockCh:0,igniteCh:0,stunCh:0,stunDur:0,pw:{},gold:0,rarity:0,skd0:0,skd1:0,skd2:0,skd3:0,skd4:0,bossdmg:0,lifepct:0,thorns:0,evade:0,dr:0,xp:0,lpk:0,potheal:0,maxres:0,fres:0,cres:0,lres:0,pres:0,ares:0,splash:0,pierce:0,explode:0,dmin:3,dmax:5,wspd:1,mh:null,oh:null,skill:[0,0,0,0,0]};
+  const s={life:C.hp+C.hpL*(L-1),res:C.mp+C.mpL*(L-1),dmg:0,armor:0,crit:5,critd:50,aspd:0,cspd:0,cdr:0,move:0,loh:0,regen:0.5+L*0.1,block:0,pot:c.potUp||0,spell:0,bleed:0,poisonCh:0,shockCh:0,igniteCh:0,fireAdd:0,coldAdd:0,lightAdd:0,poisAdd:0,stunCh:0,stunDur:0,pw:{},gold:0,rarity:0,skd0:0,skd1:0,skd2:0,skd3:0,skd4:0,bossdmg:0,lifepct:0,thorns:0,evade:0,dr:0,xp:0,lpk:0,potheal:0,maxres:0,fres:0,cres:0,lres:0,pres:0,ares:0,splash:0,pierce:0,explode:0,dmin:3,dmax:5,wspd:1,mh:null,oh:null,skill:Array(SKILLS[c.cls].length).fill(0)}; // by skill id
   s.cls=c.cls; // power() and set bonuses: which speed stat counts
   s.evade+=C.evade||0;s.move+=C.move||0; // v1.0.124: the Ranger's built-in evasion and speed
   if(swap&&at===undefined)at=bestSlot(c,swap);
@@ -636,7 +642,7 @@ function calcStats(c,swap,at){
     const it=eq[sl];if(!it)continue;
     const m=upgMul(it),qm=1+(it.q||0)/100; // quality (currency.js Whetstone): base damage and armor
     if(it.slot==='weapon'){const w=wOf(it);const hand={wt:it.wt,dmin:it.dmin*m*qm,dmax:it.dmax*m*qm,spd:w.spd};if(sl==='mainhand')s.mh=hand;else s.oh=hand;
-      s.crit+=w.crit||0;s.critd+=w.critd||0;s.block+=w.block||0;s.bleed+=w.bleed||0;s.poisonCh+=w.poison||0;s.spell+=w.spell||0;if(w.stun){s.stunCh+=w.stun;s.stunDur=Math.max(s.stunDur,w.stunDur);}
+      s.crit+=w.crit||0;s.critd+=w.critd||0;s.block+=w.block||0;s.bleed+=w.bleed||0;s.poisAdd+=w.poison||0;s.spell+=w.spell||0;if(w.stun){s.stunCh+=w.stun;s.stunDur=Math.max(s.stunDur,w.stunDur);}
       s.splash+=w.splash||0;s.pierce=Math.max(s.pierce,w.pierce||0);s.explode=Math.max(s.explode,w.explode||0);}
     for(const k of itemPowers(it))s.pw[k]=true;
     if(it.arm)s.armor+=it.arm*m*qm;
@@ -654,6 +660,8 @@ function calcStats(c,swap,at){
   pasStats(c,s); // passives.js: the passive tree (Paragon levels give tree points since v1.0.104)
   s.cdr=Math.min(s.cdr,40);s.block=Math.min(s.block,50);s.bleed=Math.min(s.bleed,75);s.stunCh=Math.min(s.stunCh,50);s.splash=Math.min(s.splash,50);s.levelMul=1+0.05*(L-1);
   s.life*=1+s.lifepct/100;s.evade=Math.min(s.evade,40);for(const k of ['igniteCh','shockCh','poisonCh'])s[k]=Math.min(s[k],AIL_CH_CAP);s.dr=Math.min(s.dr,30); // v1.0.70 stats (caps: evade 40%, less damage 30%)
+  if(s.pw.plagueSpread){s.poisAdd+=PLAGUE_ADD;}
+  for(const k in ADD_ELEM)s[k]=Math.min(ADD_CAP,s[k]);
   if(s.pw.plagueSpread)s.poisonCh=Math.min(AIL_CH_CAP,s.poisonCh+PLAGUE_CH); // uniques.js: Plaguebearer's Locket
   perkStats(c,s,eq); // subclasses.js: Iron Hide, Heavy Crit
   pasFinal(c,s); // passives.js: keystones
@@ -665,7 +673,7 @@ function calcStats(c,swap,at){
 }
 // Resistance to one element after the difficulty's penalty (maps.js resPenalty), at most 75%; can go below 0.
 function resOf(s,k){return Math.min(resCap(s),(s[k]||0)+(s.ares||0)-resPenalty());}
-const AIL_CH_CAP=75; // chance to Ignite / Shock / Poison, each
+const AIL_CH_CAP=75,ADD_CAP=60; // chance to Ignite / Shock / Poison, each; added elemental damage, each
 // v1.0.101: the speed stat that counts for a class: Attack Speed (Warden) or Cast Speed (Arcanist).
 // Fixed stats meant for both classes (set pieces, set bonuses): Attack Speed becomes Cast Speed for the Arcanist.
 // v1.0.102: also implicits, gems and runes, charms and Runebind stats (not stats rolled on ordinary items).
@@ -673,7 +681,7 @@ const spdKey=(k,cls)=>k==='aspd'&&cls==='arcanist'?'cspd':k;
 const spdA=(a,cls)=>a.k==='aspd'&&cls==='arcanist'?Object.assign({},a,{k:'cspd'}):a; // for item card text
 const spdFixed=it=>!!it.rb||typeof isCharm==='function'&&isCharm(it); // whose rolled stats count as fixed
 const spdOf=s=>s.cls==='arcanist'?(s.cspd||0):(s.aspd||0);
-function power(s){const avg=(s.dmin+s.dmax)/2*s.levelMul;const off=avg*(1+s.dmg/100)*(1+s.crit/100*s.critd/100)*(1+spdOf(s)/100)*(1+s.skill.reduce((a,b)=>a+b,0)*0.08)*(1+s.cdr/200)*s.wspd*(1+s.spell/100)*(1+s.bleed/100*0.8)*(1+s.stunCh/200)*(1+s.splash/200)*(1+s.pierce*0.1)*(1+s.explode/400)*(1+Object.keys(s.pw).length*0.15)*(1+(s.skd0+s.skd1+s.skd2+s.skd3+s.skd4)/500)*(1+s.bossdmg/400)*(1+(s.igniteCh*0.6+s.shockCh*0.5+s.poisonCh*0.5)/100); /* ailment chances: about what they add on average */
+function power(s){const avg=(s.dmin+s.dmax)/2*s.levelMul;const off=avg*(1+s.dmg/100)*(1+s.crit/100*s.critd/100)*(1+spdOf(s)/100)*(1+s.skill.slice(0,5).reduce((a,b)=>a+b,0)*0.08)*(1+s.cdr/200)*s.wspd*(1+s.spell/100)*(1+s.bleed/100*0.8)*(1+s.stunCh/200)*(1+s.splash/200)*(1+s.pierce*0.1)*(1+s.explode/400)*(1+Object.keys(s.pw).length*0.15)*(1+(s.skd0+s.skd1+s.skd2+s.skd3+s.skd4)/500)*(1+s.bossdmg/400)*(1+addedPct(s)*1.2/100); /* added elemental damage and what it triggers */
   const def=(s.life*(1+s.armor/150)/(1-s.block/100)*(1+s.pot*0.04)+s.loh*20+s.regen*10)*(1+RES_KEYS.reduce((a,k)=>a+Math.max(0,Math.min(RES_CAP,(s[k]||0)+(s.ares||0))),0)/600);return off*Math.sqrt(def/(1-s.evade/100)/(1-s.dr/100))*(1+s.move/400);}
 // ---------- loot filter (per character, set in the menu) ----------
 // c.filter = {min, rares, autoSalv}: autoSalv salvages plain white items on pickup (see smith.js).

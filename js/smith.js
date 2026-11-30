@@ -257,7 +257,8 @@ function renderSmith(){
     if(op==='upbase')return askUpbase(it);
     if(op==='add'){if(it.addOpts&&it.addOpts.length)return askAdd(it);if(smith('add',it)){renderSmith();askAdd(it);}return;}
     if(op==='remove'){if(smith('remove',it,smithAff)){toast('Stat removed',it.name);smithAff=null;renderSmith();}return;}
-    if(smith(op,it,smithAff)){toast(SMITH_OPS[op].name,it.name);if(op!=='enchant'&&op!=='hone'&&op!=='reforge')smithAff=null;renderSmith();}});
+    const kept=it.affs[smithAff];
+    if(smith(op,it,smithAff)){toast(SMITH_OPS[op].name,it.name);if(op==='reforge'&&kept)smithAff=it.affs.indexOf(kept); /* a shorter reroll can move the kept stat */if(op!=='enchant'&&op!=='hone'&&op!=='reforge')smithAff=null;renderSmith();}});
 }
 function renderSalvageInfo(){const c=G.char,it=smithSel;
   if(!it){$('smithInfo').innerHTML=`<p class="fdim">Tap a bag item to salvage it, or switch to ☑ Select to salvage several at once. Salvaging gives gold and ${MAT_HELP}</p>`;return;}

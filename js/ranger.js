@@ -89,7 +89,7 @@ function callHawk(r){const p=G.p;if(!G.pets)G.pets=[];for(const q of G.pets)if(q
 function hawkTick(h,dt){const p=G.p;h.t-=dt;h.walk+=dt;if(h.t<=0){h.hp=0;burst(h.x,h.y,10,'#c8b088',120);return;}
   h.cd-=dt;let gx,gy;
   if(h.dive&&(h.dive.dead||h.dive.hidden))h.dive=null;
-  if(h.dive){const e=h.dive;gx=e.x;gy=e.y;if(Math.hypot(e.x-h.x,e.y-h.y)<e.r+10){const sk=G.sk;G.sk=3;hitEnemy(e,h.m*petMul(),{weapon:true,kb:10,bleed:h.bleed});G.sk=sk;petKill(e);if(hasPw('wildHunt'))gainRes(3);
+  if(h.dive){const e=h.dive;gx=e.x;gy=e.y;if(Math.hypot(e.x-h.x,e.y-h.y)<e.r+10){const sk=G.sk;G.sk=8;hitEnemy(e,h.m*petMul(),{weapon:true,kb:10,bleed:h.bleed});G.sk=sk;petKill(e);if(hasPw('wildHunt'))gainRes(3);
       e.markAmt=Math.max(e.markUntil>G.time&&e.markAmt||0,h.mark);e.markUntil=G.time+(h.markT||MARK_T);burst(e.x,e.y,8,'#e8d8a8',140);h.dive=null;h.cd=(h.every||HAWK_EVERY)/(1+(G.stats.aspd||0)/100);}}
   else{h.ang+=dt*2.4;gx=p.x+Math.cos(h.ang)*55;gy=p.y+Math.sin(h.ang)*30-30;
     if(h.cd<=0&&!G.inTown){const t=nearest(p.x,p.y,320);if(t){h.dive=t;playSfx('screech');}}}

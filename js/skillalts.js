@@ -1,10 +1,5 @@
-// Second skills (v1.0.111): each of the five skill buttons has a second skill to choose from, swapped on the ✨
-// screen (free, any time; that button's cooldown restarts). c.alt[i] = 1 when button i uses its second skill (save
-// v15). Ranks, skill points, "+1 to <skill>" and "+% damage with skill N" belong to the button, so they follow the
-// swap. Modifiers: first skills keep theirs in c.mods, second skills in c.amods (ALT_MODS below, same unlock ranks;
-// skillmods.js hasMod / skMod read the skill that is on each button). Uniques made for a first skill only work while it
-// is chosen: their code checks firstSk(i) / !altOn(c, i). soon: shown, not choosable yet.
-// Use skillAt(c, i) for the skill on a button and skName(cls, i) for its name; SKILLS (skills.js) holds the first ones.
+// The Warden's and Ranger's skills 5-9 (v1.0.111 "second skills"; in the skill tree since v1.0.183, classtrees.js
+// puts them after SKILLS[cls] 0-4), their changes, and the moving parts of several skills.
 const SKILL_ALTS={
   warden:[ // v1.0.112
     {id:'rend',name:'Rending Strike',icon:'🗡️',cd:0.75,cost:0,elem:'phys',bleed:true,sfx:'stab',mult:r=>1.6+0.14*(r-1),
@@ -35,35 +30,6 @@ const SKILL_ALTS={
         for(const a of twin?[a0-0.35,a0+0.35]:[a0])for(let k=0;k<N;k++){const x=x0+Math.cos(a)*(55+k*62),y=y0+Math.sin(a)*(55+k*62);if(blockedAt(x,y,10))break;G.fx.push({type:'tele',x,y,r:70,t:0,max:0.2+k*0.12,col:'#ff9a4a',own:1});
           G.delayed.push({sk,t:0.2+k*0.12,fn:()=>{aoe(x,y,70,m,{stun:0.5});fxCracks(x,y,70);burst(x,y,10,'#c8763a',200);G.shake=Math.max(G.shake,6);
             if(magma)G.hazards.push({sk,x,y,r:55,t:3,tick:0.25,mult:0.3+0.04*(r-1)});}});}}}], // Twin Waves, Long Wave, Magma Wake
-  arcanist:[ // v1.0.113
-    {id:'shards',name:'Ice Shards',icon:'🧊',cd:0.5,cost:0,elem:'cold',sfx:'nova',mult:r=>(0.45+0.06*(r-1))*2, // the sheet counts 2 of the 3 on one target
-      desc:r=>`Fire 3 shards in a fan, each for ${pct(0.45+0.06*(r-1))} weapon damage, piercing 1 enemy and Chilling. Each hit restores 1 Mana.`,
-      cast(r){const p=G.p,t=aimPoint(520),a0=p.face,five=hasMod('shardFive'),frost=hasMod('shardFrost'),split=hasMod('shardSplit'),m=(0.45+0.06*(r-1))*(five?0.8:1);
-        const os=five?[-0.36,-0.18,0,0.18,0.36]:[-0.22,0,0.22];
-        for(const o of os){const a=a0+o;shoot({x:p.x+Math.cos(a)*100,y:p.y+Math.sin(a)*100},620,5,'#bfe8ff',{mult:m,weapon:true,pierce:1+(G.stats.pierce||0),onhit:e=>{gainRes(1);if(!e||e.dead)return;
-          if(split&&e.chillT>0){aoe(e.x,e.y,55,m*0.5,{quiet:true});burst(e.x,e.y,8,'#dff4ff',150);} // Shatter
-          chillHit(e,frost?0.6:0.3,frost?3:2);}});} // Frostbite
-        for(const q of G.proj.slice(-os.length))q.life=0.85;p.face=a0;}}, // Shard Spray
-    {id:'firewall',name:'Firewall',icon:'🧱',cd:5,cost:30,elem:'fire',sfx:'fireball',
-      desc:r=>`A line of burning ground in front of you for ${(4+0.2*(r-1)).toFixed(1)}s, burning for ${pct(0.6+0.07*(r-1))} damage twice a second. Costs 30 Mana.`,
-      cast(r){const p=G.p,t=aimPoint(320),a=p.face,T=4+0.2*(r-1),m=(0.6+0.07*(r-1))*(hasMod('wallHot')?1.4:1),put=(x,y,k)=>{if(blockedAt(x,y,10))return false;G.hazards.push({sk:G.sk,x,y,r:42,t:T,tick:0.1*k,mult:m});burst(x,y,8,'#ff8a2a',140);return true;};
-        if(hasMod('wallRing')){for(let k=0;k<8;k++){const b=k/8*TAU;put(p.x+Math.cos(b)*110,p.y+Math.sin(b)*110,k);}return;} // Ring of Fire
-        for(let k=0,n=hasMod('wallLong')?8:5;k<n;k++)if(!put(p.x+Math.cos(a)*(60+k*55),p.y+Math.sin(a)*(60+k*55),k))break;}}, // Inferno, Searing
-    {id:'barrier',name:'Ice Barrier',icon:'🛡️',cd:12,cost:35,elem:'cold',sfx:'nova',
-      desc:r=>`A shield of ice soaks ${Math.round((25+2*(r-1)))}% of your Life in damage for 6s. When it breaks or ends it bursts for ${pct(1.2+0.15*(r-1))} damage, Chilling enemies around you. Costs 35 Mana.`,
-      cast(r){const p=G.p;p.barrier=Math.max(p.barrier||0,G.stats.life*(0.25+0.02*(r-1))*(hasMod('barBig')?1.5:1));p.barrierT=6; // Glacial Wall
-        G.skz.push({k:'barrier',t:6.2,m:(1.2+0.15*(r-1))*(hasMod('barNova')?1.5:1),freeze:hasMod('barNova'),mana:hasMod('barMana'),sk:G.sk}); // Frost Burst, Arcane Ward
-        G.fx.push({type:'ring',x:p.x,y:p.y,r0:p.r,r1:p.r+18,t:0,max:0.4,col:'#bfe8ff'});}},
-    {id:'orb',name:'Storm Orb',icon:'🔮',cd:7,cost:40,elem:'light',sfx:'chain',
-      desc:r=>`A slow orb of lightning drifts forward for 4s, zapping up to 3 enemies near it 3 times a second for ${pct(0.45+0.06*(r-1))} damage. Costs 40 Mana.`,
-      cast(r){const p=G.p,t=aimPoint(400),a=p.face,fast=hasMod('orbFast'),still=hasMod('orbStill'),v=still?0:fast?220:110;
-        const x=still?t.x:p.x+Math.cos(a)*24,y=still?t.y:p.y+Math.sin(a)*24;
-        G.skz.push({k:'orb',x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:fast?3:4,zap:0,every:still?1/4.5:1/3,n:fast?5:3,nova:hasMod('orbNova'),m:0.45+0.06*(r-1),sk:G.sk});}}, // Ball Lightning, Tempest Anchor, Overcharged
-    {id:'blackhole',name:'Black Hole',icon:'🕳️',cd:14,cost:60,elem:'arcane',sfx:'meteor',
-      desc:r=>`Open a black hole for 2.5s: it pulls enemies in and crushes them for ${pct(0.6+0.08*(r-1))} damage twice a second, then collapses for ${pct(3+0.35*(r-1))}. Costs 60 Mana.`,
-      cast(r){const a=aimPoint(400),big=hasMod('holeBig'),quick=hasMod('holeQuick'),T=quick?1:big?3.5:2.5; // Event Horizon, Singularity, Nova Star
-        G.skz.push({k:'hole',x:a.x,y:a.y,t:T,tick:0.5,R:HOLE_R*(big?1.4:1),m:0.6+0.08*(r-1),end:(3+0.35*(r-1))*(quick?1.6:1),fire:hasMod('holeFire'),fm:0.3+0.04*(r-1),sk:G.sk});
-        G.fx.push({type:'tele',x:a.x,y:a.y,r:120*(big?1.4:1),t:0,max:T,col:'#a06aff',own:1});}}],
   ranger:[ // v1.0.129 (moving parts in ranger.js)
     {id:'pierce',name:'Piercing Shot',icon:'➹',cd:0.9,cost:0,elem:'phys',sfx:'twang',
       desc:r=>`A heavy, fast arrow that passes through every enemy in a line for ${pct(1.8+0.16*(r-1))} weapon damage. Each hit restores 2 Focus. Slower than Arrow Shot.`,
@@ -84,7 +50,7 @@ const SKILL_ALTS={
     {id:'explosive',name:'Explosive Arrow',icon:'💣',cd:8,cost:40,elem:'fire',sfx:'twang',
       desc:r=>`An arrow that sticks in the first enemy it hits and explodes ${BOMB_T}s later for ${pct(4+0.45*(r-1))} weapon damage around it (it can Ignite). Costs 40 Focus.`,
       cast(r){const a=aimPoint(600),sk=G.sk,m=(4+0.45*(r-1))*(hasMod('exPayload')?1.25:1);shoot(a,700,5,'#ff9a3a',{mult:0.3,weapon:true,arrow:true,onhit:e=>{if(e)stickBomb(e,m,sk);}});G.proj[G.proj.length-1].fire=true;startAtk('bow','mh',0);}}]};
-// Modifiers of the second skills (v1.0.114): 3 each, unlocked at ranks MOD_UNLOCK like the first skills' (skillmods.js).
+// Changes of skills 5-9 (v1.0.114): 3 each.
 // v1.0.114 balance (per button, against the first skill): Ice Shards 45% a shard, Seismic Wave 180% a quake, Firewall
 // 60% a tick, Black Hole collapse 300%.
 const ALT_MODS={
@@ -104,22 +70,6 @@ const ALT_MODS={
     [{k:'seisWide',name:'Twin Waves',t:'Two lines in a V, each 30% weaker'},
      {k:'seisLong',name:'Long Wave',t:'10 quakes instead of 6'},
      {k:'seisMagma',name:'Magma Wake',t:'Each quake leaves burning ground for 3s'}]],
-  arcanist:[
-    [{k:'shardFive',name:'Shard Spray',t:'5 shards instead of 3, each 20% weaker'},
-     {k:'shardFrost',name:'Frostbite',t:'Chills twice as hard and for longer, so enemies freeze sooner'},
-     {k:'shardSplit',name:'Shatter',t:'A shard that hits a Chilled enemy bursts for half its damage around it'}],
-    [{k:'wallLong',name:'Inferno',t:'8 patches instead of 5: a longer wall'},
-     {k:'wallRing',name:'Ring of Fire',t:'A ring of fire around you instead of a line'},
-     {k:'wallHot',name:'Searing',t:'Burns for 40% more damage'}],
-    [{k:'barBig',name:'Glacial Wall',t:'The shield is 50% bigger'},
-     {k:'barNova',name:'Frost Burst',t:'The burst Freezes for 1.5s instead of Chilling and hits 50% harder'},
-     {k:'barMana',name:'Arcane Ward',t:'While shielded you regain 4% of your Mana a second'}],
-    [{k:'orbFast',name:'Ball Lightning',t:'Twice as fast and zaps 5 enemies at a time, but lasts 3s'},
-     {k:'orbStill',name:'Tempest Anchor',t:'Stays where you aim it and zaps 50% more often'},
-     {k:'orbNova',name:'Overcharged',t:'Ends with a lightning burst for 3 zaps\' damage around it'}],
-    [{k:'holeBig',name:'Event Horizon',t:'Pulls from 40% farther and lasts 1s longer'},
-     {k:'holeQuick',name:'Singularity',t:'Lasts only 1s, but collapses for 60% more'},
-     {k:'holeFire',name:'Nova Star',t:'The collapse leaves burning ground for 3s'}]],
   ranger:[ // v1.0.130
     [{k:'psTwin',name:'Twin Shot',t:'Two heavy arrows side by side, 65% damage each'},
      {k:'psBleed',name:'Serrated Shot',t:'Always makes enemies Bleed'},
@@ -136,22 +86,10 @@ const ALT_MODS={
     [{k:'exQuick',name:'Short Fuse',t:'Explodes after 0.4s instead of 1.2s'},
      {k:'exCluster',name:'Cluster Bomb',t:'The blast scatters 3 small bombs that explode for 40% damage each'},
      {k:'exPayload',name:'Payload',t:'50% wider blast and 25% more damage, but the cooldown is 3s longer'}]]};
-const altOf=(cls,i)=>(SKILL_ALTS[cls]||[])[i]||null;
-// A hit from button i's FIRST skill (for uniques and rules made for it; G.sk is the button the hit comes from).
-const firstSk=i=>G.sk===i&&!altOn(G.char,i);
-const altOn=(c,i)=>!!(c&&Array.isArray(c.alt)&&c.alt[i]&&altOf(c.cls,i)&&!altOf(c.cls,i).soon);
-const skillAt=(c,i)=>altOn(c,i)?altOf(c.cls,i):SKILLS[c.cls][i];
-// The name on button i for class cls: the current hero's choice when it is that class, else the first skill.
-const skName=(cls,i)=>{const c=G.char;return (c&&c.cls===cls?skillAt(c,i):SKILLS[cls][i]).name;};
-// v15: five entries, 0 or 1; a second skill that isn't ready (soon) falls back to the first.
-function fixAlts(c){const a=Array.isArray(c.alt)?c.alt:[];c.alt=[0,1,2,3,4].map(i=>a[i]&&altOf(c.cls,i)&&!altOf(c.cls,i).soon?1:0);return c.alt;}
-// Swap button i (the ✨ screen). Returns false when its second skill isn't ready.
-function pickAlt(c,i){const A=altOf(c.cls,i);if(!A)return false;if(A.soon){toast(A.name,'Coming in a later update');return false;}
-  fixAlts(c);c.alt[i]=c.alt[i]?0:1;if(G.char===c&&G.p){refreshStats();G.p.cd[i]=skillCd(i);G.p.cdMax[i]=G.p.cd[i];buildSkillBar();saveChar();}
-  toast(skillAt(c,i).name,'is on this button now');return true;}
-// The swap line under each skill on the ✨ screen.
-function altRowHtml(c,i){const A=altOf(c.cls,i);if(!A)return '';const on=altOn(c,i),other=on?SKILLS[c.cls][i]:A;
-  return `<div class="altrow"><div class="btn sm${A.soon?' dis':''}" data-alt="${i}">⇄ ${other.icon} ${esc(other.name)}</div><span class="fdim">${A.soon?'coming soon · ':''}${esc(on?'back to your first skill':A.desc(1))}</span></div>`;}
+// A hit from skill id (for uniques and rules made for it)
+const firstSk=id=>G.sk===id;
+const skillAt=(c,b)=>(c.bar&&SKILLS[c.cls][c.bar[b]])||NO_SKILL; // b: the button
+const skName=(cls,id)=>SKILLS[cls][id].name;
 // ---------- Warden: the moving parts ----------
 // Charge (game.js update, instead of walking): fast dash, each enemy touched is hit once.
 function chargeTick(p,dt){const C=p.charge;C.t+=dt;moveEnt(p,Math.cos(C.a)*1050*dt,Math.sin(C.a)*1050*dt);p.face=C.a;
@@ -171,15 +109,15 @@ function bannerTick(p,dt){if(p.chargeGuardT>0)p.chargeGuardT-=dt;const B=G.banne
 const HOLE_R=230;
 function skzTick(p,dt){if(!G.skz||!G.skz.length)return;
   for(const z of G.skz){z.t-=dt;G.sk=z.sk;
-    if(z.k==='barrier'){if(z.mana&&p.barrier>0)gainRes(G.stats.res*0.04*dt);
-      if(!(p.barrier>0)||z.t<=0){z.t=0;aoe(p.x,p.y,150,z.m,z.freeze?{freeze:1.5}:{chill:2.5});G.fx.push({type:'ring',x:p.x,y:p.y,r0:10,r1:155,t:0,max:0.4,col:'#9fe4ff'});burst(p.x,p.y,24,'#bff0ff',220);}}
-    else if(z.k==='orb'){z.x+=z.vx*dt;z.y+=z.vy*dt;if(blockedAt(z.x,z.y,8)){z.vx=0;z.vy=0;}
+    if(z.k==='fn')z.fn(z,p,dt); // arctree.js
+    else if(z.k==='orb'){if(z.orbit!=null){z.orbit+=2.6*dt;z.x=p.x+Math.cos(z.orbit)*95;z.y=p.y+Math.sin(z.orbit)*95;}else{z.x+=z.vx*dt;z.y+=z.vy*dt;if(blockedAt(z.x,z.y,8)){z.vx=0;z.vy=0;}}
+      if(z.pull)pullTo(z.x,z.y,150,70*dt);
       if(fr(0,1)<0.9)part(z.x+fr(-6,6),z.y+fr(-6,6),fr(-30,30),fr(-30,30),0.25,'#a0d0ff',4);
       z.zap-=dt;if(z.zap<=0){z.zap=z.every||1/3;const hit=new Set();for(let k=0;k<(z.n||3);k++){const e=nearest(z.x,z.y,150,hit);if(!e)break;hit.add(e);hitEnemy(e,z.m,{});G.fx.push({type:'bolt',pts:[{x:z.x,y:z.y},{x:e.x,y:e.y}],t:0,max:0.15});}}
       if(z.t<=0&&z.nova){aoe(z.x,z.y,140,z.m*3,{});fxExplosion(z.x,z.y,140,'#9fd8ff');}}
     else if(z.k==='hole'){const R=z.R||HOLE_R;pullTo(z.x,z.y,R,140*dt);z.tick-=dt;if(fr(0,1)<0.8)part(z.x+fr(-90,90),z.y+fr(-90,90),0,0,0.3,'#a06aff',3);
-      if(z.tick<=0&&z.t>0){z.tick=0.5;aoe(z.x,z.y,110,z.m,{quiet:true});}
-      if(z.t<=0){aoe(z.x,z.y,150,z.end,{});fxExplosion(z.x,z.y,150,'#a06aff');G.shake=Math.max(G.shake,10);if(z.fire)G.hazards.push({sk:z.sk,x:z.x,y:z.y,r:120,t:3,tick:0,mult:z.fm});}}
+      if(z.tick<=0&&z.t>0){z.tick=0.5;const n=aoe(z.x,z.y,110,z.m,{quiet:true});if(z.mana)gainRes(2*n);if(z.storm)zapNear(z.x,z.y,R,3,z.m*0.7,'light');}
+      if(z.t<=0){aoe(z.x,z.y,150,z.end,z.frost?{freeze:1.5,el:'cold'}:{});fxExplosion(z.x,z.y,150,z.frost?'#9fe4ff':'#a06aff');G.shake=Math.max(G.shake,10);if(z.fire)G.hazards.push({sk:z.sk,x:z.x,y:z.y,r:120,t:3,tick:0,mult:z.fm,el:'fire'});}}
     else if(typeof RZ!=='undefined'&&RZ[z.k])RZ[z.k](z,p,dt); // ranger.js: Spike Trap, Fire Trap, Rain of Arrows, caltrops, Explosive Arrow
     G.sk=null;}
   G.skz=G.skz.filter(z=>z.t>0);}

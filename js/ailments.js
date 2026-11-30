@@ -6,32 +6,35 @@
 //                   Every freeze goes through freezeEnemy: 2.5s at most, then a grace period it can't be frozen again
 //   Poison (any)    20% of the hit per second for 3s, every hit its own stack (no limit but AIL_POISON_MAX for speed)
 //   Bleed (phys)    from weapons and Cleave powers (game.js hitEnemy), unchanged
-// A skill's element (SKILL_ELEM) gives its own chance; item stats igniteCh / shockCh / poisonCh add to any hit.
+// A skill's element (arctree.js arcElem) gives its own chance; gear adds elemental damage (ADD_ELEM).
 // Ailments come from direct hits only: not from damage over time, burning ground or splash.
-const SKILL_ELEM={warden:['phys','phys','phys','phys','phys'],arcanist:['arcane','fire','cold','light','fire'],ranger:['phys','phys','phys','phys','phys']};
-const AIL_BASE={fire:20,light:35}; // a skill's own chance to Ignite / Shock (Meteor: AIL_METEOR)
+const AIL_BASE={fire:20,light:35,pois:50}; // a skill's own chance to Ignite / Shock (Meteor: AIL_METEOR)
 const AIL_METEOR=50,IGNITE_DPS=0.25,IGNITE_DUR=3,SHOCK_PER=0.1,SHOCK_MAX=3,SHOCK_DUR=4,CHILL_DUR=2,CHILL_SLOW=0.3,CHILL_FREEZE=4,
   POISON_DPS=0.2,POISON_DUR=3,AIL_POISON_MAX=30;
 const AIL_COL={bleed:'#e04040',burn:'#ff8a2a',poison:'#8ae05a',chill:'#bfe8ff',shock:'#ffe24a'};
-// The element line on the skill screen (renderSkills): what a skill's hits can leave, from the same numbers as above.
-function skillElemText(cls,i){const el=SKILL_ELEM[cls][i];if(cls==='arcanist'&&i===4&&hasMod('comet'))return `Cold: chills, ${freezeAt()} cold hits freeze`;
-  if(el==='fire')return `Fire: ${cls==='arcanist'&&i===4?AIL_METEOR:i===1&&hasMod('ignite')?100:AIL_BASE.fire}% chance to Ignite`;
-  if(el==='light')return `Lightning: ${i===3&&hasMod('static')?'always Shocks (2 stacks)':AIL_BASE.light+'% chance to Shock'}`;
-  if(el==='cold')return i===2&&hasMod('coldsnap')?'Cold: chills (Cold Snap never freezes)':`Cold: chills, ${freezeAt()} cold hits freeze`;
-  return '';}
 // the element of the hit being dealt now (G.sk: the skill it comes from)
-function hitElem(){const c=G.char;if(!c||G.sk==null)return null;if(altOn(c,G.sk))return altOf(c.cls,G.sk).elem||null; /* skillalts.js */if(c.cls==='arcanist'&&G.sk===4&&hasMod('comet'))return 'cold';return SKILL_ELEM[c.cls][G.sk]||null;}
+function hitElem(){const c=G.char;return c&&G.sk!=null?arcElem(G.sk):null;} // arctree.js
 // damage taken multiplier from Shock
 function shockMul(e){return e.shockT>0?1+SHOCK_PER*(e.shockN||0):1;}
 // called by hitEnemy after a hit lands (d: the damage dealt)
-function applyAilments(e,d,opts){if(e.dead||opts.dot||opts.haz||opts.splashed)return;
-  const s=G.stats,el=hitElem(),c=G.char,fb=c&&c.cls==='arcanist'&&firstSk(1);
-  let ig=(el==='fire'?(c.cls==='arcanist'&&firstSk(4)?AIL_METEOR:AIL_BASE.fire):0)+(s.igniteCh||0);if(fb&&hasMod('ignite'))ig=100;if(c&&c.cls==='ranger'&&G.sk===2&&altOn(c,2)&&hasMod('ftSear'))ig=100; /* skillalts.js: Searing Trap */
-  if(ig>0&&Math.random()*100<ig)igniteHit(e,d);
-  const stat=c&&c.cls==='arcanist'&&firstSk(3)&&hasMod('static'),sh=(el==='light'?AIL_BASE.light:0)+(s.shockCh||0);
-  if(stat)shockHit(e,2);else if(sh>0&&Math.random()*100<sh)shockHit(e,1);
+// An element can only trigger when the hit has it: the skill's own element, or damage of that element added by gear
+// (ADD_ELEM stats). Chance bonuses (s.igniteCh / shockCh / poisonCh: passive tree, paths, uniques) only raise it.
+const ADD_ELEM={fireAdd:'fire',coldAdd:'cold',lightAdd:'light',poisAdd:'pois'};
+const ADD_BASE={fire:20,cold:25,light:25,pois:25}; // the chance added damage has by itself to Ignite / Chill / Shock / Poison
+const addedPct=s=>(s.fireAdd||0)+(s.coldAdd||0)+(s.lightAdd||0)+(s.poisAdd||0); // % extra damage on direct hits (game.js hitEnemy)
+function applyAilments(e,d,opts){if(e.dead||opts.dot||opts.haz&&!opts.ign||opts.splashed)return;
+  const s=G.stats,el=opts.el||hitElem(),c=G.char,fb=c&&c.cls==='arcanist'&&firstSk(1),roll=ch=>ch>0&&Math.random()*100<ch;
+  const has=x=>el===x||!!(s[x+'Add']>0); // 'fire' | 'cold' | 'light' | 'pois'
+  let ig=has('fire')?(el==='fire'?(c.cls==='arcanist'&&firstSk(4)?AIL_METEOR:AIL_BASE.fire)+(focusOn('fire',1)?25:0):ADD_BASE.fire)+(s.igniteCh||0):0;
+  if(fb&&hasMod('ignite')||opts.ign||c&&c.cls==='ranger'&&G.sk===7&&hasMod('ftSear'))ig=100; /* skillalts.js: Searing Trap */
+  if(roll(ig))igniteHit(e,d);
+  const stat=c&&c.cls==='arcanist'&&firstSk(3)&&hasMod('static'),conduct=el==='light'&&(e.chillT>0||e.frozen>0)&&comboOn('conductor');
+  const sh=has('light')?(el==='light'?AIL_BASE.light+(focusOn('light',1)?20:0):ADD_BASE.light)+(s.shockCh||0):0;
+  if(stat)shockHit(e,2);else if(conduct)shockHit(e,1);else if(roll(sh))shockHit(e,1);
   if(el==='cold')chillHit(e,opts.chill?0.5:CHILL_SLOW,Math.max(CHILL_DUR,opts.chill||0),!!opts.chill); // Cold Snap (opts.chill): slows only, never builds a freeze
-  if((s.poisonCh||0)>0&&Math.random()*100<s.poisonCh)poisonHit(e,d);}
+  else if(has('cold')&&roll(ADD_BASE.cold))chillHit(e,CHILL_SLOW,CHILL_DUR,false);
+  if(roll(has('pois')?(el==='pois'?AIL_BASE.pois+(focusOn('pois',1)?25:0):ADD_BASE.pois)+(s.poisonCh||0):0))poisonHit(e,d);}
+function bleedOn(e,d,x){const dps=d*0.8/3*bleedMul()*(x||1);e.bleedDps=e.bleedT>0?Math.max(e.bleedDps,dps):dps;e.bleedT=3;}
 function igniteHit(e,d){const dps=d*IGNITE_DPS*(1-(e.dr||0))*(1+(G.stats&&G.stats.embPyre||0)/100); /* embers.js: Pyre */e.burnDps=e.burnT>0?Math.max(e.burnDps,dps):dps;e.burnT=Math.max(e.burnT||0,IGNITE_DUR);}
 function shockHit(e,n){const was=e.shockT>0;e.shockN=Math.min(shockMax(),(was?e.shockN||0:0)+n); /* subclasses.js: High Voltage */e.shockT=SHOCK_DUR;if(!was)floatText(e.x,e.y-e.r-16,'Shocked',AIL_COL.shock,false);}
 // v1.0.182: the only way to freeze an enemy. t is the length on a normal monster; bosses (zone bosses too) get 35%.
@@ -56,7 +59,7 @@ function ailTick(e,dt){
     if(e.hp<=0)return true;}
   return false;}
 // enemy movement multiplier from Chill
-function chillMul(e){return e.chillT>0?1-(e.chillAmt||0):1;}
+function chillMul(e){return (e.chillT>0?1-(e.chillAmt||0):1)*(e.hexSlowT>G.time?1-e.hexSlow:1);} // hexSlow: arctree.js Choking Gas, Withering
 // small coloured dots over an enemy for each ailment on it (shock: one dot per stack)
 function drawAilPips(e){const on=[];if(e.bleedT>0)on.push(AIL_COL.bleed);if(e.burnT>0)on.push(AIL_COL.burn);if(e.pois&&e.pois.length)on.push(AIL_COL.poison);
   if(e.chillT>0)on.push(AIL_COL.chill);if(e.shockT>0)for(let k=0;k<(e.shockN||1);k++)on.push(AIL_COL.shock);if(!on.length)return;

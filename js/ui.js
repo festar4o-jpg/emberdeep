@@ -5,7 +5,7 @@ let skillEls=[];
 function buildSkillBar(){
   const box=$('skills');
   // Only rebuild when the class changes; rebuilding mid-press (level-up) left held[] stuck on desktop.
-  const key=G.char.cls+SETTINGS.lefty+fixAlts(G.char).join(''); // skillalts.js: a swap rebuilds the bar
+  const key=G.char.cls+SETTINGS.lefty+(G.char.bar||[]).join(); // skillalts.js: a swap rebuilds the bar
   if(box.dataset.cls===key&&skillEls.length){$('skDot').classList.toggle('hidden',!canLearnAny());return;}
   box.dataset.cls=key;box.innerHTML='';skillEls=[];held.fill(false);const sk=[0,1,2,3,4].map(i=>skillAt(G.char,i));
   const pos=[null,[132,14],[116,73],[73,116],[14,132]];
@@ -18,7 +18,7 @@ function buildSkillBar(){
     box.appendChild(d);skillEls.push(d);}
   $('skDot').classList.toggle('hidden',!canLearnAny());
 }
-function canLearnAny(){const c=G.char;if(G.modDot)return true; /* hints.js: a modifier just unlocked */if(c.lvl>=SUB_LVL&&!c.sub&&hasPaths(c))return true; /* subclasses.js: a path to choose */if(c.skillPts<=0)return false;return SKILL_REQ.some((r,i)=>c.lvl>=r&&c.skills[i]<15&&!skillAt(c,i).soon);}
+function canLearnAny(){const c=G.char;if(c.lvl>=SUB_LVL&&!c.sub&&hasPaths(c))return true; /* subclasses.js: a path to choose */return c.skillPts>0&&c.skills.some((v,id)=>arcCanRank(c,id)||v>0&&CH_RANK.some((n,t)=>v>=n&&!(c.sm[id]||[])[t]));}
 // HUD writes go through hud(): a page write only when the value changed (each write can make the page redo its layout).
 // k: 'text' / 'html' / 'title', '-name' a CSS variable, '.name' a class on/off, anything else a style property.
 const HUDC=new WeakMap(),r2=v=>Math.round(v*100)/100,pc=v=>Math.round(v*1000)/10+'%';
@@ -41,8 +41,8 @@ function updateHud(){
   hud($('buffTxt'),'text',shrineText());
   {const rr=riftRun(),on=!!(rr&&inRift()&&!rr.guard&&!rr.done),rb=$('riftbar');hud(rb,'.hidden',!on);if(on)hud(rb.firstElementChild,'width',pc(Math.min(1,rr.prog/rr.need)));} // rifts.js
   const sk=[0,1,2,3,4].map(i=>skillAt(c,i)); // skillalts.js
-  for(let i=0;i<5;i++){const el=skillEls[i];if(!el)continue;const r=rk(i),lc=r>0?lifeCost(i):0;hud(el,'.locked',r<=0);hud(el,'.nores',r>0&&(lc?p.hp<=lc+1:p.res<modCost(i,sk[i].cost))); /* uniques.js lifeCost: Blood Magic, Bloodleap */
-    const f=p.cd[i]>0?p.cd[i]/p.cdMax[i]:0;hud(el.children[0],'--p',r2(f));hud(el.children[1],'text',(i>0&&p.cd[i]>0.05)?p.cd[i].toFixed(p.cd[i]<1?1:0):'');}
+  for(let i=0;i<5;i++){const el=skillEls[i];if(!el)continue;const sid=skillId(c,i),r=sid==null?0:rk(sid),lc=r>0?lifeCost(i):0;hud(el,'.locked',r<=0);hud(el,'.nores',r>0&&(lc?p.hp<=lc+1:p.res<modCost(i,sk[i].cost))); /* uniques.js lifeCost: Blood Magic, Bloodleap */
+    const f=p.cd[i]>0?p.cd[i]/p.cdMax[i]:0;hud(el.children[0],'--p',r2(f));hud(el.children[1],'text',((i>0||p.cdMax[i]>=1.5)&&p.cd[i]>0.05)?p.cd[i].toFixed(p.cd[i]<1?1:0):'');}
   const pb=$('potBtn');hud($('potCnt'),'text',String(p.potions));hud(pb,'.locked',p.potions<=0);hud(pb.querySelector('.cd'),'--p',r2(p.potCd>0?p.potCd:0));
   const b=G.boss&&!G.boss.dead?G.boss:G.zboss&&!G.zboss.dead&&G.zboss.aggro?G.zboss:null,bb=$('bossbar');if(b&&!b.dead&&b.aggro){hud(bb,'.hidden',false);
     const st=b.transT>0||b.introT>0?'IMMUNE':b.shieldT>0?'SHIELDED':b.staggerT>0?'STAGGERED':b.punishT>0?'EXPOSED':b.enraged?'ENRAGED':''; /* bossfight.js states */
@@ -290,25 +290,20 @@ function renderGamble(){const c=G.char,pr=gamblePrice(),no=c.gold<pr||c.bag.leng
 
 // ---------- skills UI ----------
 function toggleSkills(){if(!G.char)return;const o=$('skOv');o.classList.toggle('hidden');if(!o.classList.contains('hidden'))renderSkills();setPause();}
-let skTab='skills';
+let skTab='fire';
 function renderSkills(){
-  const c=G.char,sk=[0,1,2,3,4].map(i=>skillAt(c,i));fixMods(c);fixAlts(c);G.modDot=false; // hints.js: seen; skillalts.js: the chosen skills
+  const c=G.char;hintDid('skills'); // hints.js: seen; skillalts.js: the chosen skills
   { const pathDot=c.lvl>=SUB_LVL&&!c.sub&&hasPaths(c)?' <span style="color:#f55">●</span>':''; // subclasses.js: the Path tab
-    $('skTabs').innerHTML=[['skills','Skills'],['path','Path'+pathDot]].map(([k,n])=>`<div class="tab${skTab===k?' on':''}" data-t="${k}">${n}</div>`).join('');
-    $('skTabs').querySelectorAll('[data-t]').forEach(el=>el.onclick=()=>{skTab=el.dataset.t;subAsk=null;renderSkills();});
-    $('skMain').classList.toggle('hidden',skTab!=='skills');$('pathView').classList.toggle('hidden',skTab!=='path');
+    const BR=treeOf(c).br,tabs=Object.entries(BR).map(([k,B])=>[k,`${B.icon} ${B.name}`]).concat([['path','Path'+pathDot]]);
+    if(!tabs.some(t=>t[0]===skTab))skTab='fire';
+    $('skTabs').innerHTML=tabs.map(([k,n])=>`<div class="tab${skTab===k?' on':''}" data-t="${k}">${n}</div>`).join('');
+    $('skTabs').querySelectorAll('[data-t]').forEach(el=>el.onclick=()=>{skTab=el.dataset.t;subAsk=null;arcPrev=null;arcSure=false;renderSkills();});
+    $('skMain').classList.toggle('hidden',skTab==='path');$('pathView').classList.toggle('hidden',skTab!=='path');
     if(skTab==='path'){$('pathView').innerHTML=pathHtml(c);
       $('pathView').querySelectorAll('[data-sub]').forEach(b=>b.onclick=()=>{pickSub(b.dataset.sub);renderSkills();});
       $('pathView').querySelectorAll('[data-sure]').forEach(b=>b.onclick=()=>{pickSub(b.dataset.sure,true);renderSkills();$('skDot').classList.toggle('hidden',!canLearnAny());});
       $('pathView').querySelectorAll('[data-no]').forEach(b=>b.onclick=()=>{subAsk=null;renderSkills();});return;} }$('skPts').textContent=`Skill points: ${c.skillPts}`;
-  $('skList').innerHTML=sk.map((s,i)=>{const base=c.skills[i],bonus=G.stats.skill[i],r=rk(i),req=SKILL_REQ[i];const locked=c.lvl<req;
-    const can=!locked&&c.skillPts>0&&base<15&&!s.soon; // v1.0.124: not a skill that isn't ready yet
-    return `<div class="skrow${locked?' locked':''}"><div class="ic">${s.icon}</div><div class="info"><b>${s.name}</b> ${base?`Rank ${base}${bonus?` <span style="color:#f2d04a">(+${bonus})</span>`:''}`:locked?`· Requires level ${req}`:'· Not learned'}
-      <div>${s.desc(Math.max(1,r))}</div>${base&&base<15?`<div class="nx">Next rank: ${s.desc(r+1)}</div>`:''}${s.cd>=1?`<div>Cooldown ${s.cd}s</div>`:''}${base&&hasKs('bloodmagic')&&s.cost>0?`<div style="color:#e04060">Blood Magic: costs ${lifeCost(i)} Life instead</div>`:''}${!altOn(c,i)&&skillElemText(c.cls,i)?`<div class="elt">${skillElemText(c.cls,i)}</div>`:''}${modRowHtml(c,i)}${altRowHtml(c,i)}</div>
-      <div class="btn sm${can?'':' dis'}" data-i="${i}">${base?'+':'Learn'}</div></div>`;}).join('');
-  $('skList').querySelectorAll('[data-alt]').forEach(b=>b.onclick=()=>{if(pickAlt(c,+b.dataset.alt))renderSkills();}); // skillalts.js
-  $('skList').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const [i,j]=b.dataset.m.split(':').map(Number);if(pickMod(i,j))renderSkills();}); // skillmods.js
-  $('skList').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(c.skillPts<=0||c.lvl<SKILL_REQ[i]||c.skills[i]>=15||skillAt(c,i).soon)return;c.skills[i]++;c.skillPts--;hintMod(i); /* hints.js */renderSkills();buildSkillBar();saveChar();});
+  $('skList').classList.remove('cols2');$('skList').innerHTML=arcViewHtml(c,skTab);arcBind(c,$('skList')); // arctree.js
 }
 tap('skClose',toggleSkills);
 
@@ -395,7 +390,7 @@ tap('createGo',()=>{const name=$('nameIn').value.trim()||CLASSES[pickCls].name;$
 // (DPS, Life, Armor, resistances...). Tapping the summary opens the full view with both whole cards.
 const SHORT={life:'Life',res:'Mana/Fury',dmg:'Damage',armor:'Armor',crit:'Crit',critd:'Crit Dmg',aspd:'Atk Speed',cspd:'Cast Speed',cdr:'Cooldown',move:'Move',loh:'Life on Hit',
   regen:'Regen',block:'Block',spell:'Spell Dmg',pot:'Potions',fres:'Fire Res',cres:'Cold Res',lres:'Light Res',pres:'Pois Res',ares:'All Res',rarity:'Rarity',gold:'Gold',
-  xp:'XP',lpk:'Life/Kill',bossdmg:'Boss Dmg',lifepct:'Life %',thorns:'Thorns',evade:'Evade',dr:'Less Dmg',igniteCh:'Ignite',shockCh:'Shock',poisonCh:'Poison',potheal:'Pot Heal',maxres:'Max Res',allsk:'All Skills',skill:'Skill'};
+  xp:'XP',lpk:'Life/Kill',bossdmg:'Boss Dmg',lifepct:'Life %',thorns:'Thorns',evade:'Evade',dr:'Less Dmg',igniteCh:'Ignite',shockCh:'Shock',poisonCh:'Poison',fireAdd:'Fire Dmg',coldAdd:'Frost Dmg',lightAdd:'Light Dmg',poisAdd:'Poison Dmg',potheal:'Pot Heal',maxres:'Max Res',allsk:'All Skills',skill:'Skill'};
 const shortName=k=>SHORT[k]||(AFF[k]?AFF[k].t.replace(/[+{}v%]/g,'').trim():k);
 const isPct=k=>!!AFF[k]&&/%/.test(AFF[k].t);
 const fmtNum=(k,v)=>{const d=AFF[k]&&AFF[k].dec||Math.abs(v)<10&&v%1;return (d?(+v).toFixed(1):Math.round(v))+(isPct(k)?'%':'');};
@@ -417,10 +412,11 @@ function itemRows(it,cls){const R={},add=(key,label,v,t,k)=>{const r=R[key]||(R[
 // Effective Life: how much raw damage you can take before dying in this area: Life through armour (as on the sheet),
 // block, evasion and less damage taken; against an element, also through that resistance.
 const SKILL1_MULT={warden:r=>1+0.12*(r-1),arcanist:r=>0.95+0.12*(r-1),ranger:r=>1+0.12*(r-1)}; // = SKILLS[cls][0].desc (skills.js)
-function sheetDps(c,s){const sk=skillAt(c,0),r=Math.max(1,(c.skills[0]||1)+(s.skill[0]||0));
-  const hit=(s.dmin+s.dmax)/2*s.levelMul*(1+s.dmg/100)*(1+s.spell/100)*(sk.mult?sk.mult(r):SKILL1_MULT[c.cls](r))*(1+(s.skd0||0)/100)*(s.more||1); // passives.js: Glass Cannon
+function sheetDps(c,s){const on=skillId(c,0),bid=on!=null&&isBasic(c,on)?on:0,sk=SKILLS[c.cls][bid],r=Math.max(1,(c.skills[bid]||1)+(s.skill[bid]||0));
+  const hit=(s.dmin+s.dmax)/2*s.levelMul*(1+s.dmg/100)*(1+s.spell/100)*(sk.mult?sk.mult(r):SKILL1_MULT[c.cls](r))*(1+(s['skd'+bid]||0)/100)*(s.more||1)*(1+addedPct(s)/100); // passives.js: Glass Cannon
   const crit=1+Math.min(100,s.crit)/100*s.critd/100,aps=(s.wspd||1)*(1+(c.cls==='arcanist'?(s.cspd||0):s.aspd)/100)/sk.cd;
-  const ail=1+(sk.bleed?100:Math.min(75,s.bleed||0))/100*0.8+Math.min(AIL_CH_CAP,s.igniteCh||0)/100*IGNITE_DPS*IGNITE_DUR+Math.min(AIL_CH_CAP,s.poisonCh||0)/100*POISON_DPS*POISON_DUR;
+  const el=arcElem(bid),ch=(x,base,bonus)=>el===x?AIL_BASE[x]+bonus:s[x+'Add']>0?ADD_BASE[x]+bonus:0; // only an element the hit has
+  const ail=1+(sk.bleed?100:Math.min(75,s.bleed||0))/100*0.8+Math.min(100,ch('fire',0,s.igniteCh||0))/100*IGNITE_DPS*IGNITE_DUR+Math.min(100,ch('pois',0,s.poisonCh||0))/100*POISON_DPS*POISON_DUR;
   return hit*crit*aps*ail;}
 function sheetEhp(s,el){const red=Math.min(0.75,s.armor/(s.armor+30+10*PD())),res=el?resOf(s,el)/100:0;
   return s.life/((1-red)*(1-Math.min(50,s.block)/100)*(1-Math.min(40,s.evade||0)/100)*(1-Math.min(30,s.dr||0)/100)*(1-res));}
@@ -450,7 +446,7 @@ function statDeltaHtml(c,it,target,cur,multi){
   const s0=calcStats(c),s1=calcStats(c,it,target);
     const lines=[['Damage',x=>(x.dmin+x.dmax)/2*x.levelMul*(1+x.dmg/100)],['Life',x=>x.life],['Armor',x=>x.armor],['Block %',x=>x.block],['Crit %',x=>x.crit],['Crit Dmg %',x=>x.critd],[G.char&&G.char.cls==='arcanist'?'Cast Rate %':'Atk Rate %',x=>x.wspd*(1+spdOf(x)/100)*100],['Spell Dmg %',x=>x.spell],['Bleed %',x=>x.bleed],['Stun %',x=>x.stunCh],['Splash %',x=>x.splash],['Pierce',x=>x.pierce],['Slain explode %',x=>x.explode],['Cooldown %',x=>x.cdr],['Move %',x=>x.move],['Life on Hit',x=>x.loh],['Regen',x=>x.regen],['Max '+CLASSES[c.cls].res,x=>x.res],['Potion Charges',x=>x.pot]];
     let cmp='';for(const [n,f] of lines){const d=f(s1)-f(s0);if(Math.abs(d)>=0.1)cmp+=`<div class="${d>0?'up':'dn'}">${d>0?'▲ +':'▼ '}${Math.abs(d)<10?d.toFixed(1):Math.round(d)} ${n}</div>`;}
-    s1.skill.forEach((v,i)=>{const d=v-s0.skill[i];if(d)cmp+=`<div class="${d>0?'up':'dn'}">${d>0?'▲ +':'▼ '}${d} ${skName(c.cls,i)}</div>`;});
+    s1.skill.forEach((v,i)=>{const d=v-s0.skill[i];if(d&&c.skills[i]>0)cmp+=`<div class="${d>0?'up':'dn'}">${d>0?'▲ +':'▼ '}${d} ${skName(c.cls,i)}</div>`;});
     if(it.tier&&cur&&cur.tier&&it.tier!==cur.tier){const d=it.tier-cur.tier;cmp+=`<div class="${d>0?'up':'dn'}">${d>0?'▲':'▼'} ${tierLabel(it)} vs ${tierLabel(cur)}${cur.upg?' +'+cur.upg:''}: ${d>0?'bigger':'smaller'} stat rolls</div>`;}
   return `<div class="cmp"><b>If equipped${multi?' in '+SLOT_NAME[target]:''}:</b>${cmp||'<div>No change</div>'}</div>`;}
 

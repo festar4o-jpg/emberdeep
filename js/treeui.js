@@ -8,8 +8,8 @@ const TREE_COL={lifepct:'#e0505a',armpct:'#b0a090',block:'#c8b088',bleed:'#c0283
   regen:'#ff9aa0',potheal:'#ff6080',rarity:'#ffd36b',gold:'#e8c040',dmg:'#ff6a5a',dr:'#a89878',lpk:'#e06080'};
 const treeOpen=()=>!$('treeOv').classList.contains('hidden');
 function treeDot(){const c=G.char;$('treeDot').classList.toggle('hidden',!c||!pasFree(c));
-  if(c&&G.p&&pasFree(c)&&typeof hint==='function')hint('tree','Passive points','You have passive points to spend. Tap 🌳: tap a node next to your start, then Take. Diamonds let you pick a bonus; the four big nodes at the edge are keystones.');} // hints.js
-function toggleTree(){if(!G.char)return;const o=$('treeOv');o.classList.toggle('hidden');
+  if(c&&G.p&&pasFree(c)&&typeof hint==='function')hint('tree','Passive points','You have passive points to spend. Tap 🌳: tap a node next to your start, then Take. Diamonds let you pick a bonus; the four big nodes at the edge are keystones.','tree');} // hints.js
+function toggleTree(){if(!G.char)return;hintDid('tree');const o=$('treeOv');o.classList.toggle('hidden');
   if(treeOpen()){TV.sel=null;treeSize();const s=PAS_NODES[pasStart(G.char)],z=Math.min(TV.w,TV.h)/900;TV.z=z;TV.x=s.x*0.6;TV.y=s.y*0.6;treeInfo();treeDraw();}
   setPause();treeDot();}
 function treeFit(){TV.z=Math.min(TV.w,TV.h)/2150;TV.x=TV.y=0;treeDraw();}

@@ -20,7 +20,7 @@ const SUBCLASSES={
      perks:[{k:'highVoltage',t:'Shock stacks up to 5 times instead of 3'},{k:'quickFreeze',t:'3 cold hits Freeze instead of 4'},
        {k:'stormReach',t:'Chain Lightning bounces 2 more times and Frost Nova recharges 25% faster'},{k:'stormSiphon',t:'Hitting a Shocked enemy restores 1 Mana'}]},
     {k:'pyreborn',name:'Pyreborn',icon:'🔥',col:'#ff8a2a',t:'Fire and poison: everything burns, burns longer and bursts.',
-     perks:[{k:'kindling',t:'+15% chance to Ignite on every hit'},{k:'longBurn',t:'Your burning ground lasts 50% longer'},
+     perks:[{k:'kindling',t:'+15% chance to Ignite with your Fire damage'},{k:'longBurn',t:'Your burning ground lasts 50% longer'},
        {k:'venomBlood',t:'Your poison deals 30% more damage'},{k:'pyreBurst',t:'Enemies that die while burning explode for 30% of their Life to enemies nearby'}]}
   ],
   ranger:[ // v1.0.131
@@ -73,7 +73,7 @@ const rushMul=()=>{const p=G.p;return p&&p.rushT>0?1+0.04*(p.rushN||0):1;};
 // Arcanist. Hooks: ailments.js (High Voltage: shockMax, Quick Freeze: freezeAt, Venom Blood: poisonMul), skills.js
 // (Storm Reach: Chain Lightning bounces, Frost Nova cooldown), game.js (Storm Siphon in hitEnemy, Long Burn in the
 // burning ground timer, Pyre Burst in killEnemy), perkStats (Kindling).
-const shockMax=()=>hasPerk('highVoltage')?5:SHOCK_MAX,freezeAt=()=>hasPerk('quickFreeze')?3:CHILL_FREEZE,poisonMul=()=>hasPerk('venomBlood')?1.3:1;
+const shockMax=()=>(hasPerk('highVoltage')?5:SHOCK_MAX)+(focusOn('light',2)?1:0),freezeAt=()=>(hasPerk('quickFreeze')?3:CHILL_FREEZE)-(focusOn('cold',1)?1:0),poisonMul=()=>hasPerk('venomBlood')?1.3:1;
 const burnTimeMul=()=>hasPerk('longBurn')?1/1.5:1; // your burning ground runs down this much slower
 function perkHitAfter(e,opts){if(e.shockT>0&&!opts.dot&&!opts.haz&&hasPerk('stormSiphon'))gainRes(1);}
 // Pyre Burst: an enemy that dies burning explodes for 30% of its Life (half to bosses); burning ones it kills explode too

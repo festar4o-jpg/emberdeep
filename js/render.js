@@ -19,8 +19,8 @@ function placeJoy(on){const j=$('joy'),k=$('knob');if(on){j.style.left=joy.ox+'p
 
 // Burning / rotting ground glow, painted once per kind and reused.
 const HAZ_GLOW={};
-function hazGlow(rot){const k=rot?'rot':'fire';let c=HAZ_GLOW[k];if(c)return c;const S=128;c=mkCanvas(S,S);const x=c.getContext('2d'),g=x.createRadialGradient(S/2,S/2,S*0.02,S/2,S/2,S/2);
-  g.addColorStop(0,rot?'#8fd04066':'#ff6a1a66');g.addColorStop(1,rot?'#6ab02000':'#ff3a0a00');x.fillStyle=g;x.fillRect(0,0,S,S);return HAZ_GLOW[k]=c;}
+function hazGlow(rot,zapped){const k=rot?'rot':zapped?'zap':'fire';let c=HAZ_GLOW[k];if(c)return c;const S=128;c=mkCanvas(S,S);const x=c.getContext('2d'),g=x.createRadialGradient(S/2,S/2,S*0.02,S/2,S/2,S/2);
+  g.addColorStop(0,rot?'#8fd04066':zapped?'#ffe24a66':'#ff6a1a66');g.addColorStop(1,rot?'#6ab02000':zapped?'#ffb01a00':'#ff3a0a00');x.fillStyle=g;x.fillRect(0,0,S,S);return HAZ_GLOW[k]=c;}
 function render(){
   ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#060403';ctx.fillRect(0,0,cv.width,cv.height);
   if(!G.mapCv||!G.p)return;
@@ -50,7 +50,7 @@ function render(){
   if(G.inTown){for(const [o,fn,m] of [[G.merchant,drawMerchant,120],[G.stash,drawStash,80],[G.smith,drawSmith,100],[G.bench,drawBench /* currency.js */,90]])if(o&&onScreen(o.x,o.y,m))ents.push({npc:fn,x:o.x,y:o.y});}
   for(const s of G.stand||[])if(s.w&&s.x<x1+40&&s.x+s.w>x0-40&&onScreen(s.fx,s.fy,s.h+60))ents.push({stand:s,y:s.fy});
   // hazards & telegraphs
-  for(const h of G.hazards){if(!onScreen(h.x,h.y,h.r))continue;ctx.drawImage(hazGlow(h.rot),h.x-h.r,h.y-h.r,h.r*2,h.r*2);} // one glow sprite per kind, drawn to size (no new gradient each frame)
+  for(const h of G.hazards){if(!onScreen(h.x,h.y,h.r))continue;ctx.drawImage(hazGlow(h.rot,h.zap),h.x-h.r,h.y-h.r,h.r*2,h.r*2);} // one glow sprite per kind, drawn to size (no new gradient each frame)
   for(const f of G.fx)if((f.type==='tele'||f.type==='tline')&&!f.own)drawWarning(f,f.t/f.max); // fx.js: enemy attacks, red/orange
   drawSplats(); // fx.js: blood that fades
   for(const f of G.fx)if(f.type==='tline'&&f.own){const t=f.t/f.max;ctx.save();ctx.translate(f.x,f.y);ctx.rotate(f.a);ctx.strokeStyle=f.col;ctx.globalAlpha=0.7;ctx.lineWidth=2;ctx.strokeRect(0,-f.w/2,f.len,f.w);ctx.globalAlpha=0.2;ctx.fillStyle=f.col;ctx.fillRect(0,-f.w/2,f.len*t,f.w);ctx.restore();ctx.globalAlpha=1;}

@@ -14,7 +14,7 @@ const IGNITE_MULT=0.30,IGNITE_T=3;
 // Boss trophy power numbers.
 const BONE_KILLS=8,BONE_MULT=1.5,ASH_CH=0.35,ASH_MULT=0.4,ROT_MULT=0.3,ROT_MAX=6;
 // v1.0.99 boss uniques: Ossuary Mantle, Tyrant's Stride, Plaguebearer's Locket, Rimebound Seal, Grasp of the Cinder King
-const BONE_WARD=2,BONE_WARD_MAX=10,BONE_WARD_T=5,FURY_HITS=3,FURY_MUL=1.5,FURY_T=3,PLAGUE_CH=20,PLAGUE_R=110,
+const BONE_WARD=2,BONE_WARD_MAX=10,BONE_WARD_T=5,FURY_HITS=3,FURY_MUL=1.5,FURY_T=3,PLAGUE_CH=20,PLAGUE_ADD=10,PLAGUE_R=110,
   BITE_SLOW=0.3,BITE_MUL=1.2,EMBER_EVERY=4,EMBER_MULT=0.8,EMBER_R=70;
 const UPOW={
   // v1.0.71 (G.sk: the skill a hit comes from, game.js)
@@ -69,7 +69,7 @@ const UPOW={
   rimeSkin:{t:'An enemy that hits you is frozen solid (each enemy every 4s at most)',d:()=>'Frozen for 1.5s (bosses 0.5s): frozen enemies can\'t move or attack. After thawing they can\'t be frozen for a while'},
   boneWard:{t:`Each kill adds a bone shard: ${BONE_WARD}% less damage taken per shard, up to ${BONE_WARD_MAX}; they fade ${BONE_WARD_T}s after your last kill`,d:()=>{const n=G.p&&G.p.wardT>0?G.p.wardN||0:0;return `Up to ${BONE_WARD*BONE_WARD_MAX}% less damage · now ${n} shards (${BONE_WARD*n}%)`;}},
   dodgeFury:{t:`After you dodge, your next ${FURY_HITS} hits deal ${Math.round((FURY_MUL-1)*100)}% more damage (for ${FURY_T}s)`,d:()=>`${G.p&&G.p.dfT>0?G.p.dfN||0:0} empowered hits left`},
-  plagueSpread:{t:`+${PLAGUE_CH}% chance to Poison, and a poisoned enemy that dies passes its poison to every enemy nearby`,d:()=>`Spreads to enemies within ${PLAGUE_R / TILE | 0} tiles`},
+  plagueSpread:{t:`Adds ${PLAGUE_ADD}% damage as Poison, +${PLAGUE_CH}% chance to Poison, and a poisoned enemy that dies passes its poison to every enemy nearby`,d:()=>`Spreads to enemies within ${PLAGUE_R / TILE | 0} tiles`},
   coldBite:{t:`Your hits Chill enemies (${Math.round(BITE_SLOW*100)}% slower), and Chilled or Frozen enemies take ${Math.round((BITE_MUL-1)*100)}% more damage from you`,d:()=>`Chilled for 2s (${Math.round(BITE_SLOW*100)}% slower) · +${Math.round((BITE_MUL-1)*100)}% damage to them · this Chill never builds a Freeze on its own`},
   emberStrike:{t:`Every ${EMBER_EVERY}th hit erupts in fire around its target`,d:()=>pwDet(EMBER_MULT,`to enemies around the target · ${G.p&&G.p.emberN||0}/${EMBER_EVERY}`)},
   // v1.0.133: the Ranger's (hooks in ranger.js, skills.js Arrow Shot, game.js shoot/projectiles/tryDodge, subclasses.js arrowMul)
@@ -320,7 +320,7 @@ function shockwave(ang,mult){const p=G.p;
 function pullIn(r,step){const p=G.p;for(const e of G.enemies){if(e.dead||e.hidden)continue;const d=dist(e,p);if(d>r||d<p.r+e.r+6)continue;
   const k=e.type==='boss'?0.25:ETYPES[e.type].heavy?0.5:1,m=Math.min(step*k,d-p.r-e.r-6),a=Math.atan2(p.y-e.y,p.x-e.x);moveEnt(e,Math.cos(a)*m,Math.sin(a)*m);}}
 // Bloodleap Greaves: Leap Slam's cost in Life (0 = normal Fury cost).
-const lifeCost=i=>{const bl=G.char.cls==='warden'&&i===1&&!altOn(G.char,i)&&hasPw('bloodleap')?Math.round(G.stats.life*0.08):0;if(!hasKs('bloodmagic'))return bl; // passives.js: Blood Magic
+const lifeCost=i=>{const bl=G.char.cls==='warden'&&skillId(G.char,i)===1&&hasPw('bloodleap')?Math.round(G.stats.life*0.08):0;if(!hasKs('bloodmagic'))return bl; // passives.js: Blood Magic
   const cost=modCost(i,skillAt(G.char,i).cost);return Math.max(bl,cost>0?Math.max(1,Math.round(cost/Math.max(1,G.stats.res)*G.stats.life)):0);};
 // The Last Door: shockwave on block.
 function counterBlast(){const p=G.p;if(p.counterCd>0)return;p.counterCd=0.6;aoe(p.x,p.y,130,0.9,{kb:90,splashed:true});
