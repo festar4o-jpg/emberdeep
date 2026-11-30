@@ -7,11 +7,11 @@
 //   Add Socket   an item with no sockets (that can hold them): give it one. Expensive.
 //   Upgrade Base a white item (sockets and Superior kept): same archetype, one tier higher, up to Tier V.
 //                A unique can do this once, at a much higher price.
-//   Add Stat     a white, magic or rare item with under 4 stats: roll 3 new stats and pick one to add
+//   Add Stat     a white, magic or rare item with under 4 stats (a 5th and 6th only drop): roll 3 new stats and pick one to add
 //   Remove Stat  a white, magic or rare item: take off the chosen stat
 // Stat crafts (Add, Remove, Enchant, Hone, Reforge) on white, magic and rare items are limited: twice the item's
 // base tier (Tier III = 6 crafts), rings and amulets by their act. Upgrade a white base first for more crafts.
-// The stat count sets the rarity: 0 white, 1-2 magic, 3-4 rare.
+// The stat count sets the rarity: 0 white, 1-2 magic, 3-6 rare.
 // Charms and Runebinds can't be smithed.
 // Salvage materials, one per rarity: white → Iron Scrap, magic → Arcane Dust, rare → Rare Essence,
 // unique and Runebind → Primal Shard. Items from later acts give more.
@@ -79,10 +79,10 @@ const rollAddOpts=it=>addPool(it).sort(()=>Math.random()-0.5).slice(0,ADD_OPTS).
 const REROLL_STEP=1.5;
 const addPrice=it=>({gold:20+it.ilvl*7,...matCost(it,{dust:4,...(statCount(it)>=2?{essence:3}:{})})});
 function rerollCost(it){const m=REROLL_STEP**(it.addRr||0),o=addPrice(it);for(const k in o)o[k]=Math.round(o[k]*m);return o;}
-function rerollAdd(it){const c=G.char;if(it.corrupt||!it.addOpts||!it.addOpts.length||statCount(it)>=MAX_STATS||!addPool(it).length)return false;
+function rerollAdd(it){const c=G.char;if(it.corrupt||!it.addOpts||!it.addOpts.length||statCount(it)>=ADD_MAX||!addPool(it).length)return false;
   const cost=rerollCost(it);if(!canPay(c,cost))return false;pay(c,cost);it.addRr=(it.addRr||0)+1;it.addOpts=rollAddOpts(it);saveChar();return true;}
 // Picks one of the rolled options (free: Add Stat already paid). Returns true on success.
-function chooseAdd(it,i){const o=it.addOpts&&it.addOpts[i];if(!o||statCount(it)>=MAX_STATS)return false;
+function chooseAdd(it,i){const o=it.addOpts&&it.addOpts[i];if(!o||statCount(it)>=ADD_MAX)return false;
   it.affs.push(o.t?{k:o.k,v:o.v,t:o.t}:{k:o.k,v:o.v});delete it.addOpts;delete it.addRr;restat(it);refreshStats();saveChar();return true;}
 // ---------- Upgrade Base ----------
 // Cost of the step to the next tier; Tier IV and V need Primal Shards. A unique or set item pays 3x gold, 2x materials and 5 more Primal Shards.
@@ -121,7 +121,7 @@ function smithBlock(op,it,affIdx){if(it.corrupt)return 'Corrupted: it can\'t be 
   if(it.slot==='charm')return 'Charms cannot be smithed';
   if(it.rarity===4)return 'Runebinds cannot be changed';
   if(CRAFT_OPS.has(op)&&craftLimited(it)&&!(op==='add'&&it.addOpts&&it.addOpts.length)&&!craftsLeft(it))return `No crafts left (${craftMax(it)} on ${it.tier?'a Tier '+TIER_NAME[it.tier-1]+' base':'Act '+itemAct(it)+' jewelry'})`;
-  if(op==='add'){if(!craftLimited(it))return 'Only white, magic and rare items';if(statCount(it)>=MAX_STATS)return `Already has ${MAX_STATS} stats: remove one first`;return addPool(it).length?null:'No stats left to add';}
+  if(op==='add'){if(!craftLimited(it))return 'Only white, magic and rare items';if(statCount(it)>=ADD_MAX)return `Adding stops at ${ADD_MAX} stats: a 5th and 6th only come from drops`;return addPool(it).length?null:'No stats left to add';}
   if(op==='remove'){if(!craftLimited(it))return 'Only white, magic and rare items';if(!it.affs.length)return 'No stats to remove';return affIdx==null||!it.affs[affIdx]?'Tap a stat above to choose it':null;}
   if(op==='reforge')return it.rarity===2?null:'Only rares can be reforged';
   if(op==='enchant'){if(!it.affs.length)return 'Only magic, rare and unique items have stats to enchant';return affIdx==null||!it.affs[affIdx]?'Tap a stat above to choose it':null;}
@@ -153,7 +153,7 @@ function smith(op,it,affIdx){const c=G.char;if(smithBlock(op,it,affIdx))return f
 
 // Reforge: every stat rerolled; a kept stat (keep = its index) stays as it is, in its place, and the new stats
 // fill the prefix/suffix room it leaves (never the same stat twice). A kept +1 skill means no second one.
-function reforgeAffs(it,keep,rm){const K=keep!=null?it.affs[keep]:null,L=affLvl(it.ilvl,it.tier),T=smithT(it),n=randi(3,4);
+function reforgeAffs(it,keep,rm){const K=keep!=null?it.affs[keep]:null,L=affLvl(it.ilvl,it.tier),T=smithT(it),n=rerollN(it);
   if(!K){it.affs=pickAffKeys(affPool(it),n,MAX_PRE,MAX_SUF).map(k=>rollAff(k,L,rm,T,it.cls));if(Math.random()<0.3)it.affs.push({k:'skill',s:rndSkill(it.cls),v:1});return;}
   const sk=K.k==='skill',pre=!sk&&isPre(K.k),pool=affPool(it).filter(k=>k!==K.k);
   const out=[];for(const k of pickAffKeys(pool,sk?n:n-1,MAX_PRE-(pre?1:0),MAX_SUF-(!sk&&!pre?1:0))){let a=rollAff(k,L,rm,T,it.cls);

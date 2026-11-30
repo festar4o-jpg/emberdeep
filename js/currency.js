@@ -50,7 +50,7 @@ const charmStats=it=>it.affs.filter(a=>a.k!=='skill').length;
 const tieredAffs=it=>it.affs.filter(a=>a.t&&tiered(a.k));
 // The best tier a stat can reach on this item (item level gates T1-T3: items.js TIER_MIN_IL).
 const bestTierFor=it=>{for(let t=1;t<=TIER_N;t++)if(it.ilvl>=TIER_MIN_IL[t])return t;return TIER_N;};
-// Stats that can be added keeping the item's rarity (magic 1 + 1, rare 2 + 2), not already on it.
+// Stats that can be added keeping the item's rarity (magic 1 + 1, rare 3 + 3), not already on it.
 function curAddPool(it,rar=it.rarity){const have=new Set(it.affs.map(a=>a.k)),fresh=k=>!have.has(k)&&(k!=='resist'||!RES_KEYS.every(x=>have.has(x)));
   if(isCharm(it))return charmStats(it)<CHARM[it.size].max?charmPool(it,it.cls).filter(fresh):[];
   return affPool(it).filter(k=>fresh(k)&&affFits(it,k,rar));}
@@ -84,7 +84,7 @@ function curBlock(k,it){if(it&&it.corrupt)return 'Corrupted: it can\'t be change
     if(k==='cinder')return null;if(k==='ash')return charmStats(it)>=2?null:'A charm keeps at least one stat';}
   if(k==='spark')return it.rarity===0?null:'Only white items';
   if(k==='crown')return it.rarity!==1?'Only magic items':curAddPool(it,2).length?null:'No stat can be added';
-  if(k==='shard')return it.rarity<1?'Only magic and rare items':curAddPool(it).length?null:'No free prefix or suffix';
+  if(k==='shard')return it.rarity<1?'Only magic and rare items':n>=ADD_MAX?`Adding stops at ${ADD_MAX} stats`:curAddPool(it).length?null:'No free prefix or suffix';
   if(k==='cinder')return it.rarity===2?null:'Only rare items';
   if(k==='tear')return it.rarity>=1&&tieredAffs(it).length?null:'Only magic and rare items';
   if(k==='ash')return it.rarity>=1&&n?null:'No stats to remove';
@@ -102,7 +102,7 @@ function useCur(k,it){if(curCount(k)<1||curBlock(k,it))return null;let msg='';co
   else if(k==='crown'){const P=curAddPool(it,2);it.affs.push(newAff(it,catPick(it,P)||pick(P)));msg='Ascended: now rare';}
   else if(k==='shard'){const P=curAddPool(it),a=newAff(it,catPick(it,P)||pick(P));it.affs.push(a);msg='Added '+affText(a,1,it.cls)+(a.t?` (T${a.t})`:'');}
   else if(k==='cinder'){if(isCharm(it)){const C=CHARM[it.size],sk=it.affs.filter(a=>a.k==='skill');it.affs=sk.concat(keysWithCat(it,charmPool(it,it.cls),randi(C.n[0],C.n[1]),9,9).map(x=>newAff(it,x)));}
-    else it.affs=keysWithCat(it,affPool(it),randi(3,4),MAX_PRE,MAX_SUF).map(x=>newAff(it,x)).concat(Math.random()<0.3?[{k:'skill',s:rndSkill(it.cls),v:1}]:[]);msg='Every stat rerolled';}
+    else it.affs=keysWithCat(it,affPool(it),rerollN(it),MAX_PRE,MAX_SUF).map(x=>newAff(it,x)).concat(Math.random()<0.3?[{k:'skill',s:rndSkill(it.cls),v:1}]:[]);msg='Every stat rerolled';}
   else if(k==='tear'){for(const a of tieredAffs(it))a.v=reTier(it,a);msg='Values rerolled, tiers kept';}
   else if(k==='ash'){const st=it.affs.filter(a=>a.k!=='skill'),a=pick(st);it.affs.splice(it.affs.indexOf(a),1);msg='Removed '+affText(a,1,it.cls);}
   else if(k==='star'){const best=bestTierFor(it),a=pick(tieredAffs(it).filter(x=>x.t>best));a.t--;a.v=reTier(it,a);msg=`${affText(a,1,it.cls)} rose to T${a.t}`;}

@@ -26,6 +26,7 @@ function hitEnemy(e,mult,opts={}){
   if(opts.stun&&e.type==='boss')e.stun=Math.max(e.stun,opts.stun*0.3);
   if(opts.freeze)freezeEnemy(e,opts.freeze);
   bossPwAfter(e,opts); // uniques.js: Rimebound Seal chill, Grasp of the Cinder King
+  if(direct(opts))trRun('hit',e,opts,r.crit); // traits.js
   perkHitAfter(e,opts); // subclasses.js: Storm Siphon (before this hit's own shock)
   arcOnHit(e,mult,hel,opts);applyAilments(e,r.d,opts); // ailments.js: Ignite, Shock, Chill, Poison
   if(opts.kb&&!ETYPES[e.type].heavy){const a=Math.atan2(e.y-G.p.y,e.x-G.p.x);moveEnt(e,Math.cos(a)*opts.kb*0.3,Math.sin(a)*opts.kb*0.3);}
@@ -52,12 +53,13 @@ function killEnemy(e){
   if(G.stats.lpk)healPlayer(G.stats.lpk,true); // charms: Life per Kill
   if(hasPw('soulHarvest')){G.p.souls=Math.min(10,(G.p.souls||0)+1);G.p.soulT=4;}
   if(e.frozen>0&&hasPw('shatter'))iceShards(e);
+  if(e.bleedT>0&&hasPw('bleedHook'))bleedHook(e); // uniques.js: before arcKill, which spends the bleed
   arcKill(e); // arctree.js: Frost and Fire focus
   if(T0.split&&(e.gen||0)<2)for(let k=0;k<2;k++){const a=rand(0,TAU);let x=e.x+Math.cos(a)*e.r*0.6,y=e.y+Math.sin(a)*e.r*0.6;if(blockedAt(x,y,10)){x=e.x;y=e.y;}
     const c=makeEnemy(e.type,x,y,G.depth,e.elite,e.pack,e.affs);c.chest=e.chest;c.gen=(e.gen||0)+1;c.r=Math.max(9,e.r*0.72);c.hp=c.maxHp=e.maxHp*0.45;c.dmg=e.dmg*0.7;c.xp=e.xp*0.35;c.spd=e.spd*1.1;
     c.aggro=true;c.spawnT=0.25;c.noLoot=true;c.name=e.name;G.enemies.push(c);burst(x,y,8,'#dff4ff',140);}
   gainXp(Math.round(e.xp*(e.summoned?0.3:1)));
-  if(!e.summoned){trophyKill(e);G.char.namedSince=(G.char.namedSince||0)+1;} // kills since the last set/unique (items.js NAMED_PITY)
+  if(!e.summoned){trophyKill(e);trRun('kill',e);G.char.namedSince=(G.char.namedSince||0)+1;} // kills since the last set/unique (items.js NAMED_PITY)
   if(e.noLoot||e.summoned)return;
   if(e.type==='thief'){thiefLoot(e);return;}
   const dk=e.type==='boss'?'boss':e.elite?'elite':'normal';dropStones(e,dk);dropCharms(e,dk);{const kd=e.type==='boss'?'boss':e.zb?'zboss':e.su?'su':dk;dropCurrency(e,kd);sigilDrops(e,kd);} // gems, runes, charms, currency, Sigils (sigils.js)
@@ -101,17 +103,17 @@ function tryDodge(){const p=G.p;if(hasKs('unwavering'))return false; /* passives
   if(G.char&&G.char.cls==='arcanist'){ /* the Arcanist's dodge is a Blink: an instant hop along open floor, untouchable for a moment */
     const x0=p.x,y0=p.y;for(let d=8;d<=BLINK_DIST;d+=8){const x=x0+Math.cos(a)*d,y=y0+Math.sin(a)*d;if(blockedAt(x,y,p.r))break;p.x=x;p.y=y;}
     p.dodge={t:0,dur:0.14,a,blink:true};p.face=a;burst(x0,y0,14,'#c48bff',160);burst(p.x,p.y,14,'#c48bff',160);G.fx.push({type:'ring',x:p.x,y:p.y,r0:6,r1:40,t:0,max:0.2,col:'#c48bff'});return true;}
-  p.dodge={t:0,dur:DODGE_DUR,a};burst(p.x,p.y+p.r*0.5,10,'#c8b090',120);if(hasPw('dodgeCaltrops'))G.skz.push({k:'caltrop',x:p.x,y:p.y,t:3,tick:0,m:0.4,sk:null}); /* uniques.js: Galeforce Treads */return true;}
+  p.dodge={t:0,dur:DODGE_DUR,a};burst(p.x,p.y+p.r*0.5,10,'#c8b090',120);if(hasPw('dodgeCaltrops'))G.skz.push({k:'caltrop',x:p.x,y:p.y,t:3,tick:0,m:0.4,sk:null}); /* uniques.js: Galeforce Treads */trRun('dodge'); /* traits.js */return true;}
 const BLINK_DIST=175;
 // el: the hit's element (a resistance key) when not the attacker's own (src.elem, src.elemS share of the hit).
 function dmgPlayer(raw,src,el){
   const p=G.p;if(p.dead||p.leap||p.dodge)return false;raw*=underMul()*bossTakenMul()*seasonTaken(); /* seasons.js */
   if(G.stats.evade>0&&Math.random()*100<G.stats.evade){floatText(p.x,p.y-p.r-8,'Evade','#a8e0c0',false);return false;} // v1.0.70: evasion
   raw*=1-(G.stats.dr||0)/100; // less damage taken /* bossfight.js: underleveled for the area, boss matchup */
-  raw*=modTakenMul()*playerShockMul()*perkTakenMul()*boneWardMul(); // uniques.js: Ossuary Mantle
+  raw*=modTakenMul()*playerShockMul()*perkTakenMul()*boneWardMul()*trTaken(); // uniques.js: Ossuary Mantle · traits.js
   // subclasses.js: Last Stand // skillmods.js: Iron Landing, Ice Armour; ailments.js: Shocked
   const blk=G.stats.block+(p.spin>0&&hasMod('bladeward')?25:0);
-  if(blk>0&&Math.random()*100<blk){floatText(p.x,p.y-p.r-8,'Block','#cfd6dc',false);playSfx('block');perkBlock(src); /* subclasses.js: Block Heal, Block Stun */if(hasPw('kingsWrath'))p.wrathT=3;if(hasPw('counter'))counterBlast();return false;}
+  if(blk>0&&Math.random()*100<blk){floatText(p.x,p.y-p.r-8,'Block','#cfd6dc',false);playSfx('block');perkBlock(src); /* subclasses.js: Block Heal, Block Stun */if(hasPw('kingsWrath'))p.wrathT=3;if(hasPw('counter'))counterBlast();if(hasPw('doorCharge'))doorBlock();trRun('block');return false;}
   const red=Math.min(0.75,G.stats.armor/(G.stats.armor+30+10*PD()));
   const E=el||src&&src.elem,sh=el?1:src&&src.elemS||1,rm=E?1-sh*resOf(G.stats,E)/100:1; // items.js: resistances (penalty included)
   let d=Math.max(1,Math.round(raw*(1-red)*rm*rand(0.9,1.1)));
@@ -123,7 +125,7 @@ function dmgPlayer(raw,src,el){
   {const L=G.stats.life,big=src&&(src.type==='boss'||src.zb);if(d>=L*0.2||(big&&d>=L*0.08))buzz('heavy');else if(d>=L*0.08)buzz('hurt');} // vibration (sfx.js)
   if(src&&!src.dead&&hasAff(src,'vampiric')){src.hp=Math.min(src.maxHp,src.hp+d*2);floatText(src.x,src.y-src.r-8,'+'+Math.round(d*2),'#e04060',false);}
   if(G.stats.thorns&&src&&!src.dead&&src.hp!=null&&src.type!=='nest'){const t=Math.round(G.stats.thorns*(src.type==='boss'?0.5:1));src.hp-=t;src.flash=0.06;if(src.type==='boss')bossGate(src);if(src.hp<=0&&!src.dead)killEnemy(src);} // thorns
-  if(hasPw('frostward'))autoNova();if(hasPw('rimeSkin'))rimeSkin(src);if(hasPw('lastBreath'))lastBreath();
+  if(hasPw('frostward'))autoNova();if(hasPw('rimeSkin'))rimeSkin(src);if(hasPw('lastBreath'))lastBreath();trRun('hurt',src,d); /* traits.js */
   checkDeath(p);return true;
 }
 function checkDeath(p){if(p.hp<=0&&!p.dead){p.hp=0;p.dead=true;playSfx('death');setTimeout(()=>{if(G.p!==p||!p.dead)return;if(G.char&&G.char.hc){hcDeath();return;} /* hardcore.js: one life */G.paused=true;$('deathOv').classList.remove('hidden');},600);}}
@@ -240,7 +242,7 @@ function update(dt){
   else if(p.charge)chargeTick(p,dt); // skillalts.js: Charge
   else if(p.leap){const L=p.leap;L.t+=dt;const t=Math.min(1,L.t/L.dur);p.x=L.sx+(L.tx-L.sx)*t;p.y=L.sy+(L.ty-L.sy)*t;
     if(t>=1&&L.vault){p.leap=null;vaultLand(p,L);} /* ranger.js: Vault lands softly (Parting Shot) */
-    else if(t>=1){p.leap=null;G.sk=L.sk??null;aoe(p.x,p.y,95,L.mult,{stun:1});if(hasPw('leapFire'))G.hazards.push({sk:G.sk,x:p.x,y:p.y,r:85,t:3,tick:0,mult:0.35});G.sk=null;G.shake=10;G.hitStop=0.06;fxCracks(p.x,p.y,100);burst(p.x,p.y,28,'#c8a070',220);G.fx.push({type:'ring',x:p.x,y:p.y,r0:10,r1:105,t:0,max:0.35,col:'#ffcc88'});if(hasPw('quake'))earthshatterAt(p.x,p.y);leapMods(p,L);}}
+    else if(t>=1){p.leap=null;G.sk=L.sk??null;aoe(p.x,p.y,95,L.mult,{stun:1});if(hasPw('doorCharge'))doorRelease();if(hasPw('leapFire'))G.hazards.push({sk:G.sk,x:p.x,y:p.y,r:85,t:3,tick:0,mult:0.35});G.sk=null;G.shake=10;G.hitStop=0.06;fxCracks(p.x,p.y,100);burst(p.x,p.y,28,'#c8a070',220);G.fx.push({type:'ring',x:p.x,y:p.y,r0:10,r1:105,t:0,max:0.35,col:'#ffcc88'});if(hasPw('quake'))earthshatterAt(p.x,p.y);leapMods(p,L);}}
   else if(ml>0.08){const spd=165*(1+s.move/100)*(p.spin>0?1.3:1)*(G.terrain[tileIdx(p.x,p.y)]===T_POISON?0.55:1)*(p.slowT>0?1-p.slowAmt:1);moveEnt(p,mx*spd*dt,my*spd*dt);if(p.spin<=0)p.face=Math.atan2(my,mx);}
   if(!G.inTown&&!p.dead&&!p.leap){const t=G.terrain[tileIdx(p.x,p.y)];
     if(t===T_LAVA){p.burnT=(p.burnT||0)-dt;if(p.burnT<=0){p.burnT=0.4;burnPlayer(s.life*0.04*resMul('fres'));burst(p.x,p.y,5,'#ff8a2a',90);}}else p.burnT=0;

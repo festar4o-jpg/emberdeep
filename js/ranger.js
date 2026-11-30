@@ -14,6 +14,7 @@ const RZ={
   trap(z,p,dt){if(z.arm>0){z.arm-=dt;return;}
     const e=z.force?z:G.enemies.find(e=>!e.dead&&!e.hidden&&Math.hypot(e.x-z.x,e.y-z.y)<(z.trig||TRAP_TRIG)+e.r); /* force: set off by another (Snaretooth Grips) */
     if(e&&hasPw('trapChain'))for(const o of G.skz)if(o!==z&&o.k==='trap'&&o.t>0&&!o.force&&Math.hypot(o.x-z.x,o.y-z.y)<250){o.arm=0;o.force=true;}
+    if(e&&hasPw('snarePull'))pullTo(z.x,z.y,TRAP_R+40,70); /* traits.js: Snaretooth Grips */
     if(e&&z.fire){z.t=0;aoe(z.x,z.y,TRAP_R,z.m,{kb:30});G.hazards.push({sk:z.sk,x:z.x,y:z.y,r:FTRAP_R*(z.wild?1.5:1),t:z.wild?6:FTRAP_T,tick:0.25,mult:z.fire}); /* Wildfire */fxExplosion(z.x,z.y,TRAP_R,'#ff8a2a');G.shake=Math.max(G.shake,7);playSfx('boom');return;}
     if(e){z.t=0;aoe(z.x,z.y,TRAP_R,z.m,{stun:z.stun,kb:60,bleed:z.bleed});fxCracks(z.x,z.y,TRAP_R*0.8);burst(z.x,z.y,26,'#d8d0c0',260);G.fx.push({type:'ring',x:z.x,y:z.y,r0:10,r1:TRAP_R,t:0,max:0.35,col:'#e8dcc4'});
       G.shake=Math.max(G.shake,7);playSfx('snap');}},
@@ -28,12 +29,13 @@ const RZ={
 const WOLF_SPD=215,WOLF_R=12,WOLF_BITE=1,WOLF_LEASH=260,WOLF_FAR=620;
 function wolfLife(r){return Math.round(G.stats.life*(0.4+0.03*(r-1)));}
 // v1.0.128 modifiers (skillmods.js): Pack (two wolves, 60% Life, 70% damage), Alpha (one big wolf, twice the Life, +40% damage), Bond (ranger.js bites, modTakenMul).
-function callWolf(r){const p=G.p;if(!G.pets)G.pets=[];hintRanger('wolf');const pack=hasMod('wfPack'),alpha=hasMod('wfAlpha'),n=pack?2:1;
+function callWolf(r){const p=G.p;if(!G.pets)G.pets=[];hintRanger('wolf');const pack=hasMod('wfPack'),alpha=hasMod('wfAlpha'),n0=pack?2:1,n=n0+(hasPw('secondWolf')?1:0); /* traits.js: The Wolfmother's Fang */
   const life=Math.round(wolfLife(r)*(pack?0.6:alpha?2:1)*(hasPerk('thickHide')?1.6:1)*(hasPw('wolfFang')?1.3:1)) /* subclasses.js: Thick Hide; uniques.js: The Wolfmother's Fang */,m=(0.8+0.1*(r-1))*(pack?0.7:alpha?1.4:1);
   for(const q of G.pets)if(q.kind==='hawk')q.hp=0; /* a hawk or wolves, not both */let ws=G.pets.filter(q=>q.kind==='wolf');for(const w of ws.slice(n))w.hp=0;ws=ws.slice(0,n);G.pets=G.pets.filter(q=>q.hp>0);
   for(const w of ws){w.maxHp=life;w.hp=life;w.m=m;w.big=alpha;floatText(w.x,w.y-20,'Healed','#7fe07f',false);}
   while(ws.length<n){const k=ws.length,b=p.face+Math.PI+(n>1?(k?0.6:-0.6):0);let x=p.x+Math.cos(b)*30,y=p.y+Math.sin(b)*30;if(blockedAt(x,y,WOLF_R)){x=p.x;y=p.y;}
     const w={kind:'wolf',x,y,r:WOLF_R*(alpha?1.3:1),hp:life,maxHp:life,m,big:alpha,face:p.face,bite:0,walk:0,hurt:0};G.pets.push(w);ws.push(w);}
+  if(n>n0){const w=ws[n0];w.maxHp=w.hp=Math.round(life*0.5);w.m=m*0.4;w.big=false;} // the young wolf
   for(const w of ws){G.fx.push({type:'ring',x:w.x,y:w.y,r0:6,r1:60,t:0,max:0.4,col:'#c8c0b0'});burst(w.x,w.y,16,'#bfb8a8',180);}}
 function petTick(dt){if(!G.pets||!G.pets.length)return;const p=G.p;
   let wi=0;for(const w of G.pets){if(w.hp<=0)continue;if(w.kind==='hawk'){hawkTick(w,dt);continue;}const side=wi++?1:-1;w.hurt=Math.max(0,w.hurt-dt);w.bite-=dt;w.hp=Math.min(w.maxHp,w.hp+w.maxHp*(hasPerk('thickHide')?0.06:0.02)*dt);
@@ -90,6 +92,7 @@ function hawkTick(h,dt){const p=G.p;h.t-=dt;h.walk+=dt;if(h.t<=0){h.hp=0;burst(h
   h.cd-=dt;let gx,gy;
   if(h.dive&&(h.dive.dead||h.dive.hidden))h.dive=null;
   if(h.dive){const e=h.dive;gx=e.x;gy=e.y;if(Math.hypot(e.x-h.x,e.y-h.y)<e.r+10){const sk=G.sk;G.sk=8;hitEnemy(e,h.m*petMul(),{weapon:true,kb:10,bleed:h.bleed});G.sk=sk;petKill(e);if(hasPw('wildHunt'))gainRes(3);
+      if(e.markUntil>G.time&&hasPw('talonRain')){trBlast(e.x,e.y,80,0.35,'#e8dcc4');(p.trOn||(p.trOn={})).talonRain=1;} /* traits.js: Falconer's Hood */
       e.markAmt=Math.max(e.markUntil>G.time&&e.markAmt||0,h.mark);e.markUntil=G.time+(h.markT||MARK_T);burst(e.x,e.y,8,'#e8d8a8',140);h.dive=null;h.cd=(h.every||HAWK_EVERY)/(1+(G.stats.aspd||0)/100);}}
   else{h.ang+=dt*2.4;gx=p.x+Math.cos(h.ang)*55;gy=p.y+Math.sin(h.ang)*30-30;
     if(h.cd<=0&&!G.inTown){const t=nearest(p.x,p.y,320);if(t){h.dive=t;playSfx('screech');}}}

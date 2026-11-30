@@ -1,6 +1,25 @@
 {
-  "latest": "1.0.186",
+  "latest": "1.0.189",
   "notes": [
+    {
+      "v": "1.0.189",
+      "t": [
+        "Every unique with one power now has a second trait, and the sets from Act 3 on got one more full-set bonus. They start modest; the numbers will be tuned from play"
+      ]
+    },
+    {
+      "v": "1.0.188",
+      "t": [
+        "New second traits: The Butcher's Hook spreads bleeding and hooks enemies in, Warlord's Visage makes War Cry echo, and The Last Door stores blocks for a huge Leap Slam"
+      ]
+    },
+    {
+      "v": "1.0.187",
+      "t": [
+        "Rares can now drop with up to 6 stats: 5 from Nightmare on, 6 (very rare) from Hell on. The smith and orbs add up to 4",
+        "New stats: Boots can roll % Life and Fury/Mana; Body Armor evade and All Resistances; Belts Cooldown Reduction and All Resistances"
+      ]
+    },
     {
       "v": "1.0.186",
       "t": [

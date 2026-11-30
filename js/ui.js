@@ -51,6 +51,7 @@ function updateHud(){
   else hud(bb,'.hidden',true);
 }
 function usePotion(){const p=G.p;if(G.paused||p.dead||p.potions<=0||p.potCd>0||p.hp>=G.stats.life)return;p.potions--;p.potCd=1;playSfx('potion');healPlayer(G.stats.life*0.45*(1+(G.stats.potheal||0)/100)); /* charms: Potion Healing */burst(p.x,p.y,16,'#5f5',120);
+  trRun('potion'); /* traits.js */
   if(hasPw('potionReset')){p.cd.fill(0);floatText(p.x,p.y-40,'Cooldowns reset','#ff9a3a',false);}}
 
 // ---------- input ----------

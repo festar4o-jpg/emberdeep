@@ -12,10 +12,10 @@ const TYPES={
   focus:{name:'Focus',slots:['offhand'],w:10,cls:'arcanist',pool:['spell','cspd','res','cdr','crit','regen','life','skdmg','bossdmg','fireAdd','coldAdd','lightAdd','poisAdd']},
   quiver:{name:'Quiver',slots:['offhand'],w:10,cls:'ranger',pool:['aspd','crit','critd','dmg','loh','life','evade','move','skdmg','bossdmg','fireAdd','coldAdd','lightAdd','poisAdd']}, // v1.0.124: the Ranger's off hand
   helm:{name:'Helm',slots:['helm'],w:10,pool:['life','armor','crit','cdr','res','regen','resist','lifepct','evade']},
-  body:{name:'Body Armor',slots:['body'],w:14,pool:['life','armor','regen','res','cdr','resist','lifepct','thorns','dr']},
+  body:{name:'Body Armor',slots:['body'],w:14,pool:['life','armor','regen','res','cdr','resist','lifepct','thorns','dr','evade','ares']},
   gloves:{name:'Gloves',slots:['gloves'],w:10,pool:['aspd','cspd','crit','critd','dmg','loh','armor','resist','skdmg','evade','fireAdd','coldAdd','lightAdd','poisAdd']},
-  belt:{name:'Belt',slots:['belt'],w:10,pool:['life','pot','armor','regen','res','resist','lifepct','dr']},
-  boots:{name:'Boots',slots:['boots'],w:10,pool:['move','life','armor','regen','cdr','resist','evade']},
+  belt:{name:'Belt',slots:['belt'],w:10,pool:['life','pot','armor','regen','res','resist','lifepct','dr','cdr','ares']},
+  boots:{name:'Boots',slots:['boots'],w:10,pool:['move','life','armor','regen','cdr','resist','evade','lifepct','res']},
   amulet:{name:'Amulet',slots:['amulet'],w:6,pool:null}, // null = any affix
   ring:{name:'Ring',slots:['ring1','ring2'],w:10,pool:['life','res','dmg','crit','critd','aspd','cspd','cdr','loh','regen','armor','spell','resist','ares','bossdmg','skdmg','fireAdd','coldAdd','lightAdd','poisAdd']}
 };
@@ -446,9 +446,9 @@ function genItem(ilvl,cls,boost=0,forceType,minRarity=0,forceWt,tier,forceSet,fo
   // Mythic (maps of Tier 5+): stronger base, one more implicit
   if(MYTH_NEXT&&TIERED.has(slot)&&!U&&!SI&&it.tier===5){it.myth=true;if(it.dmin){it.dmin*=1.25;it.dmax*=1.25;}if(it.arm)it.arm*=1.25;const [k,v]=pick(MYTH_IMP[slot]);it.imp=(it.imp||[]).concat([{k,v,myth:1}]);}
   MYTH_NEXT=false;
-  let n=[0,randi(1,2),randi(3,4),4][rarity];if(slot==='ring'||slot==='amulet')n=Math.max(1,n);
+  let n=[0,randi(1,2),rarity===2?rareStats(ilvl):0,4][rarity];if(slot==='ring'||slot==='amulet')n=Math.max(1,n);
   const pool=(TYPES[slot].pool||AFF_KEYS).filter(k=>affCls(k,cls)&&(!AFF[k].myth||it.myth)); // myth stats: Mythic bases only
-  const keys=SI?SET_ITEMS[SI].affs.map(k=>spdKey(k,cls)):U?pool.slice().sort(()=>Math.random()-0.5).slice(0,n):pickAffKeys(pool,n,rarity<=1?1:MAX_PRE,rarity<=1?1:MAX_SUF); // magic 1+1, rare 2+2
+  const keys=SI?SET_ITEMS[SI].affs.map(k=>spdKey(k,cls)):U?pool.slice().sort(()=>Math.random()-0.5).slice(0,n):pickAffKeys(pool,n,rarity<=1?1:MAX_PRE,rarity<=1?1:MAX_SUF); // magic 1+1, rare up to 3+3
   const TT=!U&&!SI?{il:ilvl,boost,mt:mapTilt()}:null; // tiers on magic and rare items only
   for(const k of keys)it.affs.push(rollAff(k,affLvl(ilvl,it.tier),rm,TT,cls));it.uv=UPG_VER;
   if((rarity===2&&Math.random()<0.3)||rarity===3)it.affs.push({k:'skill',s:rndSkill(cls),v:rarity===3?randi(1,2):1});
@@ -475,7 +475,13 @@ const affLvl=(ilvl,tier)=>!tier?ilvl:clamp(ilvl,TIER_LO[tier-1],tier===5?999:TIE
 // Normal) T1-T6, 51+ (Hell, Endless after Nightmare) T1-T5, 76+ (Endless after Hell) T1-T3. Item level and the monster's
 // boost (champions, bosses) shift the odds toward better tiers. Uniques, set items, Runebinds and implicits: no tiers.
 // Stats are prefixes or suffixes (AFF[k].ps); rares hold up to MAX_PRE + MAX_SUF of them, magic items 1 + 1.
-const TIER_N=9,MAX_PRE=2,MAX_SUF=2;
+const TIER_N=9,MAX_PRE=3,MAX_SUF=3;
+// v1.0.187: how many stats a rare drops with: % chance of 3, 4, 5, 6, up to each item level (Normal, Nightmare, Hell, maps).
+// Adding stats (smith, orbs) stops at ADD_MAX, so a 5th and 6th stat only come from drops.
+const ADD_MAX=4,RARE_N=[[25,[50,50]],[50,[50,38,12]],[75,[40,40,17,3]],[Infinity,[30,42,22,6]]];
+function rareStats(il){const w=RARE_N.find(r=>il<=r[0])[1];let r=Math.random()*100;for(let i=0;i<w.length;i++){r-=w[i];if(r<0)return 3+i;}return 3;}
+// A full reroll (Reforge, Cinder): 3-4 stats; a 5- or 6-stat rare keeps its number.
+const rerollN=it=>{const n=it.affs.filter(a=>a.k!=='skill').length;return n>ADD_MAX?n:randi(3,4);};
 const TIER_BAND0=[null,[1.95,2.25],[1.65,1.95],[1.4,1.65],[1.2,1.4],[1.04,1.2],[0.92,1.04],[0.82,0.92],[0.73,0.82],[0.62,0.73]];
 let TIER_BAND=TIER_BAND0; // scaled below (after tierWeights) so an average Normal drop (item level 15) is as strong as before tiers
 const TIER_W=[0,0.8,2,5.5,11,17,20,18,13,9],TIER_MIN_IL=[0,90,60,7,3,1,1,1,1,1]; // v1.0.169: T1 was 18, T2 12

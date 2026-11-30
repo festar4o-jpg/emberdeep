@@ -83,10 +83,12 @@ function tryCast(i){
   const lc=lifeCost(i); // Bloodleap Greaves: pay Life instead of Fury
   const cost=modCost(i,sk.cost); // skillmods.js: Rapid Fire
   if(lc?p.hp<=lc+1:p.res<cost){if(!lc&&G.char.cls==='ranger')hintRanger('focus');return;} // hints.js
+  const full=p.res>=G.stats.res*0.98; /* traits.js: Mantle of Sorrows */
   if(lc){p.hp-=lc;floatText(p.x,p.y-p.r-8,'-'+lc,'#e04060',false);}else p.res-=cost;
   p.cd[i]=skillCd(i);p.cdMax[i]=p.cd[i];
   if(!isBasic(G.char,id)&&hasPw('ouroboros')&&Math.random()<0.3){p.cd[i]=0;floatText(p.x,p.y-p.r-24,'Free!','#ff9a3a',false);
     if(combo('Eye of the Storm'))for(let j=1;j<5;j++)if(j!==i&&p.cd[j]>0)p.cd[j]=Math.max(0,p.cd[j]-1);}
-  G.sk=id;G.btn=i;try{sk.cast(r);}finally{G.sk=null;G.btn=null;}if(sk.sfx)playSfx(sk.sfx);else skillSfx(G.char.cls,id); /* skillalts.js: a second skill's own sound */ // sfx.js; G.sk: hits from this cast count as this skill (+% skill damage)
+  if(id===3&&hasPw('cryEcho')){const buff=()=>{if(!G.p.dead&&!G.p.buffAmt)G.p.buffAmt=0.3+0.04*(r-1);warEcho();};G.delayed.push({sk:3,t:CRY_ECHO,fn:buff});} /* uniques.js: Warlord's Visage */
+  G.sk=id;G.btn=i;try{sk.cast(r);}finally{G.sk=null;G.btn=null;}if(sk.sfx)playSfx(sk.sfx);else skillSfx(G.char.cls,id);trRun('cast',id,sk,r,!isBasic(G.char,id),full); /* skillalts.js: a second skill's own sound */ // sfx.js; G.sk: hits from this cast count as this skill (+% skill damage)
   if(G.char.cls==='arcanist')startAtk(null,'mh',i);else if(G.char.cls==='ranger'){if(!isBasic(G.char,id))startAtk('bow','mh',i);}else if(id===1||id===4||id>=10&&id!==17)startAtk(is2h(G.char.equip.mainhand)?'heavy':'swing','mh',i);
 }

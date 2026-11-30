@@ -30,6 +30,8 @@ $('verTxt').textContent='Emberdeep v'+GAME_VERSION;
 // Debug autotest (a bot that plays and reports; see debug/autotest.js): only with ?autotest=1 in the URL. The file is not in
 // sw.js FILES, so the Android app and the public site don't have it and can never run it.
 if(typeof location!=='undefined'&&/[?&]autotest=1(&|$)/.test(location.search||'')){const s=document.createElement('script');s.src='debug/autotest.js';document.head.appendChild(s);}
+// Debug: ?uniques=1: a button that drops the uniques with new traits and a six-stat rare (debug/uniques.js; not shipped).
+if(typeof location!=='undefined'&&/[?&]uniques=1(&|$)/.test(location.search||'')){const s=document.createElement('script');s.src='debug/uniques.js';document.head.appendChild(s);}
 // Debug: ?grail=1 drops an Emberforged item next to the hero (debug/grail.js; not shipped either, like the autotest).
 if(typeof location!=='undefined'&&/[?&]grail=1(&|$)/.test(location.search||'')){const s=document.createElement('script');s.src='debug/grail.js';document.head.appendChild(s);}
 // Debug: ?bosses=1 shows five boss buttons and stops saving (debug/bosses.js; not shipped).

@@ -1,5 +1,5 @@
 'use strict';
-// Unique items: each one is a named item of a fixed type with 1–2 powers that change how a skill or the character
+// Unique items: each one is a named item of a fixed type with 1–3 powers that change how a skill or the character
 // plays (the random affixes still roll on top). act = the first act / base tier it can drop in, so later acts add
 // stronger uniques to the pool. cls = whose skills the powers use (null: anyone). Class uniques only drop for that class.
 // Live numbers for a power's card: "m" times your average hit (weapon damage with your current gear, level and
@@ -16,6 +16,7 @@ const BONE_KILLS=8,BONE_MULT=1.5,ASH_CH=0.35,ASH_MULT=0.4,ROT_MULT=0.3,ROT_MAX=6
 // v1.0.99 boss uniques: Ossuary Mantle, Tyrant's Stride, Plaguebearer's Locket, Rimebound Seal, Grasp of the Cinder King
 const BONE_WARD=2,BONE_WARD_MAX=10,BONE_WARD_T=5,FURY_HITS=3,FURY_MUL=1.5,FURY_T=3,PLAGUE_CH=20,PLAGUE_ADD=10,PLAGUE_R=110,
   BITE_SLOW=0.3,BITE_MUL=1.2,EMBER_EVERY=4,EMBER_MULT=0.8,EMBER_R=70;
+const HOOK_N=2,HOOK_R=200,CRY_ECHO=3,DOOR_MAX=10,DOOR_MULT=0.4,HOOK_KEEP=0.5;
 const UPOW={
   // v1.0.71 (G.sk: the skill a hit comes from, game.js)
   cleaveBleed:{cls:'warden',t:'Cleave makes every enemy it hits bleed',d:()=>`Bleeds for ${pwHit(0.8/3*(1+0.12*(pwRank(0)-1)))} per second for 3s`},
@@ -23,6 +24,10 @@ const UPOW={
   leapFire:{cls:'warden',t:'Leap Slam leaves burning ground where you land',d:()=>pwDet(0.35*2,'per second for 3s')},
   whirlCrit:{cls:'warden',t:'Whirlwind hits always crit',d:()=>`Every spin hit is a crit: ${pwHit((0.5+0.07*(pwRank(2)-1))*(1+(G.stats?G.stats.critd:50)/100))} each`},
   shatterArmor:{cls:'warden',t:'Earthshatter breaks armour: enemies it hits take 25% more damage for 5s',d:()=>'+25% damage taken for 5 seconds'},
+  // v1.0.188: second traits for Warden uniques (effects below: bleedHook, doorBlock, doorRelease; cryEcho in skills.js tryCast)
+  bleedHook:{cls:'warden',t:`A bleeding enemy that dies passes half its Bleed to up to ${HOOK_N} enemies nearby and hooks them toward where it fell`,d:()=>`Reaches ${HOOK_R/TILE|0} tiles (heavy monsters are dragged half as far, bosses a quarter)`},
+  cryEcho:{cls:'warden',t:`War Cry echoes ${CRY_ECHO} seconds later: its damage boost runs longer, with a little more healing and Fury`,d:()=>'Boost lasts at least 4.5s more · heals 8% of your Life · 10 Fury'},
+  doorCharge:{cls:'warden',t:`Each block charges the door (up to ${DOOR_MAX}). Your next Leap Slam releases it all in a huge blast`,d:()=>pwDet(DOOR_MULT,`per charge · ${G.p&&G.p.doorN||0}/${DOOR_MAX} charges, ≈${pwHit(DOOR_MULT*DOOR_MAX)} when full`)},
   boltChain:{cls:'arcanist',t:'Arcane Bolt jumps to a second enemy',d:()=>pwDet(0.6*(0.95+0.12*(pwRank(0)-1)),'to the next enemy within 220')},
   novaSpikes:{cls:'arcanist',t:'Frost Nova also fires 8 ice shards outward',d:()=>pwDet(0.5+0.05*(pwRank(2)-1),'per shard')},
   meteorShower:{cls:'arcanist',t:'Meteor calls down 3 smaller meteors around it',d:()=>pwDet(0.4*(3.8+0.45*(pwRank(4)-1)),'each, a moment later')},
@@ -114,8 +119,8 @@ const UNIQUES={
   skyreaver:{name:'Skyreaver',type:'weapon',wt:'greatbow',cls:'ranger',act:5,boss:'map',mt:13,strong:1,pw:['heartseek','thunderShot']},
   cartographer:{name:"The Cartographer's Eye",type:'amulet',cls:null,act:5,boss:'map',mt:11,strong:1,pw:['ouroboros','ashChain']},
   // v1.0.71: thirteen more, one new power each
-  butcher:{name:"The Butcher's Hook",type:'weapon',wt:'axe',cls:'warden',act:2,boss:1,pw:['cleaveBleed']},
-  warlord:{name:"Warlord's Visage",type:'helm',cls:'warden',act:3,boss:2,pw:['warcryShield']},
+  butcher:{name:"The Butcher's Hook",type:'weapon',wt:'axe',cls:'warden',act:2,boss:1,pw:['cleaveBleed','bleedHook']},
+  warlord:{name:"Warlord's Visage",type:'helm',cls:'warden',act:3,boss:2,pw:['warcryShield','cryEcho']},
   emberfall:{name:'Emberfall Sabatons',type:'boots',cls:'warden',act:4,pw:['leapFire']},
   cyclone:{name:'Cyclone Edge',type:'weapon',wt:'greatsword',cls:'warden',act:4,boss:3,strong:1,pw:['whirlCrit']},
   quakeplate:{name:'Quakeplate',type:'body',kind:'plate',cls:'warden',act:3,pw:['shatterArmor']},
@@ -135,7 +140,7 @@ const UNIQUES={
   tremorblade:{name:'Tremorblade',type:'weapon',wt:'sword',cls:'warden',act:1,boss:0,pw:['shockwave']},
   maelstrom:{name:'Maelstrom Grips',type:'gloves',cls:'warden',act:2,pw:['pull']},
   bloodleap:{name:'Bloodleap Greaves',type:'boots',cls:'warden',act:3,pw:['bloodleap']},
-  lastdoor:{name:'The Last Door',type:'shield',cls:'warden',act:4,pw:['counter']},
+  lastdoor:{name:'The Last Door',type:'shield',cls:'warden',act:4,pw:['counter','doorCharge']},
   worldbreaker:{name:'Worldbreaker',type:'weapon',wt:'maul',cls:'warden',act:5,boss:4,strong:1,pw:['quake','faultline']},
   scattering:{name:'Orb of Scattered Flame',type:'focus',kind:'orb',cls:'arcanist',act:1,pw:['split']},
   rimeheart:{name:'Rimeheart Vestment',type:'body',kind:'robe',cls:'arcanist',act:2,pw:['frostward']},
@@ -262,7 +267,7 @@ const boneWardMul=()=>{const p=G.p;return p&&p.wardT>0&&hasPw('boneWard')?1-BONE
 const direct=o=>!o.dot&&!o.splashed&&!o.haz&&!o.chained;
 function bossPwHitMul(e,o){let m=1;const p=G.p;
   if(p.dfT>0&&p.dfN>0&&direct(o)&&hasPw('dodgeFury')){m*=FURY_MUL;if(--p.dfN<=0)p.dfT=0;}
-  if((e.chillT>0||e.frozen>0)&&hasPw('coldBite'))m*=BITE_MUL;return m;}
+  if((e.chillT>0||e.frozen>0)&&hasPw('coldBite'))m*=BITE_MUL;return m*trMul(e);} // traits.js
 function bossPwAfter(e,o){if(!direct(o))return;const p=G.p;
   if(hasPw('coldBite')&&!e.dead&&e.hp>0)chillHit(e,BITE_SLOW,2,true);
   if(hasPw('emberStrike')){p.emberN=(p.emberN||0)+1;if(p.emberN>=EMBER_EVERY){p.emberN=0;const x=e.x,y=e.y;fxExplosion(x,y,EMBER_R);aoe(x,y,EMBER_R,EMBER_MULT,{splashed:true});}}}
@@ -316,6 +321,18 @@ const pwRank=i=>Math.max(1,rk(i)); // powers that cast a skill use its rank (at 
 // Tremorblade: a piercing shockwave along the Cleave direction.
 function shockwave(ang,mult){const p=G.p;
   G.proj.push({x:p.x+Math.cos(ang)*20,y:p.y+Math.sin(ang)*20,vx:Math.cos(ang)*520,vy:Math.sin(ang)*520,r:13,col:'#ffd090',life:0.6,from:'p',mult:mult*0.6,pierce:99,wave:true});}
+// The Butcher's Hook: the dead enemy's bleed jumps to the nearest others, which are dragged to where it fell.
+function bleedHook(e){const got=new Set([e]);for(let k=0;k<HOOK_N;k++){const o=nearest(e.x,e.y,HOOK_R,got);if(!o)break;got.add(o);
+  o.bleedDps=Math.max(o.bleedT>0?o.bleedDps:0,e.bleedDps*HOOK_KEEP);o.bleedT=3;
+  const d=Math.hypot(e.x-o.x,e.y-o.y),a=Math.atan2(e.y-o.y,e.x-o.x),m=Math.max(0,d-o.r-12)*(o.type==='boss'?0.25:ETYPES[o.type].heavy?0.5:1);
+  G.fx.push({type:'lflash',x:o.x,y:o.y,a,len:d,w:5,t:0,max:0.25,col:'#e04040'});moveEnt(o,Math.cos(a)*m,Math.sin(a)*m);}}
+// Warlord's Visage: the echo is a weak War Cry, not a second full one.
+function warEcho(){const p=G.p;if(p.dead)return;p.buffT=Math.max(p.buffT,4.5);healPlayer(G.stats.life*0.08);gainRes(10);playSfx('warcry');
+  G.fx.push({type:'ring',x:p.x,y:p.y,r0:10,r1:160,t:0,max:0.5,col:'#ffcc55'});floatText(p.x,p.y-p.r-24,'Echo!','#ffcc55',false);}
+// The Last Door: a block adds a charge; a Leap Slam landing spends them all.
+function doorBlock(){const p=G.p;if((p.doorN||0)>=DOOR_MAX)return;p.doorN=(p.doorN||0)+1;floatText(p.x,p.y-p.r-26,`Door ${p.doorN}/${DOOR_MAX}`,'#ffd27a',false);}
+function doorRelease(){const p=G.p,n=p.doorN||0;if(!n)return;p.doorN=0;const R=110+12*n;aoe(p.x,p.y,R,DOOR_MULT*n,{kb:60+10*n,splashed:true});
+  G.shake=Math.max(G.shake,6+n);fxCracks(p.x,p.y,R);burst(p.x,p.y,12+4*n,'#ffd27a',300);for(const k of [1,0.65])G.fx.push({type:'ring',x:p.x,y:p.y,r0:12,r1:R*k,t:0,max:0.45,col:'#ffd27a'});}
 // Maelstrom Grips: drag enemies toward the spinning player (heavy ones and bosses less).
 function pullIn(r,step){const p=G.p;for(const e of G.enemies){if(e.dead||e.hidden)continue;const d=dist(e,p);if(d>r||d<p.r+e.r+6)continue;
   const k=e.type==='boss'?0.25:ETYPES[e.type].heavy?0.5:1,m=Math.min(step*k,d-p.r-e.r-6),a=Math.atan2(p.y-e.y,p.x-e.x);moveEnt(e,Math.cos(a)*m,Math.sin(a)*m);}}
@@ -346,6 +363,7 @@ function lastBreath(){const p=G.p,s=G.stats;if(p.lbCd>0||p.hp<=0||p.hp>=s.life*0
 function powerTick(dt){const p=G.p;if(p.dead)return;
   for(const k of ['counterCd','novaCd','lbCd','rageT','wrathT','beatT','pyreT'])if(p[k]>0)p[k]-=dt;
   if(G.inTown)return;
+  trRun('tick',dt); // traits.js
   if(hasPw('burnAura')){p.auraT=(p.auraT||0)-dt;if(p.auraT<=0){p.auraT=0.5;aoe(p.x,p.y,AURA_R,AURA_MULT,{splashed:true,quiet:true,dot:true,ignite:combo('Bonfire')});}}
   if(hasPw('fireTrail')){const L=p.trail||(p.trail={x:p.x,y:p.y});if(Math.hypot(p.x-L.x,p.y-L.y)>26){L.x=p.x;L.y=p.y;
     const tr=G.hazards.filter(h=>h.trail);if(tr.length>=14)G.hazards.splice(G.hazards.indexOf(tr[0]),1);
