@@ -211,9 +211,18 @@ const ELEM_OF={dustmage:['lres',1],sporetoad:['pres',1],vinelasher:['pres',1],sc
 const MON_LIFE=1.15; // v1.0.103: +15% Life for every monster, elite and boss (fights last longer)
 // v1.0.199: balance pass. Measured on a geared hero in every act and difficulty, a normal monster hit took 2-6% of life and died in 1-5 hits.
 // Life and damage multipliers by difficulty (Normal, Nightmare, Hell; the endless depths use Hell's); bosses take less of the damage bump.
-const MON_HP_K=[1.6,1.8,2],MON_DMG_K=[1,1.2,1.4];
+// BAL is the one place to tune monsters: a row per act (Ashen Road ... Ember Throne); in each row, one cell for Normal, Nightmare, Hell:
+// [life x, damage x, armour, resist]. Armour is the share of every hit a monster absorbs; resist is the share of fire, cold, lightning and
+// poison hits it absorbs (a monster resists its own element 3 times as much, the others half). Both are capped at 75%. Bosses use half of each.
+// Keep each column rising from act to act and from one difficulty to the next (tests check life does). Change one cell to make one act in one difficulty easier or harder. BOSS_DMG_SHARE: bosses take that part of the damage bump.
+const BAL=[
+  [[1.6,1,.15,.10],[2.1,1.2,.40,.25],[2.5,1.4,.62,.40]],
+  [[2.0,1,.20,.13],[2.25,1.2,.45,.28],[2.5,1.4,.64,.43]],
+  [[2.0,1,.25,.16],[2.25,1.2,.50,.31],[2.5,1.4,.66,.46]],
+  [[2.0,1,.30,.19],[2.25,1.2,.55,.34],[2.5,1.4,.68,.49]],
+  [[2.0,1,.35,.22],[2.25,1.2,.60,.37],[2.5,1.4,.70,.52]]],BOSS_DMG_SHARE=0.6,HERO_LOW_DMG=0.4; // HERO_LOW_DMG: hero damage up to level 25 (fades to normal by 40; items.js calcStats)
 function makeEnemy(type,x,y,depth,elite,pack,affs){
-  const cyc=cycleOf(depth);depth=powDepth(depth);const dif=Math.min(2,Math.floor((depth-1)/25)),hk=MON_HP_K[dif],dk=type==='boss'?1+(MON_DMG_K[dif]-1)*0.6:MON_DMG_K[dif]; // maps.js: Nightmare and Hell scale like the deeper depths
+  const cyc=cycleOf(depth);depth=powDepth(depth);const dif=Math.min(2,Math.floor((depth-1)/25)),[hk,dk0,ak,rk]=BAL[actIdx(depth)][dif],dk=type==='boss'?1+(dk0-1)*BOSS_DMG_SHARE:dk0; // maps.js: Nightmare and Hell scale like the deeper depths
   const T=ETYPES[type],en=Math.max(0,depth-25),hpM=MON_LIFE*hk*(1+0.4*(depth-1)+0.02*(depth-1)*(depth-1))*(1+0.03*en),dM=dk*(1+0.25*(depth-1))*(1+0.02*en); // endless depths add a little extra per depth
   const act1=depth<=5?1.3:1,A=ACTS[actIdx(depth)],af=elite&&affs?affs.slice():[],fast=af.includes('fast');
   const e={type,col:T.col,x,y,r:T.r+(elite?3:0),hp:T.hp*hpM*(elite?2.4:1),dmg:T.dmg*dM*act1*(elite?1.35:1),spd:T.spd*(fast?1.35:1)*(elite?1.05:1),cdMul:fast?0.7:1,dr:T.dr||0,affs:af,
@@ -221,6 +230,7 @@ function makeEnemy(type,x,y,depth,elite,pack,affs){
     xp:T.xp*(1+0.15*(depth-1))*(elite?3*(1+0.2*Math.max(0,af.length-1)):1),name:T.name,dash:0,act:null,stateT:rand(2,3.5)};
   if(T.ai==='burrow'){e.hidden=true;e.under=true;}
   const EL=ELEM_OF[type];if(EL){e.elem=EL[0];e.elemS=EL[1];}
+  const bh=type==='boss'?0.5:1;e.arm=Math.min(0.75,ak*bh);e.res={};for(const k of RES_KEYS)e.res[k]=Math.min(0.75,rk*bh*(EL&&EL[0]===k?3:0.5)); /* what this monster absorbs: BAL */
   if(typeof mapEnemy==='function')mapEnemy(e); // sigils.js: map modifiers
   if(type==='boss'){e.hp=T.hp*hpM;e.dmg=T.dmg*dM;e.name=A.boss+(cyc>1?' '+roman(cyc):'');e.col=A.bossCol;e.phase=0;e.kind=actIdx(depth);const B=BOSSES[e.kind];if(B.elem){e.elem=B.elem[0];e.elemS=B.elem[1];}e.hp*=B.hp;e.dmg*=B.dmg;e.spd*=B.spd;e.dr=B.dr||0;e.cd=1.5;e.maxHp=e.hp;bossInit(e);} /* js/bossfight.js: phases, stagger, life x BOSS_HP_K */
   e.maxHp=e.hp;return e;

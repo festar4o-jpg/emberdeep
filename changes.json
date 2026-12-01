@@ -1,6 +1,12 @@
 {
-  "latest": "1.0.199",
+  "latest": "1.0.200",
   "notes": [
+    {
+      "v": "1.0.200",
+      "t": [
+        "Monsters now absorb part of every hit with armour, and part of fire, cold, lightning and poison hits with resistance (a monster resists its own element most); both grow from act to act and from Normal to Hell, and monsters in Acts 2-5 have more life","Heroes below level 25 hit softer still, and the Fireball-splitting unique power now throws three fireballs at 55% damage each, so early fights last a few hits instead of one"
+      ]
+    },
     {
       "v": "1.0.199",
       "t": [

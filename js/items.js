@@ -262,7 +262,7 @@ const AFF={
   maxres:{ps:'s',t:'+{v}% to maximum Resistances',pre:'Unyielding',suf:'of the Bastion',roll:l=>l>=50?2:1,flat:1,charm:1,nom:1,lg:1},
   allsk:{ps:'p',t:'+{v} to All Skills',pre:'Exalted',suf:'of Mastery',roll:()=>1,flat:1,charm:1,nom:1,only:1} // unique charms only
 };
-const RES_KEYS=['fres','cres','lres','pres'],RES_CAP=75;
+const RES_KEYS=['fres','cres','lres','pres'],RES_CAP=75,RES_OF_EL={fire:'fres',cold:'cres',light:'lres',pois:'pres'};
 const resCap=s=>RES_CAP+(s&&s.maxres||0); // charms can raise it
 const RES_NAME={fres:'Fire',cres:'Cold',lres:'Lightning',pres:'Poison'},RES_COL={fres:'#ff9a3a',cres:'#9fd8ff',lres:'#ffe45a',pres:'#9fe04a'};
 const AFF_KEYS=Object.keys(AFF).filter(k=>!AFF[k].meta&&!AFF[k].charm); // gear (charm stats stay on charms)
@@ -677,7 +677,7 @@ function calcStats(c,swap,at){
   else if(s.mh){s.dmin=s.mh.dmin;s.dmax=s.mh.dmax;s.wspd=s.mh.spd;}
   emberStats(c,s); // embers.js: worn Ember gems
   pasStats(c,s); // passives.js: the passive tree (Paragon levels give tree points since v1.0.104)
-  s.cdr=Math.min(s.cdr,40);s.block=Math.min(s.block,50);s.bleed=Math.min(s.bleed,75);s.stunCh=Math.min(s.stunCh,50);s.splash=Math.min(s.splash,50);s.levelMul=(1+0.05*(L-1))*(L<=25?0.6:L>=40?1:0.6+0.4*(L-25)/15); /* v1.0.199: heroes below level 25 hit softer (fades out by 40) */
+  s.cdr=Math.min(s.cdr,40);s.block=Math.min(s.block,50);s.bleed=Math.min(s.bleed,75);s.stunCh=Math.min(s.stunCh,50);s.splash=Math.min(s.splash,50);s.levelMul=(1+0.05*(L-1))*(L<=25?HERO_LOW_DMG:L>=40?1:HERO_LOW_DMG+(1-HERO_LOW_DMG)*(L-25)/15); /* v1.0.199: heroes below level 25 hit softer (fades out by 40) */
   s.life*=1+s.lifepct/100;s.evade=Math.min(s.evade,40);for(const k of ['igniteCh','shockCh','poisonCh'])s[k]=Math.min(s[k],AIL_CH_CAP);s.dr=Math.min(s.dr,30); // v1.0.70 stats (caps: evade 40%, less damage 30%)
   if(s.pw.plagueSpread){s.poisAdd+=PLAGUE_ADD;}
   for(const k in ADD_ELEM)s[k]=Math.min(ADD_CAP,s[k]);

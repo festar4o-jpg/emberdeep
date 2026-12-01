@@ -140,7 +140,7 @@ SKILLS.arcanist=[
   {name:'Fireball',icon:'🔥',cd:0.9,cost:12,
     desc:r=>`Hurl a fireball that explodes for ${pct(wmul(1.7,0.22,r))} damage in an area. Costs 12 Mana.`,
     cast(r){const a=aimPoint(600),F=fireballMod(),p=G.p,ice=arcElem(1)==='cold',col=ice?'#9fe4ff':'#ff8a2a',trail=hasMod('fbTrail'),m=wmul(1.7,0.22,r),sk=G.sk,tri=hasMod('fbTriple')||hasPw('split');
-      const mm=(hasPw('split')?0.75:hasMod('fbTriple')?0.55:1)*F.mult,base=Math.atan2(a.y-p.y,a.x-p.x),L=Math.max(80,Math.hypot(a.x-p.x,a.y-p.y)),os=tri?(hasPw('split')&&hasMod('fbTriple')?[-0.6,-0.3,0,0.3,0.6]:[-0.3,0,0.3]):[0];
+      const mm=((hasPw('split')||hasMod('fbTriple'))?0.55:1)*F.mult,base=Math.atan2(a.y-p.y,a.x-p.x),L=Math.max(80,Math.hypot(a.x-p.x,a.y-p.y)),os=tri?(hasPw('split')&&hasMod('fbTriple')?[-0.6,-0.3,0,0.3,0.6]:[-0.3,0,0.3]):[0];
       for(const o of os){shoot({x:p.x+Math.cos(base+o)*L,y:p.y+Math.sin(base+o)*L},430*F.spd,(tri?9:10)*F.size,col,{mult:m*mm,explode:(tri?70:78)*F.blast});
         const q=G.proj[G.proj.length-1];q.boom={col:ice?'#9fe4ff':null};if(trail)q.onboom=(x,y)=>G.hazards.push({sk,x,y,r:55,t:3,tick:0.25,mult:wmul(0.2,0.025,r)});}
       p.face=base;}},

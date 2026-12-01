@@ -42,7 +42,7 @@ const UPOW={
   counter:{cls:'warden',t:'Blocking an attack releases a shockwave around you',d:()=>pwDet(0.9,'to enemies around you')},
   quake:{cls:'warden',t:'Leap Slam sets off Earthshatter where you land',d:()=>pwDet(3.2+0.4*(pwRank(4)-1),'in a wide area, stuns')},
   faultline:{cls:'warden',t:'Earthshatter cooldown is halved',d:()=>{const c=SKILLS.warden[4].cd*(1-(G.stats.cdr||0)/100);return `Cooldown ${c.toFixed(1)}s → ${(c/2).toFixed(1)}s · `+pwDet(3.2+0.4*(pwRank(4)-1),'per quake');}},
-  split:{cls:'arcanist',t:'Fireball splits into 3',d:()=>'3 fireballs, each '+pwDet(0.75*(1.7+0.22*(pwRank(1)-1)),'in an area')+' (one normal Fireball: '+pwHit(1.7+0.22*(pwRank(1)-1))+')'},
+  split:{cls:'arcanist',t:'Fireball splits into 3',d:()=>'3 fireballs, each '+pwDet(0.55*(1.7+0.22*(pwRank(1)-1)),'in an area')+' (one normal Fireball: '+pwHit(1.7+0.22*(pwRank(1)-1))+')'},
   frostward:{cls:'arcanist',t:'Frost Nova casts itself when you are hit (every 4s at most)',d:()=>pwDet(0.8+0.1*(pwRank(2)-1),'to enemies around you, freezes')},
   endless:{cls:'arcanist',t:'Chain Lightning never stops bouncing while you have over 50% Mana',d:()=>`Up to 30 jumps instead of ${Math.min(8,3+Math.floor((pwRank(3)-1)/2))}, each `+pwDet(1.25+0.15*(pwRank(3)-1),'')},
   skyfall:{cls:'arcanist',t:'A Meteor falls on a nearby enemy every 8s',d:()=>pwDet(3.8+0.45*(pwRank(4)-1),'on impact')+' · then '+pwDet(2*(0.3+0.04*(pwRank(4)-1)),'per second for 3s')},

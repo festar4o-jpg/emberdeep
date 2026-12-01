@@ -65,7 +65,7 @@ function compBlocks(q){const m=G.comp;if(!m||m.dead||G.inTown||Math.hypot(m.x-q.
 function compHit(e,d,crit,el,o={}){const m=G.comp;
   if(e.dead||e.hidden||e.spawnT>0||e.introT>0||e.transT>0)return;if(e.shieldT>0){aggroPack(e);return;}
   if(m&&m.S){if(m.S.bossdmg&&(e.type==='boss'||e.zb))d*=1+m.S.bossdmg/100;if(m.S.loh)m.hp=Math.min(m.maxHp,m.hp+m.S.loh);}
-  if(e.dr)d*=1-e.dr;if(m)d*=cpMul(m,'mul',e);d=dmgTo(e,Math.max(1,Math.round(d)),crit,o.quiet?{dot:true}:{});e.hp-=d;bossGate(e);e.lastHit=G.time;aggroPack(e);
+  if(e.dr)d*=1-e.dr;if(e.arm)d*=1-e.arm;if(m)d*=cpMul(m,'mul',e);d=dmgTo(e,Math.max(1,Math.round(d)),crit,o.quiet?{dot:true}:{});e.hp-=d;bossGate(e);e.lastHit=G.time;aggroPack(e);
   if(!o.quiet){e.flash=0.1;recoil(e,m?Math.atan2(e.y-m.y,e.x-m.x):0,crit);burst(e.x,e.y,4,el==='fire'?'#ff8a2a':el==='cold'?'#bfe8ff':'#d8d0c0',90);floatText(e.x+rand(-8,8),e.y-e.r-6,d,crit?'#ffd54a':'#d8c8a0',false);}
   if(el==='fire'){const dps=d*0.4/3;e.burnDps=e.burnT>0?Math.max(e.burnDps||0,dps):dps;e.burnT=3;}else if(el==='cold')chillHit(e,0.3,2,true);
   if(!o.side&&m)cpRun(m,'hit',e,d,crit);
