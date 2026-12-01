@@ -1,6 +1,12 @@
 {
-  "latest": "1.0.198",
+  "latest": "1.0.199",
   "notes": [
+    {
+      "v": "1.0.199",
+      "t": [
+        "Monsters have more life in every act and difficulty (rising from Normal to Nightmare to Hell), and heroes start with much less Life per level, so Act 2 in Normal is around 150-250 Life; heroes below level 25 also hit softer, so early monsters take a real fight","New gear gives much less Life (about 40%) and about 2.5 times the elemental resistance; items you already have keep their rolls"
+      ]
+    },
     {
       "v": "1.0.198",
       "t": [

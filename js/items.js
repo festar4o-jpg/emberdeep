@@ -189,23 +189,23 @@ const POT_MAX=10;
 
 
 const CLASSES={
-  warden:{name:'Warden',icon:'🪓',color:'#b8683a',res:'Fury',hp:130,hpL:16,mp:100,mpL:0,regen:3,
+  warden:{name:'Warden',icon:'🪓',color:'#b8683a',res:'Fury',hp:60,hpL:5,mp:100,mpL:0,regen:3,
     desc:'Armored brawler. Cleaves, leaps and whirls through crowds. Builds Fury by hitting.'},
-  arcanist:{name:'Arcanist',icon:'🔮',color:'#6b4aa8',res:'Mana',hp:95,hpL:11,mp:80,mpL:4,regen:6,
+  arcanist:{name:'Arcanist',icon:'🔮',color:'#6b4aa8',res:'Mana',hp:42,hpL:4,mp:80,mpL:4,regen:6,
     desc:'Fragile spellcaster. Hurls fire, frost and lightning from a distance. Uses Mana.'},
   // v1.0.124: evade and move are built in (calcStats); Focus refills on its own and with every arrow that hits
-  ranger:{name:'Ranger',icon:'🏹',color:'#5a8a3a',res:'Focus',hp:110,hpL:13,mp:100,mpL:0,regen:10,evade:8,move:6,
+  ranger:{name:'Ranger',icon:'🏹',color:'#5a8a3a',res:'Focus',hp:50,hpL:4,mp:100,mpL:0,regen:10,evade:8,move:6,
     desc:'Nimble archer. Fights from range with bows, traps and a wolf, and dodges blows instead of blocking them. Uses Focus.'}
 };
 
 // One resistance roll at affix level l (see the resistances in AFF).
-const resRoll=l=>rand(3,6)+l*0.25+Math.max(0,l-25)*0.35;
+const resRoll=l=>rand(8,14)+l*0.4+Math.max(0,l-25)*0.35; // v1.0.199: ~2.5x what it was: gear gives resistance instead of life
 // v1.0.182: these percent stats stop growing at affix level PCT_LVL (Hell and map gear stacked them far too high).
 // PCT_OLD: how each used to grow, so items rolled before can be brought down to match (shrinkPct).
 const PCT_LVL=40,MOVE_CAP=50,pl=l=>Math.min(l,PCT_LVL);
 const PCT_OLD={crit:l=>1+0.035*(l-1),critd:l=>15+1.1*l,aspd:l=>1+0.03*(l-1),cspd:l=>1+0.03*(l-1),cdr:l=>1+0.025*(l-1),move:l=>1+0.025*(l-1)};
 const AFF={
-  life:{ps:'p',t:'+{v} Life',pre:'Hale',suf:'of the Bear',roll:l=>rand(6,12)+l*3.5},
+  life:{ps:'p',t:'+{v} Life',pre:'Hale',suf:'of the Bear',roll:l=>(rand(6,12)+l*3.5)*0.4}, // v1.0.199: 40% of what it was
   res:{ps:'p',t:'+{v} Max Fury/Mana',pre:'Spirited',suf:'of the Mind',roll:l=>rand(5,10)+l*0.8},
   dmg:{ps:'p',t:'+{v}% Damage',pre:'Cruel',suf:'of Wrath',roll:l=>rand(5,11)+l*0.75},
   armor:{ps:'p',t:'+{v} Armor',pre:'Sturdy',suf:'of Iron',roll:l=>rand(4,8)+l*2.5},
@@ -677,7 +677,7 @@ function calcStats(c,swap,at){
   else if(s.mh){s.dmin=s.mh.dmin;s.dmax=s.mh.dmax;s.wspd=s.mh.spd;}
   emberStats(c,s); // embers.js: worn Ember gems
   pasStats(c,s); // passives.js: the passive tree (Paragon levels give tree points since v1.0.104)
-  s.cdr=Math.min(s.cdr,40);s.block=Math.min(s.block,50);s.bleed=Math.min(s.bleed,75);s.stunCh=Math.min(s.stunCh,50);s.splash=Math.min(s.splash,50);s.levelMul=1+0.05*(L-1);
+  s.cdr=Math.min(s.cdr,40);s.block=Math.min(s.block,50);s.bleed=Math.min(s.bleed,75);s.stunCh=Math.min(s.stunCh,50);s.splash=Math.min(s.splash,50);s.levelMul=(1+0.05*(L-1))*(L<=25?0.6:L>=40?1:0.6+0.4*(L-25)/15); /* v1.0.199: heroes below level 25 hit softer (fades out by 40) */
   s.life*=1+s.lifepct/100;s.evade=Math.min(s.evade,40);for(const k of ['igniteCh','shockCh','poisonCh'])s[k]=Math.min(s[k],AIL_CH_CAP);s.dr=Math.min(s.dr,30); // v1.0.70 stats (caps: evade 40%, less damage 30%)
   if(s.pw.plagueSpread){s.poisAdd+=PLAGUE_ADD;}
   for(const k in ADD_ELEM)s[k]=Math.min(ADD_CAP,s[k]);
