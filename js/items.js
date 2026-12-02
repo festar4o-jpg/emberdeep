@@ -268,7 +268,7 @@ const RES_NAME={fres:'Fire',cres:'Cold',lres:'Lightning',pres:'Poison'},RES_COL=
 const AFF_KEYS=Object.keys(AFF).filter(k=>!AFF[k].meta&&!AFF[k].charm); // gear (charm stats stay on charms)
 // v1.0.184: "+to skill" and "+% skill damage" roll over every skill of the item's class (before: ids 0-4 only).
 // SKILL_N = skills per class; NO_DMG = skills that hit nothing, so they never roll "+% damage".
-const SKILL_N={warden:18,arcanist:22,ranger:23},NO_DMG={warden:[3,8],arcanist:[],ranger:[]};
+const SKILL_N={warden:23,arcanist:22,ranger:28},NO_DMG={warden:[3,8],arcanist:[],ranger:[]};
 const rndSkill=cls=>randi(0,(SKILL_N[cls]||5)-1);
 const rndSkd=cls=>{let i;do i=rndSkill(cls);while((NO_DMG[cls]||[]).includes(i));return 'skd'+i;};
 // skd5 and up: copies of skd0, added after AFF_KEYS so open pools don't get extra skill entries

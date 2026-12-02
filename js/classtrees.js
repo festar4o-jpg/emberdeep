@@ -57,14 +57,14 @@ const CAST={
     const x=t.x,y=t.y;G.fx.push({type:'tele',x,y,r:R,t:0,max:wait,col,own:1});later(wait,()=>{hit(x,y,m);if(on('ground'))patch(x,y,3,m*0.12,R*0.7);});
     if(on('echo'))later(wait+0.35,()=>hit(x,y,m*0.7));if(on('rain'))for(let k=0;k<3;k++){const b=rand(0,TAU),sx=x+Math.cos(b)*110,sy=y+Math.sin(b)*110;later(wait+0.15+k*0.13,()=>hit(sx,sy,m*0.4));}},
   nova(o,r,on){const p=G.p,R=o.R*(on('wide')?1.4:1),x=p.x,y=p.y,m=o.mult(r),col=ELEM_COL[arcElem(G.sk)],st=on('stun')?1:o.stun||0;
-    const pulse=mm=>{aoe(x,y,R,mm,st?{stun:st}:{});arcRing(x,y,R+5,col);burst(x,y,28,col,240);G.shake=Math.max(G.shake,5);};
+    const pulse=mm=>{aoe(x,y,R,mm,o.freeze?{freeze:o.freeze}:st?{stun:st}:{});arcRing(x,y,R+5,col);burst(x,y,28,col,240);G.shake=Math.max(G.shake,5);};
     if(on('pull'))pullTo(x,y,R+90,120);pulse(m);if(on('echo'))later(0.7,()=>pulse(m*0.6));
     if(on('ground'))for(let k=0;k<5;k++){const b=k*TAU/5,gx=x+Math.cos(b)*R*0.6,gy=y+Math.sin(b)*R*0.6;if(!blockedAt(gx,gy,10))patch(gx,gy,3,m*0.15);}
     if(on('guard')){p.barrier=Math.max(p.barrier||0,G.stats.life*0.15);p.barrierT=Math.max(p.barrierT||0,3);}},
   zone(o,r,on){const a=aimPoint(420),follow=on('follow'),R=o.R*(on('wide')?1.4:1),m=o.mult(r),col=ELEM_COL[arcElem(G.sk)];let x=a.x,y=a.y,tick=0.2,sm=0.7;
     arcZone(o.dur+(on('long')?2.5:0),(z,p,dt)=>{if(follow){x=p.x;y=p.y;}tick-=dt;sm-=dt;
       for(let k=0;k<2;k++){const b=rand(0,TAU),d=Math.sqrt(Math.random())*R;part(x+Math.cos(b)*d,y+Math.sin(b)*d-25,fr(-20,20),90,0.3,col,3);}
-      if(tick<=0){tick=0.5;for(const e of G.enemies){if(e.dead||e.hidden||Math.hypot(e.x-x,e.y-y)>=R+e.r)continue;if(on('slow')){e.hexSlow=0.35;e.hexSlowT=G.time+0.7;}hitEnemy(e,m,{});}G.fx.push({type:'ring',x,y,r0:R-14,r1:R,t:0,max:0.45,col});}
+      if(tick<=0){tick=0.5;for(const e of G.enemies){if(e.dead||e.hidden||Math.hypot(e.x-x,e.y-y)>=R+e.r)continue;if(on('slow')||o.slow){e.hexSlow=0.35;e.hexSlowT=G.time+0.7;}hitEnemy(e,m,{});}G.fx.push({type:'ring',x,y,r0:R-14,r1:R,t:0,max:0.45,col});}
       if(on('smite')&&sm<=0){sm=0.9;const inside=G.enemies.filter(e=>!e.dead&&!e.hidden&&Math.hypot(e.x-x,e.y-y)<R);if(inside.length){const e=pick(inside);fxExplosion(e.x,e.y,45,col);hitEnemy(e,m*3,{});}}
       if(z.t<=0&&on('end')){aoe(x,y,R+20,m*5,{});fxExplosion(x,y,R+20,col);G.shake=Math.max(G.shake,7);}});},
   totem(o,r,on){const t=aimPoint(260),twin=on('twin'),m=o.mult(r)*(twin?0.65:1),T=o.dur+(on('long')?2.5:0),every=0.5*(on('fast')?0.67:1),orbit=on('orbit');
@@ -116,9 +116,16 @@ const M=(a,b)=>r=>wmul(a,b,r);
   shaped(cls,15,'Thunder Spear','🔱','shot',{cd:3,cost:20,sfx:'chain',spd:820,rad:7,pierce:3,mult:M(1.8,0.22),text:dmg('Throw a spear of lightning through your enemies for # damage.')},'pierce',['fire','Sunspear'],conv,ch);
   shaped(cls,16,'Thunderclap','👏','nova',{cd:7,cost:25,sfx:'slam',R:140,stun:0.5,mult:M(1.3,0.16),text:dmg('A clap of thunder for # damage that briefly Stuns.')},'ground',['fire','Fireclap'],conv,ch);
   shaped(cls,17,'Storm Totem','🗼','totem',{cd:12,cost:35,sfx:'chain',dur:5,mult:M(0.5,0.065),text:dmg('Plant a totem for 5s that strikes 2 enemies near it twice a second for # damage.')},'orbit',['fire','Flame Totem'],conv,ch);
-  const elem=['phys','light','blood','phys','fire','blood','light','blood','phys','fire','blood','blood','fire','fire','fire','light','light','light'];
+  // Frost (v1.0.201)
+  shaped(cls,18,'Rime Cleave','🧊','cone',{cd:3,cost:15,sfx:'swing',R:125,half:0.9,mult:M(1.45,0.18),text:dmg('A freezing slash in front of you for # damage.')},'hunt',['light','Static Cleave'],conv,ch);
+  shaped(cls,19,'Ice Javelin','🏒','shot',{cd:3,cost:20,sfx:'chain',spd:800,rad:7,pierce:3,mult:M(1.7,0.21),text:dmg('Throw a javelin of ice through your enemies for # damage.')},'pierce',['light','Storm Javelin'],conv,ch);
+  shaped(cls,20,'Glacier Smash','🧱','strike',{cd:7,cost:35,sfx:'meteor',R:100,delay:0.5,freeze:1.2,mult:M(2.4,0.3),text:dmg('A glacier crashes down on your target for # damage and Freezes.')},'refund',['light','Thunder Smash'],conv,ch);
+  shaped(cls,21,'Permafrost','🌫️','zone',{cd:9,cost:35,sfx:'nova',R:130,dur:4,mult:M(0.42,0.052),text:dmg('Freezing ground for 4s that hits enemies inside for # damage twice a second.')},'smite',['blood','Bloodfrost'],conv,ch);
+  shaped(cls,22,'Frostquake','🌀','nova',{cd:7,cost:25,sfx:'slam',R:150,mult:M(1.3,0.16),text:dmg('A quake of frost around you for # damage.')},'guard',['fire','Steamquake'],conv,ch);
+  const elem=['phys','light','blood','phys','fire','blood','light','blood','phys','fire','blood','blood','fire','fire','fire','light','light','light','cold','cold','cold','cold','cold'];
   addTree(cls,{br:{core:{name:'Core',icon:'🛡️',col:'#d8d0c0',ids:[0,3,8]},blood:{name:'Blood',icon:'🩸',col:'#e04848',ids:[5,2,10,7,11]},
-    fire:{name:'Fire',icon:'🔥',col:'#ff8a2a',ids:[12,13,9,4,14]},light:{name:'Storm',icon:'⚡',col:'#ffe24a',ids:[15,1,16,6,17]}},
+    fire:{name:'Fire',icon:'🔥',col:'#ff8a2a',ids:[12,13,9,4,14]},light:{name:'Storm',icon:'⚡',col:'#ffe24a',ids:[15,1,16,6,17]},
+    cold:{name:'Frost',icon:'❄️',col:'#9fe4ff',ids:[18,19,22,20,21]}},
     elem,conv,ch,basic:[0,5],coreReq:{0:[1,0],3:[6,0],8:[14,0]}});
 }
 
@@ -155,8 +162,56 @@ const M=(a,b)=>r=>wmul(a,b,r);
   shaped(cls,20,'Spore Rain','🍄','zone',{cd:9,cost:40,sfx:'swing',R:130,dur:5,mult:M(0.38,0.047),text:dmg('Spores fall on an area for 5s for # weapon damage twice a second.')},'smite',['cold','Snow Spores'],conv,ch);
   shaped(cls,21,'Viper Fan','🌿','cone',{cd:4,cost:20,sfx:'twang',R:200,half:0.65,mult:M(1.25,0.155),text:dmg('A fan of venom for # weapon damage.')},'push',['cold','Frostbite Fan'],conv,ch);
   shaped(cls,22,'Toxin Burst','🩻','det',{cd:4,cost:25,sfx:'meteor',of:'pois',mult:M(1.5,0.19),text:dmg('Burst every Poisoned enemy near you for # damage plus 1.5x the poison it had left. Poison them first.')},null,null,conv,ch);
-  const elem=['phys','phys','phys','phys','phys','phys','phys','fire','phys','fire','fire','fire','fire','cold','cold','cold','cold','cold','pois','pois','pois','pois','pois'];
+  // Lightning (v1.0.201)
+  shaped(cls,23,'Lightning Arrow','⚡','shot',{cd:1,cost:10,sfx:'bolt',spd:900,mult:M(1.4,0.17),text:dmg('An arrow of lightning for # weapon damage.')},'ground',['fire','Searing Bolt'],conv,ch);
+  shaped(cls,24,'Thunder Volley','🌩️','cone',{cd:4,cost:20,sfx:'twang',R:210,half:0.55,mult:M(1.3,0.16),text:dmg('A volley of crackling arrows for # weapon damage.')},'hunt',['cold','Frozen Volley'],conv,ch);
+  shaped(cls,25,'Tempest Trap','🪤','strike',{cd:5,cost:22,sfx:'chain',R:90,delay:0.5,mult:M(2.1,0.26),text:dmg('A trap of lightning goes off under your target for # damage.')},'refund',['pois','Venom Storm'],conv,ch);
+  shaped(cls,26,'Static Rain','🌦️','zone',{cd:9,cost:40,sfx:'chain',R:130,dur:4,mult:M(0.42,0.052),text:dmg('Charged rain falls on an area for 4s for # weapon damage twice a second.')},'slow',['cold','Sleet Storm'],conv,ch);
+  shaped(cls,27,'Shock Nova','💫','nova',{cd:7,cost:25,sfx:'nova',R:140,mult:M(1.15,0.145),text:dmg('A burst of lightning around you for # damage.')},'guard',['fire','Flare Nova'],conv,ch);
+  const elem=['phys','phys','phys','phys','phys','phys','phys','fire','phys','fire','fire','fire','fire','cold','cold','cold','cold','cold','pois','pois','pois','pois','pois','light','light','light','light','light'];
   addTree(cls,{br:{core:{name:'Core',icon:'🏹',col:'#d8d0c0',ids:[0,1,2,5,6,3,4,8]},fire:{name:'Fire',icon:'🔥',col:'#ff8a2a',ids:[10,7,11,9,12]},
-    cold:{name:'Frost',icon:'❄️',col:'#9fe4ff',ids:[13,14,15,17,16]},pois:{name:'Poison',icon:'☠️',col:'#8ae05a',ids:[18,21,19,20,22]}},
+    cold:{name:'Frost',icon:'❄️',col:'#9fe4ff',ids:[13,14,15,17,16]},pois:{name:'Poison',icon:'☠️',col:'#8ae05a',ids:[18,21,19,20,22]},
+    light:{name:'Lightning',icon:'⚡',col:'#ffe24a',ids:[23,24,25,27,26]}},
     elem,conv,ch,basic:[0,5],coreReq:{0:[1,0],1:[2,0],2:[4,0],5:[6,0],6:[8,0],3:[10,0],4:[14,0],8:[18,0]}});
+}
+
+// ---------- the paths' special skills (v1.0.201) ----------
+// Two per path (subclasses.js), learned in the Path skills tab once you are on that path. Same shapes as the branch skills.
+{
+  const dmg=t=>d=>t.replace('#',d);
+  const PS=[
+    ['arcanist','stormcaller','strike','Judgement','⚖️','light',{cd:9,cost:45,sfx:'chain',R:130,delay:0.6,mult:M(4.2,0.5),text:dmg('Lightning judges your target for # damage in a wide area.')}],
+    ['arcanist','stormcaller','totem','Tesla Coil','🗼','light',{cd:14,cost:50,sfx:'chain',dur:7,mult:M(0.8,0.1),text:dmg('Plant a coil for 7s that zaps 2 enemies near it twice a second for # damage.')}],
+    ['arcanist','pyreborn','zone','Inferno','🌋','fire',{cd:12,cost:55,sfx:'fireball',R:150,dur:5,mult:M(0.7,0.09),text:dmg('A sea of flame for 5s that burns everything inside for # damage twice a second.')}],
+    ['arcanist','pyreborn','nova','Phoenix Burst','🐦‍🔥','fire',{cd:10,cost:45,sfx:'meteor',R:190,mult:M(2.6,0.32),text:dmg('A phoenix bursts out of you for # damage in a wide ring.')}],
+    ['arcanist','frostbinder','nova','Absolute Zero','🥶','cold',{cd:14,cost:55,sfx:'nova',R:190,freeze:2,mult:M(2.2,0.28),text:dmg('Everything near you is Frozen for 2s and takes # damage.')},'stun',['fire','Heat Death']],
+    ['arcanist','frostbinder','zone','Glacier Prison','🏔️','cold',{cd:12,cost:50,sfx:'nova',R:150,dur:5,slow:true,mult:M(0.65,0.08),text:dmg('A zone of ice for 5s that slows enemies and hits them for # damage twice a second.')},'slow',['pois','Rot Prison']],
+    ['arcanist','plaguewitch','zone','Pestilence','🦟','pois',{cd:12,cost:50,sfx:'nova',R:160,dur:6,slow:true,mult:M(0.6,0.075),text:dmg('A spreading plague for 6s that slows enemies and hits them for # damage twice a second.')},'slow',['fire','Wildfire Plague']],
+    ['arcanist','plaguewitch','det','Rot Bloom','🥀','pois',{cd:6,cost:35,sfx:'meteor',of:'pois',mult:M(2.4,0.3),text:dmg('Burst every Poisoned enemy near you for # damage plus 1.5x the poison it had left.')}],
+    ['warden','bulwark','strike','Shield Slam','🛡️','phys',{cd:8,cost:35,sfx:'slam',R:110,delay:0.4,mult:M(3.4,0.42),text:dmg('You slam your shield down on your target for # damage.')}],
+    ['warden','bulwark','nova','Bastion','🏰','phys',{cd:12,cost:35,sfx:'slam',R:170,stun:1,mult:M(2,0.25),text:dmg('A shockwave around you for # damage that Stuns for 1s.')},'stun',['fire','Molten Bastion']],
+    ['warden','reaver','cone','Reaping Arc','🪓','blood',{cd:5,cost:25,sfx:'swing',R:160,half:1.1,mult:M(2.8,0.35),text:dmg('A huge bloody sweep for # damage that makes enemies Bleed.')}],
+    ['warden','reaver','nova','Blood Rite','🩸','blood',{cd:9,cost:35,sfx:'slam',R:170,mult:M(2.2,0.28),text:dmg('A rite of blood around you for # damage that makes enemies Bleed.')}],
+    ['warden','emberlord','strike','Magma Slam','🌋','fire',{cd:8,cost:40,sfx:'meteor',R:120,delay:0.5,mult:M(3.8,0.46),text:dmg('Magma bursts up under your target for # damage.')}],
+    ['warden','emberlord','totem','Ember Banner','🚩','fire',{cd:14,cost:45,sfx:'fireball',dur:7,mult:M(0.8,0.1),text:dmg('Plant a burning banner for 7s that scorches 2 enemies near it twice a second for # damage.')}],
+    ['warden','stormguard','zone','Storm Aura','🌀','light',{cd:12,cost:40,sfx:'chain',R:150,dur:6,mult:M(0.65,0.08),text:dmg('A storm for 6s that shocks everything inside for # damage twice a second.')}],
+    ['warden','stormguard','shot','Skybreaker','🔱','light',{cd:5,cost:30,sfx:'chain',spd:900,rad:8,pierce:5,mult:M(3,0.38),text:dmg('Hurl a bolt of the storm through your enemies for # damage.')},'pierce',['cold','Frost Breaker']],
+    ['warden','frostwarden','nova','Frozen Bastion','🧊','cold',{cd:12,cost:40,sfx:'nova',R:170,freeze:1.5,mult:M(2.1,0.26),text:dmg('A ring of ice around you Freezes enemies for 1.5s and deals # damage.')},'stun',['light','Storm Bastion']],
+    ['warden','frostwarden','strike','Icebreaker','🔨','cold',{cd:8,cost:40,sfx:'meteor',R:110,delay:0.5,freeze:1.5,mult:M(3.4,0.42),text:dmg('Smash the ice under your target: # damage, and it Freezes.')}],
+    ['ranger','beastmaster','totem','Spirit Wolves','🐺','phys',{cd:14,cost:45,sfx:'warcry',dur:7,mult:M(0.8,0.1),text:dmg('Spirit wolves guard a spot for 7s, mauling 2 enemies near it twice a second for # damage.')}],
+    ['ranger','beastmaster','cone','Rending Pounce','🐾','phys',{cd:5,cost:25,sfx:'swing',R:170,half:0.9,mult:M(2.6,0.32),text:dmg('Your wolf and hawk tear through the enemies in front of you for # damage.')}],
+    ['ranger','sharpshooter','shot','Sniper Shot','🎯','phys',{cd:5,cost:30,sfx:'twang',spd:1100,rad:6,pierce:6,mult:M(3.6,0.45),text:dmg('A perfect shot that flies through up to 7 enemies for # weapon damage.')},'pierce',['fire','Dragon Shot']],
+    ['ranger','sharpshooter','cone','Arrow Barrage','🏹','phys',{cd:6,cost:30,sfx:'twang',R:260,half:0.7,mult:M(2.6,0.32),text:dmg('A barrage of arrows in front of you for # weapon damage.')}],
+    ['ranger','firebrand','shot','Inferno Arrow','☄️','fire',{cd:5,cost:30,sfx:'fireball',spd:800,rad:9,boom:90,mult:M(3.2,0.4),text:dmg('An arrow that explodes in a big blaze for # weapon damage.')}],
+    ['ranger','firebrand','zone','Rain of Fire','🔥','fire',{cd:12,cost:50,sfx:'fireball',R:150,dur:5,mult:M(0.65,0.08),text:dmg('Burning arrows fall on an area for 5s for # weapon damage twice a second.')}],
+    ['ranger','frosthunter','shot','Glacial Arrow','🧊','cold',{cd:5,cost:30,sfx:'nova',spd:850,rad:8,pierce:4,mult:M(3,0.38),text:dmg('An icy arrow through up to 5 enemies for # weapon damage.')},'pierce',['pois','Rotting Arrow']],
+    ['ranger','frosthunter','zone','Frozen Field','❄️','cold',{cd:12,cost:50,sfx:'nova',R:150,dur:5,slow:true,mult:M(0.6,0.075),text:dmg('A field of frost for 5s that slows enemies and hits them for # weapon damage twice a second.')},'slow',['light','Storm Field']],
+    ['ranger','venomstalker','shot','Plague Arrow','🧪','pois',{cd:5,cost:30,sfx:'twang',spd:800,rad:8,boom:80,mult:M(3,0.38),text:dmg('An arrow that bursts into poison for # weapon damage.')}],
+    ['ranger','venomstalker','zone','Death Cloud','☠️','pois',{cd:12,cost:50,sfx:'nova',R:160,dur:6,slow:true,mult:M(0.6,0.075),text:dmg('A cloud of death for 6s that slows enemies and hits them for # weapon damage twice a second.')},'slow',['fire','Fire Cloud']],
+    ['ranger','stormshot','shot','Thunderbolt','⚡','light',{cd:5,cost:30,sfx:'bolt',spd:1000,rad:8,pierce:5,mult:M(3.2,0.4),text:dmg('A bolt of lightning through up to 6 enemies for # weapon damage.')},'pierce',['cold','Frozen Bolt']],
+    ['ranger','stormshot','strike','Storm Barrage','🌩️','light',{cd:7,cost:35,sfx:'chain',R:110,delay:0.4,mult:M(3.4,0.42),text:dmg('Lightning rains on your target for # damage.')}]];
+  for(const cls of ['arcanist','warden','ranger']){const T=TREES[cls];T.psk={};T.br.psk={name:'Path skills',icon:'🔱',col:'#ffd36b',ids:[]};}
+  for(const [cls,sub,shape,name,icon,el,o,drop,conv] of PS){const T=TREES[cls],id=SKILLS[cls].length;
+    shaped(cls,id,name,icon,shape,o,drop||null,conv||null,T.conv,T.ch);T.elem[id]=el;T.psk[id]=sub;T.req[id]=[20,0]; // 20 = SUB_LVL (subclasses.js)
+    T.br.psk.ids.push(id);}
 }

@@ -1,16 +1,33 @@
 {
-  "latest": "1.0.200",
+  "latest": "1.0.202",
   "notes": [
+    {
+      "v": "1.0.202",
+      "t": [
+        "Three new mercenaries: the Marsh Mystic (Act 3, casts fire, frost or lightning bolts and mends you with Prayer), the Citadel Knight (Act 4, the toughest fighter, any aura) and the Ember Reaver (Act 5, hits hardest with two-handed weapons)"
+      ]
+    },
+    {
+      "v": "1.0.201",
+      "t": [
+        "Every class now has four skill branches: the Warden gets Frost and the Ranger gets Lightning (5 new skills each, with their own changes)",
+        "New paths at level 20: the Arcanist can become a Frostbinder or Plague Witch, the Warden an Emberlord, Stormguard or Frostwarden, the Ranger a Firebrand, Frost Hunter, Venom Stalker or Stormshot. Each path has four perks",
+        "Every path (new and old) has two special skills only it can learn, in the new Path skills tab of the skill screen",
+        "Stormcaller and Pyreborn are now pure Lightning and pure Fire paths"
+      ]
+    },
     {
       "v": "1.0.200",
       "t": [
-        "Monsters now absorb part of every hit with armour, and part of fire, cold, lightning and poison hits with resistance (a monster resists its own element most); both grow from act to act and from Normal to Hell, and monsters in Acts 2-5 have more life","Heroes below level 25 hit softer still, and the Fireball-splitting unique power now throws three fireballs at 55% damage each, so early fights last a few hits instead of one"
+        "Monsters now absorb part of every hit with armour, and part of fire, cold, lightning and poison hits with resistance (a monster resists its own element most); both grow from act to act and from Normal to Hell, and monsters in Acts 2-5 have more life",
+        "Heroes below level 25 hit softer still, and the Fireball-splitting unique power now throws three fireballs at 55% damage each, so early fights last a few hits instead of one"
       ]
     },
     {
       "v": "1.0.199",
       "t": [
-        "Monsters have more life in every act and difficulty (rising from Normal to Nightmare to Hell), and heroes start with much less Life per level, so Act 2 in Normal is around 150-250 Life; heroes below level 25 also hit softer, so early monsters take a real fight","New gear gives much less Life (about 40%) and about 2.5 times the elemental resistance; items you already have keep their rolls"
+        "Monsters have more life in every act and difficulty (rising from Normal to Nightmare to Hell), and heroes start with much less Life per level, so Act 2 in Normal is around 150-250 Life; heroes below level 25 also hit softer, so early monsters take a real fight",
+        "New gear gives much less Life (about 40%) and about 2.5 times the elemental resistance; items you already have keep their rolls"
       ]
     },
     {

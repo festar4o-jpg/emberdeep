@@ -329,7 +329,7 @@ function arcCd(id){const c=G.char,sk=SKILLS[c.cls][id];if(!sk)return 1;const s=G
     if(id===2&&hasMod('trHair'))return Math.max(0.5,(sk.cd-1.5)*cdr);if(id===7&&hasMod('ftQuick'))return sk.cd*0.5*cdr;if(id===9&&hasMod('exPayload'))return (sk.cd+3)*cdr;}
   let cd=sk.cd*cdr;
   if(c.cls==='arcanist'){if(id===1)cd/=speed; // v1.0.101: Cast Speed also speeds up Fireball
-    if(id===2)cd*=(hasMod('coldsnap')?0.5:1)*(hasPerk('stormReach')?0.75:1);if(id===15&&hasMod('stQuick'))cd*=0.65;}
+    if(id===2)cd*=(hasMod('coldsnap')?0.5:1);if(id===15&&hasMod('stQuick'))cd*=0.65;}
   return cd;}
 
 // ---------- branch focus bonuses and cross-branch combos ----------
@@ -366,6 +366,7 @@ function arcHitMul(e,el,opts){const p=G.p;let m=1;const bled=e.bleedT>0;
   if(el==='blood'){if(burn&&comboOn('cauterise'))m*=1.25;if(shock&&comboOn('galvanic'))m*=1.2;}
   for(const k of hitFx())if(k==='open'&&e.hp>e.maxHp*0.7||k==='finish'&&e.hp<e.maxHp*0.35)m*=1.3;
   if(p.pyroT>G.time)m*=1+0.05*p.pyroN; // Pyromania
+  m*=perkDataMul(G.char,e,el); // subclasses.js: data perks of the path
   return m;}
 // The plain "on hit" changes some skills have (classtrees.js HIT_FX): which are on the skill hitting now
 const hitFx=()=>{const c=G.char,row=G.sk!=null&&c.sm&&c.sm[G.sk];return row?row.map(k=>HIT_FX[k]).filter(Boolean):[];};
@@ -389,6 +390,7 @@ function arcKill(e){
 // ---------- points: learning, changes, buttons, reset ----------
 const MAX_RANK=15;
 function arcLock(c,id){const br_=treeOf(c).br,[lvl,pts]=treeOf(c).req[id];if(c.lvl<lvl)return `Requires level ${lvl}`;
+  const ps=treeOf(c).psk&&treeOf(c).psk[id];if(ps&&c.sub!==ps){const S=(SUBCLASSES[c.cls]||[]).find(S=>S.k===ps);return `Path skill: needs the ${S?S.name:ps} path`;} // subclasses.js
   const br=Object.keys(br_).find(k=>br_[k].ids.includes(id));if(!c.skills[id]&&pts&&branchPts(c,br)<pts)return `Requires ${pts} point${pts>1?'s':''} in ${br_[br].name}`;return '';}
 const arcCanRank=(c,id)=>c.skillPts>0&&c.skills[id]<MAX_RANK&&!arcLock(c,id);
 function arcRank(c,id){if(!arcCanRank(c,id))return false;const isNew=!c.skills[id];c.skills[id]++;c.skillPts--;
@@ -419,7 +421,7 @@ function fixTree(c){if(!TREES[c.cls])return;delete c.mods;delete c.amods;delete 
 let arcPrev=null,arcSure=false; // the change being read before it's bought; Reset asks twice
 const elName={phys:'Physical',blood:'Blood',pois:'Poison',arcane:'Arcane',fire:'Fire',cold:'Frost',light:'Lightning'};
 function arcBarHtml(c){return `<div class="arcbar">${[0,1,2,3,4].map(b=>{const s=c.bar[b]==null?null:SKILLS[c.cls][c.bar[b]];return `<span class="arcslot${s?'':' empty'}"><small>${b===0?'Main':b+1}</small>${s?s.icon:'＋'}</span>`;}).join('')}</div>`;}
-function arcFocusHtml(c,br){const B=treeOf(c).br[br];if(br==='core')return `<div class="arcfocus fdim">${B.name} skills belong to no branch and count for no focus bonus. Their tier III changes can turn many of them into an element.</div>`;
+function arcFocusHtml(c,br){const B=treeOf(c).br[br];if(br==='psk')return `<div class="arcfocus fdim">Each path has two special skills that only that path can learn. Choose your path on the Path tab at level ${SUB_LVL}.</div>`;if(br==='core')return `<div class="arcfocus fdim">${B.name} skills belong to no branch and count for no focus bonus. Their tier III changes can turn many of them into an element.</div>`;
   const n=branchPts(c,br),BR=treeOf(c).br;
   return `<div class="arcfocus"><b style="color:${B.col}">${B.name} focus: ${n} point${n===1?'':'s'}</b>${ARC_FOCUS[br].map((t,i)=>`<div class="${n>=FOCUS_AT[i]?'on':'fdim'}">${n>=FOCUS_AT[i]?'✔':FOCUS_AT[i]} · ${t}</div>`).join('')}
     ${ARC_COMBOS.filter(x=>(x.a===br||x.b===br)&&BR[x.a]&&BR[x.b]).map(x=>{const on=branchPts(c,x.a)>=COMBO_AT&&branchPts(c,x.b)>=COMBO_AT;return `<div class="${on?'on':'fdim'}">${on?'✔':'✦'} <b>${x.name}</b> (${COMBO_AT} ${BR[x.a].name} + ${COMBO_AT} ${BR[x.b].name}): ${x.t}</div>`;}).join('')}</div>`;}

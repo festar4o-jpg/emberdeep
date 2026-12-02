@@ -10,9 +10,16 @@ const COMP_SLOTS=['weapon','helm','body','gloves','boots'],COMP_REVIVE=20,COMP_S
 // they strike and how tough they are. range: 0 fights up close. bare: what they wear and hold before you give them gear.
 const COMP_TYPES={
   scout:{act:0,title:'Crypt Scout',fig:'ranger',names:['Mira','Sefa','Ilse'],wts:['shortbow','longbow','crossbow','recurve','repeater','greatbow'],use:'bows and crossbows',hit:0.85,life:0.9,range:250,
-    d:'Shoots from a distance with fire or frost arrows.',bare:{body:{kind:'leather'},boots:{kind:'treads'},weapon:{slot:'weapon',wt:'shortbow'}}},
+    d:'Shoots from a distance with fire or frost arrows.',bare:{body:{kind:'leather'},boots:{kind:'treads'},weapon:{slot:'weapon',wt:'shortbow'}},shot:'arrow',picks:['fire','cold'],aura:'aim'},
   guard:{act:1,title:'Dune Guard',fig:'warden',names:['Garrick','Dunn','Torren'],wts:['spear','greataxe'],use:'spears and great axes',hit:1.1,life:1.25,range:0,
-    d:'Fights up close with a long weapon and carries an aura that helps you both.',bare:{body:{kind:'chain'},boots:{kind:'treads'},weapon:{slot:'weapon',wt:'spear'}}}};
+    d:'Fights up close with a long weapon and carries an aura that helps you both.',bare:{body:{kind:'chain'},boots:{kind:'treads'},weapon:{slot:'weapon',wt:'spear'}},picks:['might','defy','prayer','thorns','frost']},
+  // v1.0.202: Acts 3-5. The Knight has no shield slot yet (the Dune Guard's aura list, tougher); the Reaver hits hardest.
+  mystic:{act:2,title:'Marsh Mystic',fig:'arcanist',names:['Veyra','Oshun','Maelis'],wts:['wand','scepter','staff','rod','thornstaff','runewand'],use:'wands, scepters and staves',hit:0.95,life:0.85,range:230,
+    d:'Casts fire, frost or lightning bolts from a distance and keeps you mended with Prayer.',bare:{body:{kind:'robe'},boots:{kind:'striders'},weapon:{slot:'weapon',wt:'staff'}},shot:'bolt',picks:['fire','cold','lightning'],aura:'prayer'},
+  knight:{act:3,title:'Citadel Knight',fig:'warden',names:['Aldric','Brandt','Corvin'],wts:['sword','mace','axe','scimitar','flail'],use:'swords, maces and axes',hit:1,life:1.5,range:0,
+    d:'A sturdy fighter up close with an aura of your choice. The toughest of the three melee mercenaries.',bare:{body:{kind:'plate'},boots:{kind:'greaves'},weapon:{slot:'weapon',wt:'sword'}},picks:['might','defy','prayer','thorns','frost']},
+  reaver:{act:4,title:'Ember Reaver',fig:'warden',names:['Kharn','Vulk','Zaru'],wts:['greatsword','maul','greataxe','spear'],use:'two-handed weapons',hit:1.35,life:1.1,range:0,
+    d:'Hits hardest of all with a two-handed weapon and carries an aura of might, thorns or frost.',bare:{body:{kind:'chain'},boots:{kind:'treads'},weapon:{slot:'weapon',wt:'greatsword'}},picks:['might','thorns','frost']}};
 // v1.0.194: auras, like Diablo 2's Act 2 mercenaries. They help you and the mercenary while they stand (not in town) and
 // grow with your level up to 40. v(level): the strength.
 const compGrow=(a,b,l)=>a+(b-a)*Math.min(1,l/40);
@@ -23,11 +30,11 @@ const COMP_AURAS={
   thorns:{name:'Thorns',col:'#d9a441',v:l=>Math.round(8+4*l),d:v=>`attackers take ${v} damage`},
   frost:{name:'Holy Frost',col:'#bfe8ff',v:l=>compGrow(0.15,0.25,l),d:v=>`monsters close to them move ${Math.round(v*100)}% slower`},
   aim:{name:'Keen Eye',col:'#ffe45a',v:l=>compGrow(3,6,l),d:v=>`+${v.toFixed(1)}% crit chance`}};
-const FROST_R=150,COMP_ARROWS={fire:'Fire arrows (set monsters burning)',cold:'Frost arrows (slow monsters)'};
-// What c.comp.pick may be for their type (the first is the default): the Guard's aura, the Scout's arrows.
-const compPicks=type=>type==='guard'?['might','defy','prayer','thorns','frost']:Object.keys(COMP_ARROWS);
+const FROST_R=150,COMP_SHOTS={fire:'Fire (sets monsters burning)',cold:'Frost (slows monsters)',lightning:'Lightning (strikes hard)'};
+// What c.comp.pick may be for their type (the first is the default): an aura, or the element of arrows and bolts (T.shot).
+const compPicks=type=>COMP_TYPES[type].picks;
 const compPicked=c=>{const L=compPicks(c.comp.type);return L.includes(c.comp.pick)?c.comp.pick:L[0];};
-const compAuraKey=c=>!compType(c)?null:c.comp.type==='guard'?compPicked(c):'aim';
+const compAuraKey=c=>!compType(c)?null:compType(c).shot?compType(c).aura:compPicked(c);
 // The strength of aura k right now, or 0: used where damage, armour, thorns and crits are worked out (game.js).
 function compAura(k){const c=G.char,m=G.comp;return !m||m.dead||G.inTown||!c||compAuraKey(c)!==k?0:COMP_AURAS[k].v(c.lvl);}
 function compSetPick(k){const c=G.char;if(!compType(c)||!compPicks(c.comp.type).includes(k))return false;c.comp.pick=k;saveChar();return true;}
@@ -112,8 +119,8 @@ function compTick(dt){const c=G.char,p=G.p,T=compType(c);if(!T||!p||p.dead)retur
 // One attack: a blow up close, or an arrow.
 function compStrike(c,m,t,T){const S=m.S,crit=Math.random()*100<S.crit+compAura('aim'),d=rand(S.dmin,S.dmax)*(1+compAura('might'))*(crit?1+S.critd/100:1);
   if(!T.range){compHit(t,d,crit);return;}
-  const a=Math.atan2(t.y-m.y,t.x-m.x),cold=compPicked(c)==='cold';
-  G.proj.push({x:m.x+Math.cos(a)*16,y:m.y+Math.sin(a)*16,vx:Math.cos(a)*560,vy:Math.sin(a)*560,r:6,col:cold?'#bfe8ff':'#ff9a3a',life:0.7,from:'m',arrow:true,dmg:d,crit,el:cold?'cold':'fire'});}
+  const a=Math.atan2(t.y-m.y,t.x-m.x),el=compPicked(c),arrow=T.shot==='arrow',col={cold:'#bfe8ff',lightning:'#ffe45a'}[el]||'#ff9a3a';
+  G.proj.push({x:m.x+Math.cos(a)*16,y:m.y+Math.sin(a)*16,vx:Math.cos(a)*560,vy:Math.sin(a)*560,r:arrow?6:8,col,life:0.7,from:'m',arrow,dmg:d*(el==='lightning'?1.15:1),crit,el});}
 // Drawn: painted (heroart.js), else shapes: shadow, legs, body, head, a weapon that swings when they strike; name, Life.
 function drawMerc(m){const c=G.char;if(m.dead||!compType(c))return;const x=ctx,g=c.comp.gear,sh=g.body?0.8:0.35,st=Math.sin(m.walk/9)*3;
   x.save();x.fillStyle='rgba(0,0,0,.35)';x.beginPath();x.ellipse(m.x,m.y+2,12,5,0,0,TAU);x.fill();
@@ -154,7 +161,7 @@ const compWhere=()=>Object.values(COMP_TYPES).map(T=>`the ${T.title} in ${TOWNS[
 function compHtml(c){const offer=compOffer(),ok=c.gold>=compCost(c);
   const hireBtn=(id,text)=>`<div class="btn wide${ok?'':' dis'}" id="${id}">${text} for ${compCost(c)} gold</div>${ok?'':'<p class="fdim">Not enough gold</p>'}`;
   if(!c.comp){const T=offer&&COMP_TYPES[offer];return T?`<p class="sub"><b>${T.title}</b>: ${T.d} Uses ${T.use}.</p>${hireBtn('compHire','Hire')}`
-    :`<p class="sub">No mercenary looks for work here. Hire ${compWhere()}. Mercenaries for Acts 3 to 5 are still to come.</p>`;}
+    :`<p class="sub">No mercenary looks for work here. Hire ${compWhere()}.</p>`;}
   if(!c.comp.type)return `<p class="sub">${esc(c.comp.name)} is ready for a new calling. Choose once, for free. Gear they can no longer use goes back to your bag.</p>`+
     Object.keys(COMP_TYPES).map(k=>`<p class="sub"><b>${COMP_TYPES[k].title}</b>: ${COMP_TYPES[k].d} Uses ${COMP_TYPES[k].use}.</p><div class="btn wide compCall" id="compCall_${k}">Become a ${COMP_TYPES[k].title}</div>`).join('');
   const T=compType(c),S=compStats(c),G2=c.comp.gear,bag=compBag(c),m=G.comp;
@@ -172,10 +179,10 @@ function compHtml(c){const offer=compOffer(),ok=c.gold>=compCost(c);
     ${bag.length?`<div class="bag" id="compBag">${bag.map(it=>compCell(c,it,'')).join('')}</div>`:`<p class="fdim">Nothing in your bag that they can wear: ${T.use}, helms, body armour, gloves or boots.</p>`}
     ${other}<div class="btn sm red" id="compBye" style="margin-top:14px">Dismiss</div></div></div>`;}
 // The aura (Guard) or arrow (Scout) choice, with what it does at your level.
-function compPickHtml(c){const guard=c.comp.type==='guard',now=compPicked(c),A=COMP_AURAS[compAuraKey(c)];
-  const btns=compPicks(c.comp.type).map(k=>`<div class="btn sm"${k===now?' style="border-color:var(--gold);color:var(--gold)"':''} id="compPick_${k}">${k===now?'✓ ':''}${guard?COMP_AURAS[k].name:k==='fire'?'Fire arrows':'Frost arrows'}</div>`).join('');
-  return `<b style="color:var(--gold)">${guard?'Aura':'Arrows'}</b><div class="row" style="flex-wrap:wrap;margin:6px 0">${btns}</div>
-    <p class="fdim">${guard?'':COMP_ARROWS[now]+'. Always on: '}<span style="color:${A.col}">${A.name}</span>: ${A.d(A.v(c.lvl))}, for you both while they stand.</p>`;}
+function compPickHtml(c){const T=compType(c),guard=!T.shot,now=compPicked(c),A=COMP_AURAS[compAuraKey(c)],noun=T.shot==='arrow'?'arrows':'bolts',cap=k=>k==='cold'?'Frost':k[0].toUpperCase()+k.slice(1);
+  const btns=compPicks(c.comp.type).map(k=>`<div class="btn sm"${k===now?' style="border-color:var(--gold);color:var(--gold)"':''} id="compPick_${k}">${k===now?'✓ ':''}${guard?COMP_AURAS[k].name:cap(k)+' '+noun}</div>`).join('');
+  return `<b style="color:var(--gold)">${guard?'Aura':noun[0].toUpperCase()+noun.slice(1)}</b><div class="row" style="flex-wrap:wrap;margin:6px 0">${btns}</div>
+    <p class="fdim">${guard?'':COMP_SHOTS[now]+'. Always on: '}<span style="color:${A.col}">${A.name}</span>: ${A.d(A.v(c.lvl))}, for you both while they stand.</p>`;}
 function compPickBind(c){for(const k of compPicks(c.comp.type))$('compPick_'+k).onclick=()=>{compSetPick(k);renderComp();};}
 // The item card: what they wear (take it back) or a bag piece next to theirs (give it).
 function openCompItem(s,it){const c=G.char,cur=c.comp.gear[s],worn=cur===it,S=compStats(c),after=compWith(c,s,worn?null:it);
