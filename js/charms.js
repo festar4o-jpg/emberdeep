@@ -54,7 +54,7 @@ function dropCharms(e,kind){if(Math.random()<CHARM_DROP[kind]*lootHere().drop)dr
 function addCharmStats(c,s){for(const it of charmsOf(c))for(const a of it.affs){if(a.k==='skill'){if(it.cls===c.cls)s.skill[a.s]+=a.v;}else if(a.k==='allsk')s.skill=s.skill.map(x=>x+a.v);else{const k=spdKey(a.k,c.cls);s[k]=(s[k]||0)+a.v;}}}
 // Only one of each unique charm in the pouch.
 const ucharmClash=(c,it)=>!!it.uc&&charmsOf(c).some(x=>x.uc===it.uc&&x!==it);
-function charmIn(it){const c=G.char,i=c.bag.indexOf(it);if(i<0||!charmFits(c,it)||ucharmClash(c,it))return false;c.bag.splice(i,1);charmsOf(c).push(it);refreshStats();saveChar();return true;}
+function charmIn(it){const c=G.char,i=c.bag.indexOf(it);if(i<0||!charmFits(c,it)||ucharmClash(c,it))return false;c.bag.splice(i,1);charmsOf(c).push(it);equipSfx(it);refreshStats();saveChar();return true;}
 function charmOut(it){const c=G.char,i=charmsOf(c).indexOf(it);if(i<0||c.bag.length>=30)return false;c.charms.splice(i,1);c.bag.push(it);refreshStats();saveChar();return true;}
 // Save cleanup: only valid charms, and never more than 9 slots (the rest go back to the bag).
 function migrateCharms(c){const keep=[];let used=0;

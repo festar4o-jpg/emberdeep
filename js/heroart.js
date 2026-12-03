@@ -148,7 +148,7 @@ function compLook(g,type){const T=COMP_TYPES[type]||COMP_TYPES.guard,B=T.bare;
 function drawCompArt(m,g,type){if(TILT===1||!haOn())return false;haLoadIndex();if(!HA.idx)return false;const look=compLook(g,type);
   let ok=true;for(const n of Object.values(look.L))if(!haImg(n))ok=false;if(!ok)return false;
   const hit=m.swing>0;gait(m,m.face,HA_STRIDE,hit,false); // monart.js
-  const bow=(COMP_TYPES[type]||{}).range>0,an=hit?(bow?(type==='mystic'?'cast':'shoot'):'swing'):m._run?'run':'stance',n=HA.idx.anims[an].n,fi=hit?Math.min(n-1,Math.floor((1-m.swing/COMP_SWING)*n)):m._run?Math.floor(m._ph*n)%n:haFrame('stance',G.time+0.5),D=HA_DRAW,fy=m.y-HA_LIFT*D;
+  const bow=(COMP_TYPES[type]||{}).range>0,an=m.dead?'die':hit?(bow?(type==='mystic'?'cast':'shoot'):'swing'):m._run?'run':'stance',n=HA.idx.anims[an].n,fi=m.dead?haFrame('die',G.time-m.diedAt):hit?Math.min(n-1,Math.floor((1-m.swing/COMP_SWING)*n)):m._run?Math.floor(m._ph*n)%n:haFrame('stance',G.time+0.5),D=HA_DRAW,fy=m.y-HA_LIFT*D;
   for(const slot of HA_ORDER[m._d]){const L=look.L[slot];if(!L)continue;const Ly=HA.idx.layers[L];
     if(slot==='main'&&look.xbow){const q=Ly.xb&&Ly.xb[an]&&Ly.xb[an][m._d]&&Ly.xb[an][m._d][fi];if(q)haCrossbow(q,m.x,fy,D,look.xbow==='repeater');continue;}
     const fr=Ly.a[an]&&Ly.a[an][m._d]&&Ly.a[an][m._d][fi];if(!fr)continue;haPiece(L,fr,m.x-fr[4]*D,fy-fr[5]*D,fr[2]*D,fr[3]*D,look.it[slot],ctx.globalAlpha);if(slot==='head')haCirclet(look.it.head,fr,m.x,fy,D,m._d);}

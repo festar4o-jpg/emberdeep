@@ -31,9 +31,9 @@ function boxResult(S){const c=G.char,n=S.length;if(n!==3)return null;const T=t=>
     const L=affLvl(it.ilvl,it.tier);for(const a of it.affs)if(a.k!=='skill')a.v=a.t&&tiered(a.k)?tierVal(a.k,L,a.t):rollAff(a.k,L).v;}};}
   if(G3.length===2&&G3[0].g===G3[1].g&&G3[0].q===G3[1].q&&G3[0].q<5&&C.length===1&&C[0].k==='shard'){const {g,q}=G3[0];return {id:'gemshard',text:'a '+stoneName({g,q:q+1}),run:()=>{pouchTake(c,{g,q},2);curAdd('shard',-1);pouchAdd(c,{g,q:q+1});}};}
   return null;}
-function boxCombine(){const r=boxResult(boxSlots);if(!r){toast('Nothing happens','Nothing was used up');return;}
+function boxCombine(){const r=boxResult(boxSlots);if(!r){playSfx('craft_fail');toast('Nothing happens','Nothing was used up');return;}
   r.run();if(!BOXF[r.id]){BOXF[r.id]=1;toast('New recipe found!',BOX_RECIPES[r.id]);}else toast('Combined',r.text);
-  storeSafe(BOX_KEY,JSON.stringify(BOXF));boxSlots=[];refreshStats();saveChar();renderBox();playSfx('rune');}
+  storeSafe(BOX_KEY,JSON.stringify(BOXF));boxSlots=[];refreshStats();saveChar();renderBox();craftSfx();}
 function boxPool(){const c=G.char,out=[];for(const k of RUNE_KEYS)if(pouchOf(c)[stoneKey({r:k})]>0)out.push({t:'r',r:k});
   for(const k in pouchOf(c)){const m=/^(\w+):(\d)$/.exec(k);if(m&&GEMS[m[1]]&&pouchOf(c)[k]>0)out.push({t:'g',g:m[1],q:+m[2]});}
   for(const k of CUR_KEYS)if(curCount(k)>0)out.push({t:'c',k});

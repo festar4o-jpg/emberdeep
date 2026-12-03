@@ -119,15 +119,15 @@ function insertStone(it,s){const c=G.char;if(freeSockets(it)<=0||it.rarity===4||
   if(it.rb&&sl&&pwClash(c,it,[sl])){const o=c.equip[pwClash(c,it,[sl])];
     if(c.bag.length<30){c.equip[sl]=null;c.bag.push(it);toast(it.name+' moved to your bag',`You already wear ${o.name}`);}
     else toast('Two '+it.name+' worn',`Take one off: only one of each Runebind works`);}
-  refreshStats();saveChar();return true;}
+  refreshStats();saveChar();craftSfx();return true;}
 const unsocketCost=it=>Math.round(10+it.ilvl*4); // v1.0.51: was 15+6/ilvl
 // In town, for gold: every gem and rune goes back to the pouch (Runebinds are permanent).
 function unsocket(it){const c=G.char;if(!G.inTown||it.rb||!it.socketed||!it.socketed.length)return false;const cost=unsocketCost(it);if(c.gold<cost)return false;
-  c.gold-=cost;for(const s of it.socketed)pouchAdd(c,s);it.socketed=[];refreshStats();saveChar();return true;}
+  c.gold-=cost;for(const s of it.socketed)pouchAdd(c,s);it.socketed=[];refreshStats();saveChar();craftSfx();return true;}
 // Salvaging an item keeps its stones.
 function returnStones(c,it){if(it.rb)return;for(const s of it.socketed||[])pouchAdd(c,s);}
 // Three gems of one kind and quality become one of the next quality (town only).
-function combineGems(g,q){const c=G.char;if(!G.inTown||q>=5||!pouchTake(c,{g,q},3))return false;pouchAdd(c,{g,q:q+1});saveChar();return true;}
+function combineGems(g,q){const c=G.char;if(!G.inTown||q>=5||!pouchTake(c,{g,q},3))return false;pouchAdd(c,{g,q:q+1});saveChar();craftSfx();return true;}
 
 // ---------- pouch & book UI ----------
 let pouchTarget=null,pouchSel=null,pouchMat=null; // pouchTarget: {it, eq} while picking a stone for an item's socket

@@ -16,7 +16,7 @@ function hitEnemy(e,mult,opts={}){
   const bch=(st.bleed||0)+(hel==='blood'&&!opts.splashed?40+(focusOn('blood',1)?25:0):0); /* arctree.js: Blood hits */
   if((opts.bleed||bch>0&&Math.random()*100<bch)&&!opts.dot){ /* opts.bleed: always (skillalts.js Rending Strike); opts.bleedX: Deep Wounds */const dps=r.d*0.8/3*bleedMul()*(opts.bleedX||1); /* subclasses.js: Deep Cuts */e.bleedDps=e.bleedT>0?Math.max(e.bleedDps,dps):dps;e.bleedT=3;}
   if(st.stunCh>0&&!opts.dot&&!(e.stunCd>0)&&Math.random()*100<st.stunCh){e.stun=Math.max(e.stun,e.type==='boss'?st.stunDur*0.3:st.stunDur);e.stunCd=1.5;floatText(e.x,e.y-e.r-20,'Stun','#ffd54a',false);}
-  if(!opts.quiet)floatText(e.x+rand(-8,8),e.y-e.r-6,r.d,r.crit?'#ffd54a':'#fff',r.crit);
+  if(!opts.quiet)floatText(e.x+rand(-8,8),e.y-e.r-6,r.d,DMG_COL[hel]||'#fff',r.crit);
   else if(opts.dot)floatText(e.x+rand(-10,10),e.y-e.r-4,r.d,'#ff9a4a',false); // burning: small orange numbers
   if(G.stats.loh&&!opts.splashed)healPlayer(G.stats.loh,true);
   if(r.crit&&!opts.splashed&&hasPw('veilCrit'))healPlayer(G.stats.life*0.01,true);
@@ -90,7 +90,7 @@ function killEnemy(e){
 const ELITE_DROP=0.1,GOLD_CH=0.5; // v1.0.77: half of v1.0.74 again (a quarter of the old rate; rarity bonuses unchanged)
 const normalDrop=T=>0.015+(T.drop||0)*0.0625;
 function dropItem(x,y,it){if(it&&(it.rarity===3||it.rarity===5)&&G.char&&!namedFound(it))G.char.namedSince=0; /* only one you haven't found resets the guarantee (sockets.js BOOK) */if(blockedAt(x,y,4)){x=G.p.x;y=G.p.y;}const l={x,y,item:it,t:0};G.loot.push(l);if(!lootHidden(it)){dropSfx(l);dropFlash(l);}} // sfx.js: a chime for rare and better
-function dropGold(x,y,v){v=Math.round(v*lootHere().gold);G.loot.push({x:x+rand(-14,14),y:y+rand(-14,14),gold:v,t:0});} // maps.js: more gold in Nightmare and Hell
+function dropGold(x,y,v){v=Math.round(v*lootHere().gold);G.loot.push({x:x+rand(-14,14),y:y+rand(-14,14),gold:v,t:0});playSfx('coin_drop');} // maps.js: more gold in Nightmare and Hell
 // Returns true when the hit landed (not blocked). src = the attacking enemy, for elite effects.
 // Movement input from the joystick and WASD/arrows, length at most 1.
 function moveInput(){let mx=0,my=0;if(joy.active){mx=joy.dx;my=joy.dy;}
@@ -130,7 +130,8 @@ function dmgPlayer(raw,src,el){
   if(hasPw('frostward'))autoNova();if(hasPw('rimeSkin'))rimeSkin(src);if(hasPw('lastBreath'))lastBreath();trRun('hurt',src,d); /* traits.js */
   checkDeath(p);return true;
 }
-function checkDeath(p){if(p.hp<=0&&!p.dead){p.hp=0;p.dead=true;playSfx('death');setTimeout(()=>{if(G.p!==p||!p.dead)return;if(G.char&&G.char.hc){hcDeath();return;} /* hardcore.js: one life */G.paused=true;$('deathOv').classList.remove('hidden');},600);}}
+function checkDeath(p){if(p.hp<=0&&!p.dead){p.hp=0;p.dead=true;playSfx('death');setTimeout(()=>{if(G.p!==p||!p.dead)return;if(G.char&&G.char.hc){hcDeath();return;} /* hardcore.js: one life */G.paused=true;$('deathOv').classList.remove('hidden');},DEATH_WAIT);}}
+const DEATH_WAIT=1500; // ms: the hero's fall plays out before the death screen
 // Lava ignores armor and block.
 function burnPlayer(v,col){const p=G.p;if(p.dead)return;const d=Math.max(1,Math.round(v));p.hp-=d;G.killer='fire and ruin';p.hurt=Math.max(p.hurt,0.12);floatText(p.x+rand(-6,6),p.y-p.r-8,d,col||'#ff9a3a',false);checkDeath(p);}
 function slowPlayer(amt,t){const p=G.p;if(hasKs('unwavering'))return; /* passives.js */p.slowAmt=Math.max(p.slowT>0?p.slowAmt:0,amt);p.slowT=Math.max(p.slowT||0,t);}
@@ -163,7 +164,10 @@ function refreshStats(){G.stats=calcStats(G.char);if(typeof treeDot==='function'
 function burst(x,y,n,col,sp){const pm=PERF.partMul;if(pm<1)n=Math.ceil(n*pm);for(let k=0;k<n;k++){if(G.parts.length>350*pm)break; /* perf.js: Particles setting */const a=rand(0,TAU),v=rand(sp*0.3,sp);G.parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:rand(0.3,0.7),max:0.7,col,s:rand(2,4)});}}
 // A soft full-screen flash in one colour that fades out (level-up, unique drops).
 function screenFlash(col,a){const f=$('flash');f.style.transition='none';f.style.background=col;f.style.opacity=a;void f.offsetWidth;f.style.transition='';f.style.opacity=0;}
-function floatText(x,y,txt,col,big){if(G.texts.length>60)G.texts.shift();G.texts.push({x,y,txt:String(txt),col,big,t:0});}
+// Damage by element (physical, blood, arcane: white). A number passed as txt is damage: it drifts sideways and arcs; words rise straight.
+const DMG_COL={fire:'#ff8a2a',cold:'#9fd8ff',light:'#fff6a8',pois:'#8ae05a'};
+function floatText(x,y,txt,col,big){if(G.texts.length>60)G.texts.shift();const q={x,y,txt:String(txt),col,big,t:0};
+  if(typeof txt==='number'){q.dmg=1;q.vx=(fxRnd()<0.5?-1:1)*fr(12,60);q.vy=-fr(70,105);}G.texts.push(q);}
 let toastTimer=0;
 function toast(a,b,big){const t=$('toast');t.classList.toggle('big',!!big);t.innerHTML=esc(a)+(b?'<small>'+esc(b)+'</small>':'');t.style.opacity=1;clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.style.opacity=0,2200);}
 
@@ -345,7 +349,7 @@ function update(dt){
   // fx
   for(const f of G.fx)f.t+=dt;G.fx=G.fx.filter(f=>f.t<f.max);
   for(const q of G.parts){q.x+=q.vx*dt;q.y+=q.vy*dt;q.vx*=0.92;q.vy*=0.92;q.life-=dt;}G.parts=G.parts.filter(q=>q.life>0);{const cap=Math.round(420*PERF.partMul);if(G.parts.length>cap)G.parts.splice(0,G.parts.length-cap);} // perf.js: Particles setting
-  for(const t of G.texts){t.t+=dt;t.y-=40*dt;}G.texts=G.texts.filter(t=>t.t<0.9);
+  for(const t of G.texts){t.t+=dt;if(t.dmg){t.x+=t.vx*dt;t.y+=t.vy*dt;t.vy+=110*dt;}else t.y-=40*dt;}G.texts=G.texts.filter(t=>t.t<0.9);
   if(G.inTown)townTick(dt);
   // explore
   G.exploreT-=dt;if(G.exploreT<=0){G.exploreT=0.15;const tx=Math.floor(p.x/TILE),ty=Math.floor(p.y/TILE);for(let j=-8;j<=8;j++)for(let i=-8;i<=8;i++){if(i*i+j*j>64)continue;const x=tx+i,y=ty+j;if(x>=0&&y>=0&&x<MW&&y<MH)G.explored[y*MW+x]=1;}}

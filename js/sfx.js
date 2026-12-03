@@ -113,11 +113,21 @@ const SFX={
   shrine:(a,t)=>{tone(a,392,t,1.2,0.06);tone(a,587,t+0.05,1.1,0.05);tone(a,784,t+0.1,1,0.04,'triangle');noise(a,t,0.8,0.04,'highpass',5000,9000,1,0.3);},
   gold:(a,t)=>{tone(a,vr(2637,0.05),t,0.09,0.05,'triangle');tone(a,vr(3136,0.05),t+0.05,0.12,0.04,'triangle');},
   pickup:(a,t)=>noise(a,t,0.07,0.1,'bandpass',vr(1100),600,2),
-  click:(a,t)=>tone(a,vr(1300,0.05),t,0.035,0.035,'triangle',900)
+  click:(a,t)=>tone(a,vr(1300,0.05),t,0.035,0.035,'triangle',900),
+  // v1.0.203: equipping (recorded clips we already have), the smithy and crafting, loot landing
+  eq_metal:(a,t)=>{if(!playSample(a,'armor',t))SFX.armor(a,t);tone(a,95,t,0.16,0.08,'sine',55);},
+  eq_soft:(a,t)=>{if(!playSample(a,'pickup',t))SFX.pickup(a,t);tone(a,1568,t+0.03,0.3,0.025);tone(a,2349,t+0.08,0.3,0.015);},
+  hammer:(a,t)=>{for(const d of [0,0.17]){if(!playSample(a,'armor',t+d))SFX.armor(a,t+d);tone(a,170,t+d,0.12,0.1,'sine',70);tone(a,vr(2200,0.03),t+d,0.25,0.025,'triangle');}},
+  craft_ok:(a,t)=>[784,1175,1568].forEach((f,i)=>tone(a,f,t+i*0.07,0.4,0.05,'triangle')),
+  craft_fail:(a,t)=>{for(const d of [0,0.16])tone(a,150,t+d,0.18,0.07,'sawtooth',90);noise(a,t,0.3,0.07,'lowpass',500,120,1,0.01);},
+  coin_drop:(a,t)=>{tone(a,vr(2300,0.08),t,0.07,0.022,'triangle');tone(a,vr(3050,0.08),t+0.04,0.09,0.016,'triangle');},
+  chime:(a,t)=>{tone(a,1175,t,0.3,0.03);tone(a,1760,t+0.07,0.4,0.025);}
 };
+const equipSfx=it=>playSfx(['ring','amulet','charm'].includes(it.slot)?'eq_soft':'eq_metal');
+function craftSfx(){playSfx('hammer');playSfx('craft_ok',0.34);}
 // Minimum seconds between two plays of the same sound (anything not listed: 0.06).
 const GAP={swing:0.05,heavy:0.08,stab:0.05,flesh:0.045,bone:0.045,armor:0.06,ice:0.05,chitin:0.045,sap:0.05,magma:0.06,crit:0.06,kill:0.05,shatter:0.08,hurt:0.12,
-  heart:0.5,gold:0.09,pickup:0.05,click:0.04,warn:0.3,warn_line:0.3,warn_slam:0.3,warn_room:0.3,levelup:0.5,unique:0.5,set:0.5};
+  heart:0.5,gold:0.09,pickup:0.05,click:0.04,hammer:0.3,craft_ok:0.3,craft_fail:0.3,coin_drop:0.15,chime:0.15,warn:0.3,warn_line:0.3,warn_slam:0.3,warn_room:0.3,levelup:0.5,unique:0.5,set:0.5};
 // Sounds that may cut in even when the voice limit is reached.
 const SFX_MUST=new Set(['grail','unique','set','rare','rune','warn','warn_line','warn_slam','warn_room','entry_bell','entry_wind','entry_squelch','entry_crack','entry_boom','phase','levelup','death','bossdie','portal']);
 // Recorded sounds (CC0, art/sfx/: one file holding every clip, packed by tools/sfx/build.sh from tools/sfx/clips.txt).
@@ -137,13 +147,13 @@ function playSfx(k,delay){const vol=SETTINGS.sfxVol??0.7;if(SETTINGS.sound===fal
   const now=a.currentTime;if(now-(sfxAt[k]??-9)<(GAP[k]??0.06))return false;if(voices>=MAX_VOICES&&!SFX_MUST.has(k))return false;
   sfxAt[k]=now;if(SAMP===null)loadSamples(a);try{const t=now+(delay||0)+0.005;if(!playSample(a,k,t)||MIX.has(k))SFX[k](a,t);}catch(e){return false;}return true;}
 // What a drop sounds like: nothing for common/magic items and gold.
-function dropSfx(l){if(l.gem){if(l.gem.r)playSfx('rune');return;}const r=l.item&&l.item.rarity;if(l.item&&l.item.anc===2){playSfx('boom');playSfx('grail');playSfx('unique',0.3);return;} /* items.js: Emberforged */if(l.item&&l.item.anc){playSfx('unique');playSfx('levelup');return;} /* items.js: Ancient */if(r===3)playSfx('unique');else if(r===5)playSfx('set');else if(r===2)playSfx('rare');}
+function dropSfx(l){if(l.gem){playSfx(l.gem.r?'rune':'chime');return;}const r=l.item&&l.item.rarity;if(l.item&&l.item.anc===2){playSfx('boom');playSfx('grail');playSfx('unique',0.3);return;} /* items.js: Emberforged */if(l.item&&l.item.anc){playSfx('unique');playSfx('levelup');return;} /* items.js: Ancient */if(r===3)playSfx('unique');else if(r===5)playSfx('set');else if(r===2)playSfx('rare');}
 // Each skill's sound (SKILLS order in skills.js); the basic attack (slot 0) of a Warden is the weapon's swing.
 const SKILL_SFX={warden:[null,'leap','whirl','warcry','slam'],arcanist:['bolt','fireball','nova','chain','meteor'],ranger:['twang','twang','swing','howl','twang']}; // the Ranger's own sounds come in a later step
 const SWING_SFX={swing:'swing',heavy:'heavy',stab:'stab',thrust:'stab',flick:null};
 function skillSfx(cls,i,style){const k=(SKILL_SFX[cls]||[])[i];if(k)playSfx(k);else if(style&&SWING_SFX[style])playSfx(SWING_SFX[style]);}
 // Menu taps: a soft tick on any button, tab, slot or item cell.
-if(typeof document!=='undefined'&&document.addEventListener)document.addEventListener('click',ev=>{const t=ev.target;if(t&&t.closest&&t.closest('.btn,.tab,.slot,.cell,.chk,.cls'))playSfx('click');},true);
+if(typeof document!=='undefined'&&document.addEventListener)document.addEventListener('click',ev=>{const t=ev.target;if(t&&t.closest&&t.closest('.btn,.ib,.tab,.slot,.cell,.chk,.cls'))playSfx('click');},true);
 // Low life: a heartbeat, faster the closer to death (called every frame from update).
 let heartT=0;
 function heartTick(dt,hp,max){if(!(hp>0)||hp>max*0.3){heartT=0;return;}heartT-=dt;if(heartT<=0){heartT=0.55+1.1*(hp/(max*0.3));playSfx('heart');}}

@@ -73,7 +73,7 @@ function compHit(e,d,crit,el,o={}){const m=G.comp;
   if(e.dead||e.hidden||e.spawnT>0||e.introT>0||e.transT>0)return;if(e.shieldT>0){aggroPack(e);return;}
   if(m&&m.S){if(m.S.bossdmg&&(e.type==='boss'||e.zb))d*=1+m.S.bossdmg/100;if(m.S.loh)m.hp=Math.min(m.maxHp,m.hp+m.S.loh);}
   if(e.dr)d*=1-e.dr;if(e.arm)d*=1-e.arm;if(m)d*=cpMul(m,'mul',e);d=dmgTo(e,Math.max(1,Math.round(d)),crit,o.quiet?{dot:true}:{});e.hp-=d;bossGate(e);e.lastHit=G.time;aggroPack(e);
-  if(!o.quiet){e.flash=0.1;recoil(e,m?Math.atan2(e.y-m.y,e.x-m.x):0,crit);burst(e.x,e.y,4,el==='fire'?'#ff8a2a':el==='cold'?'#bfe8ff':'#d8d0c0',90);floatText(e.x+rand(-8,8),e.y-e.r-6,d,crit?'#ffd54a':'#d8c8a0',false);}
+  if(!o.quiet){e.flash=0.1;recoil(e,m?Math.atan2(e.y-m.y,e.x-m.x):0,crit);burst(e.x,e.y,4,el==='fire'?'#ff8a2a':el==='cold'?'#bfe8ff':'#d8d0c0',90);floatText(e.x+rand(-8,8),e.y-e.r-6,d,DMG_COL[el]||'#fff',crit);}
   if(el==='fire'){const dps=d*0.4/3;e.burnDps=e.burnT>0?Math.max(e.burnDps||0,dps):dps;e.burnT=3;}else if(el==='cold')chillHit(e,0.3,2,true);
   if(!o.side&&m)cpRun(m,'hit',e,d,crit);
   if(e.hp<=0&&!e.dead){killEnemy(e);if(m)cpRun(m,'kill',e);}}
@@ -92,7 +92,7 @@ function compHire(){const c=G.char,type=compOffer();if(!type||c.gold<compCost(c)
 function compCall(type){const c=G.char;if(!c.comp||c.comp.type||!COMP_TYPES[type]||!compSwitch(c,type))return false;saveChar();return true;}
 // Gear in: the bag item goes into the slot of its type, the old piece back to the bag. Out: back to the bag.
 function compGive(it){const c=G.char;if(!compCanWear(c,it))return false;const old=c.comp.gear[it.slot],i=c.bag.indexOf(it);if(i<0)return false;
-  c.bag.splice(i,1);c.comp.gear[it.slot]=it;if(old)c.bag.push(old);G.comp=null;saveChar();return true;}
+  c.bag.splice(i,1);c.comp.gear[it.slot]=it;if(old)c.bag.push(old);equipSfx(it);G.comp=null;saveChar();return true;}
 function compTake(slot){const c=G.char;if(!c.comp||!c.comp.gear[slot]||c.bag.length>=BAG_SIZE)return false;c.bag.push(c.comp.gear[slot]);c.comp.gear[slot]=null;G.comp=null;saveChar();return true;}
 function compDismiss(){const c=G.char;if(!c.comp)return false;if(c.bag.length+COMP_SLOTS.filter(s=>c.comp.gear[s]).length>BAG_SIZE)return false;
   for(const s of COMP_SLOTS)if(c.comp.gear[s])c.bag.push(c.comp.gear[s]);c.comp=null;G.comp=null;saveChar();return true;}
@@ -102,7 +102,7 @@ function compTick(dt){const c=G.char,p=G.p,T=compType(c);if(!T||!p||p.dead)retur
   const S=m.S;
   if(m.dead){m.back-=dt;if(m.back<=0||G.inTown){m.dead=false;m.hp=m.maxHp;m.x=p.x;m.y=p.y;}return;}
   if(!G.inTown)for(const h of G.ehaz||[])if(Math.hypot(m.x-h.x,m.y-h.y)<h.r+m.r*0.4)m.hp-=h.dps*dt*0.5*(1-resOf(S,HAZ_RES[h.kind])/100);
-  if(m.hp<=0){m.dead=true;m.back=COMP_REVIVE;m.st={};m.zones=[];m.barrier=0;burst(m.x,m.y,16,'#8a8070',180);floatText(m.x,m.y-20,c.comp.name+' falls','#c8b088',false);return;}
+  if(m.hp<=0){m.dead=true;m.diedAt=G.time;m.back=COMP_REVIVE;m.st={};m.zones=[];m.barrier=0;burst(m.x,m.y,16,'#8a8070',180);floatText(m.x,m.y-20,c.comp.name+' falls','#c8b088',false);return;}
   cpTick(m,dt); // comppowers.js
   const heal=compAura('prayer');if(heal)p.hp=Math.min(G.stats.life,p.hp+G.stats.life*heal*dt);
   m.hurt=Math.max(0,m.hurt-dt);m.bite-=dt;m.hp=Math.min(m.maxHp,m.hp+(m.maxHp*(0.02+heal)+S.regen)*dt);
@@ -122,7 +122,12 @@ function compStrike(c,m,t,T){const S=m.S,crit=Math.random()*100<S.crit+compAura(
   const a=Math.atan2(t.y-m.y,t.x-m.x),el=compPicked(c),arrow=T.shot==='arrow',col={cold:'#bfe8ff',lightning:'#ffe45a'}[el]||'#ff9a3a';
   G.proj.push({x:m.x+Math.cos(a)*16,y:m.y+Math.sin(a)*16,vx:Math.cos(a)*560,vy:Math.sin(a)*560,r:arrow?6:8,col,life:0.7,from:'m',arrow,dmg:d*(el==='lightning'?1.15:1),crit,el});}
 // Drawn: painted (heroart.js), else shapes: shadow, legs, body, head, a weapon that swings when they strike; name, Life.
-function drawMerc(m){const c=G.char;if(m.dead||!compType(c))return;const x=ctx,g=c.comp.gear,sh=g.body?0.8:0.35,st=Math.sin(m.walk/9)*3;
+const COMP_FALL=1.4; // seconds a fallen mercenary is still seen: the fall, then a fade
+const compShown=m=>!m.dead||G.time-m.diedAt<COMP_FALL;
+function drawMerc(m){const c=G.char;if(!compShown(m)||!compType(c))return;const x=ctx,g=c.comp.gear,sh=g.body?0.8:0.35,st=Math.sin(m.walk/9)*3;
+  if(m.dead){const t=G.time-m.diedAt;x.save();x.globalAlpha=Math.min(1,(COMP_FALL-t)/0.5);
+    if(!drawCompArt(m,g,c.comp.type)){x.translate(m.x,m.y);x.rotate(1.5*Math.min(1,t/0.4));x.fillStyle='#6a5a48';x.fillRect(-9,-34,18,34);} // drawn look: topples over
+    x.restore();return;}
   x.save();x.fillStyle='rgba(0,0,0,.35)';x.beginPath();x.ellipse(m.x,m.y+2,12,5,0,0,TAU);x.fill();
   const k=compAuraKey(c);if(k&&!G.inTown){const A=COMP_AURAS[k],w=Math.sin(G.time*3); /* their aura: a pulsing ring */
     x.save();x.globalCompositeOperation='lighter';x.strokeStyle=A.col;x.globalAlpha=0.35+0.15*w;x.lineWidth=2.5;x.beginPath();x.ellipse(m.x,m.y+2,24+2*w,11+w,0,0,TAU);x.stroke();

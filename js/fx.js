@@ -170,6 +170,15 @@ function lootLabel(x,y,txt,col,edge,tag,tagCol,small){ctx.font=small?'10px sans-
   for(let k=0;k<8&&LABELS.some(r=>x0<r[0]+r[2]&&x0+W>r[0]&&y+o-H/2<r[1]+r[3]&&y+o+H/2>r[1]);k++)y-=H+1;LABELS.push([x0,y+o-H/2,W,H]);const y0=y-H/2;
   ctx.fillStyle='rgba(6,4,3,.84)';ctx.fillRect(x0,y0,W,H);ctx.strokeStyle=edge;ctx.lineWidth=1;ctx.strokeRect(x0+0.5,y0+0.5,W-1,H-1);
   ctx.fillStyle=col;ctx.fillText(txt,x0+5,y+0.5);if(tag){ctx.fillStyle=tagCol;ctx.fillText(' '+tag,x0+5+w,y+0.5);}ctx.textAlign='center';ctx.textBaseline='alphabetic';}
+// ---------- floating text ----------
+// Heavy letters with a dark outline; crits are bigger, pop in, and wear a gold rim inside the dark one.
+function drawTexts(){ctx.textAlign='center';ctx.lineJoin='round';
+  for(const t of G.texts){upr(t.x,t.y);ctx.globalAlpha=Math.min(1,(0.9-t.t)/0.35);
+    ctx.font='900 '+(t.big?Math.round(21*(1+0.7*Math.max(0,1-t.t/0.12))):14)+'px sans-serif';
+    ctx.strokeStyle='#000';ctx.lineWidth=t.big&&t.dmg?7:4;ctx.strokeText(t.txt,t.x,t.y);
+    if(t.big&&t.dmg){ctx.strokeStyle='#ffc21a';ctx.lineWidth=3.5;ctx.strokeText(t.txt,t.x,t.y);}
+    ctx.fillStyle=t.col;ctx.fillText(t.txt,t.x,t.y);ctx.restore();}
+  ctx.globalAlpha=1;ctx.lineJoin='miter';}
 // ---------- combat feel ----------
 // Cosmetic randomness has its own generator: effects never shift gameplay rolls (or the seeded tests).
 const fxRnd=artRng(77177),fr=(a,b)=>a+fxRnd()*(b-a);

@@ -92,8 +92,8 @@ function curBlock(k,it){if(it&&it.corrupt)return 'Corrupted: it can\'t be change
   return 'Unknown';}
 // Applies currency k to the item (pays one). Returns a short text of what happened, or null.
 function useCur(k,it){if(curCount(k)<1||curBlock(k,it))return null;let msg='';const cat=it.cat;
-  if(CURS[k].cat){it.cat=k;CUR[k]--;if(!CUR[k])delete CUR[k];storeCur();playSfx('rune');return 'Ready: the next Spark, Crown, Shard or Cinder on this item uses it';}
-  if(k==='corrupt'){msg=corruptItem(it);CUR[k]--;if(!CUR[k])delete CUR[k];storeCur();playSfx('phase');return msg;}
+  if(CURS[k].cat){it.cat=k;CUR[k]--;if(!CUR[k])delete CUR[k];storeCur();playSfx('chime');return 'Ready: the next Spark, Crown, Shard or Cinder on this item uses it';}
+  if(k==='corrupt'){msg=corruptItem(it);CUR[k]--;if(!CUR[k])delete CUR[k];storeCur();playSfx(/nothing happened/.test(msg)?'craft_fail':'phase');return msg;}
   if(k==='crucible'){it.sunfire=true;it.imp=(it.imp||[]).concat([{k:'allsk',v:1}]);msg='+1 to All Skills, burned in';}
   else if(k==='awl'){it.sockets=(it.sockets||0)+1;msg=`Now ${it.sockets} socket${it.sockets>1?'s':''}`;}
   else if(k==='spindle'){const mx=maxSockets(it),was=it.sockets||0;let n=randi(1,mx);if(mx>1)while(n===was)n=randi(1,mx);it.sockets=n;msg=`Now ${n} socket${n>1?'s':''}`;}
@@ -108,7 +108,7 @@ function useCur(k,it){if(curCount(k)<1||curBlock(k,it))return null;let msg='';co
   else if(k==='star'){const best=bestTierFor(it),a=pick(tieredAffs(it).filter(x=>x.t>best));a.t--;a.v=reTier(it,a);msg=`${affText(a,1,it.cls)} rose to T${a.t}`;}
   if(CRAFTS_ADD.has(k)&&cat){delete it.cat;msg+=` · ${CURS[cat].name} used`;} // a catalyst lasts one craft
   if(!['awl','spindle','whet','crucible'].includes(k)){delete it.addOpts;if(isCharm(it))it.name=charmName(it);else restat(it);}CUR[k]--;if(!CUR[k])delete CUR[k];storeCur();
-  playSfx(k==='star'?'unique':'rune');return msg;}
+  if(k==='star')playSfx('unique');else craftSfx();return msg;}
 // ---------- drops ----------
 // Chance per kill (normal, champion pack member, champion, zone boss, act boss: those always drop some), x DIFFS loot.cur.
 const CUR_DROP={normal:0.021,elite:0.084, // v1.0.99: normal and elite 30% less
@@ -117,7 +117,7 @@ const CUR_DROP={normal:0.021,elite:0.084, // v1.0.99: normal and elite 30% less
 function rollCurKey(){const d=PD(),w=k=>k==='corrupt'&&diffHere()<2?0:CURS[k].w*(k==='star'?1+d/40:1);let r=Math.random()*CUR_KEYS.reduce((a,k)=>a+w(k),0);
   for(const k of CUR_KEYS){r-=w(k);if(r<0)return k;}return 'spark';}
 function dropCurrency(e,kind){let n=(CUR_DROP[kind]||0)*lootHere().cur;
-  for(;n>0;n--)if(n>=1||Math.random()<n){let x=e.x+rand(-30,30),y=e.y+rand(-30,30);if(blockedAt(x,y,4)){x=G.p.x;y=G.p.y;}const l={x,y,cur:rollCurKey(),t:0};G.loot.push(l);if(l.cur==='star')playSfx('rune');}}
+  for(;n>0;n--)if(n>=1||Math.random()<n){let x=e.x+rand(-30,30),y=e.y+rand(-30,30);if(blockedAt(x,y,4)){x=G.p.x;y=G.p.y;}const l={x,y,cur:rollCurKey(),t:0};G.loot.push(l);playSfx(l.cur==='star'?'rune':'chime');}}
 function pickCur(l){l.taken=true;curAdd(l.cur);const C=CURS[l.cur];floatText(l.x,l.y-20,C.name,C.col,false);playSfx('pickup');}
 function drawCurLoot(l,bob){const C=CURS[l.cur],x=l.x,y=l.y+bob;softShadow(x,y+8,8,3,0.8);
   ctx.fillStyle='rgba(0,0,0,.6)';ctx.beginPath();ctx.arc(x,y,9,0,TAU);ctx.fill();ctx.strokeStyle=C.col;ctx.lineWidth=1.5;ctx.stroke();

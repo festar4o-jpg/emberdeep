@@ -110,7 +110,7 @@ function mapComplete(e){const c=G.char,r=c.mapRun;if(!r||r.done)return;if(r.rift
   if(atl(c,'b1'))item(2,0);if(atl(c,'b4'))item(2,2);if(boss){for(let i=0;i<2+(atl(c,'b3')?2:0);i++)item(3,2);dropCurrency(e,'boss');}
   if(eg.hunt)for(let i=0;i<eg.hunt;i++)item(3,2);
   // Engravings: boss nodes always, Beacons' first clear always, other map bosses 15%
-  {const firstB=r.node!=null&&isBeacon(c,r.node)&&!(beaconsOf(c)[r.node]&&beaconsOf(c)[r.node].lit);if(boss||firstB||Math.random()<0.15){const [x,y]=at();G.loot.push({x,y,eng:genEng(),t:0});}}
+  {const firstB=r.node!=null&&isBeacon(c,r.node)&&!(beaconsOf(c)[r.node]&&beaconsOf(c)[r.node].lit);if(boss||firstB||Math.random()<0.15){const [x,y]=at();G.loot.push({x,y,eng:genEng(),t:0});playSfx('chime');}}
   if(atl(c,'b2'))dropCurrency(e,'chest');if(atl(c,'b5')){const cats=CUR_KEYS.filter(k=>CURS[k].cat),[x,y]=at();G.loot.push({x,y,cur:pick(cats),t:0});}
   // the Atlas: the node is done (its neighbours show), points for new special nodes and every 4 new plain ones
   let pt='';if(r.node!=null){const A=atlasOf(c),first=!A.done[r.node];A.done[r.node]=(A.done[r.node]||0)+1;
@@ -121,7 +121,7 @@ function mapComplete(e){const c=G.char,r=c.mapRun;if(!r||r.done)return;if(r.rift
 function dropSigil(x,y,s){if(blockedAt(x,y,4)){x=G.p.x;y=G.p.y;}G.loot.push({x,y,sig:s,t:0});playSfx('rune');}
 // From kills: maps (champions more), Hell act bosses and the endless depths once maps are open.
 function sigilDrops(e,kind){const c=G.char;if(!mapsOpen(c))return;
-  if(inMap()&&kind==='su'&&Math.random()<0.04)G.loot.push({x:e.x+rand(-20,20),y:e.y+rand(-20,20),eng:genEng(),t:0});
+  if(inMap()&&kind==='su'&&Math.random()<0.04){G.loot.push({x:e.x+rand(-20,20),y:e.y+rand(-20,20),eng:genEng(),t:0});playSfx('chime');}
   if(inMap()){const ch=(kind==='elite'||kind==='su'?0.04:kind==='normal'?0.004:0)*(1+(atl(c,'s1')?0.15:0)+(atl(c,'s4')?0.25:0));if(Math.random()<ch)dropSigil(e.x,e.y,genSigil(c.mapRun.sig.tier));return;}
   if(kind!=='boss'&&kind!=='zboss')return;const hell=(G.depth||1)<=25&&diffHere()===2,endless=(G.depth||1)>25;
   if((hell||endless)&&Math.random()<(kind==='boss'?0.35:0.15))dropSigil(e.x,e.y,genSigil(endless?randi(1,3):1));}

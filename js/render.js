@@ -24,6 +24,7 @@ function hazGlow(rot,zapped){const k=rot?'rot':zapped?'zap':'fire';let c=HAZ_GLO
 function render(){
   ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#060403';ctx.fillRect(0,0,cv.width,cv.height);
   if(!G.mapCv||!G.p)return;
+  $('hud').classList.toggle('dying',!!G.p.dead);
   const p=G.p;const sx=G.shake?fr(-G.shake,G.shake):0,sy=G.shake?fr(-G.shake,G.shake):0; // fx.js rng: shaking never shifts gameplay rolls
   TILT=camTilt();STAND_BUDGET=16;
   ctx.setTransform(DPR*Z,0,0,DPR*Z*TILT,DPR*(CW/2-G.cam.x*Z+sx),DPR*(CH/2-G.cam.y*Z*TILT+sy));
@@ -69,7 +70,7 @@ function render(){
   drawCorpses(); // sprites.js: falling bodies
   drawTraps(onScreen);drawCaltrops(onScreen); // ranger.js: traps, caltrops, Explosive Arrows
   if(G.pets)for(const w of G.pets)if(onScreen(w.x,w.y,40))ents.push(w); // ranger.js: the wolf
-  if(G.comp&&!G.comp.dead&&onScreen(G.comp.x,G.comp.y,40))ents.push(G.comp); // companion.js
+  if(G.comp&&compShown(G.comp)&&onScreen(G.comp.x,G.comp.y,40))ents.push(G.comp); // companion.js
   for(const l of G.loot)if(onScreen(l.x,l.y,40)&&!(l.item&&lootHidden(l.item)))ents.push({loot:l,y:l.y});
   if(walls3d){wallRows(ents,x0,y0,x1,y1);drawTorches(onScreen,ents);}
   ents.sort((a,b)=>a.y-b.y);
@@ -91,12 +92,13 @@ function render(){
     else if(f.type==='bolt')drawBolt(f,t);}
   drawParticles(); // fx.js
   if(G.inTown)drawTownAmb();else drawAir();
-  for(const t of G.texts){upr(t.x,t.y);ctx.globalAlpha=1-t.t/0.9;ctx.font=(t.big?'bold '+Math.round(21*(1+0.7*Math.max(0,1-t.t/0.12)))+'px':'bold 13px')+' sans-serif'; /* big numbers (crits) pop in large, then settle */ctx.lineWidth=3;ctx.strokeStyle='#000';ctx.strokeText(t.txt,t.x,t.y);ctx.fillStyle=t.col;ctx.fillText(t.txt,t.x,t.y);ctx.restore();}ctx.globalAlpha=1;
   // darkness
   ctx.setTransform(DPR,0,0,DPR,0,0);
   const Lt=G.inTown?townOf(G.depth).light:ACTS[actIdx(G.depth)].light;
   drawFog(); // fx.js: under the light map, so mist only shows where light falls
   drawLighting(Lt); // light.js
+  ctx.setTransform(DPR*Z,0,0,DPR*Z*TILT,DPR*(CW/2-G.cam.x*Z+sx),DPR*(CH/2-G.cam.y*Z*TILT+sy));drawTexts(); // fx.js: over fog and darkness, always readable
+  ctx.setTransform(DPR,0,0,DPR,0,0);
   drawBossIntro(); // sprites.js
   drawPhaseBanner(); // bossfight.js
   if(p.hurt>0){ctx.fillStyle=`rgba(160,0,0,${p.hurt})`;ctx.fillRect(0,0,CW,CH);}

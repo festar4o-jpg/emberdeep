@@ -83,7 +83,7 @@ function archDown(e){const c=G.char,A=ARCH[e.ab],r=c.mapRun;G.portal.active=true
     const F=fragsOf(c);F[A.frag]++;toast(FRAGS[A.frag].name+'!',`${FRAGS[A.frag].boss} falls · ${FRAG_KEYS.filter(k=>F[k]>0).length}/3 fragments of the Hollow Sun`);}
   if(A.pinnacle){const ks=Object.keys(UNIQUES).filter(k=>UNIQUES[k].boss==='sun'&&(!UNIQUES[k].cls||UNIQUES[k].cls===c.cls)),k=pick(ks);
     if(k){const U=UNIQUES[k];dropItem(...at(),genItem(PD()+3,c.cls,3,U.type,3,U.wt,5,null,k));}
-    const [x,y]=at();G.loot.push({x,y,cur:'star',t:0});const [x2,y2]=at();G.loot.push({x:x2,y:y2,cur:'crucible',t:0});
+    const [x,y]=at();G.loot.push({x,y,cur:'star',t:0});const [x2,y2]=at();G.loot.push({x:x2,y:y2,cur:'crucible',t:0});playSfx('chime');
     const cats=CUR_KEYS.filter(q=>CURS[q].cat);for(let i=0;i<2;i++){const [a,b]=at();G.loot.push({x:a,y:b,cur:pick(cats),t:0});}
     const M=c.maps||(c.maps={done:0,best:0});M.sun=(M.sun||0)+1;toast('THE HOLLOW SUN IS EXTINGUISHED',`Victory ${M.sun}: its light is yours`);}
   if(r){r.done=true;if(!A.pinnacle)mapComplete(e);else saveChar();}

@@ -137,7 +137,7 @@ function pay(c,cost){const m=matsOf(c);c.gold-=cost.gold;for(const k of MAT_KEYS
 const affPool=it=>(TYPES[it.slot].pool||AFF_KEYS).filter(k=>affCls(k,it.cls)&&(!AFF[k].myth||it.myth));
 // Runs an operation if allowed and affordable. Returns true on success.
 function smith(op,it,affIdx){const c=G.char;if(smithBlock(op,it,affIdx))return false;if(op==='add'&&it.addOpts&&it.addOpts.length)return false;
-  const cost=SMITH_OPS[op].cost(it,affIdx);if(!canPay(c,cost))return false;pay(c,cost);
+  const cost=SMITH_OPS[op].cost(it,affIdx);if(!canPay(c,cost)){playSfx('craft_fail');return false;}pay(c,cost);
   const rm=it.rarity===3?1.3:1;if(CRAFT_OPS.has(op)&&craftLimited(it))it.crafts=(it.crafts||0)+1;
   if(op==='add')it.addOpts=rollAddOpts(it);
   else if(op==='remove'){it.affs.splice(affIdx,1);restat(it);}
@@ -149,7 +149,7 @@ function smith(op,it,affIdx){const c=G.char;if(smithBlock(op,it,affIdx))return f
   else if(op==='quality'){it.sup=true;if(it.slot==='weapon'){it.dmin*=1.15;it.dmax*=1.15;}if(it.arm)it.arm*=1.15;it.name='Superior '+it.name;if(it.rarity===0)it.base='Superior '+it.base;}
   else if(op==='socket')it.sockets=1;
   else if(op==='upbase')applyUpgradedBase(it);
-  refreshStats();saveChar();return true;}
+  refreshStats();saveChar();if(op==='add')playSfx('hammer');else craftSfx(); /* Add Stat: the chime comes when one is picked */return true;}
 
 // Reforge: every stat rerolled; a kept stat (keep = its index) stays as it is, in its place, and the new stats
 // fill the prefix/suffix room it leaves (never the same stat twice). A kept +1 skill means no second one.
@@ -167,7 +167,7 @@ function reforgeAffs(it,keep,rm){const K=keep!=null?it.affs[keep]:null,L=affLvl(
 const isLocked=it=>!!(it&&it.lock);
 function toggleLock(it){if(it.lock)delete it.lock;else it.lock=true;saveChar();return !!it.lock;}
 // Salvages one bag item: gold, materials, and any socketed gems/runes go back to the pouch.
-function salvageItem(c,it){const i=c.bag.indexOf(it);if(i<0||isLocked(it))return null;c.bag.splice(i,1);returnStones(c,it);
+function salvageItem(c,it){const i=c.bag.indexOf(it);if(i<0||isLocked(it))return null;c.bag.splice(i,1);returnStones(c,it);playSfx('hammer');
   const gold=salvageValue(it);c.gold+=gold;return {gold,mats:grantSalvage(c,it)};}
 // Bag items the bulk button for a rarity takes. Locked items, charms and socketed items (Runebind bases, gems inside) are kept.
 const bulkSalvageItems=(c,r)=>c.bag.filter(it=>it.rarity===r&&it.slot!=='charm'&&!it.sockets&&!isLocked(it));
@@ -282,8 +282,8 @@ function askAdd(it){if(!it.addOpts||!it.addOpts.length)return;const cls=it.cls||
     <div class="smops">${it.addOpts.map((a,i)=>`<div class="btn sm" data-add="${i}">${esc(affText(a,affMul(it),cls))}${tierTag(a)}</div>`).join('')}</div>
     <div class="btn sm${canPay(G.char,rerollCost(it))&&!it.corrupt?'':' dis'}" data-reroll="1">🎲 Reroll all three</div><div class="fdim">${costHtml(rerollCost(it))} · uses no craft</div>`,'Later',()=>{});
   $('smithAskNo').classList.add('hidden');
-  $('smithAskBody').querySelectorAll('[data-add]').forEach(el=>el.onclick=()=>{if(chooseAdd(it,+el.dataset.add)){toast('Stat added',it.name);cancelBulk();renderSmith();}});
-  $('smithAskBody').querySelectorAll('[data-reroll]').forEach(el=>el.onclick=()=>{if(rerollAdd(it)){renderSmith();askAdd(it);}});}
+  $('smithAskBody').querySelectorAll('[data-add]').forEach(el=>el.onclick=()=>{if(chooseAdd(it,+el.dataset.add)){playSfx('craft_ok');toast('Stat added',it.name);cancelBulk();renderSmith();}});
+  $('smithAskBody').querySelectorAll('[data-reroll]').forEach(el=>el.onclick=()=>{if(rerollAdd(it)){playSfx('hammer');renderSmith();askAdd(it);}});}
 // Confirmation popup for a bulk salvage: what goes and what you get.
 function askBulk(r){const c=G.char,p=bulkSalvagePreview(c,r);if(!p.items.length)return;
   const html=`<h3 style="color:${RCOL[r]}">Salvage all ${BULK[r].label}?</h3>

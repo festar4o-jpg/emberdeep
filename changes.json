@@ -1,6 +1,15 @@
 {
-  "latest": "1.0.202",
+  "latest": "1.0.203",
   "notes": [
+    {
+      "v": "1.0.203",
+      "t": [
+        "Damage numbers are easier to read: always above fog and darkness, coloured by element, spread out, crits with a gold rim",
+        "Menus fade in and out, the top buttons click, potion and dodge press down, and equipping and crafting have their own sounds",
+        "Gold, currency and gems make a small sound when they drop",
+        "Your mercenary falls and fades instead of vanishing, and the death screen waits for your hero's fall"
+      ]
+    },
     {
       "v": "1.0.202",
       "t": [

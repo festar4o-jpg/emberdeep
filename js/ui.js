@@ -85,7 +85,7 @@ addEventListener('mouseup',()=>{if(mouseJoy){mouseJoy=false;joyEnd();}});
 addEventListener('keydown',ev=>{if(document.activeElement&&document.activeElement.tagName==='INPUT')return;
   if(!$('startOv').classList.contains('hidden')){if(ev.code==='Enter'||ev.code==='Space'){ev.preventDefault();startTap();}return;} // start screen: Enter/Space = tap
   keys[ev.code]=true;
-  if(!G.char||!G.p)return;
+  if(!G.char||!G.p||G.p.dead&&$('deathOv').classList.contains('hidden'))return; // falling: no menus or portals
   if(ev.code==='KeyQ')usePotion();if(ev.code==='Space'||ev.code==='ShiftLeft'||ev.code==='ShiftRight'){ev.preventDefault();tryDodge();}if(ev.code==='KeyI')toggleInv();if(ev.code==='KeyK')toggleSkills();
   if(ev.code==='KeyE'){if(G.nearFeat)useFeature();else if(!$('shopBtn').classList.contains('hidden'))openShop();else if(!$('stashBtn').classList.contains('hidden'))openStash();else if(!$('smithBtn').classList.contains('hidden'))openSmith();else if(!$('benchBtn').classList.contains('hidden'))openBench();else if(!$('wayBtn').classList.contains('hidden'))openWay();else if(!$('descBtn').classList.contains('hidden'))descend();}
   if(ev.code==='Escape'){if(!$('updOv').classList.contains('hidden'))closeUpdate();else if(typeof treeOpen==='function'&&treeOpen())toggleTree();else if(!$('bookOv').classList.contains('hidden'))closeBook();else if(!$('smithAsk').classList.contains('hidden'))cancelBulk();else if(!$('pouchOv').classList.contains('hidden'))closePouch();else if(!$('itemOv').classList.contains('hidden'))closeItem();else if(!$('shopOv').classList.contains('hidden'))closeShop();else if(!$('stashOv').classList.contains('hidden'))closeStash();else if(!$('smithOv').classList.contains('hidden'))closeSmith();else if(!$('benchOv').classList.contains('hidden'))closeBench();else if(!$('wayOv').classList.contains('hidden'))closeWay();else if(!$('invOv').classList.contains('hidden'))toggleInv();else if(!$('skOv').classList.contains('hidden'))toggleSkills();else toggleMenu();}});
@@ -96,8 +96,9 @@ addEventListener('blur',releaseInputs);
 const tap=(id,fn)=>$(id).addEventListener('click',fn);
 // Buttons pressed while the other thumb holds the stick: phones send no click for a second finger, so act on the touch itself.
 const tapNow=(id,fn)=>{$(id).addEventListener('touchstart',ev=>{ev.preventDefault();fn();},{passive:false});$(id).addEventListener('mousedown',()=>fn());};
-$('potBtn').addEventListener('touchstart',ev=>{ev.preventDefault();usePotion();},{passive:false});$('potBtn').addEventListener('mousedown',usePotion);
-$('dodgeBtn').addEventListener('touchstart',ev=>{ev.preventDefault();tryDodge();},{passive:false});$('dodgeBtn').addEventListener('mousedown',()=>tryDodge());
+// the same, and the button shrinks while held, like the skill buttons
+const pressNow=(id,fn)=>{tapNow(id,()=>{$(id).classList.add('pressed');fn();});for(const k of ['touchend','touchcancel','mouseup','mouseleave'])$(id).addEventListener(k,()=>$(id).classList.remove('pressed'));};
+pressNow('potBtn',usePotion);pressNow('dodgeBtn',()=>tryDodge());
 tapNow('descBtn',descend);
 function descend(){if(G.paused)return;if(G.zone&&!G.inTown)return zoneDescend(); /* zones.js */
   if(G.inTown&&G.atTp)return takePortalBack(); /* portal.js */
@@ -123,7 +124,7 @@ function respawnHero(){$('deathOv').classList.add('hidden');G.char.deaths=(G.cha
   else if(G.zone==='map'&&G.char.mapRun){const r=G.char.mapRun;r.lives--;if(r.lives<=0&&!r.done){const town=r.town;endMap('fail');G.p.dead=false;G.p.hp=G.stats.life;startTown(town);return;}toast(`${r.lives} ${r.lives===1?'life':'lives'} left in this map`,'');} // sigils.js
   if(G.zone&&ZONES[G.zone].layout!=='boss')zoneRespawn();else if(G.zone)startZone(G.zone,'respawn');else startDepth(G.depth);}
 tap('respawnBtn',respawnHero);
-document.addEventListener('visibilitychange',()=>{if(document.hidden){releaseInputs();saveChar();if(G.char&&!G.paused)toggleMenu();}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){releaseInputs();if(G.char&&G.char.hc&&G.p&&G.p.dead)hcDeath(); /* leaving during the fall doesn't save a Hardcore hero */saveChar();if(G.char&&!G.paused&&!(G.p&&G.p.dead))toggleMenu();}});
 function anyPanel(){return ['updOv','treeOv','questOv','invOv','skOv','menuOv','itemOv','deathOv','shopOv','stashOv','smithOv','boxOv','compOv','benchOv','wayOv','smithAsk','pouchOv','bookOv','actOv','winOv'].some(i=>!$(i).classList.contains('hidden'));}
 function setPause(){const panel=anyPanel();G.paused=panel||!G.char;for(let i=0;i<5;i++)held[i]=false;if(panel)G.texts=[];}
 let actTimer=0;
@@ -235,14 +236,14 @@ function openItem(it,equipped,price,full){
   $('iLock').onclick=()=>{toggleLock(it);renderInv();openItem(it,equipped);};
   if($('iSock'))$('iSock').onclick=()=>{closeItem();openPouch({it,eq:equipped});};
   if($('iUnsock'))$('iUnsock').onclick=()=>{if(!G.inTown){toast('Unsocket in town','The merchant can pry them loose');return;}if(unsocket(it)){after();openItem(it,equipped);}};
-  $('iUpg').onclick=()=>{if((it.upg||0)>=10||c.gold<cost)return;c.gold-=cost;it.upg=(it.upg||0)+1;after();openItem(it,equipped);};
+  $('iUpg').onclick=()=>{if((it.upg||0)>=10||c.gold<cost)return;c.gold-=cost;it.upg=(it.upg||0)+1;craftSfx();after();openItem(it,equipped);};
   $('iClose').onclick=closeItem;
 }
 const canEquipIn=(c,it,sl)=>(is2h(it)||slotOpen(c.equip,sl))&&clashFree(c,it,sl);
 // Wears a bag item in slot sl; what it replaces (and the off hand, for a two-hander) goes to the bag. False if the bag can't hold them.
 function equipFromBag(c,it,sl){const cur=c.equip[sl],drop=sl==='mainhand'&&is2h(it)?c.equip.offhand:null;
   if(c.bag.length-1+(cur?1:0)+(drop?1:0)>30){toast('Bag is full','Make room for your Off Hand item');return false;}
-  c.bag.splice(c.bag.indexOf(it),1);if(cur)c.bag.push(cur);if(drop){c.bag.push(drop);c.equip.offhand=null;}c.equip[sl]=it;return true;}
+  c.bag.splice(c.bag.indexOf(it),1);if(cur)c.bag.push(cur);if(drop){c.bag.push(drop);c.equip.offhand=null;}c.equip[sl]=it;equipSfx(it);return true;}
 function closeItem(){$('itemOv').classList.add('hidden');$('itemOv').style.zIndex=11;setPause();}
 
 // ---------- merchant ----------

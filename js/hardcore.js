@@ -1,8 +1,8 @@
 'use strict';
 // v1.0.174: Hardcore. A hero made as Hardcore (c.hc=1) has one life: when the death screen would show, the hero is
 // removed for good and written into the Hall of the Fallen (localStorage emberdeep_fallen). Hardcore heroes use their own
-// stash (stash.js, emberdeep_stash_hc); gold, currency and the rest stay shared. A death only counts once the 0.6s death
-// delay has passed (game.js checkDeath), so a crash or a closed app mid-fight costs nothing.
+// stash (stash.js, emberdeep_stash_hc); gold, currency and the rest stay shared. A death counts once the death delay
+// has passed (game.js DEATH_WAIT) or the app is left during it, so a crash or a closed app mid-fight costs nothing.
 const FALLEN_KEY='emberdeep_fallen',SKIN_KEY='emberdeep_hcskin',HC_SKIN_LVL=30,FALLEN_MAX=100;
 let FALLEN=[],HCSKIN={has:{},sel:''},pickHc=false;
 function loadHc(){try{const a=JSON.parse(localStorage.getItem(FALLEN_KEY));if(Array.isArray(a))FALLEN=a.filter(f=>f&&typeof f==='object').slice(0,FALLEN_MAX);}catch(e){}
