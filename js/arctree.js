@@ -162,7 +162,7 @@ SKILLS.arcanist=[
       const chainFrom=(cur,pts)=>{for(let k=0;k<n&&cur;k++){hit.add(cur);pts.push({x:cur.x,y:cur.y});hitEnemy(cur,m0*(over?Math.pow(1.15,k):1),{});if(back)gainRes(3);if(gnd&&patches<3){patches++;ground(cur.x,cur.y,55,2,wmul(0.25,0.03,r),{zap:true});}cur=nearest(cur.x,cur.y,210,endless?new Set([cur]):hit);}};
       const pts=[{x:p.x,y:p.y}],second=fork?nearest(p.x,p.y,340,new Set([cur])):null;chainFrom(cur,pts);
       if(second&&!second.dead&&!hit.has(second)){const pts2=[{x:p.x,y:p.y}];chainFrom(second,pts2);G.fx.push({type:'bolt',pts:pts2,t:0,max:0.22,col:fire?'#ff8a2a':null});}
-      if(hasPw('chainBlast')&&pts.length>1){const L=pts[pts.length-1];aoe(L.x,L.y,90,wmul(1.25,0.15,r)*1.5,{});fxExplosion(L.x,L.y,90,'#9fd8ff');}
+      if(hasPw('chainBlast')&&pts.length>1){const L=pts[pts.length-1];aoe(L.x,L.y,90,wmul(1.25,0.15,r)*1.5,{});fxExplosion(L.x,L.y,90,'#ffe24a');}
       G.fx.push({type:'bolt',pts,t:0,max:0.22,col:fire?'#ff8a2a':null});}},
   // 4
   {name:'Meteor',icon:'☄️',cd:10,cost:40,
@@ -255,7 +255,7 @@ SKILLS.arcanist=[
   {name:'Thunderstrike',icon:'🌩️',cd:2.2,cost:20,sfx:'chain',
     desc:r=>`A bolt from above strikes your target for ${pct(wmul(2.2,0.28,r))} damage in a small area. Costs 20 Mana.`,
     cast(r){const a=aimPoint(460),R=85*(hasMod('tsWide')?1.5:1),m=wmul(2.2,0.28,r),btn=G.btn,p=G.p;
-      const strike=(x,y,mm)=>{G.fx.push({type:'bolt',pts:[{x:x+rand(-20,20),y:y-260},{x,y}],t:0,max:0.25});burst(x,y,16,'#a0d0ff',220);arcRing(x,y,R,'#ffe24a');G.shake=Math.max(G.shake,5);
+      const strike=(x,y,mm)=>{G.fx.push({type:'bolt',pts:[{x:x+rand(-20,20),y:y-260},{x,y}],t:0,max:0.25});burst(x,y,16,'#ffe24a',220);arcRing(x,y,R,'#ffe24a');G.shake=Math.max(G.shake,5);
         for(const e of G.enemies){if(e.dead||e.hidden||Math.hypot(e.x-x,e.y-y)>=R+e.r)continue;hitEnemy(e,mm*(e.shockT>0&&hasMod('tsHunter')?2:1),hasMod('tsStun')?{stun:1}:{});if(e.dead&&hasMod('tsRefund')&&btn!=null)p.cd[btn]=Math.max(0,p.cd[btn]-1);}};
       const x=a.x,y=a.y;later(0.12,()=>strike(x,y,m));if(hasMod('tsDouble'))later(0.42,()=>strike(x,y,m*0.7));
       if(hasMod('tsStorm'))for(let k=0;k<3;k++){const b=rand(0,TAU),sx=x+Math.cos(b)*110,sy=y+Math.sin(b)*110;later(0.25+k*0.13,()=>strike(sx,sy,m*0.4));}}},

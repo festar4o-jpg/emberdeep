@@ -1,6 +1,13 @@
 {
-  "latest": "1.0.205",
+  "latest": "1.0.206",
   "notes": [
+    {
+      "v": "1.0.206",
+      "t": [
+        "New spell effects: sparks streak the way the blow went, lightning forks and leaves an afterglow, ice shots are solid shards",
+        "Fire, ice and lightning each keep their own colour instead of washing out to white; lightning is now yellow with a violet edge"
+      ]
+    },
     {
       "v": "1.0.205",
       "t": [

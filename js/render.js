@@ -90,7 +90,7 @@ function render(){
     else if(f.type==='lflash'){ctx.save();ctx.translate(f.x,f.y);ctx.rotate(f.a);ctx.globalAlpha=1-t;ctx.fillStyle='#fff';ctx.fillRect(0,-f.w/4,f.len,f.w/2);ctx.fillStyle=f.col;ctx.globalAlpha=(1-t)*0.6;ctx.fillRect(0,-f.w/2,f.len,f.w);ctx.restore();ctx.globalAlpha=1;}
     else if(f.type==='boom'||f.type==='cracks'||f.type==='sigil')drawSkillFx(f,t);
     else if(f.type==='ring')drawRing(f,t); // fx.js
-    else if(f.type==='bolt')drawBolt(f,t);}
+    else if(f.type==='bolt')drawBolt(f);}
   drawParticles(); // fx.js
   if(G.inTown)drawTownAmb();else drawAir();
   // darkness

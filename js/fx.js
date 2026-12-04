@@ -7,6 +7,26 @@ function sparkSprite(rgb){let c=SPARK[rgb];if(c)return c;const S=48;c=mkCanvas(S
   g.addColorStop(0,'rgba(255,255,245,1)');g.addColorStop(0.18,`rgba(${rgb},0.95)`);g.addColorStop(0.45,`rgba(${rgb},0.35)`);g.addColorStop(1,`rgba(${rgb},0)`);x.fillStyle=g;x.fillRect(0,0,S,S);return SPARK[rgb]=c;}
 // Bright, coloured particles glow; dark or dull ones (blood, dust, bone) don't.
 function isHot(col){let h=HOT[col];if(h!=null)return h;const [r,g,b]=rgbOf(col).split(',').map(Number),mx=Math.max(r,g,b),mn=Math.min(r,g,b);return HOT[col]=mx>=235||(mx>=200&&mx-mn>=90);}
+// v1.0.206: every glowing colour has a ramp [hot core, body, deep edge]: a spark is born in the first and dies in the
+// last, so glow stays coloured instead of washing out to white. Fire, cold and lightning have their own; any other
+// colour gets one made from itself (pale warm ones: struck steel).
+const FX_RAMP={cold:['225,252,255','70,196,255','24,80,205'],fire:['255,236,170','255,128,24','190,34,8'],light:['255,255,236','255,222,60','140,92,255'],
+  steel:['255,246,224','255,190,100','160,90,40'],pois:['230,255,180','128,225,60','40,120,24'],arcane:['245,225,255','186,112,255','96,34,190'],blood:['255,200,190','236,56,56','130,8,20']};
+const RAMP_OF={};
+// col: a colour, or an element's name. Returns a key of FX_RAMP.
+function fxRamp(col){if(FX_RAMP[col])return col;let k=RAMP_OF[col];if(k)return k;const c=rgbOf(col).split(',').map(Number),[r,g,b]=c;
+  k=b>200&&g>180&&r<235?'cold':r>230&&g>=212&&g<=245&&b<110?'light':r>200&&g>=85&&g<=195&&b<130?'fire':Math.max(r,g,b)-Math.min(r,g,b)<70&&r>=b?'steel':col;
+  if(k===col)FX_RAMP[col]=[c.map(v=>Math.round(v+(255-v)*0.72)).join(','),c.join(','),c.map(v=>Math.round(v*0.55)).join(',')];
+  return RAMP_OF[col]=k;}
+// A spark lying along +x: a soft coloured halo and a thin bright spine, brightest at the front. stage 0 young .. 2 old.
+const STREAK={};
+function streak(el,stage){const key=el+stage;let c=STREAK[key];if(c)return c;const W=96,H=24;c=mkCanvas(W,H);const x=c.getContext('2d'),C=FX_RAMP[el],body=C[stage===2?2:1],core=C[stage];
+  const oval=(cx,rx,ry,rgb,a)=>{x.save();x.translate(cx,H/2);x.scale(rx,ry);const g=x.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,`rgba(${rgb},${a})`);g.addColorStop(0.45,`rgba(${rgb},${a*0.45})`);g.addColorStop(1,`rgba(${rgb},0)`);x.fillStyle=g;x.beginPath();x.arc(0,0,1,0,TAU);x.fill();x.restore();};
+  oval(W/2,W/2,H/2,body,0.7);oval(W*0.58,W*0.4,H*0.17,core,1);oval(W*0.74,W*0.2,H*0.12,core,1);return STREAK[key]=c;}
+function drawStreak(img,x,y,a,len,wid){ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.drawImage(img,-len/2,-wid/2,len,wid);ctx.restore();}
+// A fan of fast sparks flying along a (spread to each side).
+function fxSpray(x,y,a,spread,n,col,v){const el=fxRamp(col),c=`rgb(${FX_RAMP[el][1]})`;n=Math.round(n*(1-0.6*FXC));
+  for(let k=0;k<n;k++){const b=a+fr(-spread,spread),s=fr(0.45,1)*v;part(x,y,Math.cos(b)*s,Math.sin(b)*s,fr(0.18,0.42),c,fr(1.1,2.1),{el,long:1.25});}}
 // v1.0.149: spells. A flash at the hand as a shot leaves (castFlash), and where a spell lands a big flash and sparks in
 // its own colour at body height (spellImpact: k scales it; explosions use it for their fireball). Both reuse the
 // 'hit' flash below; with the top-down camera they stay on the floor (projLift 0).
@@ -46,10 +66,11 @@ function drawWhirl(p){const lift=TILT!==1?SWING_LIFT/TILT:0,t=G.time,R=WHIRL_R*0
   if(fxRnd()<0.8){const a=fxRnd()*TAU,x=p.x+Math.cos(a)*WHIRL_R*0.9,y=p.y+Math.sin(a)*WHIRL_R*0.9,v=fr(90,170); // dust thrown off the edge, along the spin
     part(x,y,-Math.sin(a)*v+Math.cos(a)*30,Math.cos(a)*v+Math.sin(a)*30,fr(0.35,0.7),'#8a7a62',fr(5,9),{soft:1});}
   if(fxRnd()<0.5){const a=fxRnd()*TAU,x=p.x+Math.cos(a)*R,y=p.y+Math.sin(a)*R-lift,v=fr(160,260);part(x,y,-Math.sin(a)*v,Math.cos(a)*v,fr(0.15,0.3),'#fff0d0',fr(1.2,2));}} // wind sparks
-// v1.0.148: an impact flash where a blow lands: a hot burst and two streaks across the blow, gone in a tenth of a second.
-function drawHitFlash(f,t){const k=1-t,S=sparkSprite(rgbOf(f.col)),R=f.r*(0.6+0.6*t)*(1-0.25*FXC);upr(f.x,f.y);ctx.globalCompositeOperation='lighter';
-  ctx.globalAlpha=k*(1-0.5*FXC);ctx.drawImage(S,f.x-R,f.y-R,R*2,R*2);ctx.translate(f.x,f.y);ctx.strokeStyle=f.col;ctx.lineCap='round';
-  if(!f.soft&&FXC<0.6)for(const s of [f.a+Math.PI/2,f.a+0.5]){const L=f.r*(0.8+0.9*t);ctx.globalAlpha=k*0.9;ctx.lineWidth=2.6*k+0.6;ctx.beginPath();ctx.moveTo(-Math.cos(s)*L,-Math.sin(s)*L*0.8);ctx.lineTo(Math.cos(s)*L,Math.sin(s)*L*0.8);ctx.stroke();}
+// v1.0.148: an impact flash where a blow lands: a coloured burst and two streaks across the blow, gone in a tenth of a second.
+function drawHitFlash(f,t){const k=1-t,el=fxRamp(f.col),C=FX_RAMP[el],R=f.r*(0.45+0.45*t)*(1-0.25*FXC);upr(f.x,f.y);ctx.globalCompositeOperation='lighter';
+  ctx.globalAlpha=k*0.7*(1-0.5*FXC);ctx.drawImage(falloff(C[1]),f.x-R*1.5,f.y-R*1.5,R*3,R*3);
+  if(!f.soft&&FXC<0.6){ctx.globalAlpha=k;const S=streak(el,0);drawStreak(S,f.x,f.y,f.a+Math.PI/2,f.r*(2.4+2*t),f.r*0.5*k+2);drawStreak(S,f.x,f.y,f.a+0.35,f.r*(1.6+1.5*t),f.r*0.35*k+1.5);}
+  else{ctx.globalAlpha=k*(1-0.5*FXC);ctx.drawImage(sparkSprite(C[1]),f.x-R,f.y-R,R*2,R*2);}
   ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;ctx.restore();}
 // v1.0.148: the weapon's trail. With the angled camera it sweeps at weapon height (SWING_LIFT above the floor) and
 // grows across the swing (dir) in the first 40% of its life: a bright leading edge, a tail that thins and fades.
@@ -65,10 +86,16 @@ function drawSwingArc(f,t){const hf=f.half||1.1,dir=f.dir||1,lw=f.lw||10,lift=TI
 // v1.0.139: with the angled camera, shots fly at chest height (PROJ_LIFT above the floor, from the hands of the upright
 // figures) instead of along the floor; where they hit is unchanged.
 const projLift=()=>TILT!==1?30:0;
+// v1.0.206: a trail in the shot's colour; cold ones are solid shards of ice.
 function drawProjectiles(){if(!G.proj.length)return;drawArrows();ctx.globalCompositeOperation='lighter';const H=projLift();
-  for(const q of G.proj){if(q.arrow)continue;projTrail(q);const S=sparkSprite(rgbOf(q.col)),R=q.r*3.2,vy=q.vy*TILT,y=q.y-H;upr(q.x,q.y); // render.js: a round glow, not squashed by the angled floor
-    for(let k=3;k>=1;k--){const r=R*(1-k*0.2);ctx.globalAlpha=0.35-k*0.07;ctx.drawImage(S,q.x-q.vx*0.014*k-r,y-vy*0.014*k-r,r*2,r*2);}
-    ctx.globalAlpha=1;ctx.drawImage(S,q.x-R,y-R,R*2,R*2);ctx.restore();}
+  for(const q of G.proj){if(q.arrow)continue;projTrail(q);const el=fxRamp(q.col),C=FX_RAMP[el],R=q.r*3;upr(q.x,q.y); // render.js: a round glow, not squashed by the angled floor
+    ctx.translate(q.x,q.y-H);ctx.rotate(Math.atan2(q.vy*TILT,q.vx));
+    ctx.globalAlpha=0.55;ctx.drawImage(streak(el,2),-R*4.6,-R*0.8,R*5.4,R*1.6);ctx.globalAlpha=0.9;ctx.drawImage(streak(el,1),-R*2.6,-R*0.55,R*3.6,R*1.1);
+    if(el==='cold'){const L=q.r*3.4,W=q.r*0.95;ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
+      ctx.beginPath();ctx.moveTo(L*0.75,0);ctx.lineTo(0,-W);ctx.lineTo(-L*0.6,0);ctx.lineTo(0,W);ctx.closePath();ctx.fillStyle=`rgb(${C[1]})`;ctx.fill();ctx.lineWidth=1;ctx.strokeStyle=`rgb(${C[2]})`;ctx.stroke();
+      ctx.beginPath();ctx.moveTo(L*0.75,0);ctx.lineTo(0,-W);ctx.lineTo(-L*0.6,0);ctx.closePath();ctx.fillStyle=`rgb(${C[0]})`;ctx.fill();ctx.globalCompositeOperation='lighter';}
+    else{ctx.globalAlpha=1;ctx.drawImage(streak(el,0),-q.r*3.4,-q.r*1.5,q.r*5.4,q.r*3);}
+    ctx.restore();}
   ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;}
 // v1.0.127: the Ranger's arrows: a wooden shaft along the flight, an iron head and pale fletching, a faint streak.
 function drawArrows(){for(const q of G.proj){if(!q.arrow)continue;const a=Math.atan2(q.vy*TILT,q.vx);ctx.save();ctx.translate(q.x,q.y);if(TILT!==1)ctx.scale(1,1/TILT);ctx.translate(0,-projLift());ctx.rotate(a); // the angle as seen on screen, the shape unsquashed
@@ -76,13 +103,15 @@ function drawArrows(){for(const q of G.proj){if(!q.arrow)continue;const a=Math.a
   ctx.strokeStyle='#8a6a42';ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(-13,0);ctx.lineTo(5,0);ctx.stroke();
   ctx.fillStyle='#cfd6dc';ctx.beginPath();ctx.moveTo(9,0);ctx.lineTo(3,-2.6);ctx.lineTo(3,2.6);ctx.closePath();ctx.fill();
   ctx.fillStyle='#e8e0d0';for(const sd of [-1,1]){ctx.beginPath();ctx.moveTo(-13,0);ctx.lineTo(-16,sd*3);ctx.lineTo(-10,sd*1);ctx.closePath();ctx.fill();}ctx.restore();}}
-// Particles: dull ones as small dark flecks, hot ones as additive sparks.
+// Particles: dull ones as small dark flecks, hot ones as sparks streaked along their flight.
 function drawParticles(){const P=G.parts;if(!P.length)return;
   for(const q of P){if(isHot(q.col))continue;const a=Math.max(0,q.life/q.max);
     if(q.soft){const r=q.s*(1.6-a*0.6);ctx.globalAlpha=a*0.32;ctx.drawImage(falloff(rgbOf(q.col)),q.x-r,q.y-r,r*2,r*2);continue;} // dust and smoke: soft, spreading
     ctx.globalAlpha=a;ctx.fillStyle=q.col;ctx.fillRect(q.x-q.s/2,q.y-q.s/2,q.s,q.s);}
   ctx.globalCompositeOperation='lighter';
-  for(const q of P){if(!isHot(q.col))continue;const a=Math.max(0,q.life/q.max),r=q.s*2.2*(1-0.2*FXC);ctx.globalAlpha=a*(1-0.35*FXC);ctx.drawImage(sparkSprite(rgbOf(q.col)),q.x-r,q.y-r,r*2,r*2);}
+  for(const q of P){if(!isHot(q.col))continue;const a=Math.max(0,q.life/q.max),el=q.el||fxRamp(q.col),sp=Math.hypot(q.vx,q.vy),w=q.s*3*(0.55+0.45*a);
+    ctx.globalAlpha=Math.min(1,a*1.5)*(1-0.35*FXC);const S=streak(el,a>0.66?0:a>0.3?1:2),len=Math.max(w,Math.min(46,sp*0.085*(q.long||1))*(1-0.35*FXC));
+    if(len>w*1.15)drawStreak(S,q.x,q.y,Math.atan2(q.vy,q.vx),len,w);else ctx.drawImage(S,q.x-w/2,q.y-w/2,w,w);} // slow ones need no turning
   ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;}
 // ---------- kill stains ----------
 // What a creature leaves on the floor when it dies: [colour, flecks colour, size].
@@ -203,6 +232,7 @@ function hitFeel(e,d,crit,opts){if(opts&&opts.dot)return;const mat=matOf(e),M=MA
   for(let k=0;k<(heavy?9:5);k++){const b=a+fr(-0.7,0.7),v=fr(60,200)*(heavy?1.3:1);part(ox,oy,Math.cos(b)*v,Math.sin(b)*v,fr(0.25,0.5),M.spray,fr(1.5,3));}
   const sp=M.sparks||(e.elite||e.shieldT>0?0.5:0);
   for(let k=0;k<(sp?Math.round((heavy?8:4)*sp)+1:0);k++){const b=a+Math.PI+fr(-1.2,1.2),v=fr(150,340);part(ox,oy,Math.cos(b)*v,Math.sin(b)*v,fr(0.12,0.28),M.sparkCol||'#ffe0a0',fr(1.2,2.2));}
+  if(!(opts&&opts.splashed)){const el=(opts&&opts.el)||hitElem();fxSpray(e.x,e.y-bodyLift(e),a,0.6,crit?14:7,FX_RAMP[el]?el:'steel',crit?460:340);} // thrown on, the way the blow went
   if(M.dust)dustPuff(e.x,e.y,e.r*0.6,3);
   if(M.blood&&fxRnd()<0.75)splat(e.x+Math.cos(a)*fr(4,e.r*1.4),e.y+Math.sin(a)*fr(4,e.r*1.2),fr(3,6)*(heavy?1.5:1),M.blood);
   if(heavy){if(SETTINGS.hitPause)G.hitStop=Math.max(G.hitStop||0,crit?0.06:0.045); /* Settings › Hit pause */G.shake=Math.max(G.shake,crit?5:3);}if(crit)buzz('crit');}
@@ -231,9 +261,9 @@ const TRAIL={fire:[['#ffb040',0.7,1],['#2a1a12',0.35,0]],ice:[['#dff4ff',0.5,1]]
 // Projectiles shed embers, frost glints or wisps as they fly.
 function projTrail(q){const el=q._el!==undefined?q._el:(q._el=elementOf(q.col));const T=el&&TRAIL[el];if(!T)return;
   for(const [col,ch,hot] of T)if(fxRnd()<ch){const a=fr(0,TAU),v=fr(5,30);part(q.x+fr(-q.r,q.r)*0.6,q.y-projLift()/TILT+fr(-q.r,q.r)*0.6,Math.cos(a)*v-q.vx*0.08,Math.sin(a)*v-q.vy*0.08,hot?fr(0.2,0.45):fr(0.5,0.9),col,hot?fr(1.2,2.4):fr(5,9),hot?null:{soft:1});}}
-// Explosion: a white-hot flash, a swelling fireball, a ring of smoke and flying embers (and light, see light.js).
+// Explosion: a short hot flash, a swelling fireball, a bright shock edge and flying embers (and light, see light.js).
 function fxExplosion(x,y,r,col){col=col||'#ff8a2a';playSfx('boom');G.fx.push({type:'boom',x,y,r,t:0,max:0.55,col});
-  for(let k=0;k<22;k++){const a=fr(0,TAU),v=fr(100,320);part(x,y,Math.cos(a)*v,Math.sin(a)*v,fr(0.3,0.7),k%2?col:'#ffe0a0',fr(1.5,3));}dustPuff(x,y,r*0.5,6,'#3a2a20');}
+  for(let k=0;k<22;k++){const a=fr(0,TAU),v=fr(100,320);part(x,y,Math.cos(a)*v,Math.sin(a)*v,fr(0.3,0.7),k%2?col:'#ffe0a0',fr(1.5,3));}fxSpray(x,y,0,Math.PI,18,col,r*4.2);dustPuff(x,y,r*0.5,6,'#3a2a20');}
 // Ground torn open (Earthshatter, Leap Slam): dark cracks glowing from inside, fading out.
 function fxCracks(x,y,r,col){const L=[];for(let k=0;k<9;k++){let a=k/9*TAU+fr(-0.2,0.2),px=0,py=0;const pts=[[0,0]];for(let s=0;s<4;s++){a+=fr(-0.4,0.4);const d=r*fr(0.18,0.3);px+=Math.cos(a)*d;py+=Math.sin(a)*d;pts.push([px,py]);}L.push(pts);}
   G.fx.push({type:'cracks',x,y,r,L,t:0,max:1.6,col:col||'#ff7a2a'});dustPuff(x,y,r*0.6,10);}
@@ -257,20 +287,39 @@ function drawSigil(f,t){const k=t<0.15?t/0.15:1-(t-0.15)/0.85,R=24+22*(1-(1-t)*(
   ctx.restore();}
 function drawSkillFx(f,t){
   if(f.type==='sigil'){drawSigil(f,t);return;}
-  if(f.type==='boom'){const k=1-t,R=f.r*(0.45+0.75*Math.sqrt(t));ctx.globalCompositeOperation='lighter';
-    if(t<0.25){ctx.globalAlpha=(1-t/0.25)*(1-0.7*FXC);const W=f.r*0.9;ctx.drawImage(sparkSprite('255,250,235'),f.x-W,f.y-W,W*2,W*2);}
-    ctx.globalAlpha=k*0.9*(1-0.45*FXC);ctx.drawImage(falloff(rgbOf(f.col)),f.x-R,f.y-R,R*2,R*2);ctx.globalCompositeOperation='source-over';
-    ctx.strokeStyle=`rgba(30,20,14,${0.5*k})`;ctx.lineWidth=10*k+2;ctx.beginPath();ctx.arc(f.x,f.y,R*0.95,0,TAU);ctx.stroke();ctx.globalAlpha=1;}
+  if(f.type==='boom'){const k=1-t,C=FX_RAMP[fxRamp(f.col)],R=f.r*(0.35+0.75*Math.sqrt(t));
+    const glow=(rgb,r,al)=>{ctx.globalAlpha=al;ctx.drawImage(falloff(rgb),f.x-r,f.y-r,r*2,r*2);};
+    glow(C[2],R*1.15,k*0.75*(1-0.45*FXC)); // painted over, not added: the colour stays deep
+    ctx.globalCompositeOperation='lighter';glow(C[1],R*0.8,k*0.85*(1-0.45*FXC));
+    if(t<0.2){const W=f.r*0.55*(1+t*2);ctx.globalAlpha=(1-t/0.2)*(1-0.7*FXC);ctx.drawImage(sparkSprite(C[0]),f.x-W,f.y-W,W*2,W*2);}
+    ctx.beginPath();ctx.arc(f.x,f.y,R,0,TAU);ctx.strokeStyle=`rgb(${C[1]})`;ctx.globalAlpha=k*0.8;ctx.lineWidth=7*k*k+1;ctx.stroke();ctx.strokeStyle=`rgb(${C[0]})`;ctx.globalAlpha=k*k;ctx.lineWidth=2*k+0.5;ctx.stroke();
+    ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;}
   else if(f.type==='cracks'){const k=t<0.1?t/0.1:1-(t-0.1)/0.9;ctx.lineCap='round';
     for(const pts of f.L){ctx.beginPath();pts.forEach(([a,b],i)=>i?ctx.lineTo(f.x+a,f.y+b):ctx.moveTo(f.x+a,f.y+b));ctx.strokeStyle=`rgba(10,6,4,${0.8*k})`;ctx.lineWidth=4;ctx.stroke();
       ctx.globalCompositeOperation='lighter';ctx.strokeStyle=f.col;ctx.globalAlpha=k*0.85;ctx.lineWidth=1.6;ctx.stroke();ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;}}}
-// Chain lightning: a wide soft glow, a bright channel and a white core, re-forking every frame, sparks at each jump.
-function drawBolt(f,t){const k=1-t,P=f.pts;const jag=()=>{ctx.beginPath();for(let i=0;i<P.length;i++){const a=P[i];if(!i){ctx.moveTo(a.x,a.y);continue;}const b=P[i-1];for(let m=1;m<=5;m++){const u=m/5;ctx.lineTo(b.x+(a.x-b.x)*u+(m<5?fr(-11,11):0),b.y+(a.y-b.y)*u+(m<5?fr(-11,11):0));}}};
-  ctx.globalCompositeOperation='lighter';ctx.lineJoin='round';jag();ctx.strokeStyle=f.col||'rgba(120,180,255,1)';ctx.globalAlpha=0.28*k;ctx.lineWidth=12;ctx.stroke();ctx.globalAlpha=0.8*k;ctx.lineWidth=4;ctx.strokeStyle=f.col||'#9fd0ff';ctx.stroke();
-  jag();ctx.globalAlpha=k;ctx.lineWidth=1.6;ctx.strokeStyle='#ffffff';ctx.stroke();
-  for(let i=1;i<P.length;i++){const W=18*k+6;ctx.globalAlpha=k;ctx.drawImage(sparkSprite('170,210,255'),P[i].x-W,P[i].y-W,W*2,W*2);}
-  ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
-  if(!f.sparked){f.sparked=1;for(let i=1;i<P.length;i++)for(let n=0;n<5;n++){const a=fr(0,TAU),v=fr(80,220);part(P[i].x,P[i].y,Math.cos(a)*v,Math.sin(a)*v,fr(0.15,0.35),'#dff0ff',fr(1,2));}}}
+// Lightning (v1.0.206): a jagged channel with short forks, reshaped as it crackles, that hangs in the air as a fading
+// afterglow once it has struck.
+// A jagged line from a to b by splitting it in halves, each middle pushed sideways.
+function jagLine(a,b,amp,depth,out){if(!depth){out.push(b);return out;}const dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy)||1,o=fr(-amp,amp),m={x:(a.x+b.x)/2-dy/L*o,y:(a.y+b.y)/2+dx/L*o};
+  jagLine(a,m,amp*0.55,depth-1,out);return jagLine(m,b,amp*0.55,depth-1,out);}
+function boltShape(P){const main=[P[0]],forks=[];
+  for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i],L=Math.hypot(b.x-a.x,b.y-a.y),seg=jagLine(a,b,Math.min(34,L*0.2),4,[a]);main.push(...seg.slice(1));
+    for(let n=0,N=FXC>0.5?1:3;n<N;n++){const s=seg[1+Math.floor(fr(0,seg.length-2))],d=Math.atan2(b.y-a.y,b.x-a.x)+(fr(0,1)<0.5?-1:1)*fr(0.5,1.25),l=fr(22,Math.max(30,Math.min(70,L*0.45)));
+      forks.push(jagLine(s,{x:s.x+Math.cos(d)*l,y:s.y+Math.sin(d)*l},l*0.28,3,[s]));}}
+  return {main,forks};}
+function linePath(pts){ctx.beginPath();for(let i=0;i<pts.length;i++)i?ctx.lineTo(pts[i].x,pts[i].y):ctx.moveTo(pts[i].x,pts[i].y);ctx.stroke();}
+const BOLT_AFTER=0.28; // seconds the channel hangs in the air after the strike
+function drawBolt(f){const el=fxRamp(f.col||'light'),C=FX_RAMP[el];if(!f.hit){f.hit=f.max;f.gen=-1;f.max+=BOLT_AFTER;} // the afterglow: drawing only
+  const live=f.t<f.hit,fade=live?1:Math.max(0,1-(f.t-f.hit)/BOLT_AFTER),gen=Math.floor(Math.min(f.t,f.hit)/0.05);
+  if(gen!==f.gen){f.gen=gen;f.shape=boltShape(f.pts);}
+  ctx.save();ctx.translate(0,-projLift()/TILT);ctx.globalCompositeOperation='lighter';ctx.lineJoin=ctx.lineCap='round';
+  const k=live?1:fade*fade*(0.75+0.25*Math.sin(f.t*90)); // it flickers as it dies
+  const layer=(rgb,w,al,fk)=>{ctx.strokeStyle=`rgb(${rgb})`;ctx.globalAlpha=al*k;ctx.lineWidth=w;linePath(f.shape.main);ctx.lineWidth=w*fk;ctx.globalAlpha=al*k*0.75;for(const p of f.shape.forks)linePath(p);};
+  if(live){layer(C[2],15,0.2*(1-0.5*FXC),0.55);layer(C[1],5.5,0.7,0.5);layer(C[0],1.8,1,0.55);
+    ctx.globalAlpha=0.85*(1-0.5*FXC);for(let i=1;i<f.pts.length;i++)for(let n=0;n<2;n++)drawStreak(streak(el,0),f.pts[i].x,f.pts[i].y,fr(0,TAU),15*fr(1.8,3),8);}
+  else{layer(C[2],9*fade+2,0.35,0.5);layer(C[1],2.6*fade+0.6,0.75,0.5);}
+  ctx.restore();ctx.globalAlpha=1;
+  if(!f.sparked){f.sparked=1;for(let i=1;i<f.pts.length;i++){const q=f.pts[i],p=f.pts[i-1];fxSpray(q.x,q.y-projLift()/TILT,Math.atan2(q.y-p.y,q.x-p.x),1.1,8,el,330);}}}
 // Frost: icicles bursting outward along the expanding ring.
 function drawIceRing(f,t,R){const k=1-t;ctx.fillStyle=`rgba(225,245,255,${0.85*k})`;ctx.strokeStyle=`rgba(90,150,200,${0.7*k})`;ctx.lineWidth=1;
   for(let n=0;n<18;n++){const a=n/18*TAU+(n%2)*0.1,L=(n%3?10:18)*k+4;const x=f.x+Math.cos(a)*R,y=f.y+Math.sin(a)*R;ctx.beginPath();ctx.moveTo(x+Math.cos(a+1.57)*3,y+Math.sin(a+1.57)*3);ctx.lineTo(x+Math.cos(a)*L,y+Math.sin(a)*L);ctx.lineTo(x-Math.cos(a+1.57)*3,y-Math.sin(a+1.57)*3);ctx.closePath();ctx.fill();ctx.stroke();}}

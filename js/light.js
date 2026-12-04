@@ -48,7 +48,7 @@ function gatherLights(Lt){
     else if(f.type==='pillar')add(f.x,f.y,f.w*3+60,0.8*k,rgbOf(f.col),0.4*k); // fx.js: boss and elite pillars light the room
     else if(f.type==='hit'&&f.r>=18)add(f.x,f.y,f.r*4,0.5*k,rgbOf(f.col),0.2*k); // big impacts flash light
     else if(f.type==='cracks')add(f.x,f.y,f.r*1.6,0.5*k,rgbOf(f.col),0.25*k);
-    else if(f.type==='bolt'){for(let n=0;n<f.pts.length;n+=2)add(f.pts[n].x,f.pts[n].y,90,0.85*k,'190,225,255',0.4*k);}
+    else if(f.type==='bolt'){for(let n=0;n<f.pts.length;n+=2)add(f.pts[n].x,f.pts[n].y,90,0.85*k,f.col?FX_RAMP[fxRamp(f.col)][1]:'215,180,255',0.4*k);}
     else if(f.type==='lflash')add(f.x+Math.cos(f.a)*f.len/2,f.y+Math.sin(f.a)*f.len/2,f.len*0.6,0.7*k,rgbOf(f.col),0.3*k);
     else if((f.type==='tele'||f.type==='tline')&&!f.own){const x=f.type==='tline'?f.x+Math.cos(f.a)*f.len/2:f.x,y=f.type==='tline'?f.y+Math.sin(f.a)*f.len/2:f.y;add(x,y,(f.r||f.len/2)+50,0.55,'255,80,30',0.25*(1-k)+0.05);} // enemy warnings light the floor red
     else if(f.type==='tele'||f.type==='tline'){const x=f.type==='tline'?f.x+Math.cos(f.a)*f.len/2:f.x,y=f.type==='tline'?f.y+Math.sin(f.a)*f.len/2:f.y;add(x,y,(f.r||f.len/2)+30,0.35,rgbOf(f.col),0.1);}}
