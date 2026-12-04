@@ -25,6 +25,7 @@ function render(){
   ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#060403';ctx.fillRect(0,0,cv.width,cv.height);
   if(!G.mapCv||!G.p)return;
   $('hud').classList.toggle('dying',!!G.p.dead);
+  calmTick(); // perf.js
   const p=G.p;const sx=G.shake?fr(-G.shake,G.shake):0,sy=G.shake?fr(-G.shake,G.shake):0; // fx.js rng: shaking never shifts gameplay rolls
   TILT=camTilt();STAND_BUDGET=16;
   ctx.setTransform(DPR*Z,0,0,DPR*Z*TILT,DPR*(CW/2-G.cam.x*Z+sx),DPR*(CH/2-G.cam.y*Z*TILT+sy));

@@ -28,9 +28,9 @@ function drawPillar(f,t){const k=t<0.15?t/0.15:1-(t-0.15)/0.85,W=f.w*(0.4+0.6*Ma
 // Shockwave rings (novas, slams, bursts) on the floor. v1.0.149: a soft glow fills the ring as it spreads, a bright
 // edge, and sparks ride the rim; a big frost ring also cracks into ice (drawIceRing).
 function drawRing(f,t){const R=f.r0+(f.r1-f.r0)*t,k=1-t,rgb=rgbOf(f.col);if(elementOf(f.col)==='ice'&&f.r1>100)drawIceRing(f,t,R);
-  ctx.globalCompositeOperation='lighter';if(R>4){ctx.globalAlpha=k*k*0.3;ctx.drawImage(falloff(rgb),f.x-R,f.y-R,R*2,R*2);} // light.js: the glow inside
+  ctx.globalCompositeOperation='lighter';if(R>4){ctx.globalAlpha=k*k*0.3*(1-0.7*FXC);ctx.drawImage(falloff(rgb),f.x-R,f.y-R,R*2,R*2);} // light.js: the glow inside
   ctx.strokeStyle=f.col;ctx.beginPath();ctx.arc(f.x,f.y,R,0,TAU);ctx.globalAlpha=k*0.35;ctx.lineWidth=12*k+2;ctx.stroke();ctx.globalAlpha=k;ctx.lineWidth=3;ctx.stroke();
-  if(R>20){const S=sparkSprite(rgb),n=Math.min(14,Math.round(R/12)),off=(f.x+f.y)*0.01+t*1.5,s=6*k+2;ctx.globalAlpha=k; // sparks along the rim
+  if(R>20){const S=sparkSprite(rgb),n=Math.min(14,Math.round(R/12)),off=(f.x+f.y)*0.01+t*1.5,s=6*k+2;ctx.globalAlpha=k*(1-0.7*FXC); // sparks along the rim
     for(let i=0;i<n;i++){const a=off+i/n*TAU;ctx.drawImage(S,f.x+Math.cos(a)*R-s,f.y+Math.sin(a)*R-s,s*2,s*2);}}
   ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;}
 // v1.0.154: Whirlwind. Three glowing blade trails sweep around the hero at weapon height, over a faint swirl that
@@ -47,9 +47,9 @@ function drawWhirl(p){const lift=TILT!==1?SWING_LIFT/TILT:0,t=G.time,R=WHIRL_R*0
     part(x,y,-Math.sin(a)*v+Math.cos(a)*30,Math.cos(a)*v+Math.sin(a)*30,fr(0.35,0.7),'#8a7a62',fr(5,9),{soft:1});}
   if(fxRnd()<0.5){const a=fxRnd()*TAU,x=p.x+Math.cos(a)*R,y=p.y+Math.sin(a)*R-lift,v=fr(160,260);part(x,y,-Math.sin(a)*v,Math.cos(a)*v,fr(0.15,0.3),'#fff0d0',fr(1.2,2));}} // wind sparks
 // v1.0.148: an impact flash where a blow lands: a hot burst and two streaks across the blow, gone in a tenth of a second.
-function drawHitFlash(f,t){const k=1-t,S=sparkSprite(rgbOf(f.col)),R=f.r*(0.6+0.6*t);upr(f.x,f.y);ctx.globalCompositeOperation='lighter';
-  ctx.globalAlpha=k;ctx.drawImage(S,f.x-R,f.y-R,R*2,R*2);ctx.translate(f.x,f.y);ctx.strokeStyle=f.col;ctx.lineCap='round';
-  if(!f.soft)for(const s of [f.a+Math.PI/2,f.a+0.5]){const L=f.r*(0.8+0.9*t);ctx.globalAlpha=k*0.9;ctx.lineWidth=2.6*k+0.6;ctx.beginPath();ctx.moveTo(-Math.cos(s)*L,-Math.sin(s)*L*0.8);ctx.lineTo(Math.cos(s)*L,Math.sin(s)*L*0.8);ctx.stroke();}
+function drawHitFlash(f,t){const k=1-t,S=sparkSprite(rgbOf(f.col)),R=f.r*(0.6+0.6*t)*(1-0.25*FXC);upr(f.x,f.y);ctx.globalCompositeOperation='lighter';
+  ctx.globalAlpha=k*(1-0.5*FXC);ctx.drawImage(S,f.x-R,f.y-R,R*2,R*2);ctx.translate(f.x,f.y);ctx.strokeStyle=f.col;ctx.lineCap='round';
+  if(!f.soft&&FXC<0.6)for(const s of [f.a+Math.PI/2,f.a+0.5]){const L=f.r*(0.8+0.9*t);ctx.globalAlpha=k*0.9;ctx.lineWidth=2.6*k+0.6;ctx.beginPath();ctx.moveTo(-Math.cos(s)*L,-Math.sin(s)*L*0.8);ctx.lineTo(Math.cos(s)*L,Math.sin(s)*L*0.8);ctx.stroke();}
   ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;ctx.restore();}
 // v1.0.148: the weapon's trail. With the angled camera it sweeps at weapon height (SWING_LIFT above the floor) and
 // grows across the swing (dir) in the first 40% of its life: a bright leading edge, a tail that thins and fades.
@@ -82,7 +82,7 @@ function drawParticles(){const P=G.parts;if(!P.length)return;
     if(q.soft){const r=q.s*(1.6-a*0.6);ctx.globalAlpha=a*0.32;ctx.drawImage(falloff(rgbOf(q.col)),q.x-r,q.y-r,r*2,r*2);continue;} // dust and smoke: soft, spreading
     ctx.globalAlpha=a;ctx.fillStyle=q.col;ctx.fillRect(q.x-q.s/2,q.y-q.s/2,q.s,q.s);}
   ctx.globalCompositeOperation='lighter';
-  for(const q of P){if(!isHot(q.col))continue;const a=Math.max(0,q.life/q.max),r=q.s*2.2;ctx.globalAlpha=a;ctx.drawImage(sparkSprite(rgbOf(q.col)),q.x-r,q.y-r,r*2,r*2);}
+  for(const q of P){if(!isHot(q.col))continue;const a=Math.max(0,q.life/q.max),r=q.s*2.2*(1-0.2*FXC);ctx.globalAlpha=a*(1-0.35*FXC);ctx.drawImage(sparkSprite(rgbOf(q.col)),q.x-r,q.y-r,r*2,r*2);}
   ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;}
 // ---------- kill stains ----------
 // What a creature leaves on the floor when it dies: [colour, flecks colour, size].
@@ -187,7 +187,7 @@ const MAT_OF={archer:'bone',scarab:'chitin',vinelasher:'sap',sporetoad:'sap',ice
 const matOf=e=>e.type==='boss'?['armor','armor','sap','ice','magma'][e.kind||0]:MAT_OF[e.type]||'flesh';
 const MAT={flesh:{blood:'#5e0a06',spray:'#8a1410'},bone:{spray:'#b8ae90',sparks:0.3,sparkCol:'#fff0d0',dust:1},chitin:{blood:'#2a4224',spray:'#4a6a3a'},sap:{blood:'#34501a',spray:'#6a8a2a'},
   ice:{spray:'#dff4ff',sparks:0.7,sparkCol:'#bfe8ff'},magma:{blood:'#140604',spray:'#ff7a2a',sparks:1,sparkCol:'#ffb040'},armor:{blood:'#4e0a06',spray:'#7a1410',sparks:1}};
-function part(x,y,vx,vy,life,col,s,extra){if(G.parts.length>420*PERF.partMul||PERF.partMul<1&&fr(0,1)>PERF.partMul)return; /* fx rng: never shifts gameplay rolls */const q={x,y,vx,vy,life,max:life,col,s};if(extra)Object.assign(q,extra);G.parts.push(q);}
+function part(x,y,vx,vy,life,col,s,extra){if(G.parts.length>420*PERF.partMul*(1-0.5*FXC)||fr(0,1)>PERF.partMul*(1-0.5*FXC))return; /* fx rng: never shifts gameplay rolls */const q={x,y,vx,vy,life,max:life,col,s};if(extra)Object.assign(q,extra);G.parts.push(q);}
 // How far above the floor (in floor units) a creature's middle shows with the angled camera: half way up a painted
 // monster (monart.js sets e._top each frame), about its radius for a drawn one; 0 with the top-down camera.
 function bodyLift(e){if(TILT===1)return 0;const h=e._top!=null?e.y-e._top:e.r*2;return h*0.55/TILT;}
@@ -244,7 +244,7 @@ function castMark(id){if(id<CAST_MARK_FROM)return;const el=arcElem(id)||'phys',p
 function drawSigil(f,t){const k=t<0.15?t/0.15:1-(t-0.15)/0.85,R=24+22*(1-(1-t)*(1-t)),n=f.n,P=(a,r)=>[Math.cos(a)*r,Math.sin(a)*r];
   const path=(pts,close)=>{ctx.beginPath();pts.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));if(close)ctx.closePath();ctx.stroke();};
   const ring=(x,y,r)=>{ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.stroke();};
-  ctx.save();ctx.translate(f.x,f.y);ctx.rotate(f.spin*t*1.4);ctx.globalCompositeOperation='lighter';ctx.globalAlpha=Math.max(0,k)*0.85;ctx.strokeStyle=f.col;ctx.lineWidth=2.4;ctx.lineJoin=ctx.lineCap='round';
+  ctx.save();ctx.translate(f.x,f.y);ctx.rotate(f.spin*t*1.4);ctx.globalCompositeOperation='lighter';ctx.globalAlpha=Math.max(0,k)*0.85*(1-0.65*FXC);ctx.strokeStyle=f.col;ctx.lineWidth=2.4;ctx.lineJoin=ctx.lineCap='round';
   ring(0,0,R*0.62);
   if(f.el==='light'){const z=[];for(let i=0;i<n*2;i++)z.push(P(i*Math.PI/n,i%2?R*0.62:R*1.2));path(z,true);} // a jagged star
   else for(let i=0;i<n;i++){const a=i*TAU/n,w=Math.PI/n;
@@ -258,8 +258,8 @@ function drawSigil(f,t){const k=t<0.15?t/0.15:1-(t-0.15)/0.85,R=24+22*(1-(1-t)*(
 function drawSkillFx(f,t){
   if(f.type==='sigil'){drawSigil(f,t);return;}
   if(f.type==='boom'){const k=1-t,R=f.r*(0.45+0.75*Math.sqrt(t));ctx.globalCompositeOperation='lighter';
-    if(t<0.25){ctx.globalAlpha=(1-t/0.25);const W=f.r*0.9;ctx.drawImage(sparkSprite('255,250,235'),f.x-W,f.y-W,W*2,W*2);}
-    ctx.globalAlpha=k*0.9;ctx.drawImage(falloff(rgbOf(f.col)),f.x-R,f.y-R,R*2,R*2);ctx.globalCompositeOperation='source-over';
+    if(t<0.25){ctx.globalAlpha=(1-t/0.25)*(1-0.7*FXC);const W=f.r*0.9;ctx.drawImage(sparkSprite('255,250,235'),f.x-W,f.y-W,W*2,W*2);}
+    ctx.globalAlpha=k*0.9*(1-0.45*FXC);ctx.drawImage(falloff(rgbOf(f.col)),f.x-R,f.y-R,R*2,R*2);ctx.globalCompositeOperation='source-over';
     ctx.strokeStyle=`rgba(30,20,14,${0.5*k})`;ctx.lineWidth=10*k+2;ctx.beginPath();ctx.arc(f.x,f.y,R*0.95,0,TAU);ctx.stroke();ctx.globalAlpha=1;}
   else if(f.type==='cracks'){const k=t<0.1?t/0.1:1-(t-0.1)/0.9;ctx.lineCap='round';
     for(const pts of f.L){ctx.beginPath();pts.forEach(([a,b],i)=>i?ctx.lineTo(f.x+a,f.y+b):ctx.moveTo(f.x+a,f.y+b));ctx.strokeStyle=`rgba(10,6,4,${0.8*k})`;ctx.lineWidth=4;ctx.stroke();

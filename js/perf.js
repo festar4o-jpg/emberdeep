@@ -26,8 +26,8 @@ function applyPerfSettings(){const el=$('fpsTxt');if(el)el.classList.toggle('hid
 // Battery saver (by hand, or by itself under SAVER_LOW battery when not charging) uses the lightest choice of each
 // while it is on, without changing your own choices. Switching it off while it is on by itself keeps it off until
 // the phone has been charged above SAVER_LOW again.
-const GFX={sharp:{high:2,normal:1,low:0.75},parts:{many:1,normal:0.6,few:0.35},light:{full:0.33,simple:0.2},glow:{all:24,few:8,off:0}};
-const GFX_DEF={sharp:'high',parts:'many',light:'full',glow:'all'},GFX_LOW={sharp:'low',parts:'few',light:'simple',glow:'off'};
+const GFX={sharp:{high:2,normal:1,low:0.75},parts:{many:1,normal:0.6,few:0.35},light:{full:0.33,simple:0.2},glow:{all:24,few:8,off:0},fx:{full:1,auto:1,calm:1}};
+const GFX_DEF={sharp:'high',parts:'many',light:'full',glow:'all',fx:'auto'},GFX_LOW={sharp:'low',parts:'few',light:'simple',glow:'off',fx:'calm'};
 const SAVER_LOW=0.2;PERF.partMul=1;
 function saverOn(){return SETTINGS.saver===true||PERF.autoSaver===true;}
 // the choice in effect for one option (Battery saver: the lightest)
@@ -36,6 +36,11 @@ function sharpDpr(dpr){const m=GFX.sharp[gfx('sharp')];return m>=2?Math.min(2,dp
 function applySaver(){const key=['sharp','parts','light','glow'].map(gfx).join();if(PERF.gfxKey===key)return;const sharpWas=PERF.gfxKey&&PERF.gfxKey.split(',')[0];PERF.gfxKey=key;
   PERF.partMul=GFX.parts[gfx('parts')];LIGHT_RES=GFX.light[gfx('light')];GLOW_MAX=GFX.glow[gfx('glow')];
   if(sharpWas!==gfx('sharp')&&typeof resize==='function'&&typeof cv!=='undefined')resize();}
+// v1.0.205, Skill effects: how much to calm them, 0 (full) to 1. Auto follows the crowding on screen: nothing up to
+// CALM_FROM, all the way at CALM_FULL. It eases in and out so effects never flicker. Used by fx.js, light.js, game.js;
+// enemy warnings are never calmed.
+let FXC=0;const CALM_FROM=90,CALM_FULL=260;
+function calmTick(){const m=gfx('fx'),load=G.parts.length+12*G.fx.length+8*G.proj.length,to=m==='full'?0:m==='calm'?1:clamp((load-CALM_FROM)/(CALM_FULL-CALM_FROM),0,1);FXC+=(to-FXC)*(to>FXC?0.15:0.03);}
 function batteryCheck(b){const low=b.level<SAVER_LOW&&!b.charging;
   if(low&&!PERF.autoSaver&&!PERF.autoDismissed&&!SETTINGS.saver){PERF.autoSaver=true;applySaver();toast('Battery low','Battery saver is on (Settings to turn it off)');}
   else if(!low&&(PERF.autoSaver||PERF.autoDismissed)){PERF.autoSaver=false;PERF.autoDismissed=false;applySaver();}}

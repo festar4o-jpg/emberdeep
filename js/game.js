@@ -161,7 +161,8 @@ const lvlLabel=c=>c.para?`${c.lvl} ✦${c.para}`:String(c.lvl);
 function refreshStats(){G.stats=calcStats(G.char);if(typeof treeDot==='function')treeDot(); /* treeui.js */if(G.p){G.p.hp=Math.min(G.p.hp,G.stats.life);G.p.res=Math.min(G.p.res,G.stats.res);}}
 
 // ---------- fx helpers ----------
-function burst(x,y,n,col,sp){const pm=PERF.partMul;if(pm<1)n=Math.ceil(n*pm);for(let k=0;k<n;k++){if(G.parts.length>350*pm)break; /* perf.js: Particles setting */const a=rand(0,TAU),v=rand(sp*0.3,sp);G.parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:rand(0.3,0.7),max:0.7,col,s:rand(2,4)});}}
+function burst(x,y,n,col,sp){const pm=PERF.partMul;if(pm<1)n=Math.ceil(n*pm);for(let k=0;k<n;k++){if(G.parts.length>350*pm)break; /* perf.js: Particles setting */const a=rand(0,TAU),v=rand(sp*0.3,sp),q={x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:rand(0.3,0.7),max:0.7,col,s:rand(2,4)};
+    if(Math.floor((k+1)*0.5*FXC)>Math.floor(k*0.5*FXC))continue; /* calmed (perf.js): dropped only after its rolls, so looks never shift gameplay dice */G.parts.push(q);}}
 // A soft full-screen flash in one colour that fades out (level-up, unique drops).
 function screenFlash(col,a){const f=$('flash');f.style.transition='none';f.style.background=col;f.style.opacity=a;void f.offsetWidth;f.style.transition='';f.style.opacity=0;}
 // Damage by element (physical, blood, arcane: white). A number passed as txt is damage: it drifts sideways and arcs; words rise straight.

@@ -352,7 +352,7 @@ document.addEventListener('fullscreenchange',fsLabel);document.addEventListener(
 addEventListener('orientationchange',()=>{releaseInputs();setTimeout(resize,200);});
 // ---------- settings (shared by all characters) ----------
 const SETTINGS_KEY='emberdeep_settings',JOY_SIZES={s:44,m:55,l:68};
-let SETTINGS={joy:'m',lefty:false,sound:true,vib:true,hitPause:false,sfxVol:0.7,musVol:0.7,fps:false,fpsCap:60,saver:false,hints:true,cam:'angled',hero:'painted',mons:'painted',props:'painted',floors:'painted',houses:'detailed',sharp:'high',parts:'many',light:'full',glow:'all'};
+let SETTINGS={joy:'m',lefty:false,sound:true,vib:true,hitPause:false,sfxVol:0.7,musVol:0.7,fps:false,fpsCap:60,saver:false,hints:true,cam:'angled',hero:'painted',mons:'painted',props:'painted',floors:'painted',houses:'detailed',sharp:'high',parts:'many',light:'full',glow:'all',fx:'auto'};
 const vol01=(v,d)=>typeof v==='number'&&v>=0&&v<=1?v:d;
 function loadSettings(){try{const o=JSON.parse(localStorage.getItem(SETTINGS_KEY));if(o&&typeof o==='object')SETTINGS={joy:JOY_SIZES[o.joy]?o.joy:'m',lefty:o.lefty===true,sound:o.sound!==false,vib:o.vib!==false,hitPause:o.hitPause===true,sfxVol:vol01(o.sfxVol,0.7),musVol:vol01(o.musVol,0.7),fps:o.fps===true,fpsCap:FPS_CAPS.includes(o.fpsCap)?o.fpsCap:60,saver:o.saver===true,hints:o.hints!==false,cam:o.cam==='top'?'top':'angled',hero:o.hero==='drawn'?'drawn':'painted',mons:o.mons==='drawn'?'drawn':'painted',props:o.props==='drawn'?'drawn':'painted',floors:o.floors==='drawn'?'drawn':'painted',houses:o.houses==='simple'?'simple':'detailed',...Object.fromEntries(Object.keys(GFX_DEF).map(k=>[k,GFX[k][o[k]]!=null?o[k]:GFX_DEF[k]]))};}catch(e){}applySettings();}
 const SETTINGS_NOW=()=>SETTINGS; // (tests: SETTINGS is a let)
@@ -380,7 +380,7 @@ function renderSettings(){
   $('setHouses').querySelectorAll('[data-ho]').forEach(el=>el.onclick=()=>{setSetting('houses',el.dataset.ho);for(const s of G.stand||[])if(s.fn)s.cv=null;}); /* repaint the standing pieces */
   $('setCap').innerHTML=[[30,'30 (saves battery)'],[60,'60'],[0,'Max']].map(([k,n])=>`<div class="tab${SETTINGS.fpsCap===k?' on':''}" data-c="${k}">${n}</div>`).join(''); // perf.js
   $('setCap').querySelectorAll('[data-c]').forEach(el=>el.onclick=()=>setSetting('fpsCap',+el.dataset.c));
-  for(const [k,opts] of [['sharp',[['low','Low'],['normal','Normal'],['high','High']]],['parts',[['few','Few'],['normal','Normal'],['many','Many']]],['light',[['simple','Simple'],['full','Full']]],['glow',[['off','Off'],['few','Few'],['all','All']]]]){
+  for(const [k,opts] of [['sharp',[['low','Low'],['normal','Normal'],['high','High']]],['parts',[['few','Few'],['normal','Normal'],['many','Many']]],['light',[['simple','Simple'],['full','Full']]],['glow',[['off','Off'],['few','Few'],['all','All']]],['fx',[['full','Full'],['auto','Auto'],['calm','Calm']]]]){
     const el=$('set_'+k);el.classList.toggle('dimmed',saverOn());el.innerHTML=opts.map(([v,n])=>`<div class="tab${gfx(k)===v?' on':''}" data-g="${v}">${n}</div>`).join('')+(saverOn()?'<span class="fdim"> (Battery saver)</span>':'');
     el.querySelectorAll('[data-g]').forEach(t=>t.onclick=()=>{if(saverOn()){toast('Battery saver is on','Turn it off to choose');return;}setSetting(k,t.dataset.g);});} // perf.js
   $('setHints').classList.toggle('on',SETTINGS.hints!==false);$('setHints').onclick=()=>setSetting('hints',SETTINGS.hints===false);$('setHintsAgain').onclick=()=>{resetHints();toast('Hints reset','Each tip shows again the next time it fits');}; // hints.js

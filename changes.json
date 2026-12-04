@@ -1,6 +1,13 @@
 {
-  "latest": "1.0.204",
+  "latest": "1.0.205",
   "notes": [
+    {
+      "v": "1.0.205",
+      "t": [
+        "Big fights are calmer and lighter on the phone: flashes, glows and sparks tone down when the screen gets crowded (enemy warnings stay bright)",
+        "New choice in Settings, Performance: Skill effects Full, Auto or Calm"
+      ]
+    },
     {
       "v": "1.0.204",
       "t": [

@@ -87,7 +87,7 @@ function drawLighting(Lt){
   LX.globalCompositeOperation='source-over';LX.globalAlpha=1;LX.drawImage(vignette(),0,0,w,h); // the vignette rides along in the light map: one full-screen draw
   ctx.drawImage(LCV,0,0,w,h,0,0,w/LIGHT_RES,h/LIGHT_RES);
   ctx.globalCompositeOperation='lighter';let n=0;
-  for(const l of L){if(!(l.g>0)||!l.rgb||n++>=GLOW_MAX)continue;const r=l.r*Z*0.55;ctx.globalAlpha=clamp(l.g,0,1);ctx.drawImage(falloff(l.rgb),l.x*Z+ox-r,l.y*zy+oy-r*TILT,r*2,r*2*TILT);}
+  for(const l of L){if(!(l.g>0)||!l.rgb||n++>=GLOW_MAX*(1-0.5*FXC))continue;const r=l.r*Z*0.55;ctx.globalAlpha=clamp(l.g,0,1)*(1-0.45*FXC);ctx.drawImage(falloff(l.rgb),l.x*Z+ox-r,l.y*zy+oy-r*TILT,r*2,r*2*TILT);}
   for(const f of F){if(!f.rgb||!(f.g>0.03))continue;const hw=Math.max(16,f.h*0.4)*Z,hh=f.h*0.6*Z,x=f.x*Z+ox,y=f.y*zy+oy-f.h*0.5*Z;ctx.globalAlpha=clamp(f.g*0.35,0,0.35);ctx.drawImage(falloff(f.rgb),x-hw,y-hh,hw*2,hh*2);} // tinted by the light they stand in
   ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
 }
