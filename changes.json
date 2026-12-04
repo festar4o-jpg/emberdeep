@@ -1,6 +1,12 @@
 {
-  "latest": "1.0.206",
+  "latest": "1.0.207",
   "notes": [
+    {
+      "v": "1.0.207",
+      "t": [
+        "Smoother big fights: painted monsters are drawn a lighter way, which removes many hitches on phones"
+      ]
+    },
     {
       "v": "1.0.206",
       "t": [

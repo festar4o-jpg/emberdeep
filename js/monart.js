@@ -13,6 +13,14 @@ function maLoadIndex(){if(MA.want)return;MA.want=true;fetch(MA_BASE+'mon.json').
 // champions of those types too); act bosses by act (boss0 = Act 1). Pinnacle bosses keep their own looks.
 function maKey(e){if(e.type==='boss'){const k='boss'+e.kind;return typeof e.kind==='number'&&!e.zb&&!e.ab&&MA.idx.mons[k]?k:null;}return MA.idx.mons[e.type]?e.type:null;} // act bosses: boss0..boss4
 function maSheet(key,s){const n=key+(s?'-'+s:'');let im=MA.img[n];if(!im){im=MA.img[n]=new Image();im.decoding='async';im.src=MA_BASE+n+'.webp'+(MA.idx&&MA.idx.mons[key]&&MA.idx.mons[key].v?'?v='+MA.idx.mons[key].v:'');} /* ?v: sw.js keeps each version */return im.complete&&im.naturalWidth?im:null;}
+// v1.0.207: one frame of a sheet, drawn from its own small copy. Drawing straight from the big sheets made a phone
+// stutter in crowds. The copies least recently drawn are dropped beyond MA_CUT_PX pixels (4 bytes each).
+const MA_CUT=new Map(),MA_CUT_PX=16e6;let maCutPx=0;
+function maDraw(key,fr,x,y,w,h){const k=key+'|'+fr[6]+'|'+fr[0]+'|'+fr[1];let f=MA_CUT.get(k);
+  if(f)MA_CUT.delete(k);else{const c=mkCanvas(fr[2],fr[3]);c.getContext('2d').drawImage(maSheet(key,fr[6]),fr[0],fr[1],fr[2],fr[3],0,0,fr[2],fr[3]);f={c,px:fr[2]*fr[3]};maCutPx+=f.px;}
+  MA_CUT.set(k,f); /* newest last */
+  while(maCutPx>MA_CUT_PX){const [old,o]=MA_CUT.entries().next().value;MA_CUT.delete(old);maCutPx-=o.px;o.c.width=o.c.height=0;}
+  ctx.drawImage(f.c,0,0,fr[2],fr[3],x,y,w,h);}
 // The painted monster for e when all its sheets are in, else null (and the loading starts).
 function maReady(e){if(!maOn())return null;maLoadIndex();if(!MA.idx)return null;const key=maKey(e);if(!key)return null;
   const M=MA.idx.mons[key];let ok=true;for(let s=0;s<M.sheets;s++)if(!maSheet(key,s))ok=false;return ok?key:null;}
@@ -74,7 +82,7 @@ function drawMonArt(e,T){const key=maReady(e);if(!key)return false;const M=MA.id
   const [jx,jy,sq]=recoilNow(e),kx=k*(1+sq),ky=k*(1-sq);
   const img=maSheet(key,fr[6]),id=key+'-'+fr[6],x=e.x+jx-fr[4]*kx,y=e.y+jy-fr[5]*ky,w=fr[2]*kx,h=fr[3]*ky;
   if(M.alpha)ctx.globalAlpha*=M.alpha; // ghosts are see-through
-  ctx.drawImage(img,fr[0],fr[1],fr[2],fr[3],x,y,w,h);ctx.globalAlpha=1;
+  maDraw(key,fr,x,y,w,h);ctx.globalAlpha=1;
   const glow=(col,a)=>{ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=a;const c=artVariant(img,id,fr,'glow',col);ctx.drawImage(c,0,0,c.width,c.height,x,y,w,h);ctx.restore();};
   if(e.flash>0)glow('#fff8f0',Math.min(1,e.flash/0.1)*0.7); // a brief white hit flash
   else if(e.wind>0&&Math.floor(G.time*20)%2===0)glow('#ff4a1e',0.45); // winding up: flickers red
@@ -86,13 +94,13 @@ function monArtCorpse(e){const key=maReady(e);if(!key)return null;const M=MA.idx
   return {type:'corpse',art:key,x:e.x,y:e.y,d:e._d??maDir(e.face),k:maScale(e,M),t:0,max:e.type==='boss'?5:3,boss:e.type==='boss'};}
 function drawArtCorpse(f){const M=MA.idx&&MA.idx.mons[f.art];if(!M||!M.a.die)return;const a=M.a.die,fi=Math.min(a.n-1,Math.floor(f.t*1000/a.ms*a.n)),fr=a.f[f.d][fi];if(!fr)return;
   const img=maSheet(f.art,fr[6]);if(!img)return;upr(f.x,f.y);ctx.globalAlpha=Math.min(1,(f.max-f.t)/1.2)*(M.alpha||1);
-  ctx.drawImage(img,fr[0],fr[1],fr[2],fr[3],f.x-fr[4]*f.k,f.y-fr[5]*f.k,fr[2]*f.k,fr[3]*f.k);ctx.globalAlpha=1;ctx.restore();}
+  maDraw(f.art,fr,f.x-fr[4]*f.k,f.y-fr[5]*f.k,fr[2]*f.k,fr[3]*f.k);ctx.globalAlpha=1;ctx.restore();}
 // v1.0.152: a painted town NPC (npc_trader: the Merchant, npc_smith: the Blacksmith) standing at its feet (x, y,
 // inside the upright frame), breathing, turned toward ang; false while its pictures load (drawn as before).
 function drawNpcArt(key,x,y,ang){if(TILT===1||!maOn())return false;maLoadIndex();const M=MA.idx&&MA.idx.mons[key];if(!M)return false;
   for(let s=0;s<M.sheets;s++)if(!maSheet(key,s))return false;
   const a=M.a.stance,n=a.n,k=n>1?Math.floor(G.time*1000/a.ms*n)%(2*n-2):0,fr=a.f[maDir(ang)][k<n?k:2*n-2-k];if(!fr)return false;
-  const s=M.draw;ctx.drawImage(maSheet(key,fr[6]),fr[0],fr[1],fr[2],fr[3],x-fr[4]*s,y-fr[5]*s,fr[2]*s,fr[3]*s);return true;}
+  const s=M.draw;maDraw(key,fr,x-fr[4]*s,y-fr[5]*s,fr[2]*s,fr[3]*s);return true;}
 // v1.0.153: the Ranger's painted wolf ("Wolf monsters animated" by Danimal, Micket and Poss, CC-BY-SA; art/mon/CREDITS.txt):
 // the grey wolf, the black one as a Pack's second wolf, the big Alpha. It stands, runs, bites (ranger.js resets
 // w.bite to WOLF_BITE as each bite lands) and flinches when hurt. False while its pictures load (drawn as before).
@@ -100,7 +108,7 @@ function drawNpcArt(key,x,y,ang){if(TILT===1||!maOn())return false;maLoadIndex()
 const HAWK_SIZE=0.72;
 function drawHawkArt(h){if(!maOn())return false;maLoadIndex();const M=MA.idx&&MA.idx.mons.pet_hawk;if(!M||!maSheet('pet_hawk',0))return false;
   const an=h.dive?'dive':'fly',a=M.a[an],fr=a.f[maDir(h.face)][Math.floor(h.walk*1000/a.ms*a.n)%a.n],s=M.draw*HAWK_SIZE;if(!fr)return false;
-  softShadow(h.x,h.y+26,9,3.5,0.7);ctx.drawImage(maSheet('pet_hawk',fr[6]),fr[0],fr[1],fr[2],fr[3],h.x-fr[4]*s,h.y-fr[5]*s,fr[2]*s,fr[3]*s);return true;}
+  softShadow(h.x,h.y+26,9,3.5,0.7);maDraw('pet_hawk',fr,h.x-fr[4]*s,h.y-fr[5]*s,fr[2]*s,fr[3]*s);return true;}
 function drawPetArt(w){if(!maOn())return false;maLoadIndex();if(!MA.idx)return false;
   const wolves=(G.pets||[]).filter(q=>q.kind==='wolf'),key=w.big?'pet_alpha':wolves.indexOf(w)===1?'pet_black':'pet_wolf',M=MA.idx.mons[key];if(!M)return false;
   for(let s=0;s<M.sheets;s++)if(!maSheet(key,s))return false;const A=M.a,t=G.time;
@@ -111,4 +119,4 @@ function drawPetArt(w){if(!maOn())return false;maLoadIndex();if(!MA.idx)return f
   else if(w._run){an='run';fi=Math.floor(w._ph*A.run.n)%A.run.n;}
   else{const a=A.stance,n=a.n,k=Math.floor((t+w.x*0.01)*1000/a.ms*n)%(2*n-2);fi=k<n?k:2*n-2-k;}
   const fr=A[an].f[w._d][fi];if(!fr)return false;const s=M.draw;
-  ctx.drawImage(maSheet(key,fr[6]),fr[0],fr[1],fr[2],fr[3],w.x-fr[4]*s,w.y-fr[5]*s,fr[2]*s,fr[3]*s);return true;}
+  maDraw(key,fr,w.x-fr[4]*s,w.y-fr[5]*s,fr[2]*s,fr[3]*s);return true;}
