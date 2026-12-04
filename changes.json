@@ -1,6 +1,12 @@
 {
-  "latest": "1.0.207",
+  "latest": "1.0.208",
   "notes": [
+    {
+      "v": "1.0.208",
+      "t": [
+        "Fewer hitches when dodging or blinking: scenery is painted just before it comes into view"
+      ]
+    },
     {
       "v": "1.0.207",
       "t": [

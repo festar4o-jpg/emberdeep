@@ -77,6 +77,7 @@ function render(){
   ents.sort((a,b)=>a.y-b.y);
   for(const e of ents){if(e.loot){drawLootAt(e.loot);continue;}if(e.wrow!=null){drawWallRow(e);continue;}if(e.torch){drawTorch(e.torch);continue;}if(e.stand){drawStand(e.stand);continue;}if(e.feat){drawFeat(e.feat);continue;}if(e.npc){upr(e.x,e.y);e.npc();ctx.restore();continue;}if(e.draw){e.draw();continue;}
     upr(e.x,e.y);if(e===p)drawPlayer();else if(e.folk)drawFolk(e);else if(e.kind==='merc')drawMerc(e);else if(e.kind==='wolf'||e.kind==='hawk')drawPet(e);else drawEnemy(e);ctx.restore();}
+  if(STAND_BUDGET===16)standAhead(vx,vy,vx+vw,vy+vh);
   drawMarks(onScreen); // ranger.js: Hawk's Mark
   // projectiles
   drawProjectiles(); // fx.js
@@ -150,6 +151,10 @@ function drawWallRow(r){const g=G.grid,j=r.wrow,T=TILE,cv=G.mapCv,S=faceShade(),
     ctx.globalAlpha=1;i+=n;}}
 // A standing thing (maps.js standProp), upright at its foot; see-through while it would hide the hero.
 let STAND_BUDGET=0; // how many standing things may still be painted this frame (maps.js paintStand)
+// Scenery just out of view is painted early, one piece in a frame that painted nothing: a dodge or Blink would
+// otherwise bring several unpainted pieces on screen at once (a stutter). 280 covers a Blink (BLINK_DIST) and a bit.
+const STAND_AHEAD=280;
+function standAhead(x0,y0,x1,y1){const m=STAND_AHEAD,s=(G.stand||[]).find(s=>!s.cv&&s.w&&s.x<x1+m&&s.x+s.w>x0-m&&s.fy>y0-m&&s.fy<y1+m+s.h);if(s)paintStand(s,G.stand.grade);}
 function drawStand(s){if(!s.cv){if(STAND_BUDGET<=0)return;STAND_BUDGET--;paintStand(s,G.stand.grade);}upr(s.fx,s.fy);const p=G.p;
   if(p&&s.fy>p.y&&p.x+14>s.x&&p.x-14<s.x+s.w){const top=s.fy*TILT+(s.y-s.fy),bot=s.fy*TILT+(s.y+s.h-s.fy),ht=p.y*TILT-44,hb=p.y*TILT;if(top<hb&&bot>ht)ctx.globalAlpha=WALL_SEE;}
   ctx.drawImage(s.cv,s.x,s.y);ctx.restore();}
