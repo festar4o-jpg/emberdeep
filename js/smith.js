@@ -234,7 +234,7 @@ const matLine=(gold,m)=>`+${gold}🪙`+MAT_KEYS.filter(k=>m[k]).map(k=>` &nbsp;+
 const MAT_HELP=`🔩 Iron Scrap (white), ✨ Arcane Dust (blue), 💠 Rare Essence (yellow), 🔶 Primal Shard (unique and Runebind). Items from later acts give more: up to x3 in Act 5.`;
 function renderSmith(){
   const c=G.char,m=matsOf(c),items=smithItems();
-  $('smithTabs').innerHTML=[['craft','🔨 Craft'],['salvage','♻️ Salvage']].map(([k,n])=>`<div class="tab${k===smithTab?' on':''}" data-t="${k}">${n}</div>`).join('');
+  $('smithTabs').innerHTML=[['craft',pic('smith')+' Craft'],['salvage',pic('update')+' Salvage']].map(([k,n])=>`<div class="tab${k===smithTab?' on':''}" data-t="${k}">${n}</div>`).join('');
   $('smithTabs').querySelectorAll('[data-t]').forEach(el=>el.onclick=()=>setSmithTab(el.dataset.t));
   $('smithMats').innerHTML=`🪙 <b style="color:var(--gold);font-weight:normal">${c.gold}</b> &nbsp; `+MAT_KEYS.map(k=>`<span title="${MATS[k].name}">${MATS[k].ic} ${m[k]}</span>`).join(' &nbsp; ');
   if(smithSel&&!items.includes(smithSel)){smithSel=null;smithAff=null;}
@@ -266,7 +266,7 @@ function renderSalvageInfo(){const c=G.char,it=smithSel;
   $('smithInfo').innerHTML=`<div class="iname" style="color:${itCol(it)}">${esc(it.name)}</div><div class="isub">${RNAME[it.rarity]} ${typeLabel(it)} · Item level ${it.ilvl} · Act ${itemAct(it)} (x${salvageMul(it)})</div>
     <div style="margin:8px 0">${matLine(salvageValue(it),g)}</div>${stones?'<div class="fdim">Its gems and runes go back to your pouch.</div>':''}
     ${isLocked(it)?'<div class="fdim">🔒 Locked: unlock it to salvage.</div>':''}
-    <div class="row"><div class="btn sm" id="smLock">${isLocked(it)?'🔓 Unlock':'🔒 Lock'}</div><div class="btn sm red${isLocked(it)?' dis':''}" id="smSalv">Salvage</div></div>`;
+    <div class="row"><div class="btn sm bi i-${isLocked(it)?'unlock':'lock'}" id="smLock">${isLocked(it)?'Unlock':'Lock'}</div><div class="btn sm red${isLocked(it)?' dis':''}" id="smSalv">Salvage</div></div>`;
   $('smLock').onclick=()=>{toggleLock(it);renderSmith();};
   $('smSalv').onclick=()=>{const r=salvageItem(c,it);if(!r)return;toast('Salvaged',`+${r.gold} gold ${matText(r.mats)}`);smithSel=null;saveChar();renderSmith();};}
 // Confirmation popup (bulk salvage, Upgrade Base): smithAskFn holds what to do on confirm.
@@ -280,7 +280,7 @@ function askUpbase(it){const c=G.char;if(smithBlock('upbase',it))return;const co
 function askAdd(it){if(!it.addOpts||!it.addOpts.length)return;const cls=it.cls||G.char.cls;
   askSmith(`<h3>Add a stat to ${esc(it.name)}</h3><p class="fdim">Pick one. ${it.affs.length+1>=3&&it.rarity<2?'It becomes a Rare.':!it.affs.length?'It becomes Magic.':''}</p>
     <div class="smops">${it.addOpts.map((a,i)=>`<div class="btn sm" data-add="${i}">${esc(affText(a,affMul(it),cls))}${tierTag(a)}</div>`).join('')}</div>
-    <div class="btn sm${canPay(G.char,rerollCost(it))&&!it.corrupt?'':' dis'}" data-reroll="1">🎲 Reroll all three</div><div class="fdim">${costHtml(rerollCost(it))} · uses no craft</div>`,'Later',()=>{});
+    <div class="bi i-dice btn sm${canPay(G.char,rerollCost(it))&&!it.corrupt?'':' dis'}" data-reroll="1">Reroll all three</div><div class="fdim">${costHtml(rerollCost(it))} · uses no craft</div>`,'Later',()=>{});
   $('smithAskNo').classList.add('hidden');
   $('smithAskBody').querySelectorAll('[data-add]').forEach(el=>el.onclick=()=>{if(chooseAdd(it,+el.dataset.add)){playSfx('craft_ok');toast('Stat added',it.name);cancelBulk();renderSmith();}});
   $('smithAskBody').querySelectorAll('[data-reroll]').forEach(el=>el.onclick=()=>{if(rerollAdd(it)){playSfx('hammer');renderSmith();askAdd(it);}});}

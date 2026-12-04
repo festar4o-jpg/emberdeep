@@ -110,16 +110,16 @@ function drawLootAt(l){const bob=Math.sin(G.time*4+l.x)*2;upr(l.x,l.y);LBL_OFF=l
     if(l.cur){drawCurLoot(l,bob);return;} // currency.js
     if(l.sig){drawSigilLoot(l,bob);return;} // sigils.js
     if(l.eng){drawEngLoot(l,bob);return;}
-    if(l.gold){softShadow(l.x,l.y+5,7,3,0.8);ctx.fillStyle='#c9a440';ctx.strokeStyle='#5a4010';ctx.lineWidth=1.5;for(const [dx,dy] of [[-3,1],[3,2],[0,-1]]){ctx.beginPath();ctx.arc(l.x+dx,l.y+bob+dy,4,0,TAU);ctx.fill();ctx.stroke();}
+    if(l.gold){const pile=l.gold<25?'coins5':l.gold<120?'coins25':'coins100';softShadow(l.x,l.y+5,9,4,0.6);
+      if(!(TILT!==1&&propArt(ctx,pile,l.x,l.y+4,1.15))){ctx.fillStyle='#c9a440';ctx.strokeStyle='#5a4010';ctx.lineWidth=1.5;for(const [dx,dy] of [[-3,1],[3,2],[0,-1]]){ctx.beginPath();ctx.arc(l.x+dx,l.y+bob+dy,4,0,TAU);ctx.fill();ctx.stroke();}}
       lootLabel(l.x,l.y-14,`${l.gold} Gold`,CURRENCY_COL,'rgba(200,180,138,.55)',null,null,true);return;}
     const col=itCol(l.item);
     if(l.item.rarity>=2)drawBeam(l,col,l.item.rarity!==2); // fx.js: rare = short beam, unique/set/Runebind = tall
-    const iy=l.y+bob; // rarity-coloured disc with the item's own inventory icon on top
-    softShadow(l.x,l.y+12,15-bob,6,0.8);
-    ctx.fillStyle='rgba(0,0,0,.55)';ctx.beginPath();ctx.arc(l.x,iy,15,0,TAU);ctx.fill();
-    ctx.strokeStyle=col;ctx.lineWidth=2;ctx.globalAlpha=0.85;ctx.stroke();ctx.globalAlpha=1;
+    const iy=l.y+bob; // the item's own picture over a soft glow in its rarity colour (a normal item: a faint pale one)
+    softShadow(l.x,l.y+13,14-bob,5,0.85);
+    ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=l.item.rarity?0.75:0.35;ctx.drawImage(falloff(rgbOf(col)),l.x-24,iy-22,48,44);ctx.restore();
     const im=iconImg(iconKey(l.item));
-    if(im.complete&&im.naturalWidth)ctx.drawImage(im,l.x-12,iy-12,24,24);
+    if(im.complete&&im.naturalWidth)ctx.drawImage(im,l.x-15,iy-15,30,30);
     else{ctx.save();ctx.translate(l.x,iy);ctx.rotate(Math.PI/4);ctx.fillStyle=col;ctx.fillRect(-6,-6,12,12);ctx.restore();} // until the icon has loaded
     const cmp=lootCmp(l),tag=lootTag(l.item,cmp); // fx.js: dark box, edged in the rarity colour
     lootLabel(l.x,l.y-24,l.item.name,col,l.item.rarity?col:'#5a5650',tag&&tag.t,tag&&tag.col,!l.item.rarity);}finally{ctx.restore();LBL_OFF=0;}}
@@ -154,8 +154,9 @@ function drawStand(s){if(!s.cv){if(STAND_BUDGET<=0)return;STAND_BUDGET--;paintSt
   ctx.drawImage(s.cv,s.x,s.y);ctx.restore();}
 // A gem or rune on the ground: a small glinting gem (bigger with quality), a skull, or a rune stone, plus its name.
 function drawStoneLoot(l,bob){const s=l.gem,x=l.x,y=l.y+bob,col=stoneCol(s);
-  ctx.fillStyle='rgba(0,0,0,.45)';ctx.beginPath();ctx.arc(x,y+2,9,0,TAU);ctx.fill();
-  if(s.r){ctx.fillStyle='#5d6168';ctx.strokeStyle='#2f3236';ctx.lineWidth=1.5;ctx.fillRect(x-7,y-9,14,18);ctx.strokeRect(x-7,y-9,14,18);
+  softShadow(x,l.y+8,9,4,0.8);ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=0.5;ctx.drawImage(falloff(rgbOf(col)),x-18,y-16,36,32);ctx.restore();
+  const gem=!s.r&&TILT!==1&&(s.g==='skull'?propArt(ctx,'skulls',x,y+7,0.3):propArt(ctx,'gem_'+s.g,x,y+7,0.75+s.q*0.12)); // painted gems, bigger with quality
+  if(gem){}else if(s.r){ctx.fillStyle='#5d6168';ctx.strokeStyle='#2f3236';ctx.lineWidth=1.5;ctx.fillRect(x-7,y-9,14,18);ctx.strokeRect(x-7,y-9,14,18);
     ctx.fillStyle='#ffd36b';ctx.font='11px Georgia';ctx.fillText(RUNES[s.r].name[0],x,y+4);}
   else if(s.g==='skull'){ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y-1,6,0,TAU);ctx.fill();ctx.fillRect(x-3.5,y+3,7,4);ctx.fillStyle='#2a2418';ctx.fillRect(x-3.5,y-2,2.5,2.5);ctx.fillRect(x+1,y-2,2.5,2.5);}
   else{const z=4+s.q*1.2;ctx.fillStyle=col;ctx.strokeStyle='#00000088';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,y-z);ctx.lineTo(x+z*0.8,y-z*0.25);ctx.lineTo(x,y+z);ctx.lineTo(x-z*0.8,y-z*0.25);ctx.closePath();ctx.fill();ctx.stroke();

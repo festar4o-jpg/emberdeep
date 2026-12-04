@@ -224,7 +224,7 @@ function genZone(Z,mode){const zid=G.zone;let L=null;G.road=null;
 // ---------- zone features ----------
 // Captives to free (Z.captive): what they are called, what they say, the quest they finish.
 const CAPTIVES={pilgrim:{name:'Captive Pilgrim',who:'Pilgrim',free:'The pilgrim is free!',say:'"Bless you. Tell Elder Maren I live."',quest:'a1q2'}};
-const FEAT_LABEL={wp:'🌀 Waypoint',hchest:'Open the hidden chest',seal:'✦ Light the seal',captive:'Free the captive',key:''};
+const FEAT_LABEL={wp:'Waypoint',hchest:'Open the hidden chest',seal:'Light the seal',captive:'Free the captive',key:''};
 function zoneFeat(kind,x,y){return {kind,x,y,r:22,done:false,use:FEAT_USE[kind],label:FEAT_LABEL[kind],zdraw:FEAT_DRAW[kind]};}
 const FEAT_USE={
   wp(f){unlockWp();playSfx('waypoint');openWay();},
@@ -264,9 +264,9 @@ function ambush(f){const p=G.p,d=G.depth;toast('Ambush!','');G.shake=Math.max(G.
 // Exits: the main exit (locked until the objective), the side passage, and their button labels.
 function zonePortals(p){const P=G.portal,S=G.sidePortal,Z=ZONES[G.zone];
   const nearM=Math.hypot(p.x-P.x,p.y-P.y)<70&&!p.dead,nearS=S&&Math.hypot(p.x-S.x,p.y-S.y)<70&&!p.dead;G.atSide=!!nearS&&!nearM;
-  let t='';if(nearM)t=P.active?(Z.next?`⬇ ${ZONES[Z.next].name}`:Z.parent?`↩ ${ZONES[Z.parent].name}`:`⬇ ${townOf(G.depth+1).name}`):`🔒 ${zoneGoal()}`;
+  let t='';if(nearM)t=P.active?(Z.next?ZONES[Z.next].name:Z.parent?`↩ ${ZONES[Z.parent].name}`:townOf(G.depth+1).name):zoneGoal();
   else if(nearS)t=`↪ ${ZONES[S.to].name}`;
-  const b=$('descBtn');if(b.textContent!==t)b.textContent=t;b.classList.toggle('hidden',!t);b.classList.toggle('dis',nearM&&!P.active);}
+  const b=$('descBtn');if(b.textContent!==t)b.textContent=t;b.classList.toggle('hidden',!t);b.classList.toggle('dis',nearM&&!P.active);b.classList.toggle('i-lock',nearM&&!P.active);}
 function zoneGoal(){const Z=ZONES[G.zone],S=zst(G.char,G.zone);if(gateOpen(G.zone))return 'Exit open';
   return Z.gate==='boss'?`Slay ${ZBOSS[Z.boss].name.split(',')[0]}`:Z.gate==='key'?`Find the ${Z.key}`:Z.gate==='seals'?`Light the seals (${S.seals||0}/3)`:Z.gate==='actboss'?`Defeat ${ACTS[Z.act-1].boss.split(',')[0]}`:'';}
 function zoneDescend(){const Z=ZONES[G.zone];if(Z&&Z.map){if(G.portal.active)mapLeave();return;} /* sigils.js: home from a map */
@@ -308,9 +308,13 @@ function renderQuests(){const c=G.char,near=G.inTown&&G.elderNear,act=G.inTown?a
   $('questList').querySelectorAll('[data-claim]').forEach(b=>b.onclick=()=>{if(claimQuest(b.dataset.claim))renderQuests();});}
 // Each act's quest giver stands in its town by the stash (any of them hands out any act's rewards).
 function placeElder(){G.elder=G.inTown&&G.stash&&actIdx(G.depth)<QGIVER.length?{x:G.stash.x-70,y:G.stash.y+10,who:giverOf(actIdx(G.depth)+1)}:null;}
-function drawElder(){const E=G.elder;if(!E)return;const t=G.time,W=E.who;softShadow(E.x,E.y+10,16,7,0.9);ctx.fillStyle=W.robe;ctx.strokeStyle='#0a0705';ctx.lineWidth=2;ctx.beginPath();ctx.arc(E.x,E.y-6,13,0,TAU);ctx.fill();ctx.stroke();
-  ctx.fillStyle='#d8c0a0';ctx.beginPath();ctx.arc(E.x,E.y-10,6,0,TAU);ctx.fill();ctx.fillStyle='#e8e0d0';ctx.fillRect(E.x-4,E.y-6,8,6);ctx.strokeStyle=W.staff;ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(E.x+12,E.y+10);ctx.lineTo(E.x+14,E.y-30);ctx.stroke();
-  const has=Object.values(G.char.q||{}).some(v=>v==='done');lbl({x:E.x,y:E.y+4},has?'❗ '+W.name:W.name,has?'#9fe08a':'#e8c878');}
+const ELDER_WEAR={chest:'m_mage_vest',legs:'m_mage_skirt',feet:'m_mage_boots',hands:'m_mage_sleeves',head:'m_mage_hood',main:'m_greatstaff'};
+function drawElder(){const E=G.elder;if(!E)return;const t=G.time,W=E.who;
+  if(!E._look){const c={tint:W.robe};E._look={L:ELDER_WEAR,it:{chest:c,legs:c,head:c,hands:c}};}
+  E.face=G.elderNear?Math.atan2(G.p.y-E.y,G.p.x-E.x):Math.PI/2;E.wait=1; /* stands; turns to you when you come close */
+  if(!(TILT!==1&&drawFolkArt(E))){softShadow(E.x,E.y+10,16,7,0.9);ctx.fillStyle=W.robe;ctx.strokeStyle='#0a0705';ctx.lineWidth=2;ctx.beginPath();ctx.arc(E.x,E.y-6,13,0,TAU);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#d8c0a0';ctx.beginPath();ctx.arc(E.x,E.y-10,6,0,TAU);ctx.fill();ctx.fillStyle='#e8e0d0';ctx.fillRect(E.x-4,E.y-6,8,6);ctx.strokeStyle=W.staff;ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(E.x+12,E.y+10);ctx.lineTo(E.x+14,E.y-30);ctx.stroke();}
+  const has=Object.values(G.char.q||{}).some(v=>v==='done');lbl({x:E.x,y:E.y+(TILT!==1?-24:4)},has?'❗ '+W.name:W.name,has?'#9fe08a':'#e8c878');}
 function elderTick(){const p=G.p;G.elderNear=!!(G.inTown&&G.elder&&p&&Math.hypot(p.x-G.elder.x,p.y-G.elder.y)<70);}
 // HUD line: zone name, area level, objective.
 function zoneHud(){const Z=ZONES[G.zone];if(!Z)return null;const left=G.enemies.filter(e=>!e.dead).length;

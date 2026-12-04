@@ -176,7 +176,7 @@ function socketPreview(c,T,s){const it=T.it,h=hostOf(it),st=stoneStat(s,h),n=pou
   return `<b style="color:${stoneCol(s)}">${esc(stoneName(s))}</b> <span class="fdim">× ${n}</span>
     <div>In this ${HOST_NAME[h].toLowerCase()}: <b>${esc(statText(st))}</b></div>${ch}
     ${s.r?'<div class="fdim">Runes in the right order can make a Runebind (see the Book).</div>':''}
-    <div class="row" style="margin-top:6px"><div class="btn sm${n?'':' dis'}" id="sockGo">💎 Socket</div><div class="btn sm" id="sockNo">Cancel</div></div>`;}
+    <div class="row" style="margin-top:6px"><div class="bi i-gem btn sm${n?'':' dis'}" id="sockGo">Socket</div><div class="btn sm" id="sockNo">Cancel</div></div>`;}
 function socketChosen(){const c=G.char,t=pouchTarget,s=pouchSel;if(!t||!s||!pouchCount(c,s))return;
   if(insertStone(t.it,s)){pouchTarget=null;pouchSel=null;$('pouchOv').classList.add('hidden');setPause();renderInv();openItem(t.it,t.eq);toast('Socketed',stoneName(s));}}
 function pickPouch(s){const c=G.char;

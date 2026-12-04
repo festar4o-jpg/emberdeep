@@ -48,3 +48,9 @@ if(typeof navigator!=='undefined'&&'serviceWorker' in navigator&&typeof location
     navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});});
 /* Every panel opens at the top: when an overlay loses 'hidden', scroll it and everything inside it back to 0. */
 if(typeof MutationObserver!=="undefined")new MutationObserver(ms=>ms.forEach(m=>{const o=m.target;if(o.classList.contains('overlay')&&!o.classList.contains('hidden')&&/\bhidden\b/.test(m.oldValue||''))o.querySelectorAll('*').forEach(e=>{if(e.scrollTop)e.scrollTop=0;});})).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class'],attributeOldValue:true});
+// Debug: ?icons=1 puts the painted skill icons on your buttons (debug/icons.js; not shipped).
+if(typeof location!=='undefined'&&/[?&]icons=1(&|$)/.test(location.search||'')){const s=document.createElement('script');s.src='debug/icons.js';document.head.appendChild(s);}
+// Debug: ?art=1 adds a button that shows the newly painted monsters, shrines, chests and loot (debug/art.js; not shipped).
+if(typeof location!=='undefined'&&/[?&]art=1(&|$)/.test(location.search||'')){const s=document.createElement('script');s.src='debug/art.js';document.head.appendChild(s);}
+// every skill's painted icon is named by its class and place (tools/hero-art/build-icons.js)
+for(const k in SKILLS)SKILLS[k].forEach((s,i)=>{s.art=k+i;});

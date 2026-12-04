@@ -10,8 +10,8 @@ const COACH={cur:null,base:null};
 const COACH_STEPS=[
   ['move','Drag on the left side of the screen to move (keyboard: WASD).',null,()=>true,()=>COACH.base&&Math.hypot(G.p.x-COACH.base.x,G.p.y-COACH.base.y)>140],
   ['attack','An enemy! Hold your big skill button to attack it.','sk0',()=>G.enemies.some(e=>!e.dead&&e.aggro&&Math.hypot(e.x-G.p.x,e.y-G.p.y)<360),()=>(G.char.kills||0)>COACH.base.kills],
-  ['dodge','Tap 💨 to dodge through an attack: you can\'t be hit while you roll.','dodgeBtn',()=>G.p.hp<G.stats.life*0.85,()=>!!G.p.dodge],
-  ['potion','Low on life: tap 🧪 to drink a potion. Potions refill in town.','potBtn',()=>G.p.hp<G.stats.life*0.45&&G.p.potions>0,()=>G.p.potions<COACH.base.pot||G.p.potions<=0||G.p.hp>=G.stats.life*0.8],
+  ['dodge','Tap the dodge button to dodge through an attack: you can\'t be hit while you roll.','dodgeBtn',()=>G.p.hp<G.stats.life*0.85,()=>!!G.p.dodge],
+  ['potion','Low on life: tap the red bottle to drink a potion. Potions refill in town.','potBtn',()=>G.p.hp<G.stats.life*0.45&&G.p.potions>0,()=>G.p.potions<COACH.base.pot||G.p.potions<=0||G.p.hp>=G.stats.life*0.8],
   ['loot','Loot! Walk over it to pick it up.',null,()=>G.loot.some(l=>!l.taken&&l.item&&Math.hypot(l.x-G.p.x,l.y-G.p.y)<300),()=>G.char.bag.length>COACH.base.bag],
   ['equip','Open 🎒 and tap the new item to wear it.','bagBtn',()=>G.char.bag.some(it=>it&&it.rarity>=1),()=>coachWorn()!==COACH.base.eq||!G.char.bag.some(it=>it&&it.rarity>=1)],
   ['skill','Level up! Tap ✨ to learn a new skill.','skBtn',()=>G.char.skillPts>0&&G.char.lvl>=2,()=>G.char.skills.filter(v=>v>0).length>1||G.char.skillPts===0]];

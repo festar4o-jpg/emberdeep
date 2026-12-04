@@ -146,8 +146,8 @@ function encounterTick(dt){if(typeof inMap==='function'&&inMap())mapTick(); /* s
   for(const f of G.feats)if(f.kind==='chest')chestTick(f,dt);
   G.nearFeat=p.dead||G.inTown?null:nearFeat();
   zoneTick(dt);elderTick();
-  const lbl=G.inTown&&G.elderNear?'📜 '+G.elder.who.name:G.nearFeat?G.nearFeat.use?G.nearFeat.label:(G.nearFeat.kind==='shrine'?'✦ '+SHRINES[G.nearFeat.type].name:'☠ Open Cursed Chest'):'';
-  if(lbl!==useLabel){useLabel=lbl;$('useBtn').textContent=lbl;$('useBtn').classList.toggle('hidden',!lbl);}
+  const lbl=G.inTown&&G.elderNear?G.elder.who.name:G.nearFeat?G.nearFeat.use?G.nearFeat.label:(G.nearFeat.kind==='shrine'?SHRINES[G.nearFeat.type].name:'Open Cursed Chest'):'';
+  if(lbl!==useLabel){useLabel=lbl;$('useBtn').textContent=lbl;$('useBtn').classList.toggle('i-quest',!!(G.inTown&&G.elderNear));$('useBtn').classList.toggle('hidden',!lbl);}
 }
 tapNow('useBtn',useFeature);
 
@@ -159,22 +159,26 @@ function drawFeatures(onScreen,list){ // list: queue the features for render.js'
   ctx.textAlign='center';
   for(const f of G.feats){if(!onScreen(f.x,f.y,60))continue;if(list)list.push({feat:f,y:f.y+8});else drawFeat(f);}
 }
+// The shrine's power floating over its statue: a cut crystal in the shrine's colour.
+function shrineGem(x,y,col){const P=(f,pts)=>{ctx.fillStyle=f;ctx.beginPath();ctx.moveTo(x+pts[0],y+pts[1]);for(let k=2;k<pts.length;k+=2)ctx.lineTo(x+pts[k],y+pts[k+1]);ctx.closePath();ctx.fill();};
+  P('#0a0705',[0,-12,8,-1,0,11,-8,-1]);P(col,[0,-10.5,6.6,-1,0,9.5,-6.6,-1]);P('rgba(255,255,255,.55)',[0,-10.5,0,-2,-6.6,-1]);P('rgba(255,255,255,.2)',[0,-10.5,6.6,-1,0,-2]);P('rgba(0,0,0,.35)',[0,-2,6.6,-1,0,9.5]);}
 // One shrine or chest (or a zone feature's own drawing), upright on the angled floor (render.js upr).
 function drawFeat(f){ctx.textAlign='center';upr(f.x,f.y);try{
     if(f.zdraw){f.zdraw(f);return;}
     if(f.kind==='shrine'){const S=SHRINES[f.type],on=!f.used,x=f.x,y=f.y;
       if(on){const g=ctx.createRadialGradient(x,y-18,2,x,y-18,40);g.addColorStop(0,S.col+'aa');g.addColorStop(1,S.col+'00');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y-18,40,0,TAU);ctx.fill();}
-      ctx.fillStyle='rgba(0,0,0,.4)';ctx.beginPath();ctx.ellipse(x,y+8,18,7,0,0,TAU);ctx.fill();
+      if(TILT!==1&&propArt(ctx,'statue1',x,y+8,0.85)){if(on)shrineGem(x,y-propTop('statue1',0.85)-2+Math.sin(G.time*3)*3,S.col);}
+      else{ctx.fillStyle='rgba(0,0,0,.4)';ctx.beginPath();ctx.ellipse(x,y+8,18,7,0,0,TAU);ctx.fill();
       ctx.fillStyle=on?'#5a5248':'#3a3630';ctx.strokeStyle='#0a0705';ctx.lineWidth=2;ctx.fillRect(x-9,y-22,18,30);ctx.strokeRect(x-9,y-22,18,30);ctx.fillRect(x-14,y+2,28,7);ctx.strokeRect(x-14,y+2,28,7);
       ctx.fillStyle=on?S.col:'#555';ctx.beginPath();ctx.arc(x,y-30+(on?Math.sin(G.time*3)*3:0),7,0,TAU);ctx.fill();
-      ctx.font='bold 11px sans-serif';ctx.fillStyle='#0a0705';ctx.fillText(S.icon,x,y-8);
-      if(on){ctx.font='11px Georgia';ctx.lineWidth=3;ctx.strokeStyle='#000';ctx.strokeText(S.name,x,y-44);ctx.fillStyle=S.col;ctx.fillText(S.name,x,y-44);}}
+      ctx.font='bold 11px sans-serif';ctx.fillStyle='#0a0705';ctx.fillText(S.icon,x,y-8);}
+      if(on){const ny=y-Math.max(44,TILT!==1?propTop('statue1',0.85)+16:0);ctx.font='11px Georgia';ctx.lineWidth=3;ctx.strokeStyle='#000';ctx.strokeText(S.name,x,ny);ctx.fillStyle=S.col;ctx.fillText(S.name,x,ny);}}
     else{const x=f.x,y=f.y,open=f.state==='open',act=f.state==='waves';
       if(!open){const g=ctx.createRadialGradient(x,y,2,x,y,46);g.addColorStop(0,act?'#ff40a088':'#9040ff66');g.addColorStop(1,'#9040ff00');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,46,0,TAU);ctx.fill();}
-      ctx.fillStyle='rgba(0,0,0,.4)';ctx.beginPath();ctx.ellipse(x,y+12,24,8,0,0,TAU);ctx.fill();
+      if(!(TILT!==1&&propArt(ctx,open?'cchest_open':'cchest',x,y+10,1.05))){ctx.fillStyle='rgba(0,0,0,.4)';ctx.beginPath();ctx.ellipse(x,y+12,24,8,0,0,TAU);ctx.fill();
       ctx.fillStyle='#3a2216';ctx.strokeStyle='#0a0705';ctx.lineWidth=2;ctx.fillRect(x-20,y-8,40,20);ctx.strokeRect(x-20,y-8,40,20);
       ctx.fillStyle=open?'#2a180e':'#4a2c1a';if(open){ctx.fillRect(x-20,y-24,40,8);ctx.strokeRect(x-20,y-24,40,8);}else{ctx.beginPath();ctx.moveTo(x-20,y-8);ctx.quadraticCurveTo(x,y-26,x+20,y-8);ctx.closePath();ctx.fill();ctx.stroke();}
-      ctx.fillStyle='#6a5a7a';ctx.fillRect(x-20,y-2,40,3);ctx.fillStyle=open?'#f2d04a':'#c060ff';ctx.fillRect(x-4,y-6,8,8);
+      ctx.fillStyle='#6a5a7a';ctx.fillRect(x-20,y-2,40,3);ctx.fillStyle=open?'#f2d04a':'#c060ff';ctx.fillRect(x-4,y-6,8,8);}
       const lbl=open?'':act?`Wave ${f.wave}/3`:'Cursed Chest';
       if(lbl){ctx.font='11px Georgia';ctx.lineWidth=3;ctx.strokeStyle='#000';ctx.strokeText(lbl,x,y-32);ctx.fillStyle=act?'#ff70c0':'#c080ff';ctx.fillText(lbl,x,y-32);}}}finally{ctx.restore();}}
 function minimapFeatures(s){minimapZone(s);

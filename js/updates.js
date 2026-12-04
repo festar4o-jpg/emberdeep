@@ -40,7 +40,7 @@ function checkUpdate(manual){if(UPD.busy||typeof fetch!=='function')return;UPD.b
   Promise.all([getJson('changes.json'),appNative()?getJson('app/app.json').catch(()=>null):Promise.resolve(null)])
     .then(([j,a])=>{updGot(j,manual,true);appGot(a,manual);if(manual&&!UPD.avail&&!UPD.app)toast('You have the newest version',`Emberdeep v${GAME_VERSION}${appNative()?` · app ${appNative()}`:''}`);})
     .catch(()=>{if(manual)toast("Couldn't check for updates",'No connection to the game server. Try again when you are online.');})
-    .finally(()=>{UPD.busy=false;if(manual)$('updCheck').textContent='🔄 Check for updates';});}
+    .finally(()=>{UPD.busy=false;if(manual)$('updCheck').textContent='Check for updates';});}
 // The answers (also called by the tests with ready objects). quiet: the caller says "newest" itself.
 function updGot(j,manual,quiet){if(!j||typeof j.latest!=='string')return;UPD.data=j;
   if(vcmp(j.latest,GAME_VERSION)>0){UPD.avail=j.latest;if(manual)UPD.later=null;updDot();if(manual||updCalm())showUpdate();}

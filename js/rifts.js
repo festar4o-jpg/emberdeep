@@ -67,7 +67,7 @@ function riftHtml(c){const R=riftOf(c);if(!riftPick||riftPick>R.top)riftPick=R.t
     <div class="btn sm${L>=R.top?' dis':''}" id="riftTop">Highest (${R.top})</div></div>
     <div class="fdim">Power like depth ${riftPD(L)} · area level ${areaLvl(riftPD(L))}${bt!=null?` · your best here: ${clockTxt(bt)}`:''}</div>
     <div class="fdim">Kill monsters to fill the bar in ${clockTxt(RIFT_TIME)} (tougher ones fill more), then slay the Rift Guardian. Fast clears skip levels. Dying costs ${RIFT_DEATH} seconds.</div>
-    <div class="row"><div class="btn" id="riftGo">🔥 Open Rift ${L}</div></div></div>`;}
+    <div class="row"><div class="bi i-rift btn" id="riftGo">Open Rift ${L}</div></div></div>`;}
 function riftBind(c){const R=riftOf(c),set=v=>{riftPick=Math.max(1,Math.min(R.top,v));renderMapDevice();};
   if($('riftDown'))$('riftDown').onclick=()=>set(riftPick-1);if($('riftUp'))$('riftUp').onclick=()=>set(riftPick+1);if($('riftTop'))$('riftTop').onclick=()=>set(R.top);
   if($('riftGo'))$('riftGo').onclick=()=>{if(!openRift(riftPick))toast("Can't open it",'Finish or abandon your open map first');};}

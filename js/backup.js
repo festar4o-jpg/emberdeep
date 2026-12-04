@@ -53,8 +53,8 @@ function backupButton(){
 }
 function restoreButton(){
   const b=$('restoreBtn');
-  if(SAVES.length&&!restoreArmed){restoreArmed=true;b.textContent='Replace your heroes? Tap again';setTimeout(()=>{restoreArmed=false;b.textContent='📂 Restore backup';},3000);return;}
-  restoreArmed=false;b.textContent='📂 Restore backup';
+  if(SAVES.length&&!restoreArmed){restoreArmed=true;b.textContent='Replace your heroes? Tap again';setTimeout(()=>{restoreArmed=false;b.textContent='Restore backup';},3000);return;}
+  restoreArmed=false;b.textContent='Restore backup';
   if(APP){APP.postMessage(JSON.stringify({type:'restore'}));return;}
   $('restoreFile').click();
 }

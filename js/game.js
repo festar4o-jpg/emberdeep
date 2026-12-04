@@ -184,7 +184,7 @@ function startGame(c){G.pets=[];compInit(c); /* companion.js */{const S=seasonOf
   migrateZones(c);G.char=c;G.stats=calcStats(c);noteSetPieces(EQ_SLOTS.map(s=>c.equip[s]).concat(c.bag));
   G.p={x:0,y:0,r:15,hp:G.stats.life,res:CLASSES[c.cls].res==='Fury'?20:G.stats.res,face:0,cd:[0,0,0,0,0],cdMax:[1,1,1,1,1],potions:c.potions??3+G.stats.pot,potCd:0,buffT:0,buffAmt:0,spin:0,leap:null,hurt:0,dead:false};
   $('mpb').classList.toggle('fury',CLASSES[c.cls].res==='Fury');
-  $('dodgeBtn').firstChild.nodeValue=c.cls==='arcanist'?'💫':'💨'; /* Arcanists Blink, Wardens roll */
+  $('dodgeBtn').firstChild.className='pi i-'+(c.cls==='arcanist'?'blink':'dodge'); /* Arcanists Blink, Wardens roll */
   buildSkillBar();
   ['titleOv','createOv'].forEach(i=>$(i).classList.add('hidden'));$('hud').classList.remove('hidden');
   if(c.mapRun&&c.mapRun.sig&&ZONES[c.mapRun.src])regMapZone(c.mapRun);else c.mapRun=null; // sigils.js: the open map, before its kept instance loads
@@ -201,7 +201,7 @@ function startDepth(d,mode){
   resetArea();G.inTown=false;G.merchant=null;G.stash=null;G.smith=null;G.bench=null;G.waystone=null;G.levelMode=d%5===0&&mode?mode:'all';
   const p=G.p;p.potions=Math.max(p.potions,potFloor());
   genLevel(d,G.levelMode);G.cam.x=p.x;G.cam.y=p.y;
-  $('descBtn').textContent='⬇ Descend';
+  $('descBtn').textContent='Descend';
   const newAct=stageOf(d)===1&&(c.actSeen||0)<d;if(newAct)c.actSeen=d;
   saveChar();setPause();
   if(newAct)showActTitle(d);else toast(d>25?`Endless ${d-25} · ${ACTS[actIdx(d)].name}`:`${ACTS[actIdx(d)].name} ${stageOf(d)}/5`,d%5===0?(G.levelMode==='noboss'?'The boss is away; its halls are not empty':G.levelMode==='boss'?'The boss awaits, alone':'A powerful foe awaits…'):'');
@@ -356,7 +356,7 @@ function update(dt){
   // portal
   const nearPortal=G.portal.active&&Math.hypot(p.x-G.portal.x,p.y-G.portal.y)<70&&!p.dead;
   if(G.zone&&!G.inTown)zonePortals(p); /* zones.js: locked exits, side passages */
-  else{const b=$('descBtn'),t=G.atTp?`🌀 ${ZONES[G.tpBack.zid].name}`:nearPortal?townGateLabel():'';if(b.textContent!==t&&t)b.textContent=t;b.classList.toggle('hidden',!t);b.classList.remove('dis');}
+  else{const b=$('descBtn'),t=G.atTp?ZONES[G.tpBack.zid].name:nearPortal?townGateLabel():'';if(b.textContent!==t&&t)b.textContent=t;b.classList.toggle('hidden',!t);b.classList.remove('dis','i-lock');}
   const nearMerchant=G.inTown&&G.merchant&&!p.dead&&Math.hypot(p.x-G.merchant.x,p.y-G.merchant.y)<85;
   $('shopBtn').classList.toggle('hidden',!nearMerchant);
   const nearStash=G.inTown&&G.stash&&!p.dead&&Math.hypot(p.x-G.stash.x,p.y-G.stash.y)<70;

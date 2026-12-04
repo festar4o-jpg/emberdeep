@@ -1,4 +1,8 @@
 'use strict';
+// Painted icons (art/icons/sheet.webp, icons.css; tools/hero-art/build-icons.js). skIcon: a skill's button picture (main.js
+// gives every skill its name, s.art); pic: a small one in a line of text (cl_class, br_element, path_key).
+const skIcon=s=>`<i class="pi i-${s.art}"></i>`;
+const pic=n=>`<i class="pi in i-${n}"></i>`;
 // HUD, input, menus, inventory, merchant, skills panel, title and character creation.
 // ---------- HUD ----------
 let skillEls=[];
@@ -9,7 +13,7 @@ function buildSkillBar(){
   if(box.dataset.cls===key&&skillEls.length){$('skDot').classList.toggle('hidden',!canLearnAny());return;}
   box.dataset.cls=key;box.innerHTML='';skillEls=[];held.fill(false);const sk=[0,1,2,3,4].map(i=>skillAt(G.char,i));
   const pos=[null,[132,14],[116,73],[73,116],[14,132]];
-  for(let i=0;i<5;i++){const d=document.createElement('div');d.className='sk pe'+(i===0?' big':'');d.innerHTML=sk[i].icon+'<div class="cd"></div><span class="cdt"></span>';
+  for(let i=0;i<5;i++){const d=document.createElement('div');d.className='sk pe'+(i===0?' big':'')+' art';d.innerHTML=skIcon(sk[i])+'<div class="cd"></div><span class="cdt"></span>';
     if(i>0){d.style[SETTINGS.lefty?'left':'right']=pos[i][0]+'px';d.style.bottom=pos[i][1]+'px';}
     const down=ev=>{ev.preventDefault();held[i]=true;d.classList.add('pressed');tryCast(i);};
     const up=ev=>{ev.preventDefault();held[i]=false;d.classList.remove('pressed');};
@@ -162,7 +166,7 @@ function renderInv(){
   const avg=Math.round((s.dmin+s.dmax)/2*s.levelMul*(1+s.dmg/100));
   const red=Math.round(Math.min(0.75,s.armor/(s.armor+30+10*PD()))*100);
   const weak=RES_KEYS.map(k=>[k,sheetEhp(s,k)]).sort((a,b)=>a[1]-b[1])[0];
-  $('statsum').innerHTML=[['Passive points',`${pasFree(c)} <span class="fdim">(spend them in 🌳)</span>`],['Path',subOf(c)?`<span style="color:${subOf(c).col}">${subOf(c).icon} ${subOf(c).name}</span>`:`<span class="fdim">${c.lvl>=SUB_LVL?'choose one (✨ Path)':'at level '+SUB_LVL}</span>`],[`DPS <span class="fdim">(${skName(c.cls,0)})</span>`,kfmt(sheetDps(c,s))],['Effective Life <span class="fdim">(physical)</span>',kfmt(sheetEhp(s))],[`Effective Life vs <span style="color:${RES_COL[weak[0]]}">${RES_NAME[weak[0]]}</span> <span class="fdim">(your lowest element)</span>`,kfmt(weak[1])],['Damage',avg],['Life',Math.round(s.life)],['Armor',`${Math.round(s.armor)} (${red}%)`],['Block',Math.round(s.block)+'%'],['Crit',s.crit.toFixed(1)+'%'],['Crit Dmg','+'+Math.round(s.critd)+'%'],c.cls==='arcanist'?['Casts/s',(1/skillCd(0)).toFixed(2)]:['Attacks/s',(1/skillCd(0)).toFixed(2)],c.cls==='arcanist'?['Cast Speed','+'+Math.round(s.cspd||0)+'%']:['Atk Speed','+'+Math.round(s.aspd)+'%'],['Cooldown','-'+Math.round(s.cdr)+'%'],['Move','+'+Math.round(s.move)+'%'],['Life on Hit',Math.round(s.loh)],['Regen',s.regen.toFixed(1)+'/s'],['Potions',`${potFloor()} (max ${potMax()})`]].concat(s.spell?[['Spell Dmg','+'+Math.round(s.spell)+'%']]:[],s.gold?[['Gold Found','+'+Math.round(s.gold)+'%']]:[],(s.xp?[['Experience','+'+Math.round(s.xp)+'%']]:[]),[0,1,2,3,4].filter(i=>s['skd'+i]).map(i=>[SKILLS[c.cls][i].name,'+'+Math.round(s['skd'+i])+'%']),(s.bossdmg?[['Boss Damage','+'+Math.round(s.bossdmg)+'%']]:[]),[['Bleed','bleed'],['Ignite','igniteCh'],['Shock','shockCh'],['Poison','poisonCh']].filter(([,k])=>s[k]>0).map(([n,k])=>[n+' chance',Math.round(s[k])+'%']),(s.lifepct?[['Max Life','+'+Math.round(s.lifepct)+'%']]:[]),(s.thorns?[['Thorns',Math.round(s.thorns)]]:[]),(s.evade?[['Evade',s.evade.toFixed(1)+'%']]:[]),(s.dr?[['Less Damage',s.dr.toFixed(1)+'%']]:[]),(s.lpk?[['Life per Kill',Math.round(s.lpk)]]:[]),(s.potheal?[['Potion Healing','+'+Math.round(s.potheal)+'%']]:[]),[['Item Rarity','+'+Math.round((s.rarity||0)+lootHere().rar)+'%'+(lootHere().rar?` <span class="fdim">(${DIFFS[diffHere()].name} +${lootHere().rar}%)</span>`:'')]],s.bleed?[['Bleed',Math.round(s.bleed)+'%']]:[],s.stunCh?[['Stun',Math.round(s.stunCh)+'%']]:[],s.oh?[['Dual Wield','+15% rate']]:[],
+  $('statsum').innerHTML=[['Passive points',`${pasFree(c)} <span class="fdim">(spend them in 🌳)</span>`],['Path',subOf(c)?`<span style="color:${subOf(c).col}">${pic('path_'+subOf(c).k)} ${subOf(c).name}</span>`:`<span class="fdim">${c.lvl>=SUB_LVL?'choose one (✨ Path)':'at level '+SUB_LVL}</span>`],[`DPS <span class="fdim">(${skName(c.cls,0)})</span>`,kfmt(sheetDps(c,s))],['Effective Life <span class="fdim">(physical)</span>',kfmt(sheetEhp(s))],[`Effective Life vs <span style="color:${RES_COL[weak[0]]}">${RES_NAME[weak[0]]}</span> <span class="fdim">(your lowest element)</span>`,kfmt(weak[1])],['Damage',avg],['Life',Math.round(s.life)],['Armor',`${Math.round(s.armor)} (${red}%)`],['Block',Math.round(s.block)+'%'],['Crit',s.crit.toFixed(1)+'%'],['Crit Dmg','+'+Math.round(s.critd)+'%'],c.cls==='arcanist'?['Casts/s',(1/skillCd(0)).toFixed(2)]:['Attacks/s',(1/skillCd(0)).toFixed(2)],c.cls==='arcanist'?['Cast Speed','+'+Math.round(s.cspd||0)+'%']:['Atk Speed','+'+Math.round(s.aspd)+'%'],['Cooldown','-'+Math.round(s.cdr)+'%'],['Move','+'+Math.round(s.move)+'%'],['Life on Hit',Math.round(s.loh)],['Regen',s.regen.toFixed(1)+'/s'],['Potions',`${potFloor()} (max ${potMax()})`]].concat(s.spell?[['Spell Dmg','+'+Math.round(s.spell)+'%']]:[],s.gold?[['Gold Found','+'+Math.round(s.gold)+'%']]:[],(s.xp?[['Experience','+'+Math.round(s.xp)+'%']]:[]),[0,1,2,3,4].filter(i=>s['skd'+i]).map(i=>[SKILLS[c.cls][i].name,'+'+Math.round(s['skd'+i])+'%']),(s.bossdmg?[['Boss Damage','+'+Math.round(s.bossdmg)+'%']]:[]),[['Bleed','bleed'],['Ignite','igniteCh'],['Shock','shockCh'],['Poison','poisonCh']].filter(([,k])=>s[k]>0).map(([n,k])=>[n+' chance',Math.round(s[k])+'%']),(s.lifepct?[['Max Life','+'+Math.round(s.lifepct)+'%']]:[]),(s.thorns?[['Thorns',Math.round(s.thorns)]]:[]),(s.evade?[['Evade',s.evade.toFixed(1)+'%']]:[]),(s.dr?[['Less Damage',s.dr.toFixed(1)+'%']]:[]),(s.lpk?[['Life per Kill',Math.round(s.lpk)]]:[]),(s.potheal?[['Potion Healing','+'+Math.round(s.potheal)+'%']]:[]),[['Item Rarity','+'+Math.round((s.rarity||0)+lootHere().rar)+'%'+(lootHere().rar?` <span class="fdim">(${DIFFS[diffHere()].name} +${lootHere().rar}%)</span>`:'')]],s.bleed?[['Bleed',Math.round(s.bleed)+'%']]:[],s.stunCh?[['Stun',Math.round(s.stunCh)+'%']]:[],s.oh?[['Dual Wield','+15% rate']]:[],
     // resistances after the difficulty's penalty (red below 0, gold at the 75% cap)
     RES_KEYS.map(k=>{const v=resOf(s,k);return [`<span style="color:${RES_COL[k]}">${RES_NAME[k]} Res</span>`,`<span style="color:${v<0?'#ff6a5a':v>=resCap(s)?'#f2d04a':'inherit'}">${Math.round(v)}%</span>`];}),
     resPenalty()?[['Res penalty',`<span style="color:${DIFFS[curDiff()]?.col||'#ff6a5a'}">−${resPenalty()}%</span>`]]:[]).concat(PAS_KEYS.filter(K=>s.ks&&s.ks[K.ks]).map(K=>['Keystone',`<span style="color:#e0a0c0">${K.name}</span>`])).map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('');
@@ -222,9 +226,9 @@ function openItem(it,equipped,price,full){
   const equipBtns=!fits.length?'':multi?fits.map(sl=>`<div class="btn sm${eqOk(sl)?'':' dis'}" data-eq="${sl}">Equip ${SLOT_NAME[sl]}</div>`).join(''):`<div class="btn sm${eqOk(fits[0])?'':' dis'}" data-eq="${fits[0]}">Equip</div>`;
   h+=`<div class="row">${equipped?'<div class="btn sm" id="iUnequip">Unequip</div>':equipBtns}
     <div class="btn sm${(it.upg||0)>=10||c.gold<cost?' dis':''}" id="iUpg">Upgrade +${(it.upg||0)+1} (${cost}🪙)</div>
-    ${freeSockets(it)>0&&it.rarity!==4?`<div class="btn sm" id="iSock">💎 Socket (${freeSockets(it)} free)</div>`:''}
+    ${freeSockets(it)>0&&it.rarity!==4?`<div class="bi i-gem btn sm" id="iSock">Socket (${freeSockets(it)} free)</div>`:''}
     ${it.socketed&&it.socketed.length&&!it.rb?`<div class="btn sm${G.inTown&&c.gold>=unsocketCost(it)?'':' dis'}" id="iUnsock">Unsocket (${unsocketCost(it)}🪙)</div>`:''}
-    <div class="btn sm" id="iLock">${it.lock?'🔓 Unlock':'🔒 Lock'}</div>
+    <div class="btn sm bi i-${it.lock?'unlock':'lock'}" id="iLock">${it.lock?'Unlock':'Lock'}</div>
     ${equipped?'':`<div class="btn sm red${it.lock?' dis':''}" id="iSalv">Salvage (+${salvageValue(it)}🪙)</div>`}
     <div class="btn sm" id="iClose">Close</div></div>`;
   $('itemPanel').innerHTML=h;$('itemPanel').classList.toggle('cvp',compact);$('itemOv').classList.remove('hidden');setPause();
@@ -259,7 +263,7 @@ function renderShop(){
   const c=G.char,p=G.p,pp=potionPrice();
   $('shopGold').textContent=c.gold;$('shopBag').textContent=`Bag ${c.bag.length}/30`;
   $('potInfo').textContent=`You carry ${p.potions}/${potMax()}`;
-  const pb=$('buyPot');pb.textContent=p.potions>=potMax()?'Full':`Buy (${pp}🪙)`;pb.classList.toggle('dis',c.gold<pp||p.potions>=potMax());
+  const pb=$('buyPot');pb.textContent=p.potions>=potMax()?'Full':`Buy (${pp} gold)`;pb.classList.toggle('dis',c.gold<pp||p.potions>=potMax());
   renderGamble();
   renderWares();
   const grid=$('shopGrid');
@@ -283,7 +287,7 @@ const shopPrice=it=>Math.round(salvageValue(it)*(3/SALV_GOLD)*rand(0.9,1.1));
 function rollWares(cls){const d=PD(),act=dropAct(d),make=(t,wt)=>{DROP_R=1;const it=genItem(d,cls,0,t,0,wt);return {it,price:shopPrice(it)};};
   return Object.keys(WEAPONS).filter(k=>WEAPONS[k].cls===cls&&WEAPONS[k].act<=act).map(k=>make('weapon',k)).concat([make(OFF_TYPE[cls]),make(OFF_TYPE[cls])]);}
 function renderWares(){const c=G.char,cls=G.wareCls,W=G.wares||(G.wares={});
-  $('waresRow').innerHTML=Object.keys(CLASSES).map(k=>`<div class="btn sm"${k===cls?' style="border-color:var(--gold);color:var(--gold)"':''} data-w="${k}">${CLASSES[k].icon} ${CLASSES[k].name}</div>`).join('');
+  $('waresRow').innerHTML=Object.keys(CLASSES).map(k=>`<div class="btn sm"${k===cls?' style="border-color:var(--gold);color:var(--gold)"':''} data-w="${k}">${pic('cl_'+k)} ${CLASSES[k].name}</div>`).join('');
   $('waresRow').querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{G.wareCls=G.wareCls===b.dataset.w?null:b.dataset.w;renderWares();});
   const grid=$('waresGrid'),list=cls?W[cls]||(W[cls]=rollWares(cls)):[];
   grid.innerHTML=list.map(w=>`<div class="cell" style="border-color:${itCol(w.it)}">${itemIcon(w.it)}${isBetter(w.it)||compCanWear(c,w.it)&&compBetter(c,w.it)?'<span class="better">▲</span>':''}<span class="price${c.gold<w.price?' no':''}">${w.price}</span></div>`).join('');
@@ -311,7 +315,7 @@ let skTab='fire';
 function renderSkills(){
   const c=G.char;hintDid('skills'); // hints.js: seen; skillalts.js: the chosen skills
   { const pathDot=c.lvl>=SUB_LVL&&!c.sub&&hasPaths(c)?' <span style="color:#f55">●</span>':''; // subclasses.js: the Path tab
-    const BR=treeOf(c).br,tabs=Object.entries(BR).map(([k,B])=>[k,`${B.icon} ${B.name}`]).concat([['path','Path'+pathDot]]);
+    const BR=treeOf(c).br,tabs=Object.entries(BR).map(([k,B])=>[k,`${pic(k==='core'?'cl_'+c.cls:'br_'+k)} ${B.name}`]).concat([['path','Path'+pathDot]]);
     if(!tabs.some(t=>t[0]===skTab))skTab='fire';
     $('skTabs').innerHTML=tabs.map(([k,n])=>`<div class="tab${skTab===k?' on':''}" data-t="${k}">${n}</div>`).join('');
     $('skTabs').querySelectorAll('[data-t]').forEach(el=>el.onclick=()=>{skTab=el.dataset.t;subAsk=null;arcPrev=null;arcSure=false;renderSkills();});
@@ -342,7 +346,7 @@ function exitFullscreen(){const ex=document.exitFullscreen||document.webkitExitF
 function startTap(){enterFullscreen();$('startOv').classList.add('hidden');}
 tap('startOv',startTap);
 tap('fsBtn',()=>{if(isFullscreen())exitFullscreen();else enterFullscreen();});
-const fsLabel=()=>{$('fsBtn').textContent=isFullscreen()?'⛶ Exit fullscreen':'⛶ Fullscreen';};
+const fsLabel=()=>{$('fsBtn').textContent=isFullscreen()?'Exit fullscreen':'Fullscreen';};
 document.addEventListener('fullscreenchange',fsLabel);document.addEventListener('webkitfullscreenchange',fsLabel);
 // turning the phone upright mid-fight lets go of the joystick and buttons
 addEventListener('orientationchange',()=>{releaseInputs();setTimeout(resize,200);});
@@ -392,12 +396,12 @@ function renderSettings(){
     el.onchange=()=>{SETTINGS[k]=+el.value/100;storeSettings();};}}
 function showTitle(){
   $('titleOv').classList.remove('hidden');
-  $('slots').innerHTML=SAVES.length?SAVES.map((c,i)=>`<div class="slot"><div class="ic">${CLASSES[c.cls].icon}</div><div class="info"><b>${c.hc?'☠ ':''}${c.season?'🌱 ':''}${esc(c.name)}</b><div>Level ${lvlLabel(c)} ${titleOf(c)} · ${c.diff&&c.depth<=25?DIFFS[c.diff].name+' ':''}${ACTS[actIdx(c.depth)].name} ${depthLabel(c.depth)} (best ${depthLabel(c.endMax||c.maxDepth)})</div></div><div class="btn sm" data-play="${i}">Play</div><div class="btn sm red" data-del="${i}">✕</div></div>`).join(''):'<p class="sub">No heroes yet. Create your first one.</p>';
+  $('slots').innerHTML=SAVES.length?SAVES.map((c,i)=>`<div class="slot"><div class="ic">${pic('cl_'+c.cls)}</div><div class="info"><b>${c.hc?'☠ ':''}${c.season?'🌱 ':''}${esc(c.name)}</b><div>Level ${lvlLabel(c)} ${titleOf(c)} · ${c.diff&&c.depth<=25?DIFFS[c.diff].name+' ':''}${ACTS[actIdx(c.depth)].name} ${depthLabel(c.depth)} (best ${depthLabel(c.endMax||c.maxDepth)})</div></div><div class="btn sm" data-play="${i}">Play</div><div class="btn sm red" data-del="${i}">✕</div></div>`).join(''):'<p class="sub">No heroes yet. Create your first one.</p>';
   $('slots').querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>startGame(SAVES[+b.dataset.play]));
   $('slots').querySelectorAll('[data-del]').forEach(b=>{let armed=false;b.onclick=()=>{if(!armed){armed=true;b.textContent='Delete?';setTimeout(()=>{armed=false;b.textContent='✕';},2500);return;}SAVES.splice(+b.dataset.del,1);storeSaves();showTitle();};});
   $('newBtn').classList.toggle('dis',SAVES.length>=6);
 }
-function renderClassPick(){$('classPick').innerHTML=Object.entries(CLASSES).map(([k,C])=>`<div class="cls${k===pickCls?' sel':''}" data-c="${k}"><div class="ic">${C.icon}</div><b>${C.name}</b><p>${C.desc}</p></div>`).join('');
+function renderClassPick(){$('classPick').innerHTML=Object.entries(CLASSES).map(([k,C])=>`<div class="cls${k===pickCls?' sel':''}" data-c="${k}"><div class="ic">${pic('cl_'+k)}</div><b>${C.name}</b><p>${C.desc}</p></div>`).join('');
   $('classPick').querySelectorAll('.cls').forEach(el=>el.onclick=()=>{pickCls=el.dataset.c;renderClassPick();});}
 tap('newBtn',()=>{if(SAVES.length>=6)return;pickHc=false;renderHcPick();pickSeason=false;renderSeasonPick();$('titleOv').classList.add('hidden');$('createOv').classList.remove('hidden');$('nameIn').value='';renderClassPick();});
 tap('createBack',()=>{$('createOv').classList.add('hidden');showTitle();});

@@ -76,15 +76,15 @@ function pickSub(k,sure){const c=G.char;if(!c||c.sub||c.lvl<SUB_LVL)return false
   c.sub=k;subAsk=null;saveChar();playSfx('levelup');buzz('levelup');toast(`You are a ${S.name}`,S.t);return true;}
 // the Path tab of the skill screen
 // the path's two special skills (classtrees.js), by name
-const pathSkHtml=(c,S)=>{const T=treeOf(c),ids=Object.keys(T.psk||{}).filter(id=>T.psk[id]===S.k);return ids.length?`<div class="perk"><b>Skills</b> ${ids.map(id=>SKILLS[c.cls][id].icon+' '+SKILLS[c.cls][id].name).join(' · ')}</div>`:'';};
+const pathSkHtml=(c,S)=>{const T=treeOf(c),ids=Object.keys(T.psk||{}).filter(id=>T.psk[id]===S.k);return ids.length?`<div class="perk"><b>Skills</b> ${ids.map(id=>pic(SKILLS[c.cls][id].art)+' '+SKILLS[c.cls][id].name).join(' · ')}</div>`:'';};
 function pathHtml(c){const L=SUBCLASSES[c.cls]||[],mine=subOf(c);
   const perkRows=S=>S.perks.map(P=>{const on=mine===S&&c.lvl>=P.lvl;return `<div class="perk${on?' on':''}"><b>Lv ${P.lvl}</b> ${P.t}${P.live===false?' <i>(coming soon)</i>':''}</div>`;}).join('');
-  const head=mine?`<div class="sub">You are a <b style="color:${mine.col}">${mine.icon} ${mine.name}</b>. Your path is chosen for good.</div>`
+  const head=mine?`<div class="sub">You are a <b style="color:${mine.col}">${pic('path_'+mine.k)} ${mine.name}</b>. Your path is chosen for good.</div>`
     :c.lvl<SUB_LVL?`<div class="sub">At level ${SUB_LVL} you choose one of these paths <b>for good</b>. You are level ${c.lvl}.</div>`
     :`<div class="sub">Choose your path. <b>This can't be changed later.</b></div>`;
   return head+`<div class="cols2">${L.map(S=>{const ask=subAsk===S.k&&!mine;
     const btn=mine?'':c.lvl<SUB_LVL?`<div class="btn sm dis">Level ${SUB_LVL}</div>`:ask?`<div class="pathask">Become a ${S.name} for good?<div class="btn sm" data-sure="${S.k}">Yes, choose ${S.name}</div><div class="btn sm" data-no="1">Not yet</div></div>`:`<div class="btn sm" data-sub="${S.k}">Choose ${S.name}</div>`;
-    return `<div class="pathcard${mine===S?' mine':''}${mine&&mine!==S?' other':''}" style="border-color:${S.col}"><div class="pn" style="color:${S.col}">${S.icon} ${S.name}</div><div class="pt">${S.t}</div>${perkRows(S)}${pathSkHtml(c,S)}${btn}</div>`;}).join('')}</div>`;}
+    return `<div class="pathcard${mine===S?' mine':''}${mine&&mine!==S?' other':''}" style="border-color:${S.col}"><div class="pn" style="color:${S.col}">${pic('path_'+S.k)} ${S.name}</div><div class="pt">${S.t}</div>${perkRows(S)}${pathSkHtml(c,S)}${btn}</div>`;}).join('')}</div>`;}
 
 // ---------- perk effects ----------
 // Hooks: game.js dmgPlayer (Block Heal, Block Stun, Last Stand), items.js calcStats (Iron Hide, Heavy Crit: perkStats),

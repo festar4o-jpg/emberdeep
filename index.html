@@ -12,6 +12,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="icons.css">
 </head>
 <body>
 <canvas id="game"></canvas>
@@ -30,26 +31,26 @@
   <div id="xpb"><i></i></div>
   <div id="topright">
     <div class="btnrow">
-      <div class="ib pe" id="bagBtn">🎒<b class="dot hidden" id="bagDot"></b></div>
-      <div class="ib pe" id="skBtn">✨<b class="dot hidden" id="skDot"></b></div>
-      <div class="ib pe" id="treeBtn">🌳<b class="dot hidden" id="treeDot"></b></div>
-      <div class="ib pe" id="menuBtn">☰<b class="dot hidden" id="menuDot"></b></div>
+      <div class="ib pe" id="bagBtn"><i class="pi i-bag" role="img" aria-label="bag"></i><b class="dot hidden" id="bagDot"></b></div>
+      <div class="ib pe" id="skBtn"><i class="pi i-skills" role="img" aria-label="skills"></i><b class="dot hidden" id="skDot"></b></div>
+      <div class="ib pe" id="treeBtn"><i class="pi i-tree" role="img" aria-label="tree"></i><b class="dot hidden" id="treeDot"></b></div>
+      <div class="ib pe" id="menuBtn"><i class="pi i-menu" role="img" aria-label="menu"></i><b class="dot hidden" id="menuDot"></b></div>
     </div>
     <canvas id="minimap" width="220" height="220"></canvas>
   </div>
   <div id="bossbar" class="hidden"><div class="bname" id="bossName"></div><div class="bar"><i></i><b class="pm" style="left:70%"></b><b class="pm" style="left:35%"></b></div><div class="stg" id="bossStg"><i></i></div></div>
   <div id="joy"><div id="knob"></div></div>
-  <div class="sk pe" id="potBtn">🧪<span class="cnt" id="potCnt">3</span><div class="cd"></div></div>
-  <div class="sk pe" id="dodgeBtn">💨<div class="cd"></div></div>
-  <div class="sk pe" id="tpBtn" title="Town portal (T)">🌀<div class="cd"></div></div>
+  <div class="sk pe art" id="potBtn"><i class="pi i-potion"></i><span class="cnt" id="potCnt">3</span><div class="cd"></div></div>
+  <div class="sk pe art" id="dodgeBtn"><i class="pi i-dodge"></i><div class="cd"></div></div>
+  <div class="sk pe art" id="tpBtn" title="Town portal (T)"><i class="pi i-portal"></i><div class="cd"></div></div>
   <div id="skills"></div>
-  <div id="descBtn" class="pe btn hidden">⬇ Descend</div>
-  <div id="shopBtn" class="pe btn hidden">🪙 Trade</div>
-  <div id="stashBtn" class="pe btn hidden">📦 Stash</div>
-  <div id="smithBtn" class="pe btn hidden">🔨 Smith</div>
-  <div id="benchBtn" class="pe btn hidden">✦ Crafting Bench</div>
-  <div id="wayBtn" class="pe btn hidden">🌀 Waystone</div>
-  <div id="useBtn" class="pe btn hidden"></div>
+  <div id="descBtn" class="pe btn hidden bi i-descend">Descend</div>
+  <div id="shopBtn" class="pe btn hidden bi i-coin">Trade</div>
+  <div id="stashBtn" class="pe btn hidden bi i-stash">Stash</div>
+  <div id="smithBtn" class="pe btn hidden bi i-smith">Smith</div>
+  <div id="benchBtn" class="pe btn hidden bi i-bench">Crafting Bench</div>
+  <div id="wayBtn" class="pe btn hidden bi i-way">Waystone</div>
+  <div id="useBtn" class="pe btn hidden bi i-use"></div>
 </div>
 <div id="toast"></div><div id="flash"></div>
 <div id="actOv" class="hidden"><div><div class="actn" id="actN"></div><div class="actt" id="actT"></div><div class="acts" id="actS"></div><div class="acth">Tap to continue</div></div></div>
@@ -69,8 +70,8 @@
   <p class="sub">Descend. Loot. Grow stronger.</p>
   <div id="slots"></div>
   <div class="btn wide" id="newBtn">+ New Character</div>
-  <div class="btn wide" id="hallBtn">☠ Hall of the Fallen</div>
-  <div class="row" id="backupRow"><div class="btn sm" id="backupBtn">💾 Backup</div><div class="btn sm" id="restoreBtn">📂 Restore backup</div></div>
+  <div class="btn wide bi i-hall" id="hallBtn">Hall of the Fallen</div>
+  <div class="row" id="backupRow"><div class="btn sm bi i-save" id="backupBtn">Backup</div><div class="btn sm bi i-load" id="restoreBtn">Restore backup</div></div>
   <div class="fdim ver" id="backupInfo"></div>
   <input type="file" id="restoreFile" accept=".json,application/json" class="hidden">
 </div></div>
@@ -96,7 +97,7 @@
   </div><div class="col">
   <div class="row" style="justify-content:space-between;margin-top:0">
     <span>🪙 <b id="goldv" style="color:var(--gold);font-weight:normal"></b> &nbsp;<span style="color:var(--dim);font-size:13px" id="bagCount"></span></span>
-    <div class="btn sm" id="pouchBtn">💎 Pouch</div><div class="btn sm" id="bagCompBtn">⚔ Merc</div><div class="btn sm" id="bagBookBtn">📖 Book</div><div class="btn sm" id="curBtn">✦ Currency</div><div class="btn sm" id="salvAll">Salvage white & blue</div>
+    <div class="btn sm bi i-pouch" id="pouchBtn">Pouch</div><div class="btn sm bi i-merc" id="bagCompBtn">Merc</div><div class="btn sm bi i-book" id="bagBookBtn">Book</div><div class="btn sm bi i-currency" id="curBtn">Currency</div><div class="btn sm" id="salvAll">Salvage white & blue</div>
   </div>
   <div class="bag" id="bag"></div>
   </div></div>
@@ -162,7 +163,7 @@
   <div class="plegend" id="pouchRuneLegend"></div>
   <div class="bag pgrid" id="pouchMats" style="margin-top:10px"></div>
   <div class="pinfo" id="pouchInfo"></div>
-  <div class="row"><div class="btn sm" id="boxBtn">🧪 Box</div><div class="btn sm" id="compBtn">⚔ Mercenary</div><div class="btn sm" id="bookBtn">📖 Book</div><div class="btn sm" id="pouchClose">Close</div></div>
+  <div class="row"><div class="btn sm bi i-box" id="boxBtn">Box</div><div class="btn sm bi i-merc" id="compBtn">Mercenary</div><div class="btn sm bi i-book" id="bookBtn">Book</div><div class="btn sm" id="pouchClose">Close</div></div>
 </div></div>
 
 <div id="compOv" class="overlay hidden" style="z-index:14"><div class="panel two">
@@ -220,7 +221,7 @@
 </div></div>
 
 <div id="treeOv" class="overlay hidden"><canvas id="treeCv"></canvas>
-  <div id="treeTop"><b>🌳 Passive tree</b><span id="treePts" class="fdim"></span><span style="flex:1"></span><div class="btn" id="treeFitBtn">Whole tree</div><div class="btn" id="treeClose">Close</div></div>
+  <div id="treeTop"><b><i class="pi in i-tree"></i> Passive tree</b><span id="treePts" class="fdim"></span><span style="flex:1"></span><div class="btn" id="treeFitBtn">Whole tree</div><div class="btn" id="treeClose">Close</div></div>
   <div id="treeInfo" class="hidden"></div>
 </div>
 <div id="updOv" class="overlay hidden" style="z-index:14"><div class="panel">
@@ -240,9 +241,9 @@
 
 <div id="menuOv" class="overlay hidden"><div class="panel">
   <h2>Paused</h2>
-  <div class="filt"><div class="btn sm" id="achBtn">🏆 Achievements</div> <div class="btn sm hidden" id="setSkin"></div><div id="achList" class="hidden"></div></div>
+  <div class="filt"><div class="btn sm bi i-trophy" id="achBtn">Achievements</div> <div class="btn sm hidden" id="setSkin"></div><div id="achList" class="hidden"></div></div>
   <div class="filt"><b style="color:var(--gold)">Game version</b> <span id="updVer" class="fdim"></span>
-    <div class="row"><div class="btn sm" id="updCheck">🔄 Check for updates</div><div class="btn sm" id="updNews">What's new</div></div></div>
+    <div class="row"><div class="btn sm bi i-update" id="updCheck">Check for updates</div><div class="btn sm" id="updNews">What's new</div></div></div>
   <div class="filt">
     <b style="color:var(--gold)">Loot filter</b> <span class="fdim">hide items below</span>
     <div class="tabs" id="filtTier"></div>
@@ -328,13 +329,13 @@
     • 💨 Dodge (right thumb, next to the skills; 🧪 sits right above it) dashes you out of danger, untouchable for a moment.<br>
     • Keyboard: WASD to move, J/1–5 skills, Space/Shift dodge, Q potion, I bag, K skills, E trade/descend.<br>
     <b style="color:var(--gold)">Credits</b><br>
-    • Painted hero and monster art from the free game Flare (flarerpg.org) by Clint Bellanger, Justin Jacobs and the Flare team, shared under CC-BY-SA 3.0; changed for Emberdeep (spear, sizes) and shared under the same license (art/hero/CREDITS.txt, art/mon/CREDITS.txt, art/props/CREDITS.txt, art/floors/CREDITS.txt). Props are cut from Flare's town and dungeon tilesets; town and dungeon floors and walls are its ground tiles and wall faces, squared and recoloured.<br>
+    • Painted hero and monster art from the free game Flare (flarerpg.org) by Clint Bellanger, Justin Jacobs and the Flare team, shared under CC-BY-SA 3.0; changed for Emberdeep (spear, sizes) and shared under the same license (art/hero/CREDITS.txt, art/mon/CREDITS.txt, art/props/CREDITS.txt, art/icons/CREDITS.txt (more icons by Lorc and Delapouite, game-icons.net, CC-BY 3.0), art/floors/CREDITS.txt). Props are cut from Flare's town and dungeon tilesets; town and dungeon floors and walls are its ground tiles and wall faces, squared and recoloured.<br>
     • The Ranger's wolves: "Wolf monsters animated" by Danimal, Micket and Poss (opengameart.org), CC-BY-SA, changed for Emberdeep and shared under the same license.<br>
     • Music (opengameart.org, art/music/CREDITS.txt): HitCtrl (title, Rotwood Marsh, Frozen Citadel, Ember Core), Insydnis (Sunken Crypts, Ashen Wastes), Yubatake (towns, "Elegy Dm"), Matthew Pablo (boss fights, "Colossal Boss Battle Theme", matthewpablo.com); CC-BY 3.0 and 4.0.
   </div>
-  <div class="btn wide" id="fsBtn">⛶ Fullscreen</div>
-  <div class="btn wide" id="townBtn">🏠 Return to Town</div>
-  <div class="btn wide" id="questBtn">📜 Quests</div>
+  <div class="btn wide bi i-full" id="fsBtn">Fullscreen</div>
+  <div class="btn wide bi i-town" id="townBtn">Return to Town</div>
+  <div class="btn wide bi i-quest" id="questBtn">Quests</div>
   <div class="btn wide" id="resumeBtn">Resume</div>
   <div class="btn wide" id="quitBtn">Save & Exit</div>
   <div class="fdim ver" id="verTxt"></div>

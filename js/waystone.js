@@ -20,7 +20,7 @@ function renderWay(){const c=G.char,M=wayMax(),wd=wayD(),S=diffState(c,wd),same=
   let h=mapsOpen(c)?`<div class="wayrow"><div class="wayn" style="color:#ffb347">🗺 Maps</div><div class="wayb"><div class="btn sm" id="wayMaps">Map Device (${SIGILS.length} Sigils${c.mapRun&&c.mapRun.lives>0?' · a map is open':''})</div></div></div>`:''; // sigils.js
   for(let a=0;a<5;a++){const first=a*5+1;
     h+=`<div class="wayrow"><div class="wayn" style="color:${ACTS[a].col}">${roman(a+1)} · ${esc(ACTS[a].name)}</div><div class="wayb">`+
-      `<div class="btn sm${first<=M?'':' dis'}" data-town="${first}">🏠 ${esc(TOWNS[a].name)}</div>`;
+      `<div class="bi i-town btn sm${first<=M?'':' dis'}" data-town="${first}">${esc(TOWNS[a].name)}</div>`;
     const AZ=actZones(a+1);if(AZ.length){for(const z of AZ.concat(actSides(a+1))){const Z=ZONES[z],boss=Z.layout==='boss',on=boss?M>=Z.depth:(S.wps||[]).includes(z);h+=`<div class="btn sm${on?'':' dis'}${same&&G.zone===z?' here':''}" data-z="${z}">${Z.parent?'↪ ':''}${esc(Z.name)}${boss?' 💀':''}</div>`;}}
     else for(let s=1;s<=5;s++){const d=first+s-1;h+=`<div class="btn sm${d<=M?'':' dis'}${d===cur?' here':''}" data-d="${d}">${s}${s===5?' 💀':''}</div>`;}
     h+='</div></div>';}
@@ -29,7 +29,7 @@ function renderWay(){const c=G.char,M=wayMax(),wd=wayD(),S=diffState(c,wd),same=
       [-5,-1].map(n=>`<div class="btn sm" data-e="${n}">${n}</div>`).join('')+
       `<span class="wayend">Endless ${d-25} · ${esc(ACTS[actIdx(d)].name)} ${stageOf(d)}${d%5===0?' 💀':''}</span>`+
       [1,5].map(n=>`<div class="btn sm" data-e="${n}">+${n}</div>`).join('')+
-      `<div class="btn sm" data-d="${d}">Go</div><div class="btn sm" data-town="${d}">🏠 ${esc(townOf(d).name)}</div></div></div>`;}
+      `<div class="bi i-town btn sm" data-d="${d}">Go</div><div class="btn sm" data-town="${d}">${esc(townOf(d).name)}</div></div></div>`;}
   $('wayList').innerHTML=h;if($('wayMaps'))$('wayMaps').onclick=()=>{closeWay();openMapDevice();};
   $('wayModes').querySelectorAll('[data-m]').forEach(el=>el.onclick=()=>setWayMode(el.dataset.m));
   $('wayModes').querySelectorAll('[data-dif]').forEach(el=>el.onclick=()=>setWayDiff(+el.dataset.dif));

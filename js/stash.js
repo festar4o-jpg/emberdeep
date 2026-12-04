@@ -72,7 +72,7 @@ function openStashItem(it,from){const c=G.char;if(!it)return;
   const fits=it.slot==='charm'?[]:fitsFor(c,it),multi=fits.length>1;
   row.innerHTML=`<div class="btn sm" id="sMove">${from==='stash'?'⬇ Move to bag':`⬆ Move to stash (Tab ${stashTab+1})`}</div>`+
     fits.map(sl=>`<div class="btn sm${canEquipIn(c,it,sl)?'':' dis'}" data-seq="${sl}">Equip${multi?' '+SLOT_NAME[sl]:''}</div>`).join('')+
-    `<div class="btn sm" id="sLock">${it.lock?'🔓 Unlock':'🔒 Lock'}</div><div class="btn sm" id="iClose">Close</div>`;
+    `<div class="btn sm bi i-${it.lock?'unlock':'lock'}" id="sLock">${it.lock?'Unlock':'Lock'}</div><div class="btn sm" id="iClose">Close</div>`;
   const done=()=>{closeItem();renderStash();};
   $('sMove').onclick=()=>{const ok=from==='stash'?takeFromStash(STASH.tabs[stashTab].indexOf(it)):putInStash(c.bag.indexOf(it));if(ok)done();};
   row.querySelectorAll('[data-seq]').forEach(b=>b.onclick=()=>{if(stashEquip(c,it,from,b.dataset.seq))done();});

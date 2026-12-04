@@ -4,6 +4,9 @@ Standing props (barrels, crates, chests, graves, trees, reeds, the anvil, the wa
 braziers, chains, statues, tombs, skeletons and bones, rocks and standing stones, a fire bowl, stalagmites, cave mushrooms) cut from Flare's town, dungeon and cave tilesets, a free and open-source action RPG:
   https://github.com/flareteam/flare-game  (mods/fantasycore/images/tilesets: tileset_grassland, tileset_dungeon, tileset_cave)
 Art by Clint Bellanger, Justin Jacobs and the Flare team (full list: Flare's CREDITS.txt).
+Also from Flare: the cursed chest (grassland tileset), the coin piles on the ground (images/loot: coins5, coins25,
+coins100), the gems (images/icons/icons.png; the topaz is its sapphire recoloured), and the house surface textures
+(g_*: the fine grain of the painted ground, art/floors/CREDITS.txt, flattened to grey).
 
 License: Creative Commons Attribution-ShareAlike 3.0 Unported (CC-BY-SA 3.0), see LICENSE.txt in this folder.
 

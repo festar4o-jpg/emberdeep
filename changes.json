@@ -1,6 +1,14 @@
 {
-  "latest": "1.0.203",
+  "latest": "1.0.204",
   "notes": [
+    {
+      "v": "1.0.204",
+      "t": [
+        "New painted icons for every skill and button",
+        "The Vine Lasher, Treasure Thief, Monster Nest, hawk, town elder, shrines and cursed chests are now painted",
+        "Dropped gold and gems are painted, items on the ground glow in their rarity colour, and town houses have painted surfaces"
+      ]
+    },
     {
       "v": "1.0.203",
       "t": [

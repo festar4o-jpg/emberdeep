@@ -1,7 +1,7 @@
 'use strict';
 // v1.0.143-147: painted monsters (2.5D step 4). Pre-rendered monsters from the free ARPG Flare (CC-BY-SA 3.0,
 // art/mon/CREDITS.txt), built into art/mon/ by tools/hero-art/build-mon.js (which Flare monster plays which, and how
-// it is recoloured: tools/hero-art/monsters.js). Every act's monsters and bosses; the Vine Lasher keeps its drawn plant. With the angled camera only; Settings › Monsters: Painted or Drawn.
+// it is recoloured: tools/hero-art/monsters.js). Every act's monsters and bosses (the Vine Lasher and the hawk are our own: tools/hero-art/build-own.js). With the angled camera only; Settings › Monsters: Painted or Drawn.
 // A monster stands, runs, winds up and strikes (or shoots or casts), flinches when hit and falls when it dies,
 // following what the game already does (e.wind, e.flash, movement): gameplay never changes. Its sheets load the first
 // time one is seen (the service worker keeps them, sw.js ART); until then it is drawn as before.
@@ -42,14 +42,15 @@ function gait(o,aim,stride,snap,travel){const t=G.time;
 function maPose(e,M){const t=G.time,A=M.a,strike=A.swing?'swing':A.shoot?'shoot':'cast';
   // a wind-up (e.wind) plays the first half of the attack and the blow the second; a shot without one (eShoot marks
   // e._lunge) plays all of it. Boss spells (a wind-up with a ground mark) cast instead of swinging.
-  if(e.wind>0&&!(e._mw>0)){e._mw0=e.wind;e._man=e.type==='boss'&&e.tele&&A.cast?'cast':strike;}
+  const can=!!A[strike]; /* the thief and the nest have no attack picture */
+  if(can&&e.wind>0&&!(e._mw>0)){e._mw0=e.wind;e._man=e.type==='boss'&&e.tele&&A.cast?'cast':strike;}
   if(!(e.wind>0)&&e._mw>0)e._mstr=t;e._mw=e.wind||0;
   const half=n=>Math.max(1,Math.floor(n/2)),an=e._man||strike;
   const sw=(t-(e._mstr??-9))/0.3,sh=(t-(e._lunge??-9))/0.35,hitting=e.wind>0||sw>=0&&sw<1||sh>=0&&sh<1;
   gait(e,e.face,M.top*maScale(e,M)*1.6,hitting,!(e.stun>0||e.frozen>0)); /* the stride grows with its drawn size, so feet don't slide */
-  if(e.wind>0){const n=A[an].n,u=1-e.wind/(e._mw0||e.wind);return [an,Math.min(half(n)-1,Math.floor(u*half(n)))];}
-  if(sw>=0&&sw<1){const n=A[an].n;return [an,Math.min(n-1,half(n)+Math.floor(sw*(n-half(n))))];}
-  if(sh>=0&&sh<1){const n=A[strike].n;return [strike,Math.min(n-1,Math.floor(sh*n))];}
+  if(can&&e.wind>0){const n=A[an].n,u=1-e.wind/(e._mw0||e.wind);return [an,Math.min(half(n)-1,Math.floor(u*half(n)))];}
+  if(can&&sw>=0&&sw<1){const n=A[an].n;return [an,Math.min(n-1,half(n)+Math.floor(sw*(n-half(n))))];}
+  if(can&&sh>=0&&sh<1){const n=A[strike].n;return [strike,Math.min(n-1,Math.floor(sh*n))];}
   if(e._mhid){e._mhid=0;e._memerge=t;} // render.js: it was under the sand until now
   const em=(t-(e._memerge??-9))/0.6;if(em>=0&&em<1&&A.spawn)return ['spawn',Math.min(A.spawn.n-1,Math.floor(em*A.spawn.n))]; // bursting up out of the sand
   if(e.flash>0&&A.hit)return ['hit',e.flash>0.05?0:Math.min(1,A.hit.n-1)];
@@ -67,7 +68,8 @@ function recoilNow(e){const R=e._rk;if(!R)return [0,0,0];const u=(G.time-R.t)/RE
   const k=(1-u)*(1-u);return [Math.cos(R.a)*R.d*k,Math.sin(R.a)*R.d*k*TILT,R.sq*k];}
 // Draws e (feet at e.x, e.y inside the upright frame) and returns the screen y of its head, or false to draw it as before.
 function drawMonArt(e,T){const key=maReady(e);if(!key)return false;const M=MA.idx.mons[key];
-  const [an,fi]=maPose(e,M),fr=M.a[an].f[e._d??maDir(e.face)][fi];if(!fr)return false;
+  const [an,fi]=maPose(e,M);if(e.type==='nest')e._d=6; /* a grave doesn't turn */
+  const fr=M.a[an].f[e._d??maDir(e.face)][fi];if(!fr)return false;
   let k=maScale(e,M);if(e.introT>0){const u=1-e.introT/2.4;k*=0.55+0.45*Math.min(1,u*1.6);ctx.globalAlpha=Math.min(1,u*2);} // a boss rising for its entrance
   const [jx,jy,sq]=recoilNow(e),kx=k*(1+sq),ky=k*(1-sq);
   const img=maSheet(key,fr[6]),id=key+'-'+fr[6],x=e.x+jx-fr[4]*kx,y=e.y+jy-fr[5]*ky,w=fr[2]*kx,h=fr[3]*ky;
@@ -94,6 +96,11 @@ function drawNpcArt(key,x,y,ang){if(TILT===1||!maOn())return false;maLoadIndex()
 // v1.0.153: the Ranger's painted wolf ("Wolf monsters animated" by Danimal, Micket and Poss, CC-BY-SA; art/mon/CREDITS.txt):
 // the grey wolf, the black one as a Pack's second wolf, the big Alpha. It stands, runs, bites (ranger.js resets
 // w.bite to WOLF_BITE as each bite lands) and flinches when hurt. False while its pictures load (drawn as before).
+// The Ranger's hawk: beating its wings, swept back in a dive, its shadow on the ground below. False while loading.
+const HAWK_SIZE=0.72;
+function drawHawkArt(h){if(!maOn())return false;maLoadIndex();const M=MA.idx&&MA.idx.mons.pet_hawk;if(!M||!maSheet('pet_hawk',0))return false;
+  const an=h.dive?'dive':'fly',a=M.a[an],fr=a.f[maDir(h.face)][Math.floor(h.walk*1000/a.ms*a.n)%a.n],s=M.draw*HAWK_SIZE;if(!fr)return false;
+  softShadow(h.x,h.y+26,9,3.5,0.7);ctx.drawImage(maSheet('pet_hawk',fr[6]),fr[0],fr[1],fr[2],fr[3],h.x-fr[4]*s,h.y-fr[5]*s,fr[2]*s,fr[3]*s);return true;}
 function drawPetArt(w){if(!maOn())return false;maLoadIndex();if(!MA.idx)return false;
   const wolves=(G.pets||[]).filter(q=>q.kind==='wolf'),key=w.big?'pet_alpha':wolves.indexOf(w)===1?'pet_black':'pet_wolf',M=MA.idx.mons[key];if(!M)return false;
   for(let s=0;s<M.sheets;s++)if(!maSheet(key,s))return false;const A=M.a,t=G.time;

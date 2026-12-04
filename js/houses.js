@@ -135,7 +135,24 @@ const HOUSE_STYLE={gable:houseGable,flat:houseFlat,thatch:houseThatch,snow:house
 // Draws house p in the style S.style (towns.js THEMES.town*.house) into canvas context x.
 function drawHouse(x,p,S){const px=p.i*TILE,py=p.j*TILE,W=p.w*TILE,H=p.h*TILE,m=4;
   x.fillStyle='rgba(0,0,0,.35)';x.beginPath();x.ellipse(px+W/2,py+H-2,W/2,8,0,0,Math.PI*2);x.fill();
-  (HOUSE_STYLE[S.style]||houseGable)(x,{px,py,W,H,L:px+m,Rt:px+W-m,ww:W-2*m,front:p.front,v:p.v});}
+  const style=HOUSE_STYLE[S.style]?S.style:'gable',b={px,py,W,H,L:px+m,Rt:px+W-m,ww:W-2*m,front:p.front,v:p.v};
+  if(!propOn()||(propLoad(),!PR.idx)){HOUSE_STYLE[style](x,b);return;} // propart.js: painted again once the sheet is in
+  // painted: the house on its own sheet, the painted ground's grain on roof and walls, light from the upper left
+  const ox=px-24,oy=py-84,w=W+48,h=H+104,c=mkCanvas(w,h),o=c.getContext('2d');o.translate(-ox,-oy);HOUSE_STYLE[style](o,b);
+  const split=p.front?py+H*0.5:py+H-20,[roof,wall]=HOUSE_GRAIN[style];
+  houseGrain(o,c,ox,oy,roof,oy,split);houseGrain(o,c,ox,oy,wall,split,oy+h);
+  o.globalCompositeOperation='source-atop';
+  let g=o.createLinearGradient(px,py,px+W,py+H*0.4);g.addColorStop(0,'rgba(255,225,180,.16)');g.addColorStop(0.45,'rgba(255,225,180,0)');g.addColorStop(1,'rgba(8,6,16,.38)');o.fillStyle=g;o.fillRect(ox,oy,w,h);
+  g=o.createLinearGradient(0,split,0,py+H);g.addColorStop(0,'rgba(0,0,0,.42)');g.addColorStop(0.25,'rgba(0,0,0,0)');g.addColorStop(0.75,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.34)');o.fillStyle=g;o.fillRect(ox,split,w,py+H-split); // under the eaves, and at the foot
+  o.globalCompositeOperation='source-over';x.drawImage(c,ox,oy);}
+// [roof grain, wall grain] (art/props: tools/hero-art/build-props.js GRAIN)
+const HOUSE_GRAIN={gable:['g_slab','g_stone'],flat:['g_sand','g_brick'],thatch:['g_grass','g_rock'],snow:['g_snow','g_rock'],forge:['g_slab','g_brick']};
+// Lays grain `name` over the house's own shape between heights y0 and y1.
+function houseGrain(o,house,ox,oy,name,y0,y1){const f=PR.idx.p[name];if(!f)return;
+  const t=mkCanvas(house.width,house.height),q=t.getContext('2d');
+  for(let y=y0-oy;y<y1-oy;y+=f[3])for(let x=0;x<house.width;x+=f[2])q.drawImage(PR.img,f[0],f[1],f[2],f[3],x,y,f[2],f[3]);
+  q.clearRect(0,y1-oy,t.width,t.height);q.globalCompositeOperation='destination-in';q.drawImage(house,0,0);
+  o.save();o.setTransform(1,0,0,1,0,0);o.globalCompositeOperation='overlay';o.globalAlpha=0.55;o.drawImage(t,0,0);o.restore();}
 // ---------- v1.0.160: town centrepieces and gate posts, same styles ----------
 const TP=2*Math.PI;
 function hRing(x,cx,cy,rx,ry,n,fn){for(let k=0;k<n;k++){const a=k/n*TP;fn(cx+Math.cos(a)*rx,cy+Math.sin(a)*ry,a,k);}}

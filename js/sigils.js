@@ -146,7 +146,7 @@ let mapSel=null;
 function openMapDevice(){const c=G.char;if(!mapsOpen(c))return;mapSel=null;$('mapOv').classList.remove('hidden');renderMapDevice();setPause();}
 function closeMapDevice(){$('mapOv').classList.add('hidden');setPause();}
 function renderMapDevice(){const c=G.char,r=c.mapRun,M=c.maps||{done:0,best:0};
-  $('mapTabs').innerHTML=[['atlas','Atlas'],['sigils','Sigils'],['eng',`Engravings (${ENGS.length})`],['tree',`Atlas tree${treeFree(c)>0?' ('+treeFree(c)+')':''}`],['rift','🔥 Rift'],['help','? Help']].map(([k,n])=>`<div class="tab${mapTab===k?' on':''}" data-mt="${k}">${n}</div>`).join('');
+  $('mapTabs').innerHTML=[['atlas','Atlas'],['sigils','Sigils'],['eng',`Engravings (${ENGS.length})`],['tree',`Atlas tree${treeFree(c)>0?' ('+treeFree(c)+')':''}`],['rift',pic('rift')+' Rift'],['help','? Help']].map(([k,n])=>`<div class="tab${mapTab===k?' on':''}" data-mt="${k}">${n}</div>`).join('');
   $('mapTabs').querySelectorAll('[data-mt]').forEach(el=>el.onclick=()=>setMapTab(el.dataset.mt));
   const open=r&&r.lives>0?`<div class="pinfo"><b>Open map:</b> ${esc(ZONES.map?ZONES.map.name:'')} · ${r.rift?'⏱ '+clockTxt(r.t):`Tier ${r.sig.tier} · ${'♥'.repeat(r.lives)}`} ${r.done?'(complete)':''}<div class="fdim">Stat tiers on drops: ${tierOddsText(runQR(c,r).r,mapPD(r))}</div><div class="row"><div class="btn sm" id="mapBack">Return to it</div><div class="btn sm red" id="mapQuit">Abandon</div></div></div>`:'';
   $('mapSub').innerHTML=`${M.done} maps done · best Tier ${M.best||'–'} · ${SIGILS.length}/${SIG_CAP} Sigils (shared by your heroes). Each map: ${mapLives(c)} lives.`;
@@ -173,7 +173,7 @@ function renderMapDevice(){const c=G.char,r=c.mapRun,M=c.maps||{done:0,best:0};
   if(s){h=`<b style="color:${SIG_COL[s.rarity]}">${sigName(s)}</b> <span class="fdim">power like depth ${75+2*s.tier} · area level ${areaLvl(75+2*s.tier)}</span>
     <div class="fdim">Stat tiers on drops (before the node's bonus): ${tierOddsText(sigRar(s),75+2*s.tier)}</div>
     <div class="row" style="margin-top:4px">${CUR_KEYS.filter(k=>!CURS[k].cat&&!['awl','spindle','whet'].includes(k)).map(k=>{const why=curCount(k)<1?'none':sigCurBlock(k,s);return `<div class="btn sm${why?' dis':''}" data-sc="${k}" title="${esc(why||CURS[k].name)}"><span style="color:${CURS[k].col}">${CURS[k].ic}</span> ×${curCount(k)}</div>`;}).join('')}</div>
-    <div class="row"><div class="btn sm" id="mapGo">🗺 Pick a node on the Atlas</div><div class="btn sm red" id="mapSalv">Discard</div></div>`;}
+    <div class="row"><div class="bi i-map btn sm" id="mapGo">Pick a node on the Atlas</div><div class="btn sm red" id="mapSalv">Discard</div></div>`;}
   $('mapInfo').innerHTML=h||'<span class="fdim">Tap a Sigil to craft it or open its map. Modifiers make a map harder and add Item Quantity and Rarity.</span>';
   $('mapList').querySelectorAll('[data-sig]').forEach(el=>el.onclick=()=>{mapSel=SIGILS[+el.dataset.sig];renderMapDevice();});
   $('mapInfo').querySelectorAll('[data-sc]').forEach(el=>el.onclick=()=>{const msg=sigUseCur(el.dataset.sc,s);if(msg)toast(CURS[el.dataset.sc].name,msg);renderMapDevice();});
@@ -275,7 +275,7 @@ function renderAtlas(){const c=G.char,A=atlasOf(c),g=atlasGraph(A.seed),N=g.node
     {const L=engsFor(c,n.id);if(L.length)info+=`<div class="fdim">Engravings here: ${L.map(({e})=>`<span style="color:${ENG[e.k].col}">${esc(ENG[e.k].name.replace('Engraving of ',''))}</span>`).join(', ')}</div>`;}
     {const sel=mapSel&&SIGILS.includes(mapSel)?mapSel:null,list=SIGILS.slice().sort((a,b)=>b.tier-a.tier||b.rarity-a.rarity).slice(0,12);
       info+=`<div class="row" style="margin-top:4px">${list.map(s=>`<div class="btn sm${s===sel?' on':''}" data-pick="${SIGILS.indexOf(s)}" style="color:${SIG_COL[s.rarity]}">◆T${s.tier}${s.mods.length?' ·'+s.mods.length:''}</div>`).join('')||'<span class="fdim">No Sigils</span>'}</div>`+
-        `<div class="row"><div class="btn sm${sel?'':' dis'}" id="atlasGo">🗺 Run ${sel?sigName(sel):'(pick a Sigil)'}</div></div>`;}}
+        `<div class="row"><div class="bi i-map btn sm${sel?'':' dis'}" id="atlasGo">Run ${sel?sigName(sel):'(pick a Sigil)'}</div></div>`;}}
   return sv+`<div class="pinfo">${info||'<span class="fdim">Tap a node. Completing a map reveals the nodes next to it.</span>'}</div>`;}
 function renderTree(){const c=G.char,A=atlasOf(c);
   return `<p class="sub">Atlas points: <b>${treeFree(c)}</b> free of ${A.pts} · one for each special node's first clear, one per 4 new plain nodes</p>`+

@@ -92,7 +92,7 @@ function archDown(e){const c=G.char,A=ARCH[e.ab],r=c.mapRun;G.portal.active=true
 function sunRow(c){const F=fragsOf(c),ok=sunReady(c);return `<div class="pinfo"><b style="color:${SUN_COL}">☀ The Hollow Sun</b> <span class="fdim">${(c.maps&&c.maps.sun)?'defeated '+c.maps.sun+'×':'the pinnacle'}</span>
   <div>${FRAG_KEYS.map(k=>`<span style="color:${FRAGS[k].col}">${FRAGS[k].name} ×${F[k]}</span>`).join(' · ')}</div>
   <div class="fdim">Each Citadel's guardian (♜ on the Atlas, run a Sigil there) drops its fragment. One of each opens the crater.</div>
-  <div class="row"><div class="btn sm${ok?'':' dis'}" id="sunGo">☀ Enter the crater</div></div></div>`;}
+  <div class="row"><div class="bi i-sun btn sm${ok?'':' dis'}" id="sunGo">Enter the crater</div></div></div>`;}
 // ---------- looks ----------
 // Eclipse: the sky burns orange; the three shadows (safe) drift.
 function drawEclipse(f,u){ctx.save();ctx.globalAlpha=0.18+0.32*u;ctx.fillStyle='#ff7a2a';ctx.fillRect(G.cam.x-2000,G.cam.y-2000,4000,4000);ctx.globalAlpha=0.8;

@@ -23,6 +23,8 @@ Art by Clint Bellanger, Justin Jacobs and the Flare team (full list: Flare's CRE
   magmabrute (Act 5)        Flare's hobgoblin (Empyrean campaign), recoloured molten
   summoner (Ember Summoner) Flare's skeleton mage boss (Empyrean campaign), recoloured crimson
   boss4  (the Cinder King)  Flare's skeleton knight boss (Empyrean campaign), recoloured burning
+  thief (Treasure Thief)    Flare's goblin runner
+  nest  (Monster Nest)      Flare's cursed grave, recoloured earthy
   npc_trader (the Merchant)   Flare's wandering trader (images/npcs)
   npc_smith  (the Blacksmith) Flare's guild man (images/npcs)
 The wandering town folk are built from the hero's layers (art/hero/CREDITS.txt).
@@ -33,6 +35,9 @@ License: CC-BY-SA 3.0 / 4.0. Changes for Emberdeep: frames cut, shrunk, packed a
   pet_wolf  (the wolf)            Wolf
   pet_black (Pack: second wolf)   Wolf_black
   pet_alpha (Alpha: the big wolf) Wolf_alpha
+
+Made for Emberdeep (our own models, rendered by tools/hero-art/build-own.js; shared under CC-BY-SA 3.0):
+  vinelasher (Vine Lasher)  pet_hawk (the Ranger's hawk)
 
 License: Creative Commons Attribution-ShareAlike 3.0 Unported (CC-BY-SA 3.0), see LICENSE.txt in this folder.
 

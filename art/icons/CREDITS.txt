@@ -1,0 +1,15 @@
+Emberdeep: painted button and skill icons (sheet.webp, made by tools/hero-art/build-icons.js)
+
+1. Nine skill symbols (axe, quake, whirl, shards, fireball, snowflake, arrow, arrows, trap), the chest and sparkles, and the
+stone texture of every frame: the icon sheet of Flare, a free and open-source action RPG
+  https://github.com/flareteam/flare-game  (mods/fantasycore/images/icons/icons.png)
+by Clint Bellanger, Justin Jacobs and the Flare team, with additional art by Lorc and others (Flare's CREDITS.txt).
+License: CC-BY-SA 3.0 (LICENSE.txt in this folder).
+
+2. Icons made by Lorc (http://lorcblog.blogspot.com) and Delapouite (http://delapouite.com), from https://game-icons.net,
+License: CC-BY 3.0, https://creativecommons.org/licenses/by/3.0/
+Lorc: anvil, anvil-impact, arcing-bolt, arrow-cluster, arrow-scope, barbed-spear, battle-axe, beams-aura, bleeding-heart, bloody-sword, boiling-bubbles, bordered-shield, broadhead-arrow, broken-bone, bubbling-flask, burning-embers, celebration-fire, chalice-drops, charged-arrow, chemical-arrow, chemical-bolt, claw-slashes, cobweb, crossed-swords, crowned-explosion, crystal-ball, crystal-cluster, crystal-shine, crystal-wand, dread-skull, drop, droplets, fire-bomb, fire-shield, fire-silhouette, fire-wave, flaming-arrow, flying-flag, focused-lightning, fragmented-meteor, frozen-arrow, frozen-block, frozen-orb, gems, guarded-tower, heavy-arrow, ice-bolt, ice-cube, ice-shield, ice-spear, icebergs, icicles-aura, imbricated-arrows, knapsack, lightning-bow, lightning-branches, lightning-electron, lightning-shadow, lightning-shield, lightning-storm, locked-chest, long-antennae-bug, magic-portal, mantrap, meteor-impact, moon-claws, mushroom-gills, on-target, open-book, padlock, pocket-bow, poison-bottle, poison-gas, power-lightning, quake-stomp, rune-stone, saber-slash, scales, scroll-unfurled, serrated-slash, shouting, shut-rose, skull-crossed-bones, small-fire, snake, snake-bite, snowflake-1, snowing, sonic-lightning, spiky-field, spinning-blades, sprint, standing-potion, star-prominences, striking-arrows, supersonic-arrow, target-arrows, tattered-banner, tension-snowflake, tesla-coil, thorned-arrow, thunderball, totem-head, treasure-map, trident, trophy, virus, vortex, wildfires, wolf-head, wolf-howl, wolf-trap, zeus-sword
+Delapouite: charging-bull, clockwise-rotation, eagle-head, expand, firewall, hammer-break, hole-ladder, house, jump-across, lightning-dome, load, padlock-open, perspective-dice-six-faces-random, save, shield-bash, smoking-volcano, snake-spiral, templar-shield, thermometer-cold, two-coins, war-axe, warhammer
+
+Changes made for Emberdeep: symbols enlarged or redrawn from their files, painted in a colour and set in a new iron frame;
+the menu and passive tree symbols were drawn for Emberdeep. The finished pictures are shared under CC-BY-SA 3.0.

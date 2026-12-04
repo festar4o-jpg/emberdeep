@@ -15,6 +15,8 @@ canvas#game{position:fixed;inset:0;width:100%;height:100%;display:block;touch-ac
 #topright{position:absolute;right:calc(10px + env(safe-area-inset-right));top:calc(10px + env(safe-area-inset-top));display:flex;flex-direction:column;align-items:flex-end;gap:6px;}
 .btnrow{display:flex;gap:6px;}
 .ib{width:42px;height:42px;border-radius:8px;background:#1d1610e6;border:1px solid var(--edge);font-size:21px;display:flex;align-items:center;justify-content:center;position:relative;}
+.pi{display:block;font-style:normal;flex:none;}.pi.in{display:inline-block;width:1.5em;height:1.5em;vertical-align:-.4em;}
+.ib:has(.pi){border:0;background:none;}.ib .pi{width:100%;height:100%;}
 .dot{position:absolute;top:-4px;right:-4px;width:13px;height:13px;border-radius:50%;background:#e33;border:1px solid #000;}
 #minimap{width:110px;height:110px;border:1px solid var(--edge);border-radius:6px;background:#000b;}
 #bossbar{position:absolute;top:calc(104px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(70vw,360px);text-align:center;}
@@ -27,6 +29,8 @@ canvas#game{position:fixed;inset:0;width:100%;height:100%;display:block;touch-ac
 .sk.big{width:110px;height:110px;font-size:48px;right:0;bottom:0;} /* basic attack; the skill arc around it clears 110px */
 .sk .cd{position:absolute;inset:0;background:conic-gradient(#000c calc(var(--p,0)*1turn),transparent 0);pointer-events:none;}
 .sk .cdt{position:absolute;font-size:14px;font-family:sans-serif;color:#fff;text-shadow:0 0 3px #000;pointer-events:none;}
+.sk .pi{width:100%;height:100%;pointer-events:none;}
+.sk.art{background:#000;border-color:transparent;} /* the frame is in the picture; the border still shows pressed / no resource */
 .sk.locked{opacity:.3;filter:grayscale(1);}
 .sk.nores{border-color:#2a3a66;}
 .sk.pressed{transform:scale(.92);border-color:var(--gold);}
@@ -151,6 +155,8 @@ h2{color:var(--gold);text-align:center;font-weight:normal;letter-spacing:2px;mar
 .cmp{font-size:13px;margin:6px 0;}
 .cmp .up{color:#5f5;}.cmp .dn{color:#f55;}
 .skrow{display:flex;gap:10px;align-items:center;background:#0006;border:1px solid var(--edge);border-radius:8px;padding:8px;margin-bottom:8px;}
+.skrow .ic .pi{width:44px;height:44px;}.arcslot .pi{display:inline-block;width:30px;height:30px;vertical-align:middle;}
+.cls .ic .pi{margin:0 auto;display:block;}
 .skrow .ic{font-size:30px;width:44px;text-align:center;}
 .skrow .info{flex:1;font-size:13px;color:var(--dim);}
 .skrow .info b{color:var(--gold);font-weight:normal;font-size:15px;}

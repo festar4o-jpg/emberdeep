@@ -15,7 +15,7 @@ function hcDeath(){const c=G.char;if(!c||c.fallen)return;c.fallen=1; // saveChar
   let i=SAVES.indexOf(c);if(i<0)i=SAVES.findIndex(x=>x.id===c.id);if(i>=0)SAVES.splice(i,1);storeSaves();storeHc();
   G.paused=true;showHall(true);}
 // The Hall of the Fallen. fresh = a hero has just died: its card is shown first, with the news.
-function hallHtml(fresh){const row=(f,i)=>`<div class="slot"><div class="ic">${CLASSES[f.cls]?CLASSES[f.cls].icon:'☠'}</div><div class="info"><b>${esc(f.name)}</b><div>Level ${f.lvl}${f.para?' (Paragon '+f.para+')':''} · ${DIFFS[f.diff]?DIFFS[f.diff].name+' · ':''}depth ${f.depth} (best ${f.best}) · ${f.kills} slain</div>
+function hallHtml(fresh){const row=(f,i)=>`<div class="slot"><div class="ic">${CLASSES[f.cls]?pic('cl_'+f.cls):'☠'}</div><div class="info"><b>${esc(f.name)}</b><div>Level ${f.lvl}${f.para?' (Paragon '+f.para+')':''} · ${DIFFS[f.diff]?DIFFS[f.diff].name+' · ':''}depth ${f.depth} (best ${f.best}) · ${f.kills} slain</div>
     <div class="fdim">Killed by ${esc(f.by)} · ${new Date(f.at).toLocaleDateString()}</div>${f.gear&&f.gear.length?`<div class="fdim">Wore: ${f.gear.slice(0,10).map(esc).join(', ')}</div>`:''}</div></div>`;
   return (fresh&&FALLEN[0]?`<p class="sub" style="color:#d33">${esc(FALLEN[0].name)} has fallen, for good.</p>`:'')+(FALLEN.length?FALLEN.map(row).join(''):'<p class="sub">Nobody has fallen yet.</p>');}
 function showHall(fresh){$('hallTitle').textContent=fresh?'You Have Fallen':'Hall of the Fallen';$('hallBody').innerHTML=hallHtml(fresh);$('hallOv').classList.remove('hidden');$('titleOv').classList.add('hidden');$('hud').classList.add('hidden');}

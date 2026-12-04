@@ -420,7 +420,7 @@ function fixTree(c){if(!TREES[c.cls])return;delete c.mods;delete c.amods;delete 
 // ---------- the skill screen (inside ui.js renderSkills) ----------
 let arcPrev=null,arcSure=false; // the change being read before it's bought; Reset asks twice
 const elName={phys:'Physical',blood:'Blood',pois:'Poison',arcane:'Arcane',fire:'Fire',cold:'Frost',light:'Lightning'};
-function arcBarHtml(c){return `<div class="arcbar">${[0,1,2,3,4].map(b=>{const s=c.bar[b]==null?null:SKILLS[c.cls][c.bar[b]];return `<span class="arcslot${s?'':' empty'}"><small>${b===0?'Main':b+1}</small>${s?s.icon:'＋'}</span>`;}).join('')}</div>`;}
+function arcBarHtml(c){return `<div class="arcbar">${[0,1,2,3,4].map(b=>{const s=c.bar[b]==null?null:SKILLS[c.cls][c.bar[b]];return `<span class="arcslot${s?'':' empty'}"><small>${b===0?'Main':b+1}</small>${s?skIcon(s):'＋'}</span>`;}).join('')}</div>`;}
 function arcFocusHtml(c,br){const B=treeOf(c).br[br];if(br==='psk')return `<div class="arcfocus fdim">Each path has two special skills that only that path can learn. Choose your path on the Path tab at level ${SUB_LVL}.</div>`;if(br==='core')return `<div class="arcfocus fdim">${B.name} skills belong to no branch and count for no focus bonus. Their tier III changes can turn many of them into an element.</div>`;
   const n=branchPts(c,br),BR=treeOf(c).br;
   return `<div class="arcfocus"><b style="color:${B.col}">${B.name} focus: ${n} point${n===1?'':'s'}</b>${ARC_FOCUS[br].map((t,i)=>`<div class="${n>=FOCUS_AT[i]?'on':'fdim'}">${n>=FOCUS_AT[i]?'✔':FOCUS_AT[i]} · ${t}</div>`).join('')}
@@ -433,7 +433,7 @@ function arcChangesHtml(c,id){const rank=c.skills[id],row=c.sm[id]||[];
     return `<div class="arctier"><small>${['I','II','III'][t]}${open?'':' 🔒'+CH_RANK[t]}</small><div class="mods">${chips}</div></div>${show?`<div class="modt"><b>${show.name}:</b> ${show.t}${act?` <i>${act}</i>`:''}</div>`:''}`;}).join('');}
 function arcRowHtml(c,id){const s=SKILLS[c.cls][id],base=c.skills[id],bonus=G.stats.skill[id]||0,r=base?base+bonus:1,lock=arcLock(c,id),el=arcElem(id);
   const places=base?`<div class="arcput"><small>Button:</small>${[0,1,2,3,4].map(b=>`<span class="mod${c.bar[b]===id?' on':''}" data-put="${id}:${b}">${b===0?'Main':b+1}</span>`).join('')}</div>`:'';
-  return `<div class="skrow${!base&&lock?' locked':''}"><div class="ic">${s.icon}</div><div class="info"><b>${s.name}</b> <span style="color:${ELEM_COL[el]}">${elName[el]}</span> ${base?`· Rank ${base}${bonus?` <span style="color:#f2d04a">(+${bonus})</span>`:''}`:lock?`· ${lock}`:'· Not learned'}
+  return `<div class="skrow${!base&&lock?' locked':''}"><div class="ic">${skIcon(s)}</div><div class="info"><b>${s.name}</b> <span style="color:${ELEM_COL[el]}">${elName[el]}</span> ${base?`· Rank ${base}${bonus?` <span style="color:#f2d04a">(+${bonus})</span>`:''}`:lock?`· ${lock}`:'· Not learned'}
     <div>${s.desc(r)}</div>${base&&base<MAX_RANK?`<div class="nx">Next rank: ${s.desc(r+1)}</div>`:''}${s.cd>=1?`<div>Cooldown ${s.cd}s</div>`:''}${base&&hasKs('bloodmagic')&&s.cost>0?`<div style="color:#e04060">Blood Magic: costs Life instead of Mana</div>`:''}${places}${base?arcChangesHtml(c,id):''}</div>
     <div class="btn sm${arcCanRank(c,id)?'':' dis'}" data-rank="${id}">${base?'+':'Learn'}</div></div>`;}
 function arcViewHtml(c,br){const cost=respecCost(c),spent=arcSpent(c);
