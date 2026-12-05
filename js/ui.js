@@ -46,7 +46,7 @@ function updateHud(){
   {const rr=riftRun(),on=!!(rr&&inRift()&&!rr.guard&&!rr.done),rb=$('riftbar');hud(rb,'.hidden',!on);if(on)hud(rb.firstElementChild,'width',pc(Math.min(1,rr.prog/rr.need)));} // rifts.js
   const sk=[0,1,2,3,4].map(i=>skillAt(c,i)); // skillalts.js
   for(let i=0;i<5;i++){const el=skillEls[i];if(!el)continue;const sid=skillId(c,i),r=sid==null?0:rk(sid),lc=r>0?lifeCost(i):0;hud(el,'.locked',r<=0);hud(el,'.nores',r>0&&(lc?p.hp<=lc+1:p.res<modCost(i,sk[i].cost))); /* uniques.js lifeCost: Blood Magic, Bloodleap */
-    const f=p.cd[i]>0?p.cd[i]/p.cdMax[i]:0;hud(el.children[0],'--p',r2(f));hud(el.children[1],'text',((i>0||p.cdMax[i]>=1.5)&&p.cd[i]>0.05)?p.cd[i].toFixed(p.cd[i]<1?1:0):'');}
+    const f=p.cd[i]>0?p.cd[i]/p.cdMax[i]:0;hud(el.children[1],'--p',r2(f));hud(el.children[2],'text',((i>0||p.cdMax[i]>=1.5)&&p.cd[i]>0.05)?p.cd[i].toFixed(p.cd[i]<1?1:0):'');}
   const pb=$('potBtn');hud($('potCnt'),'text',String(p.potions));hud(pb,'.locked',p.potions<=0);hud(pb.querySelector('.cd'),'--p',r2(p.potCd>0?p.potCd:0));
   const b=G.boss&&!G.boss.dead?G.boss:G.zboss&&!G.zboss.dead&&G.zboss.aggro?G.zboss:null,bb=$('bossbar');if(b&&!b.dead&&b.aggro){hud(bb,'.hidden',false);
     const st=b.transT>0||b.introT>0?'IMMUNE':b.shieldT>0?'SHIELDED':b.staggerT>0?'STAGGERED':b.punishT>0?'EXPOSED':b.enraged?'ENRAGED':''; /* bossfight.js states */

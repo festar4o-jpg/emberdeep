@@ -1,6 +1,12 @@
 {
-  "latest": "1.0.209",
+  "latest": "1.0.210",
   "notes": [
+    {
+      "v": "1.0.210",
+      "t": [
+        "Skill cooldowns: the numbers show whole again, and the dark sweep over a cooling skill is back"
+      ]
+    },
     {
       "v": "1.0.209",
       "t": [
