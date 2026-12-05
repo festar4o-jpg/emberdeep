@@ -1,6 +1,12 @@
 {
-  "latest": "1.0.208",
+  "latest": "1.0.209",
   "notes": [
+    {
+      "v": "1.0.209",
+      "t": [
+        "Smoother menus: windows now open and close at once, which removes the hitches after looking at items"
+      ]
+    },
     {
       "v": "1.0.208",
       "t": [
