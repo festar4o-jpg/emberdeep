@@ -68,6 +68,9 @@ const SKILLS={
   ]
 };
 function rk(i){const c=G.char;return c.skills[i]>0?c.skills[i]+(G.stats.skill[i]||0):0;} // i: a skill id (= the button, except for the Arcanist)
+const SPIN_REST=1.5,isWhirl=id=>id===2&&G.char.cls==='warden';
+// A spin ran out: Whirlwind waits at least SPIN_REST, whatever shortens its cooldown.
+function spinEnd(p){p.spinRest=SPIN_REST;for(let i=0;i<5;i++)if(isWhirl(skillId(G.char,i))&&!(p.cd[i]>=SPIN_REST))p.cd[i]=p.cdMax[i]=SPIN_REST;}
 function skillCd(i){const id=skillId(G.char,i);return id==null?1:arcCd(id);} // i: the button (arctree.js)
 // Attack animation: style from the weapon archetype (swing, stab, heavy, flick, thrust); duration fits inside the attack interval.
 const ATK_DUR={swing:0.24,stab:0.14,heavy:0.46,flick:0.2,thrust:0.28,bow:0.22};
@@ -78,6 +81,7 @@ function tryCast(i){
   const p=G.p;if(G.paused||!p||p.dead||playerFrozen())return; // ailments.js: no casting while frozen
   // v1.0.98: other skills can be used during Leap Slam (in the air) and Whirlwind; only Leap Slam waits for its own landing
   const id=skillId(G.char,i),r=id==null?0:rk(id);if(r<=0||p.cd[i]>0||p.leap&&(id===1||id===6))return; // i: the button
+  if(isWhirl(id)&&(p.spin>0||p.spinRest>0))return; // v1.0.211: no recast while spinning, nor for SPIN_REST after
   const sk=skillAt(G.char,i); // skillalts.js
   if(sk.soon)return; // v1.0.124: a skill that isn't ready yet
   const lc=lifeCost(i); // Bloodleap Greaves: pay Life instead of Fury

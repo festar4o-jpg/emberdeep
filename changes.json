@@ -1,6 +1,20 @@
 {
-  "latest": "1.0.210",
+  "latest": "1.0.211",
   "notes": [
+    {
+      "v": "1.0.211",
+      "t": [
+        "Resistances roll much more often on armor and rings, often two or three on one item",
+        "New Hell and endgame items roll lower resistance numbers",
+        "Nightmare now takes 40% off your resistances and Hell 80% (before 20% and 50%); mercenaries lose half as much",
+        "Upgrade hints now count resistance you need to make up for that",
+        "Armor now takes away at most 65% of a hit (was 75%)",
+        "Whirlwind: no restarting it while you spin, and at least 1.5s before the next spin; Blade Ward blocks at most 60%",
+        "Stats on items and charms now give 75% of before (resistances, skill levels and potion charges are unchanged)",
+        "Life per Second no longer rolls on weapons or armor, only on rings and amulets; gloves no longer roll damage",
+        "Items you own with those stats got a resistance in their place"
+      ]
+    },
     {
       "v": "1.0.210",
       "t": [

@@ -14,7 +14,7 @@ const angDiff=(a,b)=>{let d=(a-b)%TAU;if(d>Math.PI)d-=TAU;if(d<-Math.PI)d+=TAU;r
 
 // ---------- saves ----------
 // Game version: shown in the pause menu; bump it (and VERSION in sw.js) after every change.
-const GAME_VERSION='1.0.210';
+const GAME_VERSION='1.0.211';
 const SAVE_KEY='emberdeep_v1';
 let SAVES=[];
 // v1.0.183: one fresh start with the skill tree (agreed: only test saves existed). Runs once, keeps Settings.

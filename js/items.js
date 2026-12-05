@@ -5,19 +5,20 @@ const TILE=40,MW=64,MH=64;
 // Equipment slots, in paper-doll display order (5 columns × 2 rows).
 const EQ_SLOTS=['mainhand','ring1','helm','amulet','offhand','gloves','ring2','body','belt','boots'];
 const SLOT_NAME={mainhand:'Main Hand',offhand:'Off Hand',helm:'Helm',body:'Body',gloves:'Gloves',belt:'Belt',boots:'Boots',amulet:'Amulet',ring1:'Ring 1',ring2:'Ring 2'};
+// v1.0.211: Life per Second only on rings and amulets; no damage stats on gloves; the four resistances are four pool entries.
 // Item types: which slots they fit, drop weight (w = % of drops; shield and focus share the off-hand 10%, one per class), and affix pool.
 const TYPES={
   weapon:{name:'Weapon',slots:['mainhand','offhand'],w:20,pool:['dmg','crit','critd','aspd','cspd','loh','life','res','spell','skdmg','bossdmg','fireAdd','coldAdd','lightAdd','poisAdd']},
-  shield:{name:'Shield',slots:['offhand'],w:10,cls:'warden',pool:['armor','life','regen','block','res','loh','resist','ares','thorns','dr']},
-  focus:{name:'Focus',slots:['offhand'],w:10,cls:'arcanist',pool:['spell','cspd','res','cdr','crit','regen','life','skdmg','bossdmg','fireAdd','coldAdd','lightAdd','poisAdd']},
+  shield:{name:'Shield',slots:['offhand'],w:10,cls:'warden',pool:['armor','life','block','res','loh','fres','cres','lres','pres','ares','thorns','dr']},
+  focus:{name:'Focus',slots:['offhand'],w:10,cls:'arcanist',pool:['spell','cspd','res','cdr','crit','life','skdmg','bossdmg','fireAdd','coldAdd','lightAdd','poisAdd']},
   quiver:{name:'Quiver',slots:['offhand'],w:10,cls:'ranger',pool:['aspd','crit','critd','dmg','loh','life','evade','move','skdmg','bossdmg','fireAdd','coldAdd','lightAdd','poisAdd']}, // v1.0.124: the Ranger's off hand
-  helm:{name:'Helm',slots:['helm'],w:10,pool:['life','armor','crit','cdr','res','regen','resist','lifepct','evade']},
-  body:{name:'Body Armor',slots:['body'],w:14,pool:['life','armor','regen','res','cdr','resist','lifepct','thorns','dr','evade','ares']},
-  gloves:{name:'Gloves',slots:['gloves'],w:10,pool:['aspd','cspd','crit','critd','dmg','loh','armor','resist','skdmg','evade','fireAdd','coldAdd','lightAdd','poisAdd']},
-  belt:{name:'Belt',slots:['belt'],w:10,pool:['life','pot','armor','regen','res','resist','lifepct','dr','cdr','ares']},
-  boots:{name:'Boots',slots:['boots'],w:10,pool:['move','life','armor','regen','cdr','resist','evade','lifepct','res']},
+  helm:{name:'Helm',slots:['helm'],w:10,pool:['life','armor','crit','cdr','res','fres','cres','lres','pres','lifepct','evade']},
+  body:{name:'Body Armor',slots:['body'],w:14,pool:['life','armor','res','cdr','fres','cres','lres','pres','lifepct','thorns','dr','evade','ares']},
+  gloves:{name:'Gloves',slots:['gloves'],w:10,pool:['aspd','cspd','crit','critd','life','loh','armor','fres','cres','lres','pres','evade']},
+  belt:{name:'Belt',slots:['belt'],w:10,pool:['life','pot','armor','res','fres','cres','lres','pres','lifepct','dr','cdr','ares']},
+  boots:{name:'Boots',slots:['boots'],w:10,pool:['move','life','armor','cdr','fres','cres','lres','pres','evade','lifepct','res']},
   amulet:{name:'Amulet',slots:['amulet'],w:6,pool:null}, // null = any affix
-  ring:{name:'Ring',slots:['ring1','ring2'],w:10,pool:['life','res','dmg','crit','critd','aspd','cspd','cdr','loh','regen','armor','spell','resist','ares','bossdmg','skdmg','fireAdd','coldAdd','lightAdd','poisAdd']}
+  ring:{name:'Ring',slots:['ring1','ring2'],w:10,pool:['life','res','dmg','crit','critd','aspd','cspd','cdr','loh','regen','armor','spell','fres','cres','lres','pres','ares','bossdmg','skdmg','fireAdd','coldAdd','lightAdd','poisAdd']}
 };
 // ---------- base tiers: each act adds a tier (Tier I in act 1 … Tier V in act 5) ----------
 // A base's tier sets its base level, which drives base damage, armor and implicit values; item level only nudges it
@@ -90,7 +91,7 @@ const SLOT_TYPE={mainhand:'weapon',offhand:'shield',helm:'helm',body:'body',glov
 // Body armor kinds: armor multiplier, optional implicit affix.
 const BODY={
   robe:{name:'Robe',arm:0.5,imp:'res',bases:[['Robe'],['Silk Robe'],['Vestment'],['Frostweave Robe'],['Cinder Mantle']]},
-  leather:{name:'Leather Armor',arm:0.8,imp:'regen',bases:[['Leather Vest'],['Studded Leather'],['Hide Tunic'],['Frostfur Coat'],['Drake Leather']]},
+  leather:{name:'Leather Armor',arm:0.8,imp:'resist',bases:[['Leather Vest'],['Studded Leather'],['Hide Tunic'],['Frostfur Coat'],['Drake Leather']]},
   chain:{name:'Chain Armor',arm:1.1,bases:[['Ring Mail'],['Chain Mail'],['Scale Coat'],['Rime Mail'],['Ember Mail']]},
   plate:{name:'Plate Armor',arm:1.4,bases:[['Breastplate'],['Plate Armor'],['Full Plate'],['Glacial Plate'],['Demon Plate']]}
 };
@@ -199,9 +200,15 @@ const CLASSES={
 };
 
 // One resistance roll at affix level l (see the resistances in AFF).
-const resRoll=l=>rand(8,14)+l*0.4+Math.max(0,l-25)*0.35; // v1.0.199: ~2.5x what it was: gear gives resistance instead of life
+const resRoll=l=>rand(8,14)+Math.min(l,50)*0.4+clamp(l-25,0,25)*0.35+Math.max(0,l-50)*0.2; // v1.0.199: ~2.5x what it was; v1.0.211: grows slower past level 50 (Hell, maps)
 // v1.0.182: these percent stats stop growing at affix level PCT_LVL (Hell and map gear stacked them far too high).
 // PCT_OLD: how each used to grow, so items rolled before can be brought down to match (shrinkPct).
+// A built-in resistance (leather armour, treads): half a roll.
+function impRes(l){const k=pick(RES_KEYS);return {k,v:Math.round(resRoll(l)*0.5)};}
+// v1.0.211: item and charm stats give STAT_CUT of their rolled value (resistances and counts keep theirs). Applied where
+// stats are read, so saved items are untouched: tune this one number.
+const STAT_CUT=0.75,NO_CUT=new Set(['fres','cres','lres','pres','ares','maxres','pot','allsk','skill']);
+const statCut=k=>NO_CUT.has(k)?1:STAT_CUT;
 const PCT_LVL=40,MOVE_CAP=50,pl=l=>Math.min(l,PCT_LVL);
 const PCT_OLD={crit:l=>1+0.035*(l-1),critd:l=>15+1.1*l,aspd:l=>1+0.03*(l-1),cspd:l=>1+0.03*(l-1),cdr:l=>1+0.025*(l-1),move:l=>1+0.025*(l-1)};
 const AFF={
@@ -295,7 +302,7 @@ const KINDS={
     bracers:{name:'Bracers',arm:1,imp:bl=>[{k:'critd',v:Math.round(rand(6,10)+bl*0.2)}],bases:['Bracers','Sun Bracers','Bog Bracers','Rime Bracers','Demon Claws']}},
   boots:{greaves:{name:'Greaves',arm:1.3,imp:()=>[{k:'move',v:randi(2,4)}],bases:['Boots','Greaves','Marsh Greaves','Frost Greaves','Ember Greaves']},
     striders:{name:'Striders',arm:0.65,imp:()=>[{k:'move',v:randi(6,9)}],bases:['Sandals','Dune Striders','Bog Waders','Ice Striders','Ash Striders']},
-    treads:{name:'Treads',arm:1,imp:bl=>[{k:'move',v:randi(3,5)},{k:'regen',v:+(0.5+bl*0.06).toFixed(1)}],bases:['Treads','Dune Treads','Marsh Boots','Ice Treads','Demon Hooves']}},
+    treads:{name:'Treads',arm:1,imp:bl=>[{k:'move',v:randi(3,5)},impRes(bl)],bases:['Treads','Dune Treads','Marsh Boots','Ice Treads','Demon Hooves']}},
   belt:{sash:{name:'Sash',imp:bl=>[{k:'pot',v:bl>=12&&Math.random()<0.35?2:1}],bases:['Sash','Sand Sash','Rotwood Cord','Frost Sash','Ember Sash']},
     girdle:{name:'Girdle',imp:bl=>[{k:'life',v:Math.round(AFF.life.roll(bl)*0.7)}],bases:['Girdle','Heavy Belt','Bog Girdle','Frost Girdle','Ember Girdle']},
     chainbelt:{name:'Chain Belt',imp:bl=>[{k:'armor',v:Math.round(8+bl*2)}],bases:['Leather Belt','Studded Belt','Plated Belt','Rime Chain','Demon Chain']}}
@@ -438,7 +445,7 @@ function genItem(ilvl,cls,boost=0,forceType,minRarity=0,forceWt,tier,forceSet,fo
     if(W.skill)it.imp=[{k:'skill',s:rndSkill(cls),v:W.skill}];}
   else if(slot==='focus'){it.kind=FX&&FX.kind||pick(Object.keys(FOCUS));it.base=pick(FOCUS[it.kind].bases[it.tier-1]);
     it.imp=it.kind==='orb'?[{k:'spell',v:Math.round(rand(10,16)+Math.min(10,bl*0.3))}]:[{k:'cdr',v:randi(4,7)},rollAff('res',bl)];}
-  else if(slot==='body'){it.kind=FX&&FX.kind||pick(Object.keys(BODY));const K=BODY[it.kind];it.base=pick(K.bases[it.tier-1]);it.arm=(6+bl*3)*K.arm*rand(0.9,1.1);if(K.imp)it.imp=[rollAff(K.imp,bl)];}
+  else if(slot==='body'){it.kind=FX&&FX.kind||pick(Object.keys(BODY));const K=BODY[it.kind];it.base=pick(K.bases[it.tier-1]);it.arm=(6+bl*3)*K.arm*rand(0.9,1.1);if(K.imp)it.imp=[K.imp==='resist'?impRes(bl):rollAff(K.imp,bl)];}
   else if(KINDS[slot]){it.kind=FX&&FX.kind&&KINDS[slot][FX.kind]?FX.kind:pick(Object.keys(KINDS[slot]));const K=KINDS[slot][it.kind];it.base=K.bases[it.tier-1];it.imp=K.imp(bl);} // base kinds: their own implicits
   else it.base=pick(it.tier?BASES[slot][it.tier-1]:BASES[slot]);
   if(slot==='quiver')it.imp=[{k:'aspd',v:randi(3,6)}]; // v1.0.124: every quiver: Attack Speed
@@ -460,7 +467,7 @@ function genItem(ilvl,cls,boost=0,forceType,minRarity=0,forceWt,tier,forceSet,fo
   const ns=rollSockets(it);if(ns)it.sockets=ns;
   return it;
 }
-function affVal(a,m,fm=1){const d=AFF[a.k];let v=a.v*(d&&d.flat?fm:m); /* fm: flat stats on an Ancient item */return d&&d.dec?v.toFixed(1):Math.round(v);}
+function affVal(a,m,fm=1){const d=AFF[a.k];let v=a.v*(d&&d.flat?fm:m)*statCut(a.k); /* fm: flat stats on an Ancient item */return d&&d.dec?v.toFixed(1):Math.round(v);}
 // Affixes follow the tier: a tiered item rolls its affixes at an "affix level" inside its tier's act (Tier III: item
 // levels 11-15), so an older tier dropped late still rolls older, smaller numbers (Tier V Life ~4x Tier I, Damage % and
 // Crit Damage ~2-2.5x, Crit, Attack/Move Speed and Cooldown ~1.5-1.8x). Tier V keeps climbing in the endless depths.
@@ -562,9 +569,18 @@ const TIER_COL=[null,'#ffb347','#f2d04a','#e8dcc4','#b8a888','#a09070','#8c7c64'
 const tierTag=a=>a&&a.t?` <span class="atier" style="color:${TIER_COL[a.t]}">(T${a.t})</span>`:'';
 
 // ---------- save migration (v1: weapon/helm/armor/ring → v2: 10 slots) ----------
-const SAVE_VER=21; // 21: a unique's extra traits are its own (it.tr, uniques.js) · 20: mercenaries have a type and gloves and boots slots (companion.js compInit) · 19: Warden and Ranger skill trees (c.mods, c.amods, c.alt gone; points given back) · 18: the Arcanist's skill tree (c.bar, c.sm; skill points given back) · 17: percent stats capped at affix level 40 (old items shrunk; old save backed up) · 16: Ember gems (c.emb, none on old heroes) · 15: second skills (c.alt, all first skills on old heroes) · 14: Ember Rifts (c.rift) · 13: passive tree (c.pas empty, c.pasBoss from progress) · 12: subclasses (c.sub, none on old heroes) · 11: skill modifiers (c.mods, none picked on old heroes) · 10: affix tiers (each old stat gets the tier its value fits) · 9: 9: difficulties (c.diff, c.diffDone, c.dsave) and the endless reach apart (c.endMax) · 8: items reset to the v1.0.48 affix and upgrade rules (each old save is kept as a backup)
+const SAVE_VER=22; // 22: Life per Second off weapons and armour, damage off gloves: those stats became resistances · 21: a unique's extra traits are its own (it.tr, uniques.js) · 20: mercenaries have a type and gloves and boots slots (companion.js compInit) · 19: Warden and Ranger skill trees (c.mods, c.amods, c.alt gone; points given back) · 18: the Arcanist's skill tree (c.bar, c.sm; skill points given back) · 17: percent stats capped at affix level 40 (old items shrunk; old save backed up) · 16: Ember gems (c.emb, none on old heroes) · 15: second skills (c.alt, all first skills on old heroes) · 14: Ember Rifts (c.rift) · 13: passive tree (c.pas empty, c.pasBoss from progress) · 12: subclasses (c.sub, none on old heroes) · 11: skill modifiers (c.mods, none picked on old heroes) · 10: affix tiers (each old stat gets the tier its value fits) · 9: 9: difficulties (c.diff, c.diffDone, c.dsave) and the endless reach apart (c.endMax) · 8: items reset to the v1.0.48 affix and upgrade rules (each old save is kept as a backup)
 const OLD_BODY_KIND={'Robe':'robe','Leather Vest':'leather','Chain Mail':'chain','Scale Coat':'chain','Plate Armor':'plate'};
 const ITEM_ELEM_OLD={igniteCh:'fireAdd',shockCh:'lightAdd',poisonCh:'poisAdd'};
+// v1.0.211: a stat its slot may no longer have becomes a resistance the item lacks, as good as the old roll's tier.
+// Runebinds keep their fixed bonuses; charms keep everything.
+const badStat=(slot,k)=>slot==='charm'?false:k==='regen'?slot!=='ring'&&slot!=='amulet':slot==='gloves'&&!!AFF[k]&&(k==='dmg'||AFF[k].skd!=null||/Add$/.test(k));
+function swapBanned(it){if(it.rb)return;const l=affLvl(it.ilvl,it.tier);
+  const free=list=>{const have=new Set(list.map(a=>a.k)),ks=RES_KEYS.filter(k=>!have.has(k));return ks.length?pick(ks):have.has('ares')?null:'ares';};
+  for(const list of [it.affs,it.addOpts])if(list)for(let i=list.length-1;i>=0;i--){const a=list[i];if(!badStat(it.slot,a.k))continue;
+    const k=free(list);if(!k){list.splice(i,1);continue;}const rm=affRm(it,k);
+    list[i]=a.t?{k,t:a.t,v:tierVal(k,l,a.t,rm)}:{k,v:fmtAff(k,(it.anc===2?rollRange(k,l)[1]:AFF[k].roll(l))*rm)};}
+  if(it.imp)it.imp=it.imp.map(a=>badStat(it.slot,a.k)?Object.assign({},a,impRes(it.tier?baseLvl(it.tier,it.ilvl):it.ilvl)):a);}
 function migrateItem(it){
   if(!it||typeof it!=='object')return null;
   if(it.slot==='armor')it.slot='body';
@@ -599,6 +615,7 @@ function migrateItem(it){
   if(it.rarity===1||it.rarity===2||it.slot==='charm'&&!it.uc){const l=it.slot==='charm'?it.ilvl:affLvl(it.ilvl,it.tier),rmOf=k=>it.slot==='charm'?CHARM[it.size].m:affRm(it,k);
     for(const a of it.affs)if(a.t==null&&tiered(a.k))a.t=tierOf(a.k,l,a.v,rmOf(a.k));}
   for(const a of it.affs)if(a.t!=null&&!(a.t>=1&&a.t<=TIER_N&&tiered(a.k)))delete a.t;
+  swapBanned(it);
   return it;
 }
 function migrateChar(c){
@@ -657,8 +674,8 @@ function addItemStats(s,eq,cls){
     if(it.arm)s.armor+=it.arm*m*qm;
     if(it.socketed){const h=hostOf(it);for(const sg of it.socketed){const a=stoneStat(sg,h,cls);s[a.k]+=a.v;}} // gems and runes: flat, not upgraded
     const am=affMul(it); /* affixes: upgrades and the tier bonus; implicits: upgrades only */
-    const fx=spdFixed(it);const fm=ancM(it);for(const a of it.affs){if(a.k==='skill')s.skill[a.s]+=ancSkill(it,a.v);else s[fx?spdKey(a.k,cls):a.k]+=a.v*(AFF[a.k].flat?fm:am);}
-    for(const a of it.imp||[]){if(a.k==='skill')s.skill[a.s]+=ancSkill(it,a.v);else if(a.k==='allsk')s.skill=s.skill.map(x=>x+a.v); /* Sunfire Crucible */else s[spdKey(a.k,cls)]+=a.v*(AFF[a.k].flat?fm:m);}
+    const fx=spdFixed(it);const fm=ancM(it);for(const a of it.affs){if(a.k==='skill')s.skill[a.s]+=ancSkill(it,a.v);else s[fx?spdKey(a.k,cls):a.k]+=a.v*(AFF[a.k].flat?fm:am)*statCut(a.k);}
+    for(const a of it.imp||[]){if(a.k==='skill')s.skill[a.s]+=ancSkill(it,a.v);else if(a.k==='allsk')s.skill=s.skill.map(x=>x+a.v); /* Sunfire Crucible */else s[spdKey(a.k,cls)]+=a.v*(AFF[a.k].flat?fm:m)*statCut(a.k);}
   }
 }
 function calcStats(c,swap,at){
@@ -691,7 +708,8 @@ function calcStats(c,swap,at){
   return s;
 }
 // Resistance to one element after the difficulty's penalty (maps.js resPenalty), at most 75%; can go below 0.
-function resOf(s,k){return Math.min(resCap(s),(s[k]||0)+(s.ares||0)-resPenalty());}
+function resOf(s,k){return Math.min(resCap(s),(s[k]||0)+(s.ares||0)-resPenalty()*(s.cls==='merc'?0.5:1));} // v1.0.211: mercenaries take half
+const ARMOR_CAP=0.65; // v1.0.211: the most of a hit a hero's armour takes away (was 0.75; mercenaries keep 0.75)
 const AIL_CH_CAP=75,ADD_CAP=60; // chance to Ignite / Shock / Poison, each; added elemental damage, each
 // v1.0.101: the speed stat that counts for a class: Attack Speed (Warden) or Cast Speed (Arcanist).
 // Fixed stats meant for both classes (set pieces, set bonuses): Attack Speed becomes Cast Speed for the Arcanist.
@@ -701,7 +719,7 @@ const spdA=(a,cls)=>a.k==='aspd'&&cls==='arcanist'?Object.assign({},a,{k:'cspd'}
 const spdFixed=it=>!!it.rb||typeof isCharm==='function'&&isCharm(it); // whose rolled stats count as fixed
 const spdOf=s=>s.cls==='arcanist'?(s.cspd||0):(s.aspd||0);
 function power(s){const avg=(s.dmin+s.dmax)/2*s.levelMul;const off=avg*(1+s.dmg/100)*(1+s.crit/100*s.critd/100)*(1+spdOf(s)/100)*(1+(s.bar||[0,1,2,3,4]).reduce((a,id)=>a+(s.skill[id]||0),0)*0.08)*(1+s.cdr/200)*s.wspd*(1+s.spell/100)*(1+s.bleed/100*0.8)*(1+s.stunCh/200)*(1+s.splash/200)*(1+s.pierce*0.1)*(1+s.explode/400)*(1+Object.keys(s.pw).length*0.15)*(1+(s.skd0+s.skd1+s.skd2+s.skd3+s.skd4)/500)*(1+s.bossdmg/400)*(1+addedPct(s)*1.2/100); /* added elemental damage and what it triggers */
-  const def=(s.life*(1+s.armor/150)/(1-s.block/100)*(1+s.pot*0.04)+s.loh*20+s.regen*10)*(1+RES_KEYS.reduce((a,k)=>a+Math.max(0,Math.min(RES_CAP,(s[k]||0)+(s.ares||0))),0)/600);return off*Math.sqrt(def/(1-s.evade/100)/(1-s.dr/100))*(1+s.move/400);}
+  const def=(s.life*(1+s.armor/150)/(1-s.block/100)*(1+s.pot*0.04)+s.loh*20+s.regen*10)*(1+RES_KEYS.reduce((a,k)=>a+Math.max(0,Math.min(resCap(s)+resPenalty(),(s[k]||0)+(s.ares||0)))/* worth up to the cap after the penalty */,0)/600);return off*Math.sqrt(def/(1-s.evade/100)/(1-s.dr/100))*(1+s.move/400);}
 // ---------- loot filter (per character, set in the menu) ----------
 // c.filter = {min, rares, autoSalv}: autoSalv salvages plain white items on pickup (see smith.js).
 // min 0 = off, 'auto' = hide anything more than one tier below the act you're in,

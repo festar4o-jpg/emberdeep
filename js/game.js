@@ -114,9 +114,9 @@ function dmgPlayer(raw,src,el){
   raw*=1-(G.stats.dr||0)/100; // less damage taken /* bossfight.js: underleveled for the area, boss matchup */
   raw*=modTakenMul()*playerShockMul()*perkTakenMul()*boneWardMul()*trTaken(); // uniques.js: Ossuary Mantle · traits.js
   // subclasses.js: Last Stand // skillmods.js: Iron Landing, Ice Armour; ailments.js: Shocked
-  const blk=G.stats.block+(p.spin>0&&hasMod('bladeward')?25:0);
+  const blk=p.spin>0&&hasMod('bladeward')?Math.min(60,G.stats.block+25):G.stats.block;
   if(blk>0&&Math.random()*100<blk){floatText(p.x,p.y-p.r-8,'Block','#cfd6dc',false);playSfx('block');perkBlock(src); /* subclasses.js: Block Heal, Block Stun */if(hasPw('kingsWrath'))p.wrathT=3;if(hasPw('counter'))counterBlast();if(hasPw('doorCharge'))doorBlock();trRun('block');return false;}
-  const arm=G.stats.armor*(1+compAura('defy')),red=Math.min(0.75,arm/(arm+30+10*PD()));
+  const arm=G.stats.armor*(1+compAura('defy')),red=Math.min(ARMOR_CAP,arm/(arm+30+10*PD()));
   const E=el||src&&src.elem,sh=el?1:src&&src.elemS||1,rm=E?1-sh*resOf(G.stats,E)/100:1; // items.js: resistances (penalty included)
   let d=Math.max(1,Math.round(raw*(1-red)*rm*rand(0.9,1.1)));
   if(p.barrier>0){const a=Math.min(p.barrier,d);p.barrier-=a;d-=a;if(!d){floatText(p.x,p.y-p.r-8,'Absorbed','#ffd27a',false);return true;}} // Warlord's Visage
@@ -210,7 +210,7 @@ function startDepth(d,mode){
 function resetArea(){
   G.areaT=G.time;G.bossIntro=null;G.zoneTheme=null;G.elder=null; // a new area: no boss banner left over from the last one
   G.proj=[];G.fx=[];G.parts=[];G.texts=[];G.loot=[];G.hazards=[];G.banner=null;G.skz=[];G.ehaz=[];G.delayed=[];G.feats=[];G.walls=[];G.nearFeat=null;G.town=null;G.tpField=null;G.tpBack=null;G.atTp=false;
-  const p=G.p;clearPlayerAils(p);p.dead=false;p.tpCast=null;p.leap=null;p.dodge=null;p.charge=null;p.dodgeCd=0;p.spin=0;p.hp=G.stats.life;p.cd=[0,0,0,0,0];
+  const p=G.p;clearPlayerAils(p);p.dead=false;p.tpCast=null;p.leap=null;p.dodge=null;p.charge=null;p.dodgeCd=0;p.spin=0;p.spinRest=0;p.hp=G.stats.life;p.cd=[0,0,0,0,0];
   $('shopBtn').classList.add('hidden');$('stashBtn').classList.add('hidden');$('smithBtn').classList.add('hidden');$('benchBtn').classList.add('hidden');$('wayBtn').classList.add('hidden');$('descBtn').classList.add('hidden');$('useBtn').classList.add('hidden');useLabel='';
 }
 // Town sits between depths: safe, no enemies, merchant + portal to `next`.
@@ -259,7 +259,7 @@ function update(dt){
   if(!G.inTown&&Math.random()<0.5){const i=Math.floor(p.x/TILE)+randi(-9,9),j=Math.floor(p.y/TILE)+randi(-7,7);
     if(i>=0&&j>=0&&i<MW&&j<MH){const k=j*MW+i,t=G.terrain[k],lava=t===T_LAVA||G.grid[k]===2&&ACTS[actIdx(G.depth)].gen==='ember';
       if(lava||t===T_POISON)G.parts.push({x:(i+Math.random())*TILE,y:(j+Math.random())*TILE,vx:rand(-8,8),vy:lava?-rand(30,70):-12,life:lava?0.9:0.7,max:0.9,col:lava?'#ffb040':'#b8ff5a',s:lava?2.5:3});}}
-  if(p.spin>0){p.spin-=dt;p.spinTick-=dt;if(p.spinTick<=0){p.spinTick=0.25;if(hasPw('pull'))pullIn(240,45);G.sk=p.spinSk??null;const n=aoe(p.x,p.y,88,p.spinMult,{});if(n&&hasMod('bloodspin'))healPlayer(G.stats.life*0.005*Math.min(n,4),true);G.sk=null;}spinMods(p,dt);}
+  if(p.spin>0){p.spin-=dt;p.spinTick-=dt;if(p.spinTick<=0){p.spinTick=0.25;if(hasPw('pull'))pullIn(240,45);G.sk=p.spinSk??null;const n=aoe(p.x,p.y,88,p.spinMult,{});if(n&&hasMod('bloodspin'))healPlayer(G.stats.life*0.005*Math.min(n,4),true);G.sk=null;}spinMods(p,dt);if(p.spin<=0)spinEnd(p);}else if(p.spinRest>0)p.spinRest-=dt;
   if(G.stats.pw&&Object.keys(G.stats.pw).length)powerTick(dt);
   encounterTick(dt);portalTick(dt); /* portal.js */
   for(let i=0;i<5;i++)if(held[i])tryCast(i);
@@ -331,7 +331,7 @@ function update(dt){
   for(const h of G.ehaz){h.t-=dt;if(Math.random()<dt*3)G.parts.push({x:h.x+rand(-h.r,h.r)*0.6,y:h.y+rand(-h.r,h.r)*0.6,vx:0,vy:-25,life:0.6,max:0.6,col:h.kind==='poison'?'#b8ff5a':'#ffa040',s:3});
     if(!p.dead&&!p.leap&&Math.hypot(p.x-h.x,p.y-h.y)<h.r+p.r*0.4){dot+=h.dps*dt*resMul(HAZ_RES[h.kind]);p.dotCol=h.kind==='poison'?'#9fe04a':h.kind==='frost'?'#bfe8ff':'#ff9a3a';if(h.kind==='poison')slowPlayer(0.3,0.3);else if(h.kind==='frost')slowPlayer(0.4,0.4);}}
   G.ehaz=G.ehaz.filter(h=>h.t>0);
-  if(dot>0)p.dotAcc=(p.dotAcc||0)+dot*bossTakenMul()*(1-Math.min(0.75,s.armor/(s.armor+30+10*PD()))*0.5);
+  if(dot>0)p.dotAcc=(p.dotAcc||0)+dot*bossTakenMul()*(1-Math.min(ARMOR_CAP,s.armor/(s.armor+30+10*PD()))*0.5);
   p.dotT=(p.dotT||0)-dt;if(p.dotT<=0){p.dotT=0.4;if(p.dotAcc>=1){burnPlayer(p.dotAcc,p.dotCol);p.dotAcc=0;}}
   // hazards
   const btm=burnTimeMul(); // subclasses.js: Long Burn

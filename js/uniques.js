@@ -217,7 +217,7 @@ const SET_ITEMS={
   wfsash:{name:"Wanderer's Coin Sash",set:'wanderer',type:'belt',affs:['life','armor','res'],sb:[[2,[{k:'move',v:8}]]]},
   cgblade:{name:'Cinderguard Oathblade',set:'cinderguard',type:'weapon',wt:'sword',affs:['dmg','critd','loh']},
   cgseal:{name:'Cinderguard Seal',set:'cinderguard',type:'ring',affs:['life','dmg','res']},
-  cgplate:{name:'Cinderguard Plate',set:'cinderguard',type:'body',kind:'plate',affs:['life','armor','regen']},
+  cgplate:{name:'Cinderguard Plate',set:'cinderguard',type:'body',kind:'plate',affs:['life','armor','fres']},
   cgtreads:{name:'Cinderguard Treads',set:'cinderguard',type:'boots',affs:['move','life','armor']},
   cggrips:{name:'Cinderguard Gauntlets',set:'cinderguard',type:'gloves',affs:['aspd','crit','armor']},
   hkcrown:{name:'Crown of the Hollow King',set:'hollowking',type:'helm',affs:['life','armor','res']},
@@ -226,26 +226,26 @@ const SET_ITEMS={
   fbstaff:{name:'Frostbound Staff',set:'frostbound',type:'weapon',wt:'staff',affs:['spell','crit','res']},
   fbcirclet:{name:'Frostbound Circlet',set:'frostbound',type:'helm',affs:['life','cdr','res']},
   fbrobe:{name:'Frostbound Robe',set:'frostbound',type:'body',kind:'robe',affs:['life','res','cdr']},
-  fbslippers:{name:'Frostbound Slippers',set:'frostbound',type:'boots',affs:['move','life','regen']},
+  fbslippers:{name:'Frostbound Slippers',set:'frostbound',type:'boots',affs:['move','life','cres']},
   swwand:{name:"Stormweaver's Wand",set:'stormweaver',type:'weapon',wt:'wand',affs:['spell','crit','cspd']},
   sworb:{name:"Stormweaver's Orb",set:'stormweaver',type:'focus',kind:'orb',affs:['spell','res','cdr']},
   swtorc:{name:"Stormweaver's Torc",set:'stormweaver',type:'amulet',affs:['spell','critd','life']},
-  mwhood:{name:"Marshwalker's Hood",set:'marshwalker',type:'helm',affs:['life','regen','res']},
+  mwhood:{name:"Marshwalker's Hood",set:'marshwalker',type:'helm',affs:['life','pres','res']},
   mwwraps:{name:"Marshwalker's Wraps",set:'marshwalker',type:'gloves',affs:['aspd','life','loh']},
-  mwwaders:{name:"Marshwalker's Waders",set:'marshwalker',type:'boots',affs:['move','life','regen']},
+  mwwaders:{name:"Marshwalker's Waders",set:'marshwalker',type:'boots',affs:['move','life','pres']},
   osmaul:{name:'Oathsworn Maul',set:'oathsworn',type:'weapon',wt:'maul',affs:['dmg','critd','life']},
   oshelm:{name:'Oathsworn Greathelm',set:'oathsworn',type:'helm',affs:['life','armor','res']},
-  osmail:{name:'Oathsworn Mail',set:'oathsworn',type:'body',kind:'chain',affs:['life','armor','regen']},
+  osmail:{name:'Oathsworn Mail',set:'oathsworn',type:'body',kind:'chain',affs:['life','armor','lres']},
   osgirdle:{name:'Oathsworn Girdle',set:'oathsworn',type:'belt',affs:['life','armor','pot']},
   uhband:{name:'Band of the Unseen Hour',set:'unseenhour',type:'ring',affs:['crit','critd','life']},
   uhlocket:{name:'Locket of the Unseen Hour',set:'unseenhour',type:'amulet',affs:['crit','dmg','res']},
   uhgloves:{name:'Gloves of the Unseen Hour',set:'unseenhour',type:'gloves',affs:['crit','aspd','critd']},
-  uhsash:{name:'Sash of the Unseen Hour',set:'unseenhour',type:'belt',affs:['life','res','regen']},
+  uhsash:{name:'Sash of the Unseen Hour',set:'unseenhour',type:'belt',affs:['life','res','fres']},
   ecdiadem:{name:'Ember Core Diadem',set:'embercore',type:'helm',affs:['life','crit','cdr']},
   eccarapace:{name:'Ember Core Carapace',set:'embercore',type:'body',affs:['life','armor','res']},
-  ecgrasp:{name:'Ember Core Grasp',set:'embercore',type:'gloves',affs:['dmg','aspd','critd']},
+  ecgrasp:{name:'Ember Core Grasp',set:'embercore',type:'gloves',affs:['lres','aspd','critd']},
   ecstriders:{name:'Ember Core Striders',set:'embercore',type:'boots',affs:['move','life','armor']},
-  ecgirdle:{name:'Ember Core Girdle',set:'embercore',type:'belt',affs:['life','regen','pot']},
+  ecgirdle:{name:'Ember Core Girdle',set:'embercore',type:'belt',affs:['life','fres','pot']},
   echeart:{name:'Heart of the Ember Core',set:'embercore',type:'amulet',affs:['dmg','life','crit']},
   whbow:{name:'Wild Hunt Longbow',set:'wildhunt',type:'weapon',wt:'longbow',affs:['dmg','aspd','critd']},
   whquiver:{name:'Wild Hunt Quiver',set:'wildhunt',type:'quiver',affs:['aspd','crit','life']},
@@ -300,7 +300,7 @@ function activeSetStats(items){const n=setCounts(items),out=[],seen={};
   return out;}
 function addSetStats(items,s){const n=setCounts(items);s.fullSets=Object.keys(n).filter(k=>n[k]>=SETS[k].items.length); // for the dungeon aura
   for(const a of activeSetStats(items)){if(a.pw)s.pw[a.pw]=true;else if(a.k==='skill')s.skill[a.s]+=a.v;else{const k=spdKey(a.k,s.cls);s[k]=(s[k]||0)+a.v;}}}
-const setStatText=a=>a.pw?UPOW[a.pw].t:SET_STAT[a.k]?SET_STAT[a.k].replace('{v}',a.v):affText(Object.assign({},a,{k:spdKey(a.k,G.char&&G.char.cls)}),1,G.char&&G.char.cls);
+const setStatText=a=>a.pw?UPOW[a.pw].t:SET_STAT[a.k]?SET_STAT[a.k].replace('{v}',a.v):AFF[spdKey(a.k,G.char&&G.char.cls)].t.replace('{v}',a.v);
 // Glow for a worn set piece: 'full' with the whole set on, 'on' while any of its set bonuses (or its own green lines)
 // are active, '' otherwise (not a set piece, or not enough pieces worn yet).
 function setGlow(it,c){const v=setView(it,c);if(!v||!v.pieces.find(p=>p.name===SET_ITEMS[it.si].name).worn)return '';

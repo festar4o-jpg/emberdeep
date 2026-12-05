@@ -51,7 +51,7 @@ function genCharm(ilvl,cls,size){
 const CHARM_DROP={normal:0.01,elite:0.04,boss:0.5}; // v1.0.99: normal and elite about 30% less
 function dropCharms(e,kind){if(Math.random()<CHARM_DROP[kind]*lootHere().drop)dropItem(e.x+rand(-20,20),e.y+rand(-20,20),genCharm(PD(),G.char.cls,rollCharmSize(kind==='boss')));}
 // Stats from the pouch; a grand charm's skill only counts for the class it was made for.
-function addCharmStats(c,s){for(const it of charmsOf(c))for(const a of it.affs){if(a.k==='skill'){if(it.cls===c.cls)s.skill[a.s]+=a.v;}else if(a.k==='allsk')s.skill=s.skill.map(x=>x+a.v);else{const k=spdKey(a.k,c.cls);s[k]=(s[k]||0)+a.v;}}}
+function addCharmStats(c,s){for(const it of charmsOf(c))for(const a of it.affs){if(a.k==='skill'){if(it.cls===c.cls)s.skill[a.s]+=a.v;}else if(a.k==='allsk')s.skill=s.skill.map(x=>x+a.v);else{const k=spdKey(a.k,c.cls);s[k]=(s[k]||0)+a.v*statCut(a.k);}}}
 // Only one of each unique charm in the pouch.
 const ucharmClash=(c,it)=>!!it.uc&&charmsOf(c).some(x=>x.uc===it.uc&&x!==it);
 function charmIn(it){const c=G.char,i=c.bag.indexOf(it);if(i<0||!charmFits(c,it)||ucharmClash(c,it))return false;c.bag.splice(i,1);charmsOf(c).push(it);equipSfx(it);refreshStats();saveChar();return true;}

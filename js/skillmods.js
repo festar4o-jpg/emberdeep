@@ -10,7 +10,7 @@ const SKILL_MODS={
      {k:'ironland',name:'Iron Landing',t:'Take 40% less damage for 2s after landing'},
      {k:'longleap',name:'Long Leap',t:'Leap 50% further, and the cooldown is 1.5s shorter'}],
     [{k:'bloodspin',name:'Bloodspin',t:'Each enemy Whirlwind hits heals you for 0.5% of your Life'},
-     {k:'bladeward',name:'Blade Ward',t:'+25% block chance while spinning'},
+     {k:'bladeward',name:'Blade Ward',t:'+25% block chance while spinning (up to 60%)'},
      {k:'dustdevil',name:'Dust Devils',t:'While spinning, throw a small whirlwind at a nearby enemy every 0.5s'}],
     [{k:'rally',name:'Rally',t:'War Cry heals 40% of your Life instead of 20%, then 2% per second while its boost lasts'},
      {k:'terrify',name:'Terrify',t:'Enemies near you flee for 2s (bosses only stagger)'},
