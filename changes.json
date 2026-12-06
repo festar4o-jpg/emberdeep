@@ -1,6 +1,12 @@
 {
-  "latest": "1.0.213",
+  "latest": "1.0.214",
   "notes": [
+    {
+      "v": "1.0.214",
+      "t": [
+        "A unique or set item that drops below its expected item level now shows an 'Odd drop' notice (to help track down low-level drops)"
+      ]
+    },
     {
       "v": "1.0.213",
       "t": [

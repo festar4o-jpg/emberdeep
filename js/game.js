@@ -89,7 +89,7 @@ function killEnemy(e){
 // Nightmare and Hell: x1.1 / x1.2 item chances, more Item Rarity, gold, gems and boss items (maps.js DIFFS loot).
 const ELITE_DROP=0.1,GOLD_CH=0.5; // v1.0.77: half of v1.0.74 again (a quarter of the old rate; rarity bonuses unchanged)
 const normalDrop=T=>0.015+(T.drop||0)*0.0625;
-function dropItem(x,y,it){if(it&&(it.rarity===3||it.rarity===5)&&G.char&&!namedFound(it))G.char.namedSince=0; /* only one you haven't found resets the guarantee (sockets.js BOOK) */if(blockedAt(x,y,4)){x=G.p.x;y=G.p.y;}const l={x,y,item:it,t:0};G.loot.push(l);if(!lootHidden(it)){dropSfx(l);dropFlash(l);}} // sfx.js: a chime for rare and better
+function dropItem(x,y,it){if(it&&(it.rarity===3||it.rarity===5)&&G.char&&it.ilvl<PD()){const c=G.char,L=c.oddDrops||(c.oddDrops=[]);L.push(`${it.name} ilvl ${it.ilvl} tier ${it.tier||'-'} diff ${c.diff||0} depth ${G.depth} PD ${PD()} zone ${G.zone}`);if(L.length>10)L.shift();toast('Odd drop: low item level',it.name+' ilvl '+it.ilvl);} /* debug: a unique or set below the expected item level; kept in the save (c.oddDrops) */if(it&&(it.rarity===3||it.rarity===5)&&G.char&&!namedFound(it))G.char.namedSince=0; /* only one you haven't found resets the guarantee (sockets.js BOOK) */if(blockedAt(x,y,4)){x=G.p.x;y=G.p.y;}const l={x,y,item:it,t:0};G.loot.push(l);if(!lootHidden(it)){dropSfx(l);dropFlash(l);}} // sfx.js: a chime for rare and better
 function dropGold(x,y,v){v=Math.round(v*lootHere().gold);G.loot.push({x:x+rand(-14,14),y:y+rand(-14,14),gold:v,t:0});playSfx('coin_drop');} // maps.js: more gold in Nightmare and Hell
 // Returns true when the hit landed (not blocked). src = the attacking enemy, for elite effects.
 // Movement input from the joystick and WASD/arrows, length at most 1.
