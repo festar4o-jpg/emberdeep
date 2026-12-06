@@ -1,6 +1,12 @@
 {
-  "latest": "1.0.212",
+  "latest": "1.0.213",
   "notes": [
+    {
+      "v": "1.0.213",
+      "t": [
+        "Nightmare and Hell shops now sell items of their own level (they were selling Normal items)"
+      ]
+    },
     {
       "v": "1.0.212",
       "t": [
