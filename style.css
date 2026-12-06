@@ -177,6 +177,8 @@ h2{color:var(--gold);text-align:center;font-weight:normal;letter-spacing:2px;mar
 .acth{margin-top:28px;font-size:12px;color:var(--dim);opacity:.7;}
 @keyframes actIn{from{opacity:0;transform:scale(1.06);}to{opacity:1;transform:none;}}
 .help{font-size:13px;color:var(--dim);line-height:1.5;}
+.cell .setdup{position:absolute;top:12px;right:2px;font-size:10px;line-height:1;font-family:sans-serif;color:#5f5;text-shadow:0 0 2px #000;}
+.cell .setdup.dup{color:#ffa040;}
 .cell .lock{position:absolute;top:1px;right:2px;font-size:10px;line-height:1;}
 .cell.mat{display:flex;align-items:center;justify-content:center;}.cell.mat .mic{font-size:22px;line-height:1;}
 .upcmp{border-collapse:collapse;margin:6px 0;font-size:13px;}.upcmp td{padding:2px 6px 2px 0;}.upcmp .up2{color:#7fe07f;}

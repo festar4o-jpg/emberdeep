@@ -1,6 +1,12 @@
 {
-  "latest": "1.0.214",
+  "latest": "1.0.215",
   "notes": [
+    {
+      "v": "1.0.215",
+      "t": [
+        "Set items in your bag and stash show a green star if you own no other copy of that piece, or an orange x2, x3... if you already hold copies (worn, in the bag or in the stash)"
+      ]
+    },
     {
       "v": "1.0.214",
       "t": [

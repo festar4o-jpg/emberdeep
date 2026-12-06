@@ -153,8 +153,11 @@ function renderFilter(){
 }
 
 // ---------- inventory UI ----------
+// Set pieces (v1.0.215): a green ★ when you own no other copy of this piece (worn, in the bag or the stash), else an orange ×N with how many you hold in all
+function setDupBadge(it){if(!it||it.rarity!==5||!it.si||!G.char)return '';const c=G.char,all=[...EQ_SLOTS.map(s=>c.equip[s]),...c.bag];if(typeof STASH!=='undefined'&&STASH&&STASH.tabs)for(const t of STASH.tabs)all.push(...t);
+  const n=all.filter(x=>x&&x.si===it.si).length;return n>1?`<span class="setdup dup">×${n}</span>`:'<span class="setdup">★</span>';}
 function cellHtml(it,label,sl){if(!it)return `<div class="cell empty">${sl?slotIcon(sl,G.char.cls):''}${label?`<span class="lbl">${label}</span>`:''}</div>`;
-  const better=!label&&isBetter(it),other=!label&&it.slot!=='charm'&&!fitsFor(G.char,it).length;return `<div class="cell${other?' other':''}" style="border-color:${itCol(it)}">${itemIcon(it)}${it.tier?`<span class="tier">${TIER_NAME[it.tier-1]}</span>`:''}${it.sockets?`<span class="socks">${'●'.repeat((it.socketed||[]).length)}${'○'.repeat(freeSockets(it))}</span>`:''}${it.upg?`<span class="up">+${it.upg}</span>`:''}${it.lock?'<span class="lock">🔒</span>':''}${better?'<span class="better">▲</span>':''}${label?`<span class="lbl">${label}</span>`:''}</div>`;}
+  const better=!label&&isBetter(it),other=!label&&it.slot!=='charm'&&!fitsFor(G.char,it).length;return `<div class="cell${other?' other':''}" style="border-color:${itCol(it)}">${itemIcon(it)}${it.tier?`<span class="tier">${TIER_NAME[it.tier-1]}</span>`:''}${it.sockets?`<span class="socks">${'●'.repeat((it.socketed||[]).length)}${'○'.repeat(freeSockets(it))}</span>`:''}${it.upg?`<span class="up">+${it.upg}</span>`:''}${it.lock?'<span class="lock">🔒</span>':''}${label?'':setDupBadge(it)}${better?'<span class="better">▲</span>':''}${label?`<span class="lbl">${label}</span>`:''}</div>`;}
 function isBetter(it){const c=G.char;return power(calcStats(c,it))>power(calcStats(c))*1.01;}
 function toggleInv(){if(!G.char)return;const o=$('invOv');o.classList.toggle('hidden');if(!o.classList.contains('hidden')){$('bagDot').classList.add('hidden');renderInv();}setPause();}
 function renderInv(){
