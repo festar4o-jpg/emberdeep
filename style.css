@@ -179,6 +179,8 @@ h2{color:var(--gold);text-align:center;font-weight:normal;letter-spacing:2px;mar
 .help{font-size:13px;color:var(--dim);line-height:1.5;}
 .cell .setdup{position:absolute;top:12px;right:2px;font-size:10px;line-height:1;font-family:sans-serif;color:#5f5;text-shadow:0 0 2px #000;}
 .cell .setdup.dup{color:#ffa040;}
+.cell.worn{box-shadow:inset 0 0 10px #4a9fe0,0 0 4px #4a9fe0;}
+.cell .wornb{position:absolute;bottom:0;left:50%;transform:translateX(-50%);font:bold 8px sans-serif;letter-spacing:.5px;color:#fff;background:#2f77b8;border-radius:3px;padding:0 3px;line-height:11px;}
 .cell .lock{position:absolute;top:1px;right:2px;font-size:10px;line-height:1;}
 .cell.mat{display:flex;align-items:center;justify-content:center;}.cell.mat .mic{font-size:22px;line-height:1;}
 .upcmp{border-collapse:collapse;margin:6px 0;font-size:13px;}.upcmp td{padding:2px 6px 2px 0;}.upcmp .up2{color:#7fe07f;}

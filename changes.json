@@ -1,6 +1,12 @@
 {
-  "latest": "1.0.215",
+  "latest": "1.0.216",
   "notes": [
+    {
+      "v": "1.0.216",
+      "t": [
+        "At the Smith and the crafting bench, the items you are wearing have a blue glow and a WORN tag"
+      ]
+    },
     {
       "v": "1.0.215",
       "t": [
