@@ -1,6 +1,12 @@
 {
-  "latest": "1.0.216",
+  "latest": "1.0.217",
   "notes": [
+    {
+      "v": "1.0.217",
+      "t": [
+        "Set items and uniques now show their name (last word) on the item square, set pieces in the colour of their set, so you can tell which piece is which"
+      ]
+    },
     {
       "v": "1.0.216",
       "t": [

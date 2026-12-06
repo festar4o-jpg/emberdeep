@@ -429,3 +429,4 @@ h2::before,h2::after{content:'';display:inline-block;width:28px;height:1px;margi
 /* tips stay until done: one at a time, and out of the way while a menu is open */
 #hintBox.wait,body:has(.overlay:not(.hidden)) #hintBox,body:has(.overlay:not(.hidden)) #coachBox{display:none;}
 .arctip{font-size:12px;margin-bottom:6px;}
+.cell .nmtag{position:absolute;bottom:9px;left:0;right:0;text-align:center;font-size:8px;line-height:1;font-family:sans-serif;text-shadow:0 0 2px #000,0 0 2px #000;pointer-events:none;}
