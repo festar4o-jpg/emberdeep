@@ -1,6 +1,13 @@
 {
-  "latest": "1.0.211",
+  "latest": "1.0.212",
   "notes": [
+    {
+      "v": "1.0.212",
+      "t": [
+        "Nightmare and Hell: big boss and elite attacks hit a quarter softer",
+        "Explodes on Death elites: at most two blasts a second, so a dying pack can no longer one-shot you"
+      ]
+    },
     {
       "v": "1.0.211",
       "t": [

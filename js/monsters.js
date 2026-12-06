@@ -19,7 +19,7 @@ const near=(r)=>{const p=G.p;for(let k=0;k<12;k++){const a=rand(0,TAU),d=rand(0,
 // hp/dmg/pace stack on top of depth scaling so each act's boss is a clear step up; loot improves with it.
 // Fights run on js/bossfight.js: phases at 70% / 35% (phases[0] starts at 70%, phases[1] at 35%), big attacks with an
 // exposed window, stagger, shields held by adds, shrinking arenas, enrage. moves: ph = first phase (0..2) it is used in.
-const BIG=e=>e.dmg*4; // a big attack: about half your life with act-appropriate gear
+const BIG=e=>e.dmg*(diffHere()>=1?3:4); /* v1.0.212: lighter in Nightmare and Hell, where the resist penalty already adds to every hit */ // a big attack: about half your life with act-appropriate gear
 const BOSSES=[
   { // Act 1: Varrok the Hollow, a crypt lord who raises the dead. Teaches dodging: Grave Cleave.
     elem:['cres',0.4],hp:0.75,dmg:1,pace:1,spd:0.9,enrage:'tears open the graves!',

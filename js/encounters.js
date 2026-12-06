@@ -52,7 +52,7 @@ function affixTick(e,d,dt){const L=affLv(),T=e.affT||(e.affT={});if(!HINT.seen.e
 function reflectHit(e,dealt){const L=affLv();e.reflAcc=(e.reflAcc||0)+Math.min(dealt*(0.08+0.02*L),e.dmg*0.6);
   if(G.time-(e.reflLast||-9)<0.25||e.reflAcc<1)return;e.reflLast=G.time;const v=e.reflAcc;e.reflAcc=0;burnPlayer(v,'#ff5ad0');
   G.fx.push({type:'ring',x:e.x,y:e.y,r0:e.r,r1:e.r+12,t:0,max:0.2,col:'#ff5ad0'});}
-function affixDeath(e){if(hasAff(e,'explodes')){const L=affLv();affStrike(e.x,e.y,80+L*5,1,e.dmg*(1.1+0.1*L),'#ff6a3a',null,'fres');}}
+function affixDeath(e){if(hasAff(e,'explodes')){if(G.time-(G.boomT||-9)<1&&(G.boomN=(G.boomN||0)+1)>2)return;if(G.time-(G.boomT||-9)>=1){G.boomT=G.time;G.boomN=1;} /* v1.0.212: at most 2 blasts a second, so a dying pack can't stack them */const L=affLv();affStrike(e.x,e.y,80+L*5,1,e.dmg*(1.1+0.1*L),'#ff6a3a',null,'fres');}}
 // Waller: a short line of stone rises just behind the player (away from the elite), then crumbles.
 function raiseWall(e,L){const p=G.p,a=Math.atan2(p.y-e.y,p.x-e.x),cx=p.x+Math.cos(a)*TILE*1.6,cy=p.y+Math.sin(a)*TILE*1.6,px=-Math.sin(a),py=Math.cos(a),n=5+(L>=3?2:0);
   const P=G.portal,pk=tileIdx(P.x,P.y),busy=[p,...G.enemies.filter(o=>!o.dead),...G.feats];let any=false;
