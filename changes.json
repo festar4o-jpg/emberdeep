@@ -1,6 +1,18 @@
 {
-  "latest": "1.0.217",
+  "latest": "1.0.219",
   "notes": [
+    {
+      "v": "1.0.219",
+      "t": [
+        "No single monster hit or skill can take more than half of your maximum life, so you cannot be killed in one blow"
+      ]
+    },
+    {
+      "v": "1.0.218",
+      "t": [
+        "Nightmare and Hell elite packs no longer roll every affix from Act 1: they roll by act like Normal (3 affixes of any kind only past Hell)"
+      ]
+    },
     {
       "v": "1.0.217",
       "t": [

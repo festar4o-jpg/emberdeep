@@ -119,6 +119,7 @@ function dmgPlayer(raw,src,el){
   const arm=G.stats.armor*(1+compAura('defy')),red=Math.min(ARMOR_CAP,arm/(arm+30+10*PD()));
   const E=el||src&&src.elem,sh=el?1:src&&src.elemS||1,rm=E?1-sh*resOf(G.stats,E)/100:1; // items.js: resistances (penalty included)
   let d=Math.max(1,Math.round(raw*(1-red)*rm*rand(0.9,1.1)));
+  d=Math.min(d,Math.max(1,Math.ceil(G.stats.life*ONE_HIT_CAP))); // v1.0.219: no single hit takes more than half of max life (burning and lava are separate)
   if(p.barrier>0){const a=Math.min(p.barrier,d);p.barrier-=a;d-=a;if(!d){floatText(p.x,p.y-p.r-8,'Absorbed','#ffd27a',false);return true;}} // Warlord's Visage
   if(hasPw('manaShield')&&p.res>0){const m=Math.min(p.res,Math.floor(d*0.25));p.res-=m;d-=m;} // Mantle of Sorrows
   if(hasPw('thornBurst')&&G.time-(p.tbT||-9)>=1){p.tbT=G.time;aoe(p.x,p.y,110,0.6,{});G.fx.push({type:'ring',x:p.x,y:p.y,r0:10,r1:115,t:0,max:0.3,col:'#8ac060'});}
@@ -131,7 +132,7 @@ function dmgPlayer(raw,src,el){
   checkDeath(p);return true;
 }
 function checkDeath(p){if(p.hp<=0&&!p.dead){p.hp=0;p.dead=true;playSfx('death');setTimeout(()=>{if(G.p!==p||!p.dead)return;if(G.char&&G.char.hc){hcDeath();return;} /* hardcore.js: one life */G.paused=true;$('deathOv').classList.remove('hidden');},DEATH_WAIT);}}
-const DEATH_WAIT=1500; // ms: the hero's fall plays out before the death screen
+const ONE_HIT_CAP=0.5,DEATH_WAIT=1500; // ms: the hero's fall plays out before the death screen
 // Lava ignores armor and block.
 function burnPlayer(v,col){const p=G.p;if(p.dead)return;const d=Math.max(1,Math.round(v));p.hp-=d;G.killer='fire and ruin';p.hurt=Math.max(p.hurt,0.12);floatText(p.x+rand(-6,6),p.y-p.r-8,d,col||'#ff9a3a',false);checkDeath(p);}
 function slowPlayer(amt,t){const p=G.p;if(hasKs('unwavering'))return; /* passives.js */p.slowAmt=Math.max(p.slowT>0?p.slowAmt:0,amt);p.slowT=Math.max(p.slowT||0,t);}
