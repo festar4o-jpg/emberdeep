@@ -35,6 +35,7 @@ function lanceStrike(e,m,o){G.fx.push({type:'bolt',pts:[{x:e.x,y:e.y-260},{x:e.x
       const to=lanceEnd(a,far?Math.min(max,far+50):max),x0=p.x,y0=p.y,L=Math.hypot(to.x-x0,to.y-y0);
       for(const e of G.enemies.slice()){if(e.dead||e.hidden)continue;const u=(e.x-x0)*Math.cos(a)+(e.y-y0)*Math.sin(a),v=Math.abs((e.x-x0)*Math.sin(a)-(e.y-y0)*Math.cos(a));
         if(u>-e.r&&u<L+e.r&&v<W+e.r){hitEnemy(e,m,{el:'light'});if(e.dead&&hasPw('lanceRefund'))p.lanceFree=true;}}
+      if(hasPw('uqReturn'))later(0.35,()=>{const was=G.sk;G.sk=sk;lanceLine(to.x,to.y,a+Math.PI,{x:x0,y:y0},W,m);G.sk=was;});
       if(hasPw('setSkyborn'))for(const b of [a-0.4,a+0.4])lanceLine(x0,y0,b,lanceEnd(b,max),W,m);
       G.fx.push({type:'bolt',pts:[{x:x0,y:y0},{x:to.x,y:to.y}],t:0,max:0.3});lanceMove(to,a);p.arriveT=G.time+3;
       const R=95*long*(o('wide')?1.4:1),land=()=>{const was=G.sk;G.sk=sk;aoe(to.x,to.y,R,m,o('stun')?{stun:1,el:'light'}:{el:'light'});fxExplosion(to.x,to.y,R,'#ffe24a');G.sk=was;};

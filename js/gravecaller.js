@@ -4,7 +4,8 @@
 const GRAVE_RISE=0.2,GRAVE_RISE_MAX=3,GRAVE_RISE_T=8,SKEL_SPD=175,SKEL_LEASH=330;
 const SKEL_MODS={tough:['Thick Bones','They have 60% more Life'],hard:['Sharpened','They deal 40% more damage'],fast:['Restless','They strike 30% more often'],
   vamp:['Grave Tithe','Each of their hits heals you for 0.4% of your Life'],burst:['Brittle','One that falls explodes, hitting everything near it'],long:['Iron Joints','They have 30% more Life and deal 15% more damage']};
-function skelMake(tag,sk,o){const p=G.p,on=k=>o.pre&&hasMod(o.pre+'_'+k);
+function skelMake(tag,sk,o){if(hasPw('uqTwin')&&!o.half){const h=Object.assign({},o,{half:true,life:o.life*0.5});skelMake(tag,sk,h);return skelMake(tag,sk,h);} /* Widow's Lantern */
+  const p=G.p,on=k=>o.pre&&hasMod(o.pre+'_'+k);
   const big=hasPerk('bigArmy'),life=Math.round(G.stats.life*o.life*(on('tough')?1.6:1)*(on('long')?1.3:1)*(big?1.4:1)),b=rand(0,TAU);
   let x=p.x+Math.cos(b)*60,y=p.y+Math.sin(b)*60;if(blockedAt(x,y,14)){x=p.x;y=p.y;}
   const look=makeEnemy('archer',x,y,1,false,'skel',null);look.r=Math.round(look.r*(o.size||1));
@@ -31,7 +32,7 @@ const skelsOf=tag=>(G.pets||[]).filter(q=>q.kind==='skel'&&q.tag===tag&&q.hp>0);
 function graveKill(e){if(e.summoned)return;const L=G.graves||(G.graves=[]);L.push({x:e.x,y:e.y,t:G.time});if(L.length>12)L.shift();
   if(hasPerk('graveFeast'))healPlayer(G.stats.life*0.015,true);
   const c=G.char,army=hasPerk('moreDead'),leg=hasPw('graveLegion')?2:1;
-  if(c.cls!=='gravecaller'||G.inTown||e.type==='boss'||e.zb||Math.random()>=(army?1/3:GRAVE_RISE)*leg||skelsOf('risen').length>=(army?6:GRAVE_RISE_MAX))return;
+  if(c.cls!=='gravecaller'||G.inTown||e.type==='boss'||e.zb||Math.random()>=(army?1/3:GRAVE_RISE)*leg||skelsOf('risen').length>=(army?6:GRAVE_RISE_MAX)*(hasPw('uqTwin')?2:1))return;
   const w=skelMake('risen',c.skills[1]>0?1:0,{life:0.3,m:0.5+0.05*(c.skills[1]||1),t:GRAVE_RISE_T*leg});w.x=e.x;w.y=e.y;
   floatText(e.x,e.y-30,'Rises','#9fe8b8',false);}
 {const cls='gravecaller',conv={},ch={},dmg=t=>p=>t.replace('#',p);

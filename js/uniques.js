@@ -120,6 +120,35 @@ function pwSource(k){for(const u in UNIQUES)if(UNIQUES[u].pw.includes(k))return 
   if(typeof RUNEBINDS!=='undefined')for(const r in RUNEBINDS)if((RUNEBINDS[r].pw||[]).includes(k))return RUNEBINDS[r].name+' (rune word)';
   for(const s in SETS)if(SETS[s].full.some(f=>f.pw===k))return SETS[s].name+' (full set)';return '?';}
 const UNIQUES={
+  // v1.0.241: 28 more. pw is filled in by traits.js (main power first, then the second trait). diff: 1 Nightmare and up, 2 Hell.
+  widowlantern:{name:"Widow's Lantern",type:'amulet',cls:"gravecaller",act:3,pw:[]},
+  bonewhisper:{name:"Bonewhisper",type:'weapon',wt:'skullwand',cls:"gravecaller",act:2,pw:[]},
+  sexton:{name:"The Gravedigger's Cord",type:'belt',cls:"gravecaller",act:5,diff:1,pw:[]},
+  returningpoint:{name:"The Returning Point",type:'weapon',wt:'spear',cls:"stormlancer",act:3,pw:[]},
+  rainmaker:{name:"Rainmaker",type:'helm',cls:"stormlancer",act:2,pw:[]},
+  grounding:{name:"The Grounding",type:'gloves',cls:"stormlancer",act:5,diff:2,pw:[]},
+  hollowgong:{name:"Hollow Gong",type:'weapon',wt:'quarterstaff',cls:"ashenmonk",act:3,pw:[]},
+  cinderprayer:{name:"Cinder Prayer",type:'amulet',cls:"ashenmonk",act:2,pw:[]},
+  ashentongue:{name:"Ashen Tongue",type:'gloves',cls:"ashenmonk",act:5,diff:2,pw:[]},
+  crowbargain:{name:"Crow's Bargain",type:'weapon',wt:'hornbow',cls:"ranger",act:2,pw:[]},
+  patience:{name:"Patience",type:'gloves',cls:"ranger",act:3,pw:[]},
+  lastword:{name:"The Last Word",type:'quiver',cls:"ranger",act:5,diff:1,pw:[]},
+  stubborndoor:{name:"The Stubborn Door",type:'shield',cls:"warden",act:2,pw:[]},
+  widowmaker:{name:"Widowmaker",type:'weapon',wt:'executioner',cls:"warden",act:4,pw:[]},
+  longreach:{name:"The Long Reach",type:'weapon',wt:'halberd',cls:"warden",act:5,diff:2,pw:[]},
+  candle:{name:"Candle of Both Ends",type:'weapon',wt:'crystalstaff',cls:"arcanist",act:3,pw:[]},
+  frozenclock:{name:"The Frozen Clock",type:'amulet',cls:"arcanist",act:2,pw:[]},
+  voidsong:{name:"Voidsong",type:'weapon',wt:'voidstaff',cls:"arcanist",act:5,diff:2,pw:[]},
+  borrowedcrown:{name:"The Borrowed Crown",type:'helm',cls:null,act:4,pw:[]},
+  miserteeth:{name:"Miser's Teeth",type:'amulet',cls:null,act:3,pw:[]},
+  breakfast:{name:"Second Breakfast",type:'belt',cls:null,act:1,pw:[]},
+  glasspromise:{name:"Glass Promise",type:'ring',cls:null,act:2,pw:[]},
+  pilgrim:{name:"Pilgrim's Soles",type:'boots',cls:null,act:1,pw:[]},
+  butterfingers:{name:"Butterfingers",type:'gloves',cls:null,act:2,pw:[]},
+  understudy:{name:"The Understudy",type:'ring',cls:null,act:4,pw:[]},
+  thundercoat:{name:"Thundercoat",type:'body',kind:'leather',cls:null,act:3,pw:[]},
+  hangmanknot:{name:"Hangman's Knot",type:'belt',cls:null,act:5,diff:1,pw:[]},
+  lastpage:{name:"The Last Page",type:'amulet',cls:null,act:5,diff:2,pw:[]},
   // v1.0.237: the Ashen Monk's own (effects: ashenmonk.js; second traits: traits.js)
   morningbell:{name:'The Morning Bell',type:'weapon',wt:'quarterstaff',cls:'ashenmonk',act:1,pw:['monkBell']},
   ashfeet:{name:'Ashfoot Wraps',type:'boots',cls:'ashenmonk',act:2,pw:['monkFeet']},
@@ -406,7 +435,7 @@ const uqPowers=it=>it.tr?[UNIQUES[it.uq].pw[0],...it.tr]:UNIQUES[it.uq].pw;
 const TR_EXTRA=['bleedHook','cryEcho','doorCharge'] /* light ones that are not in TRAITS */,TR_BOUND=['rubble','miasma','frostSeal','bleedHook','doorCharge'];
 const uqEndgame=k=>typeof UNIQUES[k].boss==='string';
 function traitPool(key){const U=UNIQUES[key],light=k=>!!TRAITS[k]||TR_EXTRA.includes(k);
-  const pool=Object.keys(UPOW).filter(k=>(uqEndgame(key)?!light(k):light(k)&&!TR_BOUND.includes(k))&&!(TRAITS[k]&&TRAITS[k].set));
+  const pool=Object.keys(UPOW).filter(k=>(uqEndgame(key)?!light(k):light(k)&&!TR_BOUND.includes(k))&&!(TRAITS[k]&&(TRAITS[k].set||TRAITS[k].main)));
   return [...new Set(pool.concat(U.pw.slice(1)))].filter(k=>k!==U.pw[0]&&(!UPOW[k].cls||UPOW[k].cls===U.cls));}
 function rollTraits(key){const n=UNIQUES[key].pw.length-1;if(n<1)return null;const P=traitPool(key).filter(k=>!G.char||powOk(k,G.char.cls)),out=[];
   while(out.length<n&&P.length)out.push(P.splice(randi(0,P.length-1),1)[0]);return out;}
@@ -433,7 +462,7 @@ function doorRelease(){const p=G.p,n=p.doorN||0;if(!n)return;p.doorN=0;const R=1
 function pullIn(r,step){const p=G.p;for(const e of G.enemies){if(e.dead||e.hidden)continue;const d=dist(e,p);if(d>r||d<p.r+e.r+6)continue;
   const k=e.type==='boss'?0.25:ETYPES[e.type].heavy?0.5:1,m=Math.min(step*k,d-p.r-e.r-6),a=Math.atan2(p.y-e.y,p.x-e.x);moveEnt(e,Math.cos(a)*m,Math.sin(a)*m);}}
 // Bloodleap Greaves: Leap Slam's cost in Life (0 = normal Fury cost).
-const lifeCost=i=>{const bl=isSk(skillId(G.char,i),'leap_slam')&&hasPw('bloodleap')?Math.round(G.stats.life*0.08):0;if(!hasKs('bloodmagic'))return bl; // passives.js: Blood Magic
+const lifeCost=i=>{const bl=isSk(skillId(G.char,i),'leap_slam')&&hasPw('bloodleap')?Math.round(G.stats.life*0.08):0;if(!hasKs('bloodmagic')&&!hasPw('uqCandle'))return bl; // passives.js: Blood Magic
   const cost=modCost(i,skillAt(G.char,i).cost);return Math.max(bl,cost>0?Math.max(1,Math.round(cost/Math.max(1,G.stats.res)*G.stats.life)):0);};
 // The Last Door: shockwave on block.
 function counterBlast(){const p=G.p;if(p.counterCd>0)return;p.counterCd=0.6;aoe(p.x,p.y,130,0.9,{kb:90,splashed:true});

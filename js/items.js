@@ -747,6 +747,7 @@ function calcStats(c,swap,at){
   perkStats(c,s,eq); // subclasses.js: Iron Hide, Heavy Crit
   pasFinal(c,s); // passives.js: keystones
   esStats(s,eq); // eshield.js
+  if(s.pw.uqCrown){let best=-1;(c.skills||[]).forEach((v,id)=>{if(v>0&&(best<0||v>c.skills[best]))best=id;});if(best>=0)s.skill[best]+=3;} // The Borrowed Crown
   shrineStats(s);
   if(typeof mapStats==='function')mapStats(s); // sigils.js: a map's modifiers on you
   if(typeof seasonStats==='function')seasonStats(c,s); // seasons.js: this hero's season twist

@@ -2,12 +2,12 @@
 // The Ashen Monk (v1.0.237): ten skills, four path skills and Embers, its own trick. Gear is the Warden's (items.js kin);
 // the dashes reuse lanceEnd and lanceMove (stormlancer.js).
 const MONK_EMB_EVERY=6,MONK_EMB_R=230,MONK_EMB_M=2.6,MONK_EMB_GAP=0.25;
-const monkNeed=()=>Math.max(3,MONK_EMB_EVERY-(hasPerk('quickEmbers')?1:0)-(hasPw('monkMind')?1:0));
+const monkNeed=()=>hasPw('uqGong')?10:Math.max(3,MONK_EMB_EVERY-(hasPerk('quickEmbers')?1:0)-(hasPw('monkMind')?1:0));
 // game.js hitEnemy, direct hits only. One charge per attack, however many enemies it hits (MONK_EMB_GAP).
 function monkHit(e){const c=G.char,p=G.p;if(!c||c.cls!=='ashenmonk'||!p||p.dead)return;
   if(p.monkAt!=null&&G.time>=p.monkAt&&G.time-p.monkAt<MONK_EMB_GAP)return;p.monkAt=G.time;
   p.monkN=(p.monkN||0)+1;if(p.monkN<monkNeed())return;p.monkN=0;
-  const big=hasPerk('greatToll'),R=MONK_EMB_R*(big?1.4:1),m=MONK_EMB_M*(big?1.3:1),x=e.x,y=e.y;
+  const big=hasPerk('greatToll'),gong=hasPw('uqGong'),R=MONK_EMB_R*(big?1.4:1)*(gong?1.6:1),m=MONK_EMB_M*(big?1.3:1)*(gong?3:1),x=e.x,y=e.y;
   aoe(x,y,R,m,{splashed:true,el:'fire'});fxExplosion(x,y,R,'#ff8a2a');G.fx.push({type:'ring',x,y,r0:20,r1:R*1.3,t:0,max:0.55,col:'#ffd36b'});G.shake=Math.max(G.shake,14);
   if(hasPw('setLastBell'))later(0.6,()=>{aoe(x,y,R,m,{splashed:true,el:'fire'});fxExplosion(x,y,R,'#ffd36b');});
   if(hasPerk('innerFire'))healPlayer(G.stats.life*0.06,true);

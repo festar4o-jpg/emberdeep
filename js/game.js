@@ -322,7 +322,10 @@ function update(dt){
   for(const q of G.proj){
     if(q.home)homeIn(q,dt);
     q.x+=q.vx*dt;q.y+=q.vy*dt;q.life-=dt;
-    if(wallAt(Math.floor(q.x/TILE),Math.floor(q.y/TILE))){q.life=0;if(q.from==='p'&&!q.arrow&&!q.explode)spellImpact(q.x-q.vx*dt,q.y-q.vy*dt,q.col,0.6); /* fx.js: a fizzle */if(q.explode)explodeAt(q.x-q.vx*dt,q.y-q.vy*dt,q.explode,q.mult);continue;}
+    if(wallAt(Math.floor(q.x/TILE),Math.floor(q.y/TILE))){
+      if(q.arrow&&q.from==='p'&&(q.bounces||0)<3&&hasPw('uqBounce')){const bx=q.x-q.vx*dt,by=q.y-q.vy*dt,hx=wallAt(Math.floor(q.x/TILE),Math.floor(by/TILE)),hy=wallAt(Math.floor(bx/TILE),Math.floor(q.y/TILE));
+        if(hx||!hy)q.vx=-q.vx;if(hy||!hx)q.vy=-q.vy;q.x=bx;q.y=by;q.bounces=(q.bounces||0)+1;q.hits=null;continue;} /* Crow's Bargain */
+      q.life=0;if(q.from==='p'&&!q.arrow&&!q.explode)spellImpact(q.x-q.vx*dt,q.y-q.vy*dt,q.col,0.6); /* fx.js: a fizzle */if(q.explode)explodeAt(q.x-q.vx*dt,q.y-q.vy*dt,q.explode,q.mult);continue;}
     if(q.from==='p'){let hit=false;G.sk=q.sk??null;for(const e of G.enemies){if(e.dead||e.hidden)continue;if(Math.hypot(e.x-q.x,e.y-q.y)<e.r+q.r){if(q.hits&&q.hits.has(e))continue;const life=q.life;q.life=0;hit=true;if(q.explode){explodeAt(q.x,q.y,q.explode,q.mult,q.boom);if(q.onboom)q.onboom(q.x,q.y);if(q.onhit)q.onhit();}else{if(!q.arrow)spellImpact(q.x,q.y,q.col,q.r>=10?1.3:1); /* fx.js */hitEnemy(e,q.mult*arrowMul(q,e)*pointBlankMul(q),Object.assign({weapon:q.weapon,bleed:q.bleed},q.hitOpts));if(q.arrow)arrowAfter(q,e); /* uniques.js: Falconer's Hood, Stormstring */ /* subclasses.js: Long Shot, Headshot */if(q.onhit)q.onhit(e); /* q.bleed: Serrated (skillalts.js) */ /* the enemy hit (skillalts.js Ice Shards) */
         if(q.pierce>0){q.pierce--;q.life=life;hit=false;(q.hits||(q.hits=new Set())).add(e);continue;}}break;}}
       if(!hit&&q.life<=0&&q.explode){explodeAt(q.x,q.y,q.explode,q.mult,q.boom);if(q.onboom)q.onboom(q.x,q.y);}G.sk=null;}
