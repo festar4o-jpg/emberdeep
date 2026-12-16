@@ -1,6 +1,13 @@
 {
-  "latest": "1.0.237",
+  "latest": "1.0.238",
   "notes": [
+    {
+      "v": "1.0.238",
+      "t": [
+        "Uniques and sets built around a skill your class can't use no longer drop for you",
+        "Drop rarities are now rolled best first, so future loot changes can't water down the unique rate. Today's drop rates are the same"
+      ]
+    },
     {
       "v": "1.0.237",
       "t": [

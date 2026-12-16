@@ -355,8 +355,12 @@ function pickDropSlot(){let r=Math.random()*DROP_TOT;for(const k of DROP_KEYS){r
 const DROP_RAR=[67,25,6,0,0,1],DROP_UQ=1;
 // Item Rarity (rar %, the Wanderer's Fortune set bonus; like Magic Find) multiplies the weights of magic, rare, set and unique
 // against white: +25% makes every better rarity 25% more likely next to white. It never adds drops.
-function dropRarity(boost=0,rar=0){const b=Math.max(0,boost),m=1+Math.max(0,rar)/100,w=[Math.max(5,DROP_RAR[0]-14*b),(DROP_RAR[1]+3*b)*m,(DROP_RAR[2]+6*b)*m,(DROP_UQ+2.5*b)*m,0,(DROP_RAR[5]+2.5*b)*m];
-  let r=Math.random()*w.reduce((a,x)=>a+x,0);for(let i=0;i<6;i++){r-=w[i];if(r<0)return i;}return 0;}
+// v1.0.238: cascading. Each rarity's number is its own % chance, tried best first, and white is whatever is left, so
+// retuning rares or magic never moves the unique rate. W is only what Item Rarity is weighed against.
+function dropRarity(boost=0,rar=0){const b=Math.max(0,boost),m=1+Math.max(0,rar)/100,W=Math.max(5,67-14*b);
+  let r=Math.random()*(W+m*(100-W));
+  for(const [k,pc] of [[3,DROP_UQ+2.5*b],[5,DROP_RAR[5]+2.5*b],[2,DROP_RAR[2]+6*b],[1,DROP_RAR[1]+3*b]]){r-=pc*m;if(r<0)return k;}
+  return 0;}
 // Bad-luck protection: after NAMED_PITY kills without a NEW set piece or unique (one no hero has found yet: sockets.js
 // BOOK), the next item drop is one you haven't found, made for your class when one is left (newNamed). Duplicates
 // neither reset the count nor satisfy it. Nightmare and Hell shorten it (maps.js DIFFS loot.pity: 280, 210).
@@ -370,14 +374,14 @@ const uqWeight=k=>UNIQUES[k]&&UNIQUES[k].strong?STRONG_UQ_W:1;
 function pickW(ks,wf){let r=Math.random()*ks.reduce((a,k)=>a+wf(k),0);for(const k of ks){r-=wf(k);if(r<0)return k;}return ks[ks.length-1];}
 // A set piece or unique made for the character's class (falling back to classless ones), weighted by slot.
 function smartNamed(c,rar,act){const slotW=t=>DROP_W[isOff(t)?'offhand':t]||10;
-  const cand=rar===3?Object.keys(UNIQUES).filter(k=>UNIQUES[k].boss==null&&UNIQUES[k].act<=act).map(k=>({uq:k,cls:UNIQUES[k].cls,type:UNIQUES[k].type,w:slotW(UNIQUES[k].type)*uqWeight(k)}))
-    :Object.keys(SET_ITEMS).filter(k=>{const S=SETS[SET_ITEMS[k].set];return S.act<=act&&inSetZone(S);}).map(k=>({si:k,cls:SETS[SET_ITEMS[k].set].cls,type:SET_ITEMS[k].type,w:slotW(SET_ITEMS[k].type)}));
+  const cand=rar===3?Object.keys(UNIQUES).filter(k=>UNIQUES[k].boss==null&&uqOk(k,c.cls)&&UNIQUES[k].act<=act).map(k=>({uq:k,cls:UNIQUES[k].cls,type:UNIQUES[k].type,w:slotW(UNIQUES[k].type)*uqWeight(k)}))
+    :Object.keys(SET_ITEMS).filter(k=>{const S=SETS[SET_ITEMS[k].set];return S.act<=act&&setOk(S,c.cls)&&inSetZone(S);}).map(k=>({si:k,cls:SETS[SET_ITEMS[k].set].cls,type:SET_ITEMS[k].type,w:slotW(SET_ITEMS[k].type)}));
   let ok=cand.filter(o=>o.cls===c.cls||o.cls===kin(c.cls));if(!ok.length)ok=cand.filter(o=>!o.cls);if(!ok.length)return null;
   return pickW(ok,o=>o.w);}
 // A set piece or unique no hero has found yet that can drop here (act tiers, set zones): your class's first, then classless.
 function newNamed(c,act){const slotW=t=>DROP_W[isOff(t)?'offhand':t]||10;
-  const cand=Object.keys(UNIQUES).filter(k=>UNIQUES[k].boss==null&&UNIQUES[k].act<=act&&!BOOK.uqs[k]).map(k=>({uq:k,cls:UNIQUES[k].cls,type:UNIQUES[k].type,w:slotW(UNIQUES[k].type)*uqWeight(k)}))
-    .concat(Object.keys(SET_ITEMS).filter(k=>{const S=SETS[SET_ITEMS[k].set];return S.act<=act&&inSetZone(S)&&!BOOK.sets[k];}).map(k=>({si:k,cls:SETS[SET_ITEMS[k].set].cls,type:SET_ITEMS[k].type,w:slotW(SET_ITEMS[k].type)})));
+  const cand=Object.keys(UNIQUES).filter(k=>UNIQUES[k].boss==null&&uqOk(k,c.cls)&&UNIQUES[k].act<=act&&!BOOK.uqs[k]).map(k=>({uq:k,cls:UNIQUES[k].cls,type:UNIQUES[k].type,w:slotW(UNIQUES[k].type)*uqWeight(k)}))
+    .concat(Object.keys(SET_ITEMS).filter(k=>{const S=SETS[SET_ITEMS[k].set];return S.act<=act&&setOk(S,c.cls)&&inSetZone(S)&&!BOOK.sets[k];}).map(k=>({si:k,cls:SETS[SET_ITEMS[k].set].cls,type:SET_ITEMS[k].type,w:slotW(SET_ITEMS[k].type)})));
   let ok=cand.filter(o=>o.cls===c.cls||o.cls===kin(c.cls));if(!ok.length)ok=cand.filter(o=>!o.cls);return ok.length?pickW(ok,o=>o.w):null;}
 let DROP_R=null; // the rarity rollDrop decided, used once by the next genItem
 // Every monster/boss drop goes through here: rarity (with bad-luck protection and smart loot), then the slot with its own
@@ -393,7 +397,7 @@ function rollDrop0(c,ilvl,boost=0,minRarity=0,opt={}){
   const L=lootHere(),due=(c.namedSince||0)>=Math.min(NAMED_PITY,L.pity);const rp=(G.char===c&&G.stats?G.stats.rarity||0:0)+L.rar; /* maps.js: Nightmare and Hell loot */let rar=dropRarity(boost,rp);if(due&&rar!==3&&rar!==5)rar=Math.random()<0.5?3:5;
   if(minRarity>=3&&rar!==3)rar=3;else if(rar<minRarity)rar=minRarity;
   // map uniques (uniques.js boss 'map'): in maps of their Sigil tier, a third of unique drops is one
-  if(rar===3&&!minRarity&&G.char===c&&typeof inMap==='function'&&inMap()&&Math.random()<0.35){const T=c.mapRun.sig.tier,ks=Object.keys(UNIQUES).filter(k=>UNIQUES[k].boss==='map'&&UNIQUES[k].mt<=T&&(!UNIQUES[k].cls||UNIQUES[k].cls===kin(c.cls)));
+  if(rar===3&&!minRarity&&G.char===c&&typeof inMap==='function'&&inMap()&&Math.random()<0.35){const T=c.mapRun.sig.tier,ks=Object.keys(UNIQUES).filter(k=>UNIQUES[k].boss==='map'&&uqOk(k,c.cls)&&UNIQUES[k].mt<=T&&(!UNIQUES[k].cls||UNIQUES[k].cls===kin(c.cls)));
     if(ks.length){const k=pickW(ks,uqWeight),U=UNIQUES[k];return genItem(ilvl,c.cls,boost,U.type,3,U.wt,5,null,k);}}
   // Each slot must appear within its next (PITY+1-misses) drops. Sorted by that deadline, if the j-th slot's deadline is <= j
   // there is no slack left, so the most urgent slot drops now. This forces a slot at 15 misses, and also steps in a little

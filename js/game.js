@@ -180,7 +180,7 @@ function newChar(name,cls){
   const w=genItem(1,cls,0,'weapon',0,cls==='stormlancer'?'spear':cls==='ashenmonk'?'quarterstaff':cls==='warden'?'sword':cls==='ranger'?'shortbow':'wand');w.rarity=0; /* the Gravecaller too */w.affs=[];delete w.uq;w.name=w.base;c.equip.mainhand=w;
   if(cls==='ranger'){const q=genItem(1,cls,0,'quiver');q.rarity=0;q.affs=[];delete q.uq;q.name=q.base;c.equip.offhand=q;} // v1.0.124: a plain quiver
   if(kin(cls)==='arcanist'){const o=genItem(1,cls,0,'focus');o.rarity=0;o.affs=[];delete o.uq;o.kind='orb';o.base=o.name='Orb';o.imp=[{k:'spell',v:10}];c.equip.offhand=o;}
-  if(cls==='ashenmonk'){let b;do b=genItem(1,cls,0,'body');while(b.kind!=='robe');b.rarity=0;b.affs=[];delete b.uq;delete b.si;delete b.tr;b.name=b.base;c.equip.body=b;} /* light robes: Energy Shield from the start */
+  if(cls==='ashenmonk'){const b=genItem(1,cls,0,'body');b.kind='robe';b.rarity=0;b.affs=[];b.imp=[];delete b.uq;delete b.si;delete b.tr;b.tier=1;b.base=b.name=BODY.robe.bases[0][0];b.arm=9*BODY.robe.arm;c.equip.body=b;} /* light robes: Energy Shield from the start */
   if(cls==='warden'){const sh=genItem(1,cls,0,'shield');sh.rarity=0;sh.affs=[];delete sh.uq;sh.name=sh.base;c.equip.offhand=sh;}
   fixTree(c); // gems.js
   giveGem(c,gemIdOf(c,GEM_START[cls]));c.uncut=1; // two gems to start with, and one to choose
