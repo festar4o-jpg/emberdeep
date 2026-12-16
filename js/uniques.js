@@ -223,8 +223,8 @@ const BOSS_UQ_CH=0.4,BOSS_SET_CH=0.3;
 const POW_NEEDS={whirlCrit:'whirlwind',pull:'whirlwind',oathspin:'whirlwind',eyeOfStorm:'whirlwind',riptide:'whirlwind',swornResolve:'whirlwind',
   shatterArmor:'earthshatter',faultline:'earthshatter',rubble:'earthshatter',meteorShower:'meteor',chainBlast:'chain_lightning',endless:'chain_lightning',stormweave:'chain_lightning'};
 const powOk=(p,cls)=>!POW_NEEDS[p]||gemCanCut({cls},POW_NEEDS[p]);
-const uqOk=(k,cls)=>powOk(UNIQUES[k].pw[0],cls);
-const setOk=(S,cls)=>(S.bonus||[]).flatMap(b=>b[1]||[]).concat(S.full||[]).every(a=>!a||!a.pw||powOk(a.pw,cls));
+const uqOk=(k,cls)=>(UNIQUES[k].diff||0)<=diffHere()&&powOk(UNIQUES[k].pw[0],cls);
+const setOk=(S,cls)=>(S.diff||0)<=diffHere()&&(S.bonus||[]).flatMap(b=>b[1]||[]).concat(S.full||[]).every(a=>!a||!a.pw||powOk(a.pw,cls));
 const bossLootFor=(a,cls)=>(BOSS_LOOT[a]||[]).filter(k=>uqOk(k,cls)).filter(k=>!UNIQUES[k].cls||UNIQUES[k].cls===cls||UNIQUES[k].cls===kin(cls));
 // ---------- set items (rarity 5, green) ----------
 // A set has 2–6 pieces in any slots. Each piece is a named item with its own fixed stat list (values rolled, like a
@@ -256,9 +256,46 @@ const SETS={
   embercore:{aura:'255,70,30',name:'Relics of the Ember Core',cls:null,act:5,zone:5,items:['ecdiadem','eccarapace','ecgrasp','ecstriders','ecgirdle','echeart'],
     bonus:[[2,[{k:'life',v:60},{k:'dmg',v:10}]],[4,[{k:'cdr',v:10},{k:'crit',v:6},{k:'res',v:30}]]],full:[{k:'dmg',v:20},{pw:'coreFlare'}]},
   wildhunt:{aura:'140,200,90',name:'Trappings of the Wild Hunt',cls:'ranger',act:3,items:['whbow','whquiver','whcloak','whboots'], // v1.0.133
-    bonus:[[2,[{k:'aspd',v:10},{k:'move',v:8}]],[3,[{k:'crit',v:5},{k:'life',v:40}]]],full:[{pw:'wildHunt'}]}
+    bonus:[[2,[{k:'aspd',v:10},{k:'move',v:8}]],[3,[{k:'crit',v:5},{k:'life',v:40}]]],full:[{pw:'wildHunt'}]},
+  // v1.0.240. full: filled in by traits.js (each set's power has set: its key). diff: Nightmare (1) or Hell (2) only.
+  plaguerags:{aura:'138,224,90',name:"Plaguebearer's Rags",cls:'gravecaller',act:2,items:['prgloves','prboots','prbelt'],bonus:[[2,[{k:'life',v:35},{k:'pres',v:25}]]],full:[]},
+  funeral:{aura:'200,235,210',name:'The Long Funeral',cls:'gravecaller',act:3,items:['lfhelm','lfrobe','lfring'],bonus:[[2,[{k:'spell',v:20},{k:'life',v:40}]]],full:[]},
+  skyborn:{aura:'160,215,255',name:'Skyborn Harness',cls:'stormlancer',act:3,items:['shspear','shcoat','shboots'],bonus:[[2,[{k:'aspd',v:10},{k:'move',v:8}]]],full:[]},
+  livingstorm:{aura:'255,226,74',name:'The Living Storm',cls:'stormlancer',act:5,diff:1,items:['lshelm','lsgloves','lsamulet'],bonus:[[2,[{k:'critd',v:30},{k:'life',v:60}]]],full:[]},
+  lastbell:{aura:'255,176,96',name:'Vestments of the Last Bell',cls:'ashenmonk',act:3,items:['lbstaff','lbrobe','lbsash'],bonus:[[2,[{k:'dmg',v:15},{k:'life',v:40}]]],full:[]},
+  steps:{aura:'169,180,189',name:'The Thousand Steps',cls:'ashenmonk',act:5,diff:2,items:['tsboots','tswraps','tsring'],bonus:[[2,[{k:'move',v:12},{k:'evade',v:6}]]],full:[]},
+  silent:{aura:'190,205,160',name:'The Silent Quiver',cls:'ranger',act:2,items:['sqquiver','sqhood','sqgloves'],bonus:[[2,[{k:'crit',v:6},{k:'life',v:30}]]],full:[]},
+  gambler:{aura:'255,215,120',name:"Gambler's Ruin",cls:null,act:2,items:['grring','grlocket','grsash'],bonus:[[2,[{k:'gold',v:25},{k:'rarity',v:15}]]],full:[]},
+  firstking:{aura:'255,110,90',name:'Ashes of the First King',cls:null,act:5,diff:2,items:['fkcrown','fkplate','fkamulet'],bonus:[[2,[{k:'life',v:90},{k:'res',v:30}]]],full:[]}
 };
 const SET_ITEMS={
+  prgloves:{name:"Plaguebearer's Grips",set:"plaguerags",type:"gloves",affs:["life", "crit", "pres"]},
+  prboots:{name:"Plaguebearer's Footwraps",set:"plaguerags",type:"boots",affs:["move", "life", "pres"]},
+  prbelt:{name:"Plaguebearer's Cord",set:"plaguerags",type:"belt",affs:["life", "res", "pot"]},
+  lfhelm:{name:"Mourner's Veil",set:"funeral",type:"helm",affs:["life", "cdr", "res"]},
+  lfrobe:{name:"Funeral Shroud",set:"funeral",type:"body",kind:'robe',affs:["life", "res", "cdr"]},
+  lfring:{name:"Ring of Last Words",set:"funeral",type:"ring",affs:["life", "crit", "regen"]},
+  shspear:{name:"Skyborn Lance",set:"skyborn",type:"weapon",wt:'spear',affs:["dmg", "aspd", "critd"]},
+  shcoat:{name:"Skyborn Coat",set:"skyborn",type:"body",kind:'leather',affs:["life", "evade", "lres"]},
+  shboots:{name:"Skyborn Boots",set:"skyborn",type:"boots",affs:["move", "life", "evade"]},
+  lshelm:{name:"Crown of the Living Storm",set:"livingstorm",type:"helm",affs:["life", "crit", "lres"]},
+  lsgloves:{name:"Hands of the Living Storm",set:"livingstorm",type:"gloves",affs:["aspd", "crit", "critd"]},
+  lsamulet:{name:"Heart of the Living Storm",set:"livingstorm",type:"amulet",affs:["dmg", "critd", "life"]},
+  lbstaff:{name:"Staff of the Last Bell",set:"lastbell",type:"weapon",wt:'quarterstaff',affs:["dmg", "critd", "loh"]},
+  lbrobe:{name:"Robe of the Last Bell",set:"lastbell",type:"body",kind:'robe',affs:["life", "res", "fres"]},
+  lbsash:{name:"Sash of the Last Bell",set:"lastbell",type:"belt",affs:["life", "armor", "res"]},
+  tsboots:{name:"Sandals of a Thousand Steps",set:"steps",type:"boots",affs:["move", "life", "evade"]},
+  tswraps:{name:"Wraps of a Thousand Steps",set:"steps",type:"gloves",affs:["aspd", "crit", "life"]},
+  tsring:{name:"Ring of a Thousand Steps",set:"steps",type:"ring",affs:["crit", "critd", "life"]},
+  sqquiver:{name:"The Silent Quiver",set:"silent",type:"quiver",affs:["aspd", "crit", "life"]},
+  sqhood:{name:"Silent Hood",set:"silent",type:"helm",affs:["life", "crit", "res"]},
+  sqgloves:{name:"Silent Gloves",set:"silent",type:"gloves",affs:["aspd", "critd", "life"]},
+  grring:{name:"Loaded Ring",set:"gambler",type:"ring",affs:["crit", "critd", "life"]},
+  grlocket:{name:"Gambler's Locket",set:"gambler",type:"amulet",affs:["crit", "dmg", "res"]},
+  grsash:{name:"Cheater's Sash",set:"gambler",type:"belt",affs:["life", "res", "armor"]},
+  fkcrown:{name:"Crown of the First King",set:"firstking",type:"helm",affs:["life", "armor", "res"]},
+  fkplate:{name:"Plate of the First King",set:"firstking",type:"body",kind:'plate',affs:["life", "armor", "fres"]},
+  fkamulet:{name:"Seal of the First King",set:"firstking",type:"amulet",affs:["dmg", "life", "crit"]},
   wfband:{name:"Wanderer's Lucky Band",set:'wanderer',type:'ring',affs:['life','crit','regen'],sb:[[2,[{k:'critd',v:15}]]]},
   wfsash:{name:"Wanderer's Coin Sash",set:'wanderer',type:'belt',affs:['life','armor','res'],sb:[[2,[{k:'move',v:8}]]]},
   cgblade:{name:'Cinderguard Oathblade',set:'cinderguard',type:'weapon',wt:'sword',affs:['dmg','critd','loh']},
@@ -300,12 +337,12 @@ const SET_ITEMS={
 };
 // zone 5: in a dungeon depth of act 5 (any cycle), not in town (so no shop) and not anywhere else.
 const inSetZone=S=>!S.zone||(!G.inTown&&G.depth>0&&actIdx(G.depth)+1===S.zone);
-const setItemsFor=(type,cls,act)=>Object.keys(SET_ITEMS).filter(k=>{const I=SET_ITEMS[k],S=SETS[I.set];return I.type===type&&S.act<=act&&setOk(S,cls)&&(!S.cls||S.cls===kin(cls))&&inSetZone(S);});
+const setItemsFor=(type,cls,act)=>Object.keys(SET_ITEMS).filter(k=>{const I=SET_ITEMS[k],S=SETS[I.set];return I.type===type&&S.act<=act&&setOk(S,cls)&&(!S.cls||S.cls===cls||S.cls===kin(cls))&&inSetZone(S);});
 // Boss trophies: every act boss can drop one of its own uniques (BOSS_LOOT), and has a good chance at a set piece.
 // The endless depths add 10%. (Item Rarity doesn't change these: they are extra drops, not the rarity of a drop.)
 function bossTrophy(e){const c=G.char,ks=bossLootFor(actIdx(G.depth),c.cls),k=ks.length?pick(ks):null,U=k&&UNIQUES[k],mul=1,plus=PD()>25?0.1:0;
   if(U&&Math.random()<Math.min(1,BOSS_UQ_CH*mul+plus)){const it=genItem(PD()+3,c.cls,0,U.type,3,U.wt,dropAct(PD()),null,k);dropItem(e.x+rand(-40,40),e.y+rand(-40,40),it);toast('Boss trophy!',U.name);}
-  if(Math.random()<Math.min(1,BOSS_SET_CH*mul+plus)){const act=dropAct(PD()),ks=Object.keys(SET_ITEMS).filter(si=>{const S=SETS[SET_ITEMS[si].set];return S.act<=act&&setOk(S,c.cls)&&(!S.cls||S.cls===kin(c.cls))&&inSetZone(S);});
+  if(Math.random()<Math.min(1,BOSS_SET_CH*mul+plus)){const act=dropAct(PD()),ks=Object.keys(SET_ITEMS).filter(si=>{const S=SETS[SET_ITEMS[si].set];return S.act<=act&&setOk(S,c.cls)&&(!S.cls||S.cls===c.cls||S.cls===kin(c.cls))&&inSetZone(S);});
     if(ks.length)dropItem(e.x+rand(-40,40),e.y+rand(-40,40),genItem(PD()+3,c.cls,0,null,0,null,act,pick(ks)));}}
 // v1.0.99 boss unique powers. Hooks: game.js hitEnemy (bossPwHitMul, bossPwAfter), killEnemy (plagueSpread),
 // dmgPlayer (boneWardMul), tryDodge (Tyrant's Stride), bossPwTick (timers, from game.js), calcStats (Locket's poison chance).

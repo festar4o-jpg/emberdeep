@@ -142,7 +142,7 @@ function pyreBurst(e){if(!(e.burnT>0)||!hasPerk('pyreBurst'))return;const R=90,d
 const petMul=()=>(hasPerk('packLeader')?1.4:1)*(1+(G.stats&&G.stats.petdmg||0)/100)*(hasPw('wildHunt')?1.6:1); // passives.js: Hunting Pack; uniques.js: Wild Hunt set
 function petKill(e){if(e.dead&&hasPerk('alphaRoar'))healPlayer(G.stats.life*0.05,true);}
 // an arrow q hitting: Long Shot by how far it flew, Headshot on every 6th arrow hit
-function arrowMul(q,e){if(!q.arrow)return 1;let m=1;if(hasPw('heartseek')&&e.hp>e.maxHp*0.9)m*=1.4; /* uniques.js: Heartseeker */
+function arrowMul(q,e){if(!q.arrow)return 1;let m=1;if(hasPw('setSilent')&&e.hp>=e.maxHp)m*=2;if(hasPw('heartseek')&&e.hp>e.maxHp*0.9)m*=1.4; /* uniques.js: Heartseeker */
   if(hasPerk('longShot')&&q.sx!=null)m*=1+0.3*Math.min(1,Math.hypot(q.x-q.sx,q.y-q.sy)/400);
   if(hasPerk('headshot')){const p=G.p;p.hsN=(p.hsN||0)+1;if(p.hsN>=6){p.hsN=0;m*=3;floatText(e.x,e.y-e.r-26,'Headshot!','#ffd36b',true);}}
   return m;}

@@ -37,6 +37,16 @@ RZ.snow=(z,p,dt)=>{z.x=p.x;z.y=p.y;z.tick-=dt;if(fr(0,1)<0.8)part(z.x+fr(-z.R,z.
   if(z.tick<=0){z.tick=0.5;for(const e of trNear(z.R,z.x,z.y)){chillHit(e,0.2,0.8,true);hitEnemy(e,z.m,{splashed:true,quiet:true,el:'cold'});}}};
 
 const TRAITS={
+  // ---------- v1.0.240: the main power of each new set (some effects live in the class's own file) ----------
+  setPlague:{set:'plaguerags',cls:'gravecaller',t:'Poisoned enemies explode when they die',n:0.9,kill:e=>{if(!(e.pois&&e.pois.length))return false;const x=e.x,y=e.y;later(0.1,()=>trBlast(x,y,105,0.9,'#8ae05a'));return true;}},
+  setFuneral:{set:'funeral',cls:'gravecaller',t:'Each of your skeletons gets up once more after it falls',d:'At full Life'},
+  setSkyborn:{set:'skyborn',cls:'stormlancer',t:'Lightning Throw throws three spears in a fan',d:'All three hit in full. You land with the middle one'},
+  setLiving:{set:'livingstorm',cls:'stormlancer',t:'Your Static lightning always crits, and strikes a second time',d:'The second strike comes 0.25s later'},
+  setLastBell:{set:'lastbell',cls:'ashenmonk',t:'Your ember blast goes off twice',d:'0.6s later, same damage'},
+  setSteps:{set:'steps',cls:'ashenmonk',t:'Flicker Step leaves a shadow of you that keeps fighting for 4s',n:0.6},
+  setSilent:{set:'silent',cls:'ranger',t:'Your first arrow into an unhurt enemy deals double damage',d:'Against enemies at full Life'},
+  setGambler:{set:'gambler',t:'A critical hit sometimes knocks gold or an item out of the enemy',d:'15% on a crit, every 3s at most',hit:(e,o,crit)=>{if(!crit||!trReady('setGambler',3)||Math.random()>=0.15)return false;dropGold(e.x,e.y,PD()*12);if(Math.random()<0.2)dropItem(e.x,e.y,rollDrop(G.char,PD(),1,0,{act:dropAct(PD())}));return true;}},
+  setFirstKing:{set:'firstking',t:'Below half Life, you deal 40% more damage and take 20% less',d:'+40% damage, 20% less taken',mul:()=>G.p.hp<G.stats.life*0.5?1.4:1,taken:()=>G.p.hp<G.stats.life*0.5?0.8:1},
   // ---------- Ashen Monk (v1.0.237) ----------
   matins:{u:'morningbell',cls:'ashenmonk',t:'Every 8th hit bursts fire around the enemy',n:0.5,hit:e=>trNth('matins',8)&&trBlast(e.x,e.y,90,0.5,'#ff8a2a')},
   coalWalk:{u:'ashfeet',cls:'ashenmonk',t:'Your dodge leaves burning coals behind (every 4s at most)',n:0.1,dodge:()=>trReady('coalWalk',4)&&trPatch(G.p.x,G.p.y,60,2,0.1)},

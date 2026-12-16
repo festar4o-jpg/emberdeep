@@ -12,6 +12,7 @@ function skelMake(tag,sk,o){const p=G.p,on=k=>o.pre&&hasMod(o.pre+'_'+k);
     vamp:on('vamp'),boom:on('burst'),t:o.t||0,bite:0.4,walk:0,hurt:0,face:p.face};
   (G.pets||(G.pets=[])).push(w);G.fx.push({type:'ring',x,y,r0:6,r1:55,t:0,max:0.4,col:'#7fe0a0'});burst(x,y,16,'#9fe8b8',170);return w;}
 function skelDie(w){w.hp=0;burst(w.x,w.y,18,'#d8d0b8',180);if(hasPerk('deathless'))G.p.boneRage=G.time+4;
+  if(hasPw('setFuneral')&&!w.again)G.pets.push(Object.assign({},w,{hp:w.maxHp,again:true}));
   if(w.boom||hasPw('graveBoom')){const was=G.sk;G.sk=w.sk;aoe(w.x,w.y,100,w.m*3,{});G.sk=was;fxExplosion(w.x,w.y,100,'#9fe8b8');}}
 function skelTick(w,dt){const p=G.p;w.hurt=Math.max(0,w.hurt-dt);w.bite-=dt;
   if(w.t>0){w.t-=dt;if(w.t<=0){skelDie(w);return;}}

@@ -9,6 +9,7 @@ function monkHit(e){const c=G.char,p=G.p;if(!c||c.cls!=='ashenmonk'||!p||p.dead)
   p.monkN=(p.monkN||0)+1;if(p.monkN<monkNeed())return;p.monkN=0;
   const big=hasPerk('greatToll'),R=MONK_EMB_R*(big?1.4:1),m=MONK_EMB_M*(big?1.3:1),x=e.x,y=e.y;
   aoe(x,y,R,m,{splashed:true,el:'fire'});fxExplosion(x,y,R,'#ff8a2a');G.fx.push({type:'ring',x,y,r0:20,r1:R*1.3,t:0,max:0.55,col:'#ffd36b'});G.shake=Math.max(G.shake,14);
+  if(hasPw('setLastBell'))later(0.6,()=>{aoe(x,y,R,m,{splashed:true,el:'fire'});fxExplosion(x,y,R,'#ffd36b');});
   if(hasPerk('innerFire'))healPlayer(G.stats.life*0.06,true);
   if(hasPw('monkKnot'))trPatch(x,y,R*0.6,3,0.25,'fire');
   if(hasPw('monkSilk')){p.barrier=Math.max(p.barrier||0,G.stats.life*0.15);p.barrierT=Math.max(p.barrierT||0,4);}}
@@ -41,6 +42,8 @@ function monkReach(e,max){const p=G.p,a=Math.atan2(e.y-p.y,e.x-p.x),d=Math.hypot
     desc:r=>`Flicker between up to ${4+Math.floor((r-1)/5)} enemies, untouchable, striking each for ${pct(wmul(1.5,0.185,r))} damage. Costs 30${res}`,
     cast(r){const sk=G.sk,btn=G.btn,o=k=>on(2,k),m=wmul(1.5,0.185,r)*(o('big')?1.35:1),R=330*(o('far')?1.4:1),hit=new Set();
       const n=4+Math.floor((r-1)/5)+(o('more')?2:0)+(hasPerk('smokeSteps')?3:0);G.p.arriveT=G.time+3;
+      if(hasPw('setSteps')){const sx=G.p.x,sy=G.p.y;let tick=0.3;arcZone(4,(z,p,dt)=>{if(fr(0,1)<0.5)part(sx+fr(-12,12),sy+fr(-30,6),0,-25,0.5,'#a9b4bd',4);
+        tick-=dt;if(tick>0)return;tick=0.5;const q=nearest(sx,sy,230);if(q){G.fx.push({type:'bolt',pts:[{x:sx,y:sy},{x:q.x,y:q.y}],t:0,max:0.15});hitEnemy(q,0.6,{splashed:true});}});}
       const go=k=>{const p=G.p;if(k>=n||p.dead)return;const e=nearest(p.x,p.y,R,hit);if(!e)return;hit.add(e);
         if(monkReach(e,R)){const was=G.sk;G.sk=sk;p.dodge.dur=0.3;hitEnemy(e,m,o('stun')?{stun:0.6}:{});
           if(e.dead&&hasPw('monkFeet')&&btn!=null)later(0,()=>{p.cd[btn]=0;});

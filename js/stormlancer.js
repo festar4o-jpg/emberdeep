@@ -5,13 +5,19 @@ const STATIC_EVERY=6,STATIC_N=3,STATIC_M=0.4,THROW_DIST=330,THROW_W=38;
 function stormHit(){const c=G.char,p=G.p;if(!c||c.cls!=='stormlancer'||!p||p.dead)return;
   const oc=hasPerk('overcharge');p.staticN=(p.staticN||0)+1;if(p.staticN<(oc?4:STATIC_EVERY))return;p.staticN=0;
   const hit=new Set(),n=(oc?5:STATIC_N)+(hasPw('lanceFork')?3:0);
-  for(let k=0;k<n;k++){const e=nearest(p.x,p.y,260,hit);if(!e)break;hit.add(e);
-    G.fx.push({type:'bolt',pts:[{x:p.x,y:p.y},{x:e.x,y:e.y}],t:0,max:0.18});hitEnemy(e,STATIC_M,{splashed:true,chained:true,el:'light'});}
+  const live=hasPw('setLiving'),jolt=e=>{G.fx.push({type:'bolt',pts:[{x:p.x,y:p.y},{x:e.x,y:e.y}],t:0,max:0.18});G.forceCrit=live;try{hitEnemy(e,STATIC_M,{splashed:true,chained:true,el:'light'});}finally{G.forceCrit=false;}};
+  for(let k=0;k<n;k++){const e=nearest(p.x,p.y,260,hit);if(!e)break;hit.add(e);jolt(e);}
+  if(live&&hit.size)later(0.25,()=>{for(const e of hit)if(!e.dead)jolt(e);});
   if(hit.size&&hasPerk('faraday')){p.barrier=Math.max(p.barrier||0,G.stats.life*0.06);p.barrierT=Math.max(p.barrierT||0,4);}}
 // where you end up going dist along angle a: the last open spot before a wall, like Blink
 function lanceEnd(a,dist){const p=G.p;let x=p.x,y=p.y;
   for(let d=8;d<=dist;d+=8){const nx=p.x+Math.cos(a)*d,ny=p.y+Math.sin(a)*d;if(blockedAt(nx,ny,p.r))break;x=nx;y=ny;}return {x,y};}
 function lanceMove(to,a){const p=G.p;burst(p.x,p.y,16,'#9fd8ff',180);p.x=to.x;p.y=to.y;p.dodge={t:0,dur:0.25,a,blink:true};burst(p.x,p.y,16,'#ffe24a',200);}
+// every enemy in the corridor from x0,y0 along a to the point `to`
+function lanceLine(x0,y0,a,to,W,m){const L=Math.hypot(to.x-x0,to.y-y0);
+  for(const e of G.enemies.slice()){if(e.dead||e.hidden)continue;const u=(e.x-x0)*Math.cos(a)+(e.y-y0)*Math.sin(a),v=Math.abs((e.x-x0)*Math.sin(a)-(e.y-y0)*Math.cos(a));
+    if(u>-e.r&&u<L+e.r&&v<W+e.r)hitEnemy(e,m,{el:'light'});}
+  G.fx.push({type:'bolt',pts:[{x:x0,y:y0},{x:to.x,y:to.y}],t:0,max:0.3});}
 function lanceStrike(e,m,o){G.fx.push({type:'bolt',pts:[{x:e.x,y:e.y-260},{x:e.x,y:e.y}],t:0,max:0.22});hitEnemy(e,m,Object.assign({el:'light'},o));}
 {const cls='stormlancer',conv={},ch={},dmg=t=>p=>t.replace('#',p),res=` ${CLASSES[cls].res}.`;
   SKILLS[cls]=[];
@@ -29,6 +35,7 @@ function lanceStrike(e,m,o){G.fx.push({type:'bolt',pts:[{x:e.x,y:e.y-260},{x:e.x
       const to=lanceEnd(a,far?Math.min(max,far+50):max),x0=p.x,y0=p.y,L=Math.hypot(to.x-x0,to.y-y0);
       for(const e of G.enemies.slice()){if(e.dead||e.hidden)continue;const u=(e.x-x0)*Math.cos(a)+(e.y-y0)*Math.sin(a),v=Math.abs((e.x-x0)*Math.sin(a)-(e.y-y0)*Math.cos(a));
         if(u>-e.r&&u<L+e.r&&v<W+e.r){hitEnemy(e,m,{el:'light'});if(e.dead&&hasPw('lanceRefund'))p.lanceFree=true;}}
+      if(hasPw('setSkyborn'))for(const b of [a-0.4,a+0.4])lanceLine(x0,y0,b,lanceEnd(b,max),W,m);
       G.fx.push({type:'bolt',pts:[{x:x0,y:y0},{x:to.x,y:to.y}],t:0,max:0.3});lanceMove(to,a);p.arriveT=G.time+3;
       const R=95*long*(o('wide')?1.4:1),land=()=>{const was=G.sk;G.sk=sk;aoe(to.x,to.y,R,m,o('stun')?{stun:1,el:'light'}:{el:'light'});fxExplosion(to.x,to.y,R,'#ffe24a');G.sk=was;};
       land();if(hasPw('lanceEcho'))later(0.6,land);
