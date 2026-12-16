@@ -18,6 +18,12 @@ const BONE_WARD=2,BONE_WARD_MAX=10,BONE_WARD_T=5,FURY_HITS=3,FURY_MUL=1.5,FURY_T
   BITE_SLOW=0.3,BITE_MUL=1.2,EMBER_EVERY=4,EMBER_MULT=0.8,EMBER_R=70;
 const HOOK_N=2,HOOK_R=200,CRY_ECHO=3,DOOR_MAX=10,DOOR_MULT=0.4,HOOK_KEEP=0.5;
 const UPOW={
+  graveHarvest:{cls:'gravecaller',t:'Every body you blow up with Corpse Explosion gets up as a skeleton for 6s',d:()=>'Up to 4 at once'},
+  graveExtra:{cls:'gravecaller',t:'Raise Dead raises one more skeleton',d:()=>'It bites as hard as the others'},
+  graveBoom:{cls:'gravecaller',t:'Your skeletons explode when they fall',d:()=>'3 bites of damage to every enemy around it'},
+  graveCold:{cls:'gravecaller',t:"Your skeletons' hits Chill enemies",d:()=>'25% slower for 1.5s'},
+  graveShroud:{cls:'gravecaller',t:'You take 4% less damage for each skeleton with you',d:()=>'Up to 20% less, with 5 skeletons'},
+  graveLegion:{cls:'gravecaller',t:'Monsters get back up twice as often, and stay twice as long',d:()=>'2 in 5 kills instead of 1 in 5, for 16s'},
   // v1.0.71 (G.sk: the skill a hit comes from, game.js)
   cleaveBleed:{cls:'warden',t:'Cleave makes every enemy it hits bleed',d:()=>`Bleeds for ${pwHit(0.8/3*(1+0.12*(pwRank(skId('cleave'))-1)))} per second for 3s`},
   warcryShield:{cls:'warden',t:'War Cry also raises a barrier that soaks damage for 6s',d:()=>`Absorbs ${pwLife(0.25)} damage (25% of your Life)`},
@@ -102,6 +108,13 @@ function pwSource(k){for(const u in UNIQUES)if(UNIQUES[u].pw.includes(k))return 
   if(typeof RUNEBINDS!=='undefined')for(const r in RUNEBINDS)if((RUNEBINDS[r].pw||[]).includes(k))return RUNEBINDS[r].name+' (rune word)';
   for(const s in SETS)if(SETS[s].full.some(f=>f.pw===k))return SETS[s].name+' (full set)';return '?';}
 const UNIQUES={
+  // v1.0.235: the Gravecaller's own (effects: gravecaller.js; second traits: traits.js)
+  marrowbook:{name:'The Marrow Codex',type:'focus',kind:'tome',cls:'gravecaller',act:1,pw:['graveHarvest']},
+  gravespade:{name:"The Gravedigger's Due",type:'weapon',wt:'staff',cls:'gravecaller',act:2,pw:['graveExtra']},
+  charnelcrown:{name:'Crown of the Charnel King',type:'helm',cls:'gravecaller',act:3,pw:['graveBoom']},
+  coldhands:{name:'Cold Hands',type:'ring',cls:'gravecaller',act:3,pw:['graveCold']},
+  unburied:{name:'Shroud of the Unburied',type:'body',kind:'robe',cls:'gravecaller',act:4,pw:['graveShroud']},
+  finalbell:{name:'The Final Bell',type:'weapon',wt:'wand',cls:'gravecaller',act:5,boss:4,strong:1,pw:['graveLegion']},
   // v1.0.72: map uniques, only from maps (boss 'map': Sigil Tier mt and up) or a Citadel's guardian (boss 'ash'/'frost'/'rot');
   // each combines two existing powers (like the Hollow Sun's), never dropping anywhere else
   gravecaller:{name:"Gravecaller's Maul",type:'weapon',wt:'maul',cls:'warden',act:5,boss:'map',mt:6,pw:['quake','bloodrage']},
@@ -179,7 +192,7 @@ const UNIQUES={
 // picked among those your class can use (class uniques only for their class); and BOSS_SET_CH for a set piece.
 const BOSS_LOOT=[0,1,2,3,4].map(a=>Object.keys(UNIQUES).filter(k=>UNIQUES[k].boss===a));
 const BOSS_UQ_CH=0.4,BOSS_SET_CH=0.3;
-const bossLootFor=(a,cls)=>(BOSS_LOOT[a]||[]).filter(k=>!UNIQUES[k].cls||UNIQUES[k].cls===kin(cls));
+const bossLootFor=(a,cls)=>(BOSS_LOOT[a]||[]).filter(k=>!UNIQUES[k].cls||UNIQUES[k].cls===cls||UNIQUES[k].cls===kin(cls));
 // ---------- set items (rarity 5, green) ----------
 // A set has 2–6 pieces in any slots. Each piece is a named item with its own fixed stat list (values rolled, like a
 // unique's affixes). Wearing n different pieces of a set turns on, in green:
@@ -312,7 +325,7 @@ function setView(it,c){const k=setOf(it);if(!k)return null;const S=SETS[k],eq=EQ
     own:(SET_ITEMS[it.si].sb||[]).map(([need,l])=>({need,text:txt(l),on:on&&n>=need})),
     bonus:(S.bonus||[]).map(([need,l])=>({need,text:txt(l),on:n>=need})).concat(S.full&&S.full.length?[{need:S.items.length,full:true,text:txt(S.full),on:n>=S.items.length}]:[])};}
 // Uniques of this item type that can drop for a character of cls in act/tier `act`.
-const uniquesFor=(type,cls,act)=>Object.keys(UNIQUES).filter(k=>{const U=UNIQUES[k];return U.boss==null&&U.type===type&&U.act<=act&&(!U.cls||U.cls===kin(cls));});
+const uniquesFor=(type,cls,act)=>Object.keys(UNIQUES).filter(k=>{const U=UNIQUES[k];return U.boss==null&&U.type===type&&U.act<=act&&(!U.cls||U.cls===cls||U.cls===kin(cls));});
 const itemPowers=it=>!it?[]:it.uq&&UNIQUES[it.uq]?uqPowers(it).concat(it.cpw&&UPOW[it.cpw]?[it.cpw]:[]):it.rb&&RUNEBINDS[it.rb]&&RUNEBINDS[it.rb].pw||[]; // uniques and Runebinds
 // ---------- random extra traits (v1.0.197) ----------
 // A unique's first power is its own; the rest are rolled for each copy (it.tr). A copy from before then has no it.tr and

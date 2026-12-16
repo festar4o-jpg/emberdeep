@@ -8,7 +8,14 @@
 const SUB_LVL=20,SUB_PERK_LVLS=[20,28,36,44];
 const hasPaths=c=>!!(c&&(SUBCLASSES[c.cls]||[]).length); // v1.0.124: a class without paths yet is never asked to choose
 const SUBCLASSES={
-  gravecaller:[], // its paths come in the class's second update
+  gravecaller:[
+    {k:'bonelord',name:'Bonelord',icon:'💀',col:'#e0d8c0',t:'The army: tougher skeletons, more dead getting up, and a horde that gets angry. Special skills: Bone Prison, Marrow Storm.',
+     perks:[{k:'bigArmy',t:'Your skeletons have 40% more Life and deal 25% more damage'},{k:'moreDead',t:'1 in 3 monsters you kill gets back up, up to 6 at once'},
+       {k:'marrowHide',t:'+10% Life and 8% less damage taken',st:{lifepct:10,dr:8}},{k:'deathless',t:'When one of your skeletons falls, the rest deal 30% more damage for 4s'}]},
+    {k:'rotlord',name:'Rotlord',icon:'☠️',col:'#8ae05a',t:'The bodies: poison, blood and explosions, with far less need for an army. Special skills: Plague Pit, Bloat.',
+     perks:[{k:'rotBlood',t:'+20% Poison and Blood damage',el:{pois:20,blood:20}},{k:'volatile',t:'Corpse Explosion blows up 2 more bodies and recharges 30% faster'},
+       {k:'carrionEye',t:'Poisoned enemies take 25% more damage from you',on:{pois:25}},{k:'graveFeast',t:'Every enemy you kill heals 1.5% of your Life'}]}
+  ],
   warden:[
     {k:'bulwark',name:'Bulwark',icon:'🛡️',col:'#9ab0ff',t:'Shield and stone: blocks that heal and stun, more armour, hard to kill.',
      perks:[{k:'blockHeal',t:'Blocking an attack heals 2% of your Life'},{k:'blockStun',t:'A block stuns the attacker for 1s (bosses briefly)'},
@@ -79,7 +86,6 @@ function pickSub(k,sure){const c=G.char;if(!c||c.sub||c.lvl<SUB_LVL)return false
 // the path's two special skills (classtrees.js), by name
 const pathSkHtml=(c,S)=>{const T=treeOf(c),ids=Object.keys(T.psk||{}).filter(id=>T.psk[id]===S.k);return ids.length?`<div class="perk"><b>Skills</b> ${ids.map(id=>pic(SKILLS[c.cls][id].art)+' '+SKILLS[c.cls][id].name).join(' · ')}</div>`:'';};
 function pathHtml(c){const L=SUBCLASSES[c.cls]||[],mine=subOf(c);
-  if(!L.length)return `<div class="sub">The ${CLASSES[c.cls].name}'s paths come in the next update.</div>`;
   const perkRows=S=>S.perks.map(P=>{const on=mine===S&&c.lvl>=P.lvl;return `<div class="perk${on?' on':''}"><b>Lv ${P.lvl}</b> ${P.t}${P.live===false?' <i>(coming soon)</i>':''}</div>`;}).join('');
   const head=mine?`<div class="sub">You are a <b style="color:${mine.col}">${pic('path_'+mine.k)} ${mine.name}</b>. Your path is chosen for good.</div>`
     :c.lvl<SUB_LVL?`<div class="sub">At level ${SUB_LVL} you choose one of these paths <b>for good</b>. You are level ${c.lvl}.</div>`
@@ -97,7 +103,7 @@ function perkStats(c,s,eq){for(const P of livePerks(c))if(P.st)for(const k in P.
   if(perkOn(c,'ironHide')){s.armor*=1.3;s.thorns*=1.3;}if(perkOn(c,'heavyCrit')&&is2h(eq.mainhand))s.crit+=10;
   if(perkOn(c,'kindling'))s.igniteCh=Math.min(AIL_CH_CAP,s.igniteCh+15);
   if(perkOn(c,'eagleEye'))s.crit+=10;if(perkOn(c,'pinpoint'))s.pierce=(s.pierce||0)+1;} // v1.0.131: Sharpshooter
-function perkTakenMul(){const p=G.p;return hasPerk('lastStand')&&p.hp<G.stats.life*0.3?0.7:1;}
+function perkTakenMul(){const p=G.p;return (hasPerk('lastStand')&&p.hp<G.stats.life*0.3?0.7:1)*graveTakenMul();}
 function perkBlock(src){const p=G.p;if(hasPerk('blockHeal'))healPlayer(G.stats.life*0.02,true);
   if(hasPerk('blockStun')&&src&&!src.dead&&src.hp!=null&&!(src.stunCd>0)){src.stun=Math.max(src.stun||0,src.type==='boss'?0.3:1);src.stunCd=1.5;floatText(src.x,src.y-src.r-20,'Stun','#ffd54a',false);}}
 const bleedMul=()=>hasPerk('deepCuts')?1.5:1;

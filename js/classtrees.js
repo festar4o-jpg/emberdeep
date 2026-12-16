@@ -53,7 +53,7 @@ const CAST={
     if(on('ground'))for(let k=0,n=ring?6:3;k<n;k++){const b=ring?k*TAU/n:a+(k-1)*half*0.7,gx=x+Math.cos(b)*R*0.65,gy=y+Math.sin(b)*R*0.65;if(!blockedAt(gx,gy,10))patch(gx,gy,3,m*0.15);}},
   strike(o,r,on){const t=aimPoint(440),R=o.R*(on('wide')?1.5:1),m=o.mult(r),col=ELEM_COL[arcElem(G.sk)],btn=G.btn,p=G.p,wait=o.delay||0.25;
     const hit=(x,y,mm)=>{G.fx.push({type:'ring',x,y,r0:12,r1:R*supArea(G.sk),t:0,max:0.35,col});burst(x,y,22,col,240);G.shake=Math.max(G.shake,6);
-      for(const e of G.enemies){if(e.dead||e.hidden||Math.hypot(e.x-x,e.y-y)>=R*supArea(G.sk)+e.r)continue;hitEnemy(e,mm,on('stun')?{stun:1}:o.freeze?{freeze:o.freeze}:{});if(e.dead&&on('refund')&&btn!=null)p.cd[btn]=Math.max(0,p.cd[btn]-1);}};
+      for(const e of G.enemies){if(e.dead||e.hidden||Math.hypot(e.x-x,e.y-y)>=R*supArea(G.sk)+e.r)continue;hitEnemy(e,mm,on('stun')?{stun:1}:o.stun?{stun:o.stun}:o.freeze?{freeze:o.freeze}:{});if(e.dead&&on('refund')&&btn!=null)p.cd[btn]=Math.max(0,p.cd[btn]-1);}};
     const x=t.x,y=t.y;G.fx.push({type:'tele',x,y,r:R,t:0,max:wait,col,own:1});later(wait,()=>{hit(x,y,m);if(on('ground'))patch(x,y,3,m*0.12,R*0.7);});
     if(on('echo'))later(wait+0.35,()=>hit(x,y,m*0.7));if(on('rain'))for(let k=0;k<3;k++){const b=rand(0,TAU),sx=x+Math.cos(b)*110,sy=y+Math.sin(b)*110;later(wait+0.15+k*0.13,()=>hit(sx,sy,m*0.4));}},
   nova(o,r,on){const p=G.p,R=o.R*(on('wide')?1.4:1),x=p.x,y=p.y,m=o.mult(r),col=ELEM_COL[arcElem(G.sk)],st=on('stun')?1:o.stun||0;

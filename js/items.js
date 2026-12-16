@@ -366,13 +366,13 @@ function pickW(ks,wf){let r=Math.random()*ks.reduce((a,k)=>a+wf(k),0);for(const 
 function smartNamed(c,rar,act){const slotW=t=>DROP_W[isOff(t)?'offhand':t]||10;
   const cand=rar===3?Object.keys(UNIQUES).filter(k=>UNIQUES[k].boss==null&&UNIQUES[k].act<=act).map(k=>({uq:k,cls:UNIQUES[k].cls,type:UNIQUES[k].type,w:slotW(UNIQUES[k].type)*uqWeight(k)}))
     :Object.keys(SET_ITEMS).filter(k=>{const S=SETS[SET_ITEMS[k].set];return S.act<=act&&inSetZone(S);}).map(k=>({si:k,cls:SETS[SET_ITEMS[k].set].cls,type:SET_ITEMS[k].type,w:slotW(SET_ITEMS[k].type)}));
-  let ok=cand.filter(o=>o.cls===kin(c.cls));if(!ok.length)ok=cand.filter(o=>!o.cls);if(!ok.length)return null;
+  let ok=cand.filter(o=>o.cls===c.cls||o.cls===kin(c.cls));if(!ok.length)ok=cand.filter(o=>!o.cls);if(!ok.length)return null;
   return pickW(ok,o=>o.w);}
 // A set piece or unique no hero has found yet that can drop here (act tiers, set zones): your class's first, then classless.
 function newNamed(c,act){const slotW=t=>DROP_W[isOff(t)?'offhand':t]||10;
   const cand=Object.keys(UNIQUES).filter(k=>UNIQUES[k].boss==null&&UNIQUES[k].act<=act&&!BOOK.uqs[k]).map(k=>({uq:k,cls:UNIQUES[k].cls,type:UNIQUES[k].type,w:slotW(UNIQUES[k].type)*uqWeight(k)}))
     .concat(Object.keys(SET_ITEMS).filter(k=>{const S=SETS[SET_ITEMS[k].set];return S.act<=act&&inSetZone(S)&&!BOOK.sets[k];}).map(k=>({si:k,cls:SETS[SET_ITEMS[k].set].cls,type:SET_ITEMS[k].type,w:slotW(SET_ITEMS[k].type)})));
-  let ok=cand.filter(o=>o.cls===kin(c.cls));if(!ok.length)ok=cand.filter(o=>!o.cls);return ok.length?pickW(ok,o=>o.w):null;}
+  let ok=cand.filter(o=>o.cls===c.cls||o.cls===kin(c.cls));if(!ok.length)ok=cand.filter(o=>!o.cls);return ok.length?pickW(ok,o=>o.w):null;}
 let DROP_R=null; // the rarity rollDrop decided, used once by the next genItem
 // Every monster/boss drop goes through here: rarity (with bad-luck protection and smart loot), then the slot with its own
 // bad-luck protection, the class roll for weapons and off-hands, and the base tier. opt.act = the act whose tiers drop

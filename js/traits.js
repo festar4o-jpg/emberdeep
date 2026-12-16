@@ -37,6 +37,13 @@ RZ.snow=(z,p,dt)=>{z.x=p.x;z.y=p.y;z.tick-=dt;if(fr(0,1)<0.8)part(z.x+fr(-z.R,z.
   if(z.tick<=0){z.tick=0.5;for(const e of trNear(z.R,z.x,z.y)){chillHit(e,0.2,0.8,true);hitEnemy(e,z.m,{splashed:true,quiet:true,el:'cold'});}}};
 
 const TRAITS={
+  // ---------- Gravecaller (v1.0.235) ----------
+  marrowInk:{u:'marrowbook',cls:'gravecaller',t:'Casting Corpse Explosion gives back some Mana',d:'8 Mana',cast:id=>isSk(id,'corpse_explosion')&&trRes(8)},
+  graveTithe:{u:'gravespade',cls:'gravecaller',t:'Every 8th kill heals you',d:'2% of your Life',kill:()=>trNth('graveTithe',8)&&trHeal(0.02)},
+  splinters:{u:'charnelcrown',cls:'gravecaller',t:'Being hit bursts bone splinters around you (every 4s at most)',n:0.5,hurt:()=>trReady('splinters',4)&&trBlast(G.p.x,G.p.y,120,0.5,'#e0d8c0')},
+  graveFrost:{u:'coldhands',cls:'gravecaller',t:'Every 5th kill sends frost into a nearby enemy',n:0.5,kill:e=>trNth('graveFrost',5)&&trZap(e,0.5,'#9fe4ff')},
+  burialVeil:{u:'unburied',cls:'gravecaller',t:'Being hit wraps you in a barrier (every 10s at most)',d:'Barrier of 6% of your Life',hurt:()=>trReady('burialVeil',10)&&trShield(0.06)},
+  deathKnell:{u:'finalbell',cls:'gravecaller',t:'Every 10th kill takes 0.5s off your cooldowns',d:'0.5s off each',kill:()=>trNth('deathKnell',10)&&(trCdCut(0.5),true)},
   // ---------- Warden ----------
   magmaStep:{u:'emberfall',cls:'warden',t:'Your dodge leaves burning ground behind (every 4s at most)',n:0.1,dodge:()=>trReady('magmaStep',4)&&trPatch(G.p.x,G.p.y,60,2,0.1)},
   eyeOfStorm:{u:'cyclone',cls:'warden',t:'While spinning, you take 8% less damage',d:'8% less damage during Whirlwind',taken:()=>G.p.spin>0?0.92:1},

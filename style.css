@@ -507,3 +507,5 @@ body.lefty #swapBtn{right:auto;left:calc(var(--arc) + 82px + env(safe-area-inset
 /* four classes: a row of four, two by two on a narrow screen */
 .classes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));}.cls{padding:8px 6px;}.cls b{font-size:16px;}
 @media (max-width:640px){.classes{grid-template-columns:repeat(2,minmax(0,1fr));}}
+.pi.i-path_bonelord,.i-path_bonelord::before{background-position:72.727% 23.077%;filter:saturate(.15) brightness(1.15);}
+.pi.i-path_rotlord,.i-path_rotlord::before{background-position:81.818% 76.923%;filter:hue-rotate(35deg) brightness(.85);}

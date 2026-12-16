@@ -127,6 +127,10 @@ const GEM_DEFS={
   bone_colossus:['gravecaller',7,'any','spell minion physical'],
   skeleton_warband:['gravecaller',8,'any','spell minion physical'],
   army_of_the_dead:['gravecaller',9,'any','spell minion duration physical'],
+  bone_prison:['gravecaller',10,'any','spell area physical'],
+  marrow_storm:['gravecaller',11,'any','spell area duration physical'],
+  plague_pit:['gravecaller',12,'any','spell area duration poison'],
+  bloat:['gravecaller',13,'any','spell area poison'],
 };
 // Class-only gems: no other class can cut them, and for their own class they deal OWN_PER more damage per gem level.
 const OWN_PER=0.03,GEM_OWN=new Set(['whirlwind','earthshatter','seismic_wave','meteor','black_hole','chain_lightning','call_of_the_wild','rain_of_arrows','explosive_arrow',

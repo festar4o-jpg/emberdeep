@@ -1,6 +1,14 @@
 {
-  "latest": "1.0.234",
+  "latest": "1.0.235",
   "notes": [
+    {
+      "v": "1.0.235",
+      "t": [
+        "The Gravecaller gets its two paths at level 20: the Bonelord and the Rotlord, each with two skills of its own",
+        "Six new uniques that only drop for a Gravecaller",
+        "Fixed the Gravecaller's skill buttons showing a backpack instead of their icon"
+      ]
+    },
     {
       "v": "1.0.234",
       "t": [
