@@ -2,6 +2,7 @@
 // wheel) to zoom, tap a node to see it in the box at the bottom, then Take it there (choice nodes: tap one of the
 // three bonuses). Tapping a selected node that can be taken takes it. Drawn only when something changes.
 // Rules and data: passives.js. treeTapAt(x, y) is the tap (screen pixels), also used by the tests.
+const TV_MAX=2750; // how far the view pans: past the class regions (pasregions.js)
 const WS_COL=['#e0483c','#3fbf5a'];
 const TV={mode:null /* null: shared tree, 0 or 1: a weapon set */,x:0,y:0,z:0.5,sel:null,ptrs:new Map(),moved:0,pinch:null,dirty:true,raf:0,w:0,h:0,dpr:1};
 const TREE_COL={lifepct:'#e0505a',armpct:'#b0a090',block:'#c8b088',bleed:'#c02838',aspd:'#e8c060',cspd:'#8fb8ff',critd:'#ff8a3a',crit:'#ffd060',loh:'#e04070',
@@ -22,14 +23,14 @@ function treeGo(id){const N=PAS_NODES[id];Object.assign(TV,{sel:id,x:N.x,y:N.y,z
   $('treeHits').classList.add('hidden');$('treeFind').blur();treeInfo();treeDraw();}
 const treeOpen=()=>!$('treeOv').classList.contains('hidden');
 function treeDot(){const c=G.char;$('treeDot').classList.toggle('hidden',!c||!(pasFree(c)||wsFree(c,0)||wsFree(c,1)));
-  if(c&&G.p&&pasFree(c)&&typeof hint==='function')hint('tree','Passive points','You have passive points to spend. Tap 🌳: tap a node next to your start, then Take. Diamonds let you pick a bonus; the four big nodes at the edge are keystones.','tree');} // hints.js
+  if(c&&G.p&&pasFree(c)&&typeof hint==='function')hint('tree','Passive points','You have passive points to spend. Tap 🌳: tap a node next to your start, then Take. Diamonds let you pick a bonus; the biggest nodes are keystones. Your class has a whole region of its own further out.','tree');} // hints.js
 function toggleTree(){if(!G.char)return;hintDid('tree');const o=$('treeOv');o.classList.toggle('hidden');
   if(treeOpen()){TV.sel=null;TV.mode=null;$('treeFind').value='';treeFind('');treeTabs();treeSize();const s=PAS_NODES[pasStart(G.char)],z=Math.min(TV.w,TV.h)/900;TV.z=z;TV.x=s.x*0.6;TV.y=s.y*0.6;treeInfo();treeDraw();}
   setPause();treeDot();}
 function treeTabs(){const box=$('treeTabs');box.innerHTML=[['','Shared'],['0','Set I'],['1','Set II']].map(([k,n])=>`<div class="btn${(TV.mode==null?'':String(TV.mode))===k?' on':''}" data-m="${k}"${k?` style="color:${WS_COL[k]}"`:''}>${n}</div>`).join('');
   box.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>treeMode(b.dataset.m===''?null:+b.dataset.m));}
 function treeMode(k){TV.mode=k;if(TV.hits)treeFind($('treeFind').value);treeTabs();treeInfo();treeDraw();}
-function treeFit(){TV.z=Math.min(TV.w,TV.h)/2150;TV.x=TV.y=0;treeDraw();}
+function treeFit(){TV.z=Math.min(TV.w,TV.h)/5600;TV.x=TV.y=0;treeDraw();}
 function treeSize(){const cv=$('treeCv'),r=cv.getBoundingClientRect();TV.w=+r.width>0?+r.width:window.innerWidth;TV.h=+r.height>0?+r.height:window.innerHeight;
   TV.dpr=Math.min(2,window.devicePixelRatio||1);cv.width=Math.round(TV.w*TV.dpr);cv.height=Math.round(TV.h*TV.dpr);TV.dirty=true;}
 const toScr=(x,y)=>[(x-TV.x)*TV.z+TV.w/2,(y-TV.y)*TV.z+TV.h/2];
@@ -80,15 +81,15 @@ function treeTakeSel(opt){const c=G.char,id=TV.sel;if(!id||!pasTake(c,id,opt,TV.
 function treeTapAt(sx,sy){let best=null,bd=1e9;for(const id in PAS_NODES){const N=PAS_NODES[id],[x,y]=toScr(N.x,N.y),d=Math.hypot(x-sx,y-sy);
     if(d<Math.max(16,nodeR(N)*TV.z+10)&&d<bd){bd=d;best=id;}}
   if(best&&best===TV.sel&&!PAS_NODES[best].opts&&!pasWhyNot(G.char,best,TV.mode))treeTakeSel();else{TV.sel=best;treeInfo();}treeDraw();return best;}
-function treeZoom(f,sx,sy){const [tx,ty]=toTree(sx,sy),z=Math.max(0.15,Math.min(2.5,TV.z*f));TV.z=z;TV.x=tx-(sx-TV.w/2)/z;TV.y=ty-(sy-TV.h/2)/z;
-  TV.x=Math.max(-1100,Math.min(1100,TV.x));TV.y=Math.max(-1100,Math.min(1100,TV.y));treeDraw();}
+function treeZoom(f,sx,sy){const [tx,ty]=toTree(sx,sy),z=Math.max(0.06,Math.min(2.5,TV.z*f));TV.z=z;TV.x=tx-(sx-TV.w/2)/z;TV.y=ty-(sy-TV.h/2)/z;
+  TV.x=Math.max(-TV_MAX,Math.min(TV_MAX,TV.x));TV.y=Math.max(-TV_MAX,Math.min(TV_MAX,TV.y));treeDraw();}
 // ---------- touch and mouse ----------
 {const cv=$('treeCv'),pos=e=>{const r=cv.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top];};
   cv.addEventListener('pointerdown',e=>{cv.setPointerCapture&&cv.setPointerCapture(e.pointerId);TV.ptrs.set(e.pointerId,pos(e));if(TV.ptrs.size===1)TV.moved=0;
     if(TV.ptrs.size===2){const [a,b]=[...TV.ptrs.values()];TV.pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),z:TV.z};TV.moved=99;}});
   cv.addEventListener('pointermove',e=>{const p=TV.ptrs.get(e.pointerId);if(!p)return;const q=pos(e);
     if(TV.ptrs.size===1){TV.moved+=Math.abs(q[0]-p[0])+Math.abs(q[1]-p[1]);if(TV.moved>8){TV.x-=(q[0]-p[0])/TV.z;TV.y-=(q[1]-p[1])/TV.z;
-      TV.x=Math.max(-1100,Math.min(1100,TV.x));TV.y=Math.max(-1100,Math.min(1100,TV.y));treeDraw();}}
+      TV.x=Math.max(-TV_MAX,Math.min(TV_MAX,TV.x));TV.y=Math.max(-TV_MAX,Math.min(TV_MAX,TV.y));treeDraw();}}
     TV.ptrs.set(e.pointerId,q);
     if(TV.ptrs.size===2&&TV.pinch){const [a,b]=[...TV.ptrs.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);treeZoom(TV.pinch.z*d/Math.max(1,TV.pinch.d)/TV.z,(a[0]+b[0])/2,(a[1]+b[1])/2);}});
   const up=e=>{const p=TV.ptrs.get(e.pointerId);if(!p)return;TV.ptrs.delete(e.pointerId);if(TV.ptrs.size<2)TV.pinch=null;

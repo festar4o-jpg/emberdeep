@@ -1,6 +1,12 @@
 {
-  "latest": "1.0.252",
+  "latest": "1.0.253",
   "notes": [
+    {
+      "v": "1.0.253",
+      "t": [
+        "The passive tree is five times bigger: every class has its own region, with 12 big nodes and 2 keystones"
+      ]
+    },
     {
       "v": "1.0.252",
       "t": [

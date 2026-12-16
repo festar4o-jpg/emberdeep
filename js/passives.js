@@ -166,11 +166,11 @@ function pasStats(c,s){s.ks={};if(!c.pas)return;let arm=0;
     for(const [k0,v] of pasNodeStats(c,id,w)){const k=pasKey(k0,c.cls);if(k==='spell'&&kin(c.cls)!=='arcanist')continue; /* Spell Damage: the Arcanist's */if(k==='armpct')arm+=v;else s[k]=(s[k]||0)+v;}}
   if(arm)s.armor*=1+arm/100;jewelStats(c,s,all);if(s.ks.unwavering)s.dr=(s.dr||0)+10;}
 // After every other stat (calcStats, last): keystones that scale the final numbers.
-function pasFinal(c,s){const K=s.ks||{};if(K.glass){s.more=(s.more||1)*1.3;s.life*=0.7;}if(K.bloodmagic)s.life*=0.85;
+function pasFinal(c,s){const K=s.ks||{};pasRegionKeys(s,K); /* pasregions.js */if(K.glass){s.more=(s.more||1)*1.3;s.life*=0.7;}if(K.bloodmagic)s.life*=0.85;
   if(K.overload){for(const k of ['igniteCh','shockCh','poisonCh'])s[k]=Math.min(AIL_CH_CAP,(s[k]||0)*2);s.crit=0;s.noCrit=true;}}
 const hasKs=k=>!!(G.stats&&G.stats.ks&&G.stats.ks[k]);
 // One stat as text, as the hero would get it.
-const PAS_TXT={armpct:'+{v}% Armor',bleed:'+{v}% chance to Bleed',dmg:'+{v}% Damage',petdmg:'+{v}% damage by your wolf and hawk'};
+const PAS_TXT={armpct:'+{v}% Armor',bleed:'+{v}% chance to Bleed',dmg:'+{v}% Damage',petdmg:'+{v}% minion damage'};
 function pasStatText([k0,v],cls){const k=pasKey(k0,cls),t=PAS_TXT[k]||(AFF[k]&&AFF[k].t)||k;return t.replace('{v}',v);}
 // Point Blank (v1.0.132): by how far the projectile flew (shoot() keeps where it started)
 function pointBlankMul(q){if(!hasKs('pointblank')||q.sx==null)return 1;const d=Math.hypot(q.x-q.sx,q.y-q.sy);
