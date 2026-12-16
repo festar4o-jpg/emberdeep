@@ -25,6 +25,16 @@ const PAS_REGIONS={
       ['poison','dmg','Viper Tips','Slow Death'],['move','evade','Light Boots','Never There'],['cdr','res','Trail Sense','Long Breath']],
     keys:[['Alpha Bond','wildHunt',{more:0.85}],["Sniper's Patience",'uqStill',{move:-15}]]}
 };
+// Between each pair of neighbouring regions: a shared wheel with 5 notables and a road into both regions.
+// [class, class, name of its middle node, four themes [small, notable]].
+const PAS_BETWEEN=[
+  ['arcanist','gravecaller','The Ossuary Library',[['pet','Bound Servants'],['mana','Candle Debt'],['dmg','Forbidden Index'],['life','Dust Lungs']]],
+  ['gravecaller','ashenmonk','The Pyre Yard',[['ignite','Funeral Flame'],['regen','Warm Ashes'],['pet','Cinder Servants'],['dmg','Last Rites']]],
+  ['ashenmonk','warden','The Iron Temple',[['armor','Bronze Skin'],['speed','Hammer Prayer'],['life','Temple Ox'],['evade','Turned Blade']]],
+  ['warden','stormlancer','The Thunder Gate',[['block','Grounded Shield'],['shock','Iron Lightning'],['crit','Opening Bolt'],['dr','Gatekeeper']]],
+  ['stormlancer','ranger','The Open Sky',[['move','Long Stride'],['critd','Falling Star'],['speed','Crosswind'],['evade','Feather Weight']]],
+  ['ranger','arcanist','The Witchwood',[['poison','Nightshade'],['cdr','Old Paths'],['crit','Owl Sight'],['res','Bark Skin']]]
+];
 const PAS_RKEY={};
 (function(){const N=PAS_NODES,D=Math.PI/180,
   add=(id,x,y,t,o)=>N[id]=Object.assign({id,x:Math.round(x),y:Math.round(y),t,adj:[]},o),
@@ -59,6 +69,21 @@ const PAS_RKEY={};
       if(pts.every(([x,y])=>others.every(q=>Math.hypot(q.x-x,q.y-y)>=40)))break;}
     pts.forEach(([x,y],j)=>{const n=id('road'+(j+1));add(n,x,y,'small',small(R.themes[0][j&1]));link(prev,n);prev=n;});
     link(prev,E.id);}
+  for(const [A,B,name,T] of PAS_BETWEEN){const id=s=>`${A}+${B}:${s}`,a=PAS_REGIONS[A].deg,b=PAS_REGIONS[B].deg,mid=(a+((b-a+360)%360)/2)*D,others=Object.values(N);
+    const shape=(cx,cy)=>{const L=[];for(let i=0;i<16;i++)L.push([cx+Math.cos(i*TAU/16)*195,cy-Math.sin(i*TAU/16)*195]);
+      for(let i=0;i<4;i++)L.push([cx+Math.cos(i*TAU/4)*105,cy-Math.sin(i*TAU/4)*105]);L.push([cx,cy]);return L;};
+    let pts=null;for(const r of [1600,1500,1700,1400,1800,2450,2350,2550]){pts=shape(Math.cos(mid)*r,-Math.sin(mid)*r);
+      if(pts.every(([x,y])=>others.every(q=>Math.hypot(q.x-x,q.y-y)>=60)))break;}
+    for(let i=0;i<16;i++)add(id('r'+i),...pts[i],'small',small(T[i>>2][0]));
+    add(id('mid'),...pts[20],'notable',{name,st:[['dmg',4],['lifepct',4],['ares',4]]});
+    for(let i=0;i<4;i++){const [k,n]=T[i];add(id('n'+i),...pts[16+i],'notable',{name:n,st:big(k,k==='life'?'regen':'life')});link(id('r'+i*4),id('n'+i));link(id('n'+i),id('mid'));}
+    for(let i=0;i<16;i++)link(id('r'+i),id('r'+(i+1)%16));
+    for(const [j,cls] of [A,B].entries()){ // a road from the closest ring node to the closest node on that region's rim
+      let best=null,bd=1e9;for(let i=0;i<16;i++)for(const q of others)if(q.id.startsWith(cls+':rim')||q.id.startsWith(cls+':out')){const d=Math.hypot(q.x-N[id('r'+i)].x,q.y-N[id('r'+i)].y);if(d<bd){bd=d;best=[N[id('r'+i)],q];}}
+      const [S,E]=best,n=Math.max(1,Math.min(15,Math.round(bd/62)-1)),now=Object.values(N);let way=null;
+      for(const bow of [0,1,-1,2,-2,3,-3,4,-4,5,-5,6,-6]){way=Array.from({length:n},(_,m)=>{const f=(m+1)/(n+1),o=Math.sin(f*Math.PI)*bow*50;return [S.x+(E.x-S.x)*f-(E.y-S.y)/bd*o,S.y+(E.y-S.y)*f+(E.x-S.x)/bd*o];});
+        if(way.every(([x,y])=>now.every(q=>Math.hypot(q.x-x,q.y-y)>=38)))break;}
+      let prev=S.id;way.forEach(([x,y],m)=>{const k=id(`road${j}_${m}`);add(k,x,y,'small',small(T[(m+j)%4][0]));link(prev,k);prev=k;});link(prev,E.id);}}
 })();
 // passives.js pasFinal: what a region keystone does
 function pasRegionKeys(s,K){for(const k in K){const F=PAS_RKEY[k];if(!F)continue;

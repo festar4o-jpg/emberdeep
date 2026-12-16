@@ -25,10 +25,14 @@ const treeOpen=()=>!$('treeOv').classList.contains('hidden');
 function treeDot(){const c=G.char;$('treeDot').classList.toggle('hidden',!c||!(pasFree(c)||wsFree(c,0)||wsFree(c,1)));
   if(c&&G.p&&pasFree(c)&&typeof hint==='function')hint('tree','Passive points','You have passive points to spend. Tap 🌳: tap a node next to your start, then Take. Diamonds let you pick a bonus; the biggest nodes are keystones. Your class has a whole region of its own further out.','tree');} // hints.js
 function toggleTree(){if(!G.char)return;hintDid('tree');const o=$('treeOv');o.classList.toggle('hidden');
-  if(treeOpen()){TV.sel=null;TV.mode=null;$('treeFind').value='';treeFind('');treeTabs();treeSize();const s=PAS_NODES[pasStart(G.char)],z=Math.min(TV.w,TV.h)/900;TV.z=z;TV.x=s.x*0.6;TV.y=s.y*0.6;treeInfo();treeDraw();}
+  if(treeOpen()){TV.sel=null;TV.mode=null;treeReBtn();$('treeFind').value='';treeFind('');treeTabs();treeSize();const s=PAS_NODES[pasStart(G.char)],z=Math.min(TV.w,TV.h)/900;TV.z=z;TV.x=s.x*0.6;TV.y=s.y*0.6;treeInfo();treeDraw();}
   setPause();treeDot();}
 function treeTabs(){const box=$('treeTabs');box.innerHTML=[['','Shared'],['0','Set I'],['1','Set II']].map(([k,n])=>`<div class="btn${(TV.mode==null?'':String(TV.mode))===k?' on':''}" data-m="${k}"${k?` style="color:${WS_COL[k]}"`:''}>${n}</div>`).join('');
   box.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>treeMode(b.dataset.m===''?null:+b.dataset.m));}
+let rebuildSure=false;
+function treeRebuild(){const b=$('treeRe');if(!rebuildSure){rebuildSure=true;b.textContent='All points back? Tap again';return;}
+  if(pasRebuild(G.char)){playSfx('gold');toast('Your points are back','Build the tree again however you like');}TV.sel=null;treeReBtn();treeInfo();treeDraw();treeDot();}
+function treeReBtn(){rebuildSure=false;const b=$('treeRe');b.textContent='Free rebuild';b.classList.toggle('hidden',!(G.char.pas&&G.char.pas.re));}
 function treeMode(k){TV.mode=k;if(TV.hits)treeFind($('treeFind').value);treeTabs();treeInfo();treeDraw();}
 function treeFit(){TV.z=Math.min(TV.w,TV.h)/5600;TV.x=TV.y=0;treeDraw();}
 function treeSize(){const cv=$('treeCv'),r=cv.getBoundingClientRect();TV.w=+r.width>0?+r.width:window.innerWidth;TV.h=+r.height>0?+r.height:window.innerHeight;
@@ -97,5 +101,5 @@ function treeZoom(f,sx,sy){const [tx,ty]=toTree(sx,sy),z=Math.max(0.06,Math.min(
   cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
   cv.addEventListener('wheel',e=>{e.preventDefault();const [sx,sy]=pos(e);treeZoom(e.deltaY<0?1.15:1/1.15,sx,sy);},{passive:false});}
 $('treeFind').addEventListener('input',e=>treeFind(e.target.value));$('treeFind').addEventListener('focus',e=>treeFind(e.target.value));
-tap('treeBtn',toggleTree);tap('treeClose',toggleTree);tap('treeFitBtn',treeFit);
+tap('treeBtn',toggleTree);tap('treeRe',treeRebuild);tap('treeClose',toggleTree);tap('treeFitBtn',treeFit);
 window.addEventListener('resize',()=>{if(treeOpen()){treeSize();treeDraw();}});

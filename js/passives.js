@@ -113,6 +113,7 @@ const wsInit=c=>{const P=c.pas;if(!Array.isArray(P.w))P.w=[[],[]];if(!Array.isAr
 function fixPassives(c){
   if(!c.pas||typeof c.pas!=='object'||!Array.isArray(c.pas.n))c.pas={n:[],ch:{}};
   if(!c.pas.ch||typeof c.pas.ch!=='object')c.pas.ch={};
+  if(c.pas.re===undefined)c.pas.re=c.pas.n.length||(c.pas.w||[]).some(w=>w&&w.length)?1:0; // v1.0.254: heroes from before the big tree get one free rebuild
   c.pas.n=c.pas.n.filter((id,i,a)=>PAS_NODES[id]&&id!==pasStart(c)&&a.indexOf(id)===i); // nodes that no longer exist are refunded
   for(const id of Object.keys(c.pas.ch))if(!c.pas.n.includes(id)||!PAS_NODES[id].opts||!PAS_NODES[id].opts[c.pas.ch[id]])delete c.pas.ch[id];
   const P=wsInit(c);for(const k of [0,1]){const ch=P.wch[k]||{},out={};
@@ -156,6 +157,8 @@ function pasRefundWhyNot(c,id,k=null){if(id===pasStart(c))return 'Your starting 
 function pasRefund(c,id,k=null){if(pasRefundWhyNot(c,id,k))return false;c.gold-=pasRefundCost(c);const P=wsInit(c);
   if(k==null){P.n=P.n.filter(x=>x!==id);delete P.ch[id];}else{P.w[k]=P.w[k].filter(x=>x!==id);delete P.wch[k][id];}
   jewelFix(c);
+  if(G.char===c){refreshStats();saveChar();}return true;}
+function pasRebuild(c){if(!c.pas||!c.pas.re)return false;Object.assign(c.pas,{n:[],ch:{},w:[[],[]],wch:[{},{}],re:0});jewelFix(c);
   if(G.char===c){refreshStats();saveChar();}return true;}
 // ---------- stats ----------
 const pasKey=(k,cls)=>k==='aspd'||k==='cspd'?(kin(cls)==='arcanist'?'cspd':'aspd'):k; // the Warden and the Ranger: Attack Speed // speed: the hero's own speed stat

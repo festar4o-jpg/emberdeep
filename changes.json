@@ -1,6 +1,12 @@
 {
-  "latest": "1.0.253",
+  "latest": "1.0.254",
   "notes": [
+    {
+      "v": "1.0.254",
+      "t": [
+        "Roads between the classes in the passive tree, with a shared area between each pair, and one free rebuild for your heroes"
+      ]
+    },
     {
       "v": "1.0.253",
       "t": [
