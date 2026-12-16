@@ -82,6 +82,8 @@ function pasBuild(){
   [4,10,18,24].forEach((i,n)=>{let prev='o'+i;const K=PAS_KEYS[[0,1,2,3][n]];
     [720,820].forEach((r,j)=>{const [x,y]=at(r,ao(i)),id=`k${i}_${j}`;add(id,x,y,'small',small(j?'dmg':ringSmall(i)));link(prev,id);prev=id;});
     const [x,y]=at(940,ao(i));add(K.id,x,y,'key',{name:K.name,desc:K.t,ks:K.ks,soon:K.soon});link(prev,K.id);});
+  {let prev='o14';[720,820].forEach((r,j)=>{const [x,y]=at(r,ao(14)),id=`k14_${j}`;add(id,x,y,'small',small('life'));link(prev,id);prev=id;});
+    const [x,y]=at(940,ao(14));add('k_hollow',x,y,'key',{name:'Hollow One',desc:'You have half your Life. Your Energy Shield is doubled, and poison can\'t touch you',ks:'hollow'});link(prev,'k_hollow');}
   // inner branches: top and bottom of the inner ring, towards the middle
   [[4,PAS_NOTABLE.inner[0]],[12,PAS_NOTABLE.inner[1]]].forEach(([k,B])=>{let prev='i'+k;const a=ai(k);
     [235,175].forEach((r,j)=>{const [x,y]=at(r,a+(j?0.32:0.2)),id=`h${k}_${j}`;add(id,x,y,'small',small(B.sm[j]));link(prev,id);prev=id;});

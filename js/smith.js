@@ -135,7 +135,7 @@ function smithBlock(op,it,affIdx){if(it.corrupt)return 'Corrupted: it can\'t be 
 }
 function canPay(c,cost){const m=matsOf(c);return c.gold>=cost.gold&&MAT_KEYS.every(k=>!cost[k]||m[k]>=cost[k]);}
 function pay(c,cost){const m=matsOf(c);c.gold-=cost.gold;for(const k of MAT_KEYS)if(cost[k])m[k]-=cost[k];}
-const affPool=it=>(TYPES[it.slot].pool||AFF_KEYS).filter(k=>affCls(k,it.cls)&&(!AFF[k].myth||it.myth));
+const affPool=it=>(TYPES[it.slot].pool?TYPES[it.slot].pool.concat(esPool(it)):AFF_KEYS).filter(k=>affCls(k,it.cls)&&(!AFF[k].myth||it.myth));
 // Runs an operation if allowed and affordable. Returns true on success.
 function smith(op,it,affIdx){const c=G.char;if(smithBlock(op,it,affIdx))return false;if(op==='add'&&it.addOpts&&it.addOpts.length)return false;
   const cost=SMITH_OPS[op].cost(it,affIdx);if(!canPay(c,cost)){playSfx('craft_fail');return false;}pay(c,cost);

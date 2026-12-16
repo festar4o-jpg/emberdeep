@@ -123,7 +123,8 @@ function dmgPlayer(raw,src,el){
   if(p.barrier>0){const a=Math.min(p.barrier,d);p.barrier-=a;d-=a;if(!d){floatText(p.x,p.y-p.r-8,'Absorbed','#ffd27a',false);return true;}} // Warlord's Visage
   if(hasPw('manaShield')&&p.res>0){const m=Math.min(p.res,Math.floor(d*0.25));p.res-=m;d-=m;} // Mantle of Sorrows
   if(hasPw('thornBurst')&&G.time-(p.tbT||-9)>=1){p.tbT=G.time;aoe(p.x,p.y,110,0.6,{});G.fx.push({type:'ring',x:p.x,y:p.y,r0:10,r1:115,t:0,max:0.3,col:'#8ac060'});}
-  p.hp-=d;G.killer=src&&src.name||'the dark';p.hurt=0.15;playSfx('hurt');if(E)playerAilHit(E,sh,d); /* ailments.js: burning, chill/freeze, shock, poison on you */if(p.tpCast)portalInterrupt(); /* portal.js: a hit breaks the cast */
+  if(E==='pres'&&hasKs('hollow'))d=Math.round(d*(1-sh)); /* Hollow One */
+  p.hp-=esTake(p,d,E==='pres'?sh:0);G.killer=src&&src.name||'the dark';p.hurt=0.15;playSfx('hurt');if(E)playerAilHit(E,sh,d); /* ailments.js: burning, chill/freeze, shock, poison on you */if(p.tpCast)portalInterrupt(); /* portal.js: a hit breaks the cast */
   floatText(p.x,p.y-p.r-8,d,E&&sh>=0.5?RES_COL[E]:'#ff5a5a',false);
   {const L=G.stats.life,big=src&&(src.type==='boss'||src.zb);if(d>=L*0.2||(big&&d>=L*0.08))buzz('heavy');else if(d>=L*0.08)buzz('hurt');} // vibration (sfx.js)
   if(src&&!src.dead&&hasAff(src,'vampiric')){src.hp=Math.min(src.maxHp,src.hp+d*2);floatText(src.x,src.y-src.r-8,'+'+Math.round(d*2),'#e04060',false);}
@@ -134,7 +135,7 @@ function dmgPlayer(raw,src,el){
 function checkDeath(p){if(p.hp<=0&&!p.dead){p.hp=0;p.dead=true;playSfx('death');setTimeout(()=>{if(G.p!==p||!p.dead)return;if(G.char&&G.char.hc){hcDeath();return;} /* hardcore.js: one life */G.paused=true;$('deathOv').classList.remove('hidden');},DEATH_WAIT);}}
 const ONE_HIT_CAP=0.5,DEATH_WAIT=1500; // ms: the hero's fall plays out before the death screen
 // Lava ignores armor and block.
-function burnPlayer(v,col){const p=G.p;if(p.dead)return;const d=Math.max(1,Math.round(v));p.hp-=d;G.killer='fire and ruin';p.hurt=Math.max(p.hurt,0.12);floatText(p.x+rand(-6,6),p.y-p.r-8,d,col||'#ff9a3a',false);checkDeath(p);}
+function burnPlayer(v,col,poison){const p=G.p;if(p.dead||poison&&hasKs('hollow'))return;const d=Math.max(1,Math.round(v));p.hp-=esTake(p,d,poison?1:0);G.killer='fire and ruin';p.hurt=Math.max(p.hurt,0.12);floatText(p.x+rand(-6,6),p.y-p.r-8,d,col||'#ff9a3a',false);checkDeath(p);}
 function slowPlayer(amt,t){const p=G.p;if(hasKs('unwavering'))return; /* passives.js */p.slowAmt=Math.max(p.slowT>0?p.slowAmt:0,amt);p.slowT=Math.max(p.slowT||0,t);}
 // Enemy ground hazards (poison clouds, fire patches) damage the player over time.
 // A hazard's damage taken through its element's resistance.
@@ -237,7 +238,7 @@ function update(dt){
   compTick(dt); // companion.js: the hired fighter
   // timers
   for(let i=0;i<5;i++)if(p.cd[i]>0)p.cd[i]-=dt;
-  p.potCd-=dt;p.hurt-=dt;if(p.buffT>0)p.buffT-=dt;modTick(p,dt);playerAilTick(p,dt);perkTick(p,dt);bossPwTick(p,dt); /* skillmods.js, ailments.js, subclasses.js, uniques.js */if(p.barrierT>0){p.barrierT-=dt;if(p.barrierT<=0)p.barrier=0;}if(p.souls>0){p.soulT-=dt;if(p.soulT<=0){p.souls--;p.soulT=1;}}G.bagFullT-=dt;
+  p.potCd-=dt;p.hurt-=dt;if(p.buffT>0)p.buffT-=dt;modTick(p,dt);playerAilTick(p,dt);esTick(p,dt);perkTick(p,dt);bossPwTick(p,dt); /* skillmods.js, ailments.js, subclasses.js, uniques.js */if(p.barrierT>0){p.barrierT-=dt;if(p.barrierT<=0)p.barrier=0;}if(p.souls>0){p.soulT-=dt;if(p.soulT<=0){p.souls--;p.soulT=1;}}G.bagFullT-=dt;
   if(p.atk){p.atk.t+=dt;if(p.atk.t>=p.atk.dur)p.atk=null;}
   if(p.slowT>0){p.slowT-=dt;if(p.slowT<=0)p.slowAmt=0;}
   if(!p.dead){p.hp=Math.min(s.life,p.hp+s.regen*dt);p.res=Math.min(s.res,p.res+C.regen*dt);}
@@ -331,11 +332,12 @@ function update(dt){
   G.proj=G.proj.filter(q=>q.life>0);
   // enemy ground hazards: poison clouds slow and hurt, fire patches burn (armor halves it)
   let dot=0;
-  for(const h of G.ehaz){h.t-=dt;if(Math.random()<dt*3)G.parts.push({x:h.x+rand(-h.r,h.r)*0.6,y:h.y+rand(-h.r,h.r)*0.6,vx:0,vy:-25,life:0.6,max:0.6,col:h.kind==='poison'?'#b8ff5a':'#ffa040',s:3});
-    if(!p.dead&&!p.leap&&Math.hypot(p.x-h.x,p.y-h.y)<h.r+p.r*0.4){dot+=h.dps*dt*resMul(HAZ_RES[h.kind]);p.dotCol=h.kind==='poison'?'#9fe04a':h.kind==='frost'?'#bfe8ff':'#ff9a3a';if(h.kind==='poison')slowPlayer(0.3,0.3);else if(h.kind==='frost')slowPlayer(0.4,0.4);}}
+  let pdot=0;for(const h of G.ehaz){h.t-=dt;if(Math.random()<dt*3)G.parts.push({x:h.x+rand(-h.r,h.r)*0.6,y:h.y+rand(-h.r,h.r)*0.6,vx:0,vy:-25,life:0.6,max:0.6,col:h.kind==='poison'?'#b8ff5a':'#ffa040',s:3});
+    if(!p.dead&&!p.leap&&Math.hypot(p.x-h.x,p.y-h.y)<h.r+p.r*0.4){const hd=h.dps*dt*resMul(HAZ_RES[h.kind]);if(h.kind==='poison')pdot+=hd;else dot+=hd;p.dotCol=h.kind==='poison'?'#9fe04a':h.kind==='frost'?'#bfe8ff':'#ff9a3a';if(h.kind==='poison')slowPlayer(0.3,0.3);else if(h.kind==='frost')slowPlayer(0.4,0.4);}}
   G.ehaz=G.ehaz.filter(h=>h.t>0);
   if(dot>0)p.dotAcc=(p.dotAcc||0)+dot*bossTakenMul()*(1-Math.min(ARMOR_CAP,s.armor/(s.armor+30+10*PD()))*0.5);
-  p.dotT=(p.dotT||0)-dt;if(p.dotT<=0){p.dotT=0.4;if(p.dotAcc>=1){burnPlayer(p.dotAcc,p.dotCol);p.dotAcc=0;}}
+  if(pdot>0)p.pdotAcc=(p.pdotAcc||0)+pdot*bossTakenMul()*(1-Math.min(ARMOR_CAP,s.armor/(s.armor+30+10*PD()))*0.5);
+  p.dotT=(p.dotT||0)-dt;if(p.dotT<=0){p.dotT=0.4;if(p.dotAcc>=1){burnPlayer(p.dotAcc,p.dotCol);p.dotAcc=0;}if(p.pdotAcc>=1){burnPlayer(p.pdotAcc,'#9fe04a',true);p.pdotAcc=0;}}
   // hazards
   const btm=burnTimeMul(); // subclasses.js: Long Burn
   for(const h of G.hazards){if(!h.supd){h.supd=1;h.r*=supArea(h.sk);}h.t-=dt*btm;h.tick-=dt;if(h.tick<=0){h.tick=0.5;G.sk=h.sk??null;aoe(h.x,h.y,h.r,h.mult,h.quiet?{quiet:true,splashed:true,dot:true,haz:true}:{haz:true,ign:h.ign,el:h.el});G.sk=null;}if(Math.random()<0.5)G.parts.push({x:h.x+rand(-h.r,h.r)*0.8,y:h.y+rand(-h.r,h.r)*0.8,vx:0,vy:-40,life:0.5,max:0.5,col:h.rot?'#9fe04a':h.zap?'#ffe24a':'#ff7a2a',s:3});}

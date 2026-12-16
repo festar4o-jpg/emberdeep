@@ -455,7 +455,7 @@ function genItem(ilvl,cls,boost=0,forceType,minRarity=0,forceWt,tier,forceSet,fo
   if(MYTH_NEXT&&TIERED.has(slot)&&!U&&!SI&&it.tier===5){it.myth=true;if(it.dmin){it.dmin*=1.25;it.dmax*=1.25;}if(it.arm)it.arm*=1.25;const [k,v]=pick(MYTH_IMP[slot]);it.imp=(it.imp||[]).concat([{k,v,myth:1}]);}
   MYTH_NEXT=false;
   let n=[0,randi(1,2),rarity===2?rareStats(ilvl):0,4][rarity];if(slot==='ring'||slot==='amulet')n=Math.max(1,n);
-  const pool=(TYPES[slot].pool||AFF_KEYS).filter(k=>affCls(k,cls)&&(!AFF[k].myth||it.myth)); // myth stats: Mythic bases only
+  const pool=(TYPES[slot].pool?TYPES[slot].pool.concat(esPool(it)):AFF_KEYS).filter(k=>affCls(k,cls)&&(!AFF[k].myth||it.myth)); // myth stats: Mythic bases only
   const keys=SI?SET_ITEMS[SI].affs.map(k=>spdKey(k,cls)):U?pool.slice().sort(()=>Math.random()-0.5).slice(0,n):pickAffKeys(pool,n,rarity<=1?1:MAX_PRE,rarity<=1?1:MAX_SUF); // magic 1+1, rare up to 3+3
   const TT=!U&&!SI?{il:ilvl,boost,mt:mapTilt()}:null; // tiers on magic and rare items only
   for(const k of keys)it.affs.push(rollAff(k,affLvl(ilvl,it.tier),rm,TT,cls));it.uv=UPG_VER;
@@ -684,7 +684,7 @@ function addItemStats(s,eq,cls){
 }
 function calcStats(c,swap,at){
   const C=CLASSES[c.cls],L=c.lvl;
-  const s={life:C.hp+C.hpL*(L-1),res:C.mp+C.mpL*(L-1),dmg:0,armor:0,crit:5,critd:50,aspd:0,cspd:0,cdr:0,move:0,loh:0,regen:0.5+L*0.1,block:0,pot:c.potUp||0,spell:0,spirit:0,bleed:0,poisonCh:0,shockCh:0,igniteCh:0,fireAdd:0,coldAdd:0,lightAdd:0,poisAdd:0,stunCh:0,stunDur:0,pw:{},gold:0,rarity:0,skd0:0,skd1:0,skd2:0,skd3:0,skd4:0,bossdmg:0,lifepct:0,thorns:0,evade:0,dr:0,xp:0,lpk:0,potheal:0,maxres:0,fres:0,cres:0,lres:0,pres:0,ares:0,splash:0,pierce:0,explode:0,dmin:3,dmax:5,wspd:1,mh:null,oh:null,skill:Array(340).fill(0),bar:c.bar}; // by skill id, other classes' gems included (gemdefs.js)
+  const s={life:C.hp+C.hpL*(L-1),res:C.mp+C.mpL*(L-1),dmg:0,armor:0,crit:5,critd:50,aspd:0,cspd:0,cdr:0,move:0,loh:0,regen:0.5+L*0.1,block:0,pot:c.potUp||0,spell:0,spirit:0,es:0,espct:0,esdel:0,bleed:0,poisonCh:0,shockCh:0,igniteCh:0,fireAdd:0,coldAdd:0,lightAdd:0,poisAdd:0,stunCh:0,stunDur:0,pw:{},gold:0,rarity:0,skd0:0,skd1:0,skd2:0,skd3:0,skd4:0,bossdmg:0,lifepct:0,thorns:0,evade:0,dr:0,xp:0,lpk:0,potheal:0,maxres:0,fres:0,cres:0,lres:0,pres:0,ares:0,splash:0,pierce:0,explode:0,dmin:3,dmax:5,wspd:1,mh:null,oh:null,skill:Array(340).fill(0),bar:c.bar}; // by skill id, other classes' gems included (gemdefs.js)
   for(let i=5;i<SKILLS[c.cls].length;i++)s['skd'+i]=0;
   s.cls=c.cls; // power() and set bonuses: which speed stat counts
   s.evade+=C.evade||0;s.move+=C.move||0; // v1.0.124: the Ranger's built-in evasion and speed
@@ -705,6 +705,7 @@ function calcStats(c,swap,at){
   if(s.pw.plagueSpread)s.poisonCh=Math.min(AIL_CH_CAP,s.poisonCh+PLAGUE_CH); // uniques.js: Plaguebearer's Locket
   perkStats(c,s,eq); // subclasses.js: Iron Hide, Heavy Crit
   pasFinal(c,s); // passives.js: keystones
+  esStats(s,eq); // eshield.js
   shrineStats(s);
   if(typeof mapStats==='function')mapStats(s); // sigils.js: a map's modifiers on you
   if(typeof seasonStats==='function')seasonStats(c,s); // seasons.js: this hero's season twist
@@ -723,7 +724,7 @@ const spdA=(a,cls)=>a.k==='aspd'&&cls==='arcanist'?Object.assign({},a,{k:'cspd'}
 const spdFixed=it=>!!it.rb||typeof isCharm==='function'&&isCharm(it); // whose rolled stats count as fixed
 const spdOf=s=>s.cls==='arcanist'?(s.cspd||0):(s.aspd||0);
 function power(s){const avg=(s.dmin+s.dmax)/2*s.levelMul;const off=avg*(1+s.dmg/100)*(1+s.crit/100*s.critd/100)*(1+spdOf(s)/100)*(1+(s.bar||[0,1,2,3,4]).reduce((a,id)=>a+(s.skill[id]||0),0)*0.08)*(1+s.cdr/200)*s.wspd*(1+s.spell/100)*(1+s.bleed/100*0.8)*(1+s.stunCh/200)*(1+s.splash/200)*(1+s.pierce*0.1)*(1+s.explode/400)*(1+Object.keys(s.pw).length*0.15)*(1+(s.skd0+s.skd1+s.skd2+s.skd3+s.skd4)/500)*(1+s.bossdmg/400)*(1+addedPct(s)*1.2/100); /* added elemental damage and what it triggers */
-  const def=(s.life*(1+s.armor/150)/(1-s.block/100)*(1+s.pot*0.04)+s.loh*20+s.regen*10)*(1+RES_KEYS.reduce((a,k)=>a+Math.max(0,Math.min(resCap(s)+resPenalty(),(s[k]||0)+(s.ares||0)))/* worth up to the cap after the penalty */,0)/600);return off*Math.sqrt(def/(1-s.evade/100)/(1-s.dr/100))*(1+s.move/400);}
+  const def=((s.life+(s.esMax||0))*(1+s.armor/150)/(1-s.block/100)*(1+s.pot*0.04)+s.loh*20+s.regen*10)*(1+RES_KEYS.reduce((a,k)=>a+Math.max(0,Math.min(resCap(s)+resPenalty(),(s[k]||0)+(s.ares||0)))/* worth up to the cap after the penalty */,0)/600);return off*Math.sqrt(def/(1-s.evade/100)/(1-s.dr/100))*(1+s.move/400);}
 // ---------- loot filter (per character, set in the menu) ----------
 // c.filter = {min, rares, autoSalv}: autoSalv salvages plain white items on pickup (see smith.js).
 // min 0 = off, 'auto' = hide anything more than one tier below the act you're in,

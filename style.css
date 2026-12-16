@@ -498,3 +498,7 @@ body.lefty #swapBtn{right:auto;left:calc(var(--arc) + 82px + env(safe-area-inset
 #treeInfo .jwrow>div:first-child{flex:1;min-width:0;}#treeInfo .jwrow b{font-weight:normal;}
 #treeInfo .jwrow small{display:block;font-size:12px;color:#cdb;}
 #treeInfo .jwrow .btn{min-width:58px;min-height:42px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;margin:0;}
+/* energy shield (eshield.js): a ring inside the rim of the life orb, emptying clockwise */
+.orb .esring{display:none;position:absolute;inset:0;z-index:1;border-radius:50%;pointer-events:none;background:conic-gradient(#bfeaff var(--es,0%),#bfeaff1f 0);
+  -webkit-mask:radial-gradient(closest-side,transparent calc(100% - 6px),#000 calc(100% - 5px));mask:radial-gradient(closest-side,transparent calc(100% - 6px),#000 calc(100% - 5px));filter:drop-shadow(0 0 2px #7fd0ff);}
+.orb.es .esring{display:block;}

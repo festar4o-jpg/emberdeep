@@ -1,6 +1,13 @@
 {
-  "latest": "1.0.232",
+  "latest": "1.0.233",
   "notes": [
+    {
+      "v": "1.0.233",
+      "t": [
+        "New: energy shield, a second health bar that refills when you stop getting hit. Robes, circlets, wraps, striders and focuses give it, including ones you already own",
+        "New keystone on the passive tree: Hollow One, for a full energy shield build"
+      ]
+    },
     {
       "v": "1.0.232",
       "t": [
