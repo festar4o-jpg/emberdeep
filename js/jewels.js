@@ -45,7 +45,7 @@ function jewelStats(c,s,all){
     for(const [k0,v] of j.st){if(k0==='allsk')s.skill=s.skill.map(x=>x+v);else{const k=pasKey(k0,c.cls);s[k]=(s[k]||0)+v;}}
     if(j.uq==='echo'){const S=PAS_NODES[id];let arm=0;
       for(const [nid,nw] of all){const N=PAS_NODES[nid];if(N.t!=='small'||Math.hypot(N.x-S.x,N.y-S.y)>ECHO_R)continue;
-        for(const [k0,v] of pasNodeStats(c,nid,nw)){const k=pasKey(k0,c.cls);if(k==='spell'&&c.cls!=='arcanist')continue;if(k==='armpct')arm+=v;else s[k]=(s[k]||0)+v;}}
+        for(const [k0,v] of pasNodeStats(c,nid,nw)){const k=pasKey(k0,c.cls);if(k==='spell'&&kin(c.cls)!=='arcanist')continue;if(k==='armpct')arm+=v;else s[k]=(s[k]||0)+v;}}
       if(arm)s.armor*=1+arm/100;}}}
 // ---------- the socket's part of the node box (treeui.js treeInfo) ----------
 let jewelSure=null;

@@ -6,7 +6,7 @@ function hitEnemy(e,mult,opts={}){
   if(e.dead||e.hidden||e.spawnT>0||e.introT>0)return;
   if(e.transT>0){if(!opts.quiet&&G.time-(e.immT||-9)>0.4){e.immT=G.time;floatText(e.x,e.y-e.r-6,'Immune',ACTS[e.kind||0].col,false);}return;} /* a boss between phases */
   if(e.shieldT>0){aggroPack(e);if(!opts.quiet&&G.time-(e.immT||-9)>0.4){e.immT=G.time;floatText(e.x,e.y-e.r-6,'Immune','#9ab0ff',false);}return;} // Shielded elite's bubble
-  const r=rollDmg(mult,opts.hand);if(G.stats.bossdmg&&(e.type==='boss'||e.zb))r.d*=1+G.stats.bossdmg/100;if(e.brokenUntil>G.time)r.d*=1.25; /* Quakeplate */if(firstSk('cleave')&&e.hp<e.maxHp*0.3&&hasMod('execute'))r.d*=1.5; /* skillmods.js: Executioner */r.d*=omDealt();const hel=opts.el||hitElem();if(opts.frozenX&&e.frozen>0)r.d*=opts.frozenX;r.d*=arcHitMul(e,hel,opts)*shockMul(e)*perkHitMul(e)*bossPwHitMul(e,opts)*emberHitMul(e)*markMul(e)*supDmgMul(e,opts); /* ranger.js: Hawk's Mark */ /* embers.js: Glacier */ /* uniques.js: Tyrant's Stride, Rimebound Seal */ /* ailments.js: Shock; subclasses.js: Blood Scent */ /* +% damage to bosses */if(!opts.dot&&!opts.haz&&!opts.splashed&&addedPct(G.stats)>0)r.d=Math.round(r.d*(1+addedPct(G.stats)/100)); /* ailments.js: elemental damage added by gear */if(e.dr)r.d=Math.max(1,Math.round(r.d*(1-e.dr)));r.d=Math.max(1,Math.round(r.d*(1-(e.arm||0))*(1-((e.res&&RES_OF_EL[hel]&&e.res[RES_OF_EL[hel]])||0)))); /* monsters.js BAL: armour and resistance */r.d=dmgTo(e,r.d,r.crit,opts);e.hp-=r.d;bossGate(e);emberOnHit(e,r.d,opts); /* embers.js: Leech, Storm */ /* bossfight.js: level rule, boss multipliers, hit cap, stagger, phase gates */
+  const r=rollDmg(mult,opts.hand);if(G.stats.bossdmg&&(e.type==='boss'||e.zb))r.d*=1+G.stats.bossdmg/100;if(e.brokenUntil>G.time)r.d*=1.25; /* Quakeplate */if(firstSk('cleave')&&e.hp<e.maxHp*0.3&&hasMod('execute'))r.d*=1.5; /* skillmods.js: Executioner */r.d*=omDealt()*ownMul(G.sk);const hel=opts.el||hitElem();if(opts.frozenX&&e.frozen>0)r.d*=opts.frozenX;r.d*=arcHitMul(e,hel,opts)*shockMul(e)*perkHitMul(e)*bossPwHitMul(e,opts)*emberHitMul(e)*markMul(e)*supDmgMul(e,opts); /* ranger.js: Hawk's Mark */ /* embers.js: Glacier */ /* uniques.js: Tyrant's Stride, Rimebound Seal */ /* ailments.js: Shock; subclasses.js: Blood Scent */ /* +% damage to bosses */if(!opts.dot&&!opts.haz&&!opts.splashed&&addedPct(G.stats)>0)r.d=Math.round(r.d*(1+addedPct(G.stats)/100)); /* ailments.js: elemental damage added by gear */if(e.dr)r.d=Math.max(1,Math.round(r.d*(1-e.dr)));r.d=Math.max(1,Math.round(r.d*(1-(e.arm||0))*(1-((e.res&&RES_OF_EL[hel]&&e.res[RES_OF_EL[hel]])||0)))); /* monsters.js BAL: armour and resistance */r.d=dmgTo(e,r.d,r.crit,opts);e.hp-=r.d;bossGate(e);emberOnHit(e,r.d,opts); /* embers.js: Leech, Storm */ /* bossfight.js: level rule, boss multipliers, hit cap, stagger, phase gates */
   hitFeel(e,r.d,r.crit,opts); // fx.js: flash, spray, sparks, splat, hit-stop
   if(hasAff(e,'reflect')&&!opts.splashed)reflectHit(e,r.d);if(e.type==='thief')thiefHit(e);e.flash=0.1;e.lastHit=G.time;aggroPack(e);
   const st=G.stats;
@@ -62,7 +62,7 @@ function killEnemy(e){
   if(!e.summoned){trophyKill(e);trRun('kill',e);G.char.namedSince=(G.char.namedSince||0)+1;} // kills since the last set/unique (items.js NAMED_PITY)
   if(e.noLoot||e.summoned)return;
   if(e.type==='thief'){thiefLoot(e);return;}
-  const dk=e.type==='boss'?'boss':e.elite?'elite':'normal';dropStones(e,dk);dropCharms(e,dk);{const kd=e.type==='boss'?'boss':e.zb?'zboss':e.su?'su':dk;dropCurrency(e,kd);sigilDrops(e,kd);dropSupport(kd);dropGem(kd);dropJewel(kd);dropEssence(e);omKill(e,kd);dropBone(e,kd);dropHammer(e,kd); /* support.js, gems.js, jewels.js, essences.js, omens.js */} // gems, runes, charms, currency, Sigils (sigils.js)
+  const dk=e.type==='boss'?'boss':e.elite?'elite':'normal';dropStones(e,dk);dropCharms(e,dk);{const kd=e.type==='boss'?'boss':e.zb?'zboss':e.su?'su':dk;dropCurrency(e,kd);sigilDrops(e,kd);dropSupport(kd);dropGem(kd);dropJewel(kd);dropEssence(e);omKill(e,kd);dropBone(e,kd);graveKill(e);dropHammer(e,kd); /* support.js, gems.js, jewels.js, essences.js, omens.js */} // gems, runes, charms, currency, Sigils (sigils.js)
   const T=ETYPES[e.type];const c=G.char; // Item Rarity (G.stats.rarity) changes what drops, not how often: see rollDrop
   if(Math.random()<GOLD_CH||e.elite)dropGold(e.x,e.y,Math.round(randi(2,6)*PD()*(e.elite?3:1)));
   if(e.type==='boss'&&!e.ab)pasBossKill(e); // passives.js: first kill of each act boss
@@ -101,8 +101,8 @@ const PACE_UP=0.1,PACE_DOWN=0.07,PACE_MON=0.15;
 // Dodge: a quick dash (about 140px) in the move direction (or facing), untouchable while it lasts.
 const DODGE_CD=1.4,DODGE_DUR=0.26,DODGE_SPD=540;
 function tryDodge(){const p=G.p;if(hasKs('unwavering'))return false; /* passives.js */if(G.paused||!p||p.dead||playerFrozen()||p.leap||p.dodge||p.spin>0||p.dodgeCd>0||(G.char&&portraitBlocked()))return false;
-  const [mx,my]=moveInput(),a=Math.hypot(mx,my)>0.2?Math.atan2(my,mx):p.face;p.dodgeCd=DODGE_CD;if(hasPw('dodgeFury')){p.dfN=FURY_HITS;p.dfT=FURY_T;} /* uniques.js: Tyrant's Stride */playSfx(G.char&&G.char.cls==='arcanist'?'blink':'dodge');
-  if(G.char&&G.char.cls==='arcanist'){ /* the Arcanist's dodge is a Blink: an instant hop along open floor, untouchable for a moment */
+  const [mx,my]=moveInput(),a=Math.hypot(mx,my)>0.2?Math.atan2(my,mx):p.face;p.dodgeCd=DODGE_CD;if(hasPw('dodgeFury')){p.dfN=FURY_HITS;p.dfT=FURY_T;} /* uniques.js: Tyrant's Stride */playSfx(G.char&&kin(G.char.cls)==='arcanist'?'blink':'dodge');
+  if(G.char&&kin(G.char.cls)==='arcanist'){ /* the Arcanist's dodge is a Blink: an instant hop along open floor, untouchable for a moment */
     const x0=p.x,y0=p.y;for(let d=8;d<=BLINK_DIST;d+=8){const x=x0+Math.cos(a)*d,y=y0+Math.sin(a)*d;if(blockedAt(x,y,p.r))break;p.x=x;p.y=y;}
     p.dodge={t:0,dur:0.14,a,blink:true};p.face=a;burst(x0,y0,14,'#c48bff',160);burst(p.x,p.y,14,'#c48bff',160);G.fx.push({type:'ring',x:p.x,y:p.y,r0:6,r1:40,t:0,max:0.2,col:'#c48bff'});return true;}
   p.dodge={t:0,dur:DODGE_DUR,a};burst(p.x,p.y+p.r*0.5,10,'#c8b090',120);if(hasPw('dodgeCaltrops'))G.skz.push({k:'caltrop',x:p.x,y:p.y,t:3,tick:0,m:0.4,sk:null}); /* uniques.js: Galeforce Treads */trRun('dodge'); /* traits.js */return true;}
@@ -177,9 +177,9 @@ function toast(a,b,big){const t=$('toast');t.classList.toggle('big',!!big);t.inn
 // ---------- start / depth ----------
 function newChar(name,cls){
   const c={coach:1 /* coach.js: first-fight prompts and early loot */,id:'c'+Date.now(),name,cls,lvl:1,xp:0,gold:0,depth:1,maxDepth:1,skills:[1],emb:{own:{},slots:[null,null]},sub:null,pas:{n:[],ch:{}},pasBoss:0,skillPts:0,equip:Object.fromEntries(EQ_SLOTS.map(s=>[s,null])),bag:[],ver:SAVE_VER,actSeen:0,diff:0,diffDone:0,dsave:{}};
-  const w=genItem(1,cls,0,'weapon',0,cls==='warden'?'sword':cls==='ranger'?'shortbow':'wand');w.rarity=0;w.affs=[];delete w.uq;w.name=w.base;c.equip.mainhand=w;
+  const w=genItem(1,cls,0,'weapon',0,cls==='warden'?'sword':cls==='ranger'?'shortbow':'wand');w.rarity=0; /* the Gravecaller too */w.affs=[];delete w.uq;w.name=w.base;c.equip.mainhand=w;
   if(cls==='ranger'){const q=genItem(1,cls,0,'quiver');q.rarity=0;q.affs=[];delete q.uq;q.name=q.base;c.equip.offhand=q;} // v1.0.124: a plain quiver
-  if(cls==='arcanist'){const o=genItem(1,cls,0,'focus');o.rarity=0;o.affs=[];delete o.uq;o.kind='orb';o.base=o.name='Orb';o.imp=[{k:'spell',v:10}];c.equip.offhand=o;}
+  if(kin(cls)==='arcanist'){const o=genItem(1,cls,0,'focus');o.rarity=0;o.affs=[];delete o.uq;o.kind='orb';o.base=o.name='Orb';o.imp=[{k:'spell',v:10}];c.equip.offhand=o;}
   if(cls==='warden'){const sh=genItem(1,cls,0,'shield');sh.rarity=0;sh.affs=[];delete sh.uq;sh.name=sh.base;c.equip.offhand=sh;}
   fixTree(c); // gems.js
   giveGem(c,gemIdOf(c,GEM_START[cls]));c.uncut=1; // two gems to start with, and one to choose
@@ -189,7 +189,7 @@ function startGame(c){G.pets=[];compInit(c); /* companion.js */{const S=seasonOf
   migrateZones(c);G.char=c;G.stats=calcStats(c);noteSetPieces(EQ_SLOTS.map(s=>c.equip[s]).concat(c.bag));
   G.p={x:0,y:0,r:15,hp:G.stats.life,res:CLASSES[c.cls].res==='Fury'?20:G.stats.res,face:0,cd:[0,0,0,0,0],cdMax:[1,1,1,1,1],potions:c.potions??3+G.stats.pot,potCd:0,buffT:0,buffAmt:0,spin:0,leap:null,hurt:0,dead:false};
   $('mpb').classList.toggle('fury',CLASSES[c.cls].res==='Fury');
-  $('dodgeBtn').firstChild.className='pi i-'+(c.cls==='arcanist'?'blink':'dodge'); /* Arcanists Blink, Wardens roll */
+  $('dodgeBtn').firstChild.className='pi i-'+(kin(c.cls)==='arcanist'?'blink':'dodge'); /* Arcanists Blink, Wardens roll */
   buildSkillBar();
   ['titleOv','createOv'].forEach(i=>$(i).classList.add('hidden'));$('hud').classList.remove('hidden');
   if(c.mapRun&&c.mapRun.sig&&ZONES[c.mapRun.src])regMapZone(c.mapRun);else c.mapRun=null; // sigils.js: the open map, before its kept instance loads

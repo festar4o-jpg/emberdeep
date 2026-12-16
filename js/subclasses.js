@@ -8,6 +8,7 @@
 const SUB_LVL=20,SUB_PERK_LVLS=[20,28,36,44];
 const hasPaths=c=>!!(c&&(SUBCLASSES[c.cls]||[]).length); // v1.0.124: a class without paths yet is never asked to choose
 const SUBCLASSES={
+  gravecaller:[], // its paths come in the class's second update
   warden:[
     {k:'bulwark',name:'Bulwark',icon:'🛡️',col:'#9ab0ff',t:'Shield and stone: blocks that heal and stun, more armour, hard to kill.',
      perks:[{k:'blockHeal',t:'Blocking an attack heals 2% of your Life'},{k:'blockStun',t:'A block stuns the attacker for 1s (bosses briefly)'},
@@ -78,6 +79,7 @@ function pickSub(k,sure){const c=G.char;if(!c||c.sub||c.lvl<SUB_LVL)return false
 // the path's two special skills (classtrees.js), by name
 const pathSkHtml=(c,S)=>{const T=treeOf(c),ids=Object.keys(T.psk||{}).filter(id=>T.psk[id]===S.k);return ids.length?`<div class="perk"><b>Skills</b> ${ids.map(id=>pic(SKILLS[c.cls][id].art)+' '+SKILLS[c.cls][id].name).join(' · ')}</div>`:'';};
 function pathHtml(c){const L=SUBCLASSES[c.cls]||[],mine=subOf(c);
+  if(!L.length)return `<div class="sub">The ${CLASSES[c.cls].name}'s paths come in the next update.</div>`;
   const perkRows=S=>S.perks.map(P=>{const on=mine===S&&c.lvl>=P.lvl;return `<div class="perk${on?' on':''}"><b>Lv ${P.lvl}</b> ${P.t}${P.live===false?' <i>(coming soon)</i>':''}</div>`;}).join('');
   const head=mine?`<div class="sub">You are a <b style="color:${mine.col}">${pic('path_'+mine.k)} ${mine.name}</b>. Your path is chosen for good.</div>`
     :c.lvl<SUB_LVL?`<div class="sub">At level ${SUB_LVL} you choose one of these paths <b>for good</b>. You are level ${c.lvl}.</div>`

@@ -3,7 +3,7 @@
 // c.sup the support links, c.uncut the gems waiting to be cut, c.tree {branch: points} the class bonus tree.
 // Ids: gemdefs.js. The screen is in gemui.js.
 const MAX_RANK=15,TREE_MAX=30,TREE_PER=2; // TREE_PER: % more damage per point, for hits of the branch's element
-const BR_OF_EL={warden:{phys:'core'},arcanist:{arcane:'core'},ranger:{phys:'core'}};
+const BR_OF_EL={warden:{phys:'core'},arcanist:{arcane:'core'},ranger:{phys:'core'},gravecaller:{phys:'core'}};
 const treeBrs=c=>Object.keys(treeOf(c).br).filter(k=>k!=='psk');
 function treeDmgMul(c,el){if(!c||!c.tree||!el)return 1;return 1+TREE_PER/100*branchPts(c,BR_OF_EL[c.cls][el]||el);}
 const arcCanRank=(c,br)=>c.skillPts>0&&treeBrs(c).includes(br)&&branchPts(c,br)<TREE_MAX;
@@ -22,7 +22,7 @@ function arcPlace(c,id,b){if(!c.skills[id]||spiritDef(c,id))return false;const f
   return true;}
 function giveGem(c,id,place=true){if(c.skills[id]>0)return false;while(c.skills.length<=id)c.skills.push(0);c.skills[id]=1;
   const b=c.bar.indexOf(null);if(place&&b>=0&&!c.bar.includes(id)&&!spiritDef(c,id))c.bar[b]=id;return true;}
-function cutGem(c,k){if(!(c.uncut>0)||!GEM_DEFS[k]||!giveGem(c,gemIdOf(c,k)))return false;c.uncut--;
+function cutGem(c,k){if(!(c.uncut>0)||!GEM_DEFS[k]||!gemCanCut(c,k)||!giveGem(c,gemIdOf(c,k)))return false;c.uncut--;
   if(G.char===c&&G.p)refreshStats();return true;}
 function grantPathGems(c,place=true){const P=treeOf(c).psk;for(const id in P)if(P[id]===c.sub)giveGem(c,+id,place);}
 function arcClear(c){c.skills=Array(SKILLS[c.cls].length).fill(0);c.skills[0]=1;c.sm={};c.sup={};c.bar=[0,null,null,null,null];c.tree={};}
@@ -53,7 +53,7 @@ const GEM_DROP={normal:0.003,elite:0.06,su:0.25,zboss:0.35,boss:1}; // chance pe
 function dropGem(kind){const c=G.char;if(Math.random()>=(GEM_DROP[kind]||0))return;
   c.uncut=(c.uncut||0)+1;toast('💎 Uncut skill gem found','Open ✨ and choose the skill it becomes',true);$('skDot').classList.remove('hidden');saveChar();}
 // Gems on a button earn the XP the hero earns. A gem's level is also capped by the hero's: one more every 3 levels.
-const GEM_START={warden:'leap_slam',arcanist:'fireball',ranger:'multishot'}; // a new hero's second gem
+const GEM_START={warden:'leap_slam',arcanist:'fireball',ranger:'multishot',gravecaller:'raise_dead'}; // a new hero's second gem
 const gemCap=c=>Math.min(MAX_RANK,1+Math.floor(c.lvl/3));
 const gemXpNeed=l=>Math.round(xpNeed(l*3-1)*1.5);
 function gemXp(c,v){if(!(v>0))return;const cap=gemCap(c),X=c.gx||(c.gx={});let up=false;

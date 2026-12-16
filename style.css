@@ -502,3 +502,8 @@ body.lefty #swapBtn{right:auto;left:calc(var(--arc) + 82px + env(safe-area-inset
 .orb .esring{display:none;position:absolute;inset:0;z-index:1;border-radius:50%;pointer-events:none;background:conic-gradient(#bfeaff var(--es,0%),#bfeaff1f 0);
   -webkit-mask:radial-gradient(closest-side,transparent calc(100% - 6px),#000 calc(100% - 5px));mask:radial-gradient(closest-side,transparent calc(100% - 6px),#000 calc(100% - 5px));filter:drop-shadow(0 0 2px #7fd0ff);}
 .orb.es .esring{display:block;}
+/* the Gravecaller's portrait: the Arcanist's, in grave colours */
+.pi.i-cl_gravecaller,.i-cl_gravecaller::before{background-position:54.545% 46.154%;filter:hue-rotate(215deg) saturate(.75) brightness(.9);}
+/* four classes: a row of four, two by two on a narrow screen */
+.classes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));}.cls{padding:8px 6px;}.cls b{font-size:16px;}
+@media (max-width:640px){.classes{grid-template-columns:repeat(2,minmax(0,1fr));}}

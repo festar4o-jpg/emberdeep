@@ -14,7 +14,8 @@ const HERO_HAND_H=22,HERO_SH_H=38; // hand and shoulder height
 const HERO_LOOK={
   warden:{skin:'#a8805e',hair:'#24180f',beard:1,torso:'#4a3626',chest:'#5c4632',trim:'#7a6a58',legs:'#3a2c20',boots:'#1e150d',sleeve:'#4e3a28',w:12.5,d:7,waist:9,pads:'#5a5650',head:'bare'},
   arcanist:{skin:'#c2a284',hair:'#18121c',torso:'#33243e',chest:'#3e2c4c',trim:'#8a6a30',legs:'#251c2e',boots:'#16121a',sleeve:'#33243e',w:9.5,d:5.5,waist:7,robe:1,head:'cowl',hood:'#2a1e34'},
-  ranger:{skin:'#b08862',hair:'#352616',torso:'#384024',chest:'#46502c',trim:'#6a5234',legs:'#3a3024',boots:'#261b10',sleeve:'#424626',w:10.5,d:6,waist:8,head:'hood',hood:'#2f3a20',quiver:1}};
+  ranger:{skin:'#b08862',hair:'#352616',torso:'#384024',chest:'#46502c',trim:'#6a5234',legs:'#3a3024',boots:'#261b10',sleeve:'#424626',w:10.5,d:6,waist:8,head:'hood',hood:'#2f3a20',quiver:1},
+  gravecaller:{skin:'#b9b3a0',hair:'#101410',torso:'#1d2a24',chest:'#24372d',trim:'#7fae8e',legs:'#161e1a',boots:'#0d110e',sleeve:'#1d2a24',w:9.5,d:5.5,waist:7,robe:1,head:'cowl',hood:'#101914'}};
 // A point of the hero's floor frame (facing ang) on screen, relative to the feet: [x, y].
 function heroProj(ang,lx,ly,h){const c=Math.cos(ang),s=Math.sin(ang);return [lx*c-ly*s,(lx*s+ly*c)*TILT-h];}
 // How far a point of the floor frame lies toward the camera (bigger = nearer, drawn later).

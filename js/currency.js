@@ -194,7 +194,7 @@ const CORRUPT_IMP={quiver:[['aspd',10],['critd',20],['evade',5]],weapon:[['skd'+
   belt:[['lifepct',8],['potheal',30],['pot',1]],ring:[['ares',10],['bossdmg',12],['crit',2.5]],amulet:[['allsk',1],['lifepct',8],['ares',12]]};
 function corruptItem(it,sure){it.corrupt=true;const none=()=>sure?imp():'Corrupted: nothing happened'; /* sure: Omen of Fortune */const r=Math.random(),uq=it.rarity===3||it.rarity===5;delete it.addOpts;
   const imp=()=>{const P=CORRUPT_IMP[it.slot]||CORRUPT_IMP.ring,[k0,v]=pick(P),k=k0==='skd0'?rndSkd(it.cls||G.char.cls):k0;it.imp=(it.imp||[]).concat([{k,v,corrupt:1}]);return `Corrupted: ${affText({k,v},1,it.cls||G.char.cls)}`;};
-  if(uq){if(r<0.25&&it.rarity===3){const have=new Set(itemPowers(it)),cls=it.cls||G.char.cls,ks=Object.keys(UPOW).filter(k=>!have.has(k)&&(!UPOW[k].cls||UPOW[k].cls===cls));
+  if(uq){if(r<0.25&&it.rarity===3){const have=new Set(itemPowers(it)),cls=it.cls||G.char.cls,ks=Object.keys(UPOW).filter(k=>!have.has(k)&&(!UPOW[k].cls||UPOW[k].cls===kin(cls)));
       if(ks.length){it.cpw=pick(ks);return `Corrupted: a new power! ${UPOW[it.cpw].t}`;}}
     if(r<0.5)return imp();if(r<0.75){for(const a of it.affs)if(a.k!=='skill'&&AFF[a.k]&&!AFF[a.k].flat||AFF[a.k]&&AFF[a.k].flat&&!['pot','block','maxres','allsk'].includes(a.k))a.v=fmtAff(a.k,a.v*rand(1.15,1.25));return 'Corrupted: its stats grew stronger';}
     return none();}

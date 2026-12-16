@@ -38,7 +38,7 @@ function callWolf(r){const p=G.p;if(!G.pets)G.pets=[];hintRanger('wolf');const p
   if(n>n0){const w=ws[n0];w.maxHp=w.hp=Math.round(life*0.5);w.m=m*0.4;w.big=false;} // the young wolf
   for(const w of ws){G.fx.push({type:'ring',x:w.x,y:w.y,r0:6,r1:60,t:0,max:0.4,col:'#c8c0b0'});burst(w.x,w.y,16,'#bfb8a8',180);}}
 function petTick(dt){if(!G.pets||!G.pets.length)return;const p=G.p;
-  let wi=0;for(const w of G.pets){if(w.hp<=0)continue;if(w.kind==='hawk'){hawkTick(w,dt);continue;}const side=wi++?1:-1;w.hurt=Math.max(0,w.hurt-dt);w.bite-=dt;w.hp=Math.min(w.maxHp,w.hp+w.maxHp*(hasPerk('thickHide')?0.06:0.02)*dt);
+  let wi=0;for(const w of G.pets){if(w.hp<=0)continue;if(w.kind==='hawk'){hawkTick(w,dt);continue;}if(w.kind==='skel'){skelTick(w,dt);continue;}const side=wi++?1:-1;w.hurt=Math.max(0,w.hurt-dt);w.bite-=dt;w.hp=Math.min(w.maxHp,w.hp+w.maxHp*(hasPerk('thickHide')?0.06:0.02)*dt);
     const dp=Math.hypot(p.x-w.x,p.y-w.y);if(dp>WOLF_FAR||G.inTown&&dp>200){w.x=p.x;w.y=p.y;} // left behind (a new area, a portal): back at your side
     const t=G.inTown?null:nearest(p.x,p.y,WOLF_LEASH);let gx=p.x-Math.cos(p.face+side*0.5)*34,gy=p.y-Math.sin(p.face+side*0.5)*34;
     if(t){const reach=t.r+w.r+6,d=Math.hypot(t.x-w.x,t.y-w.y);gx=t.x;gy=t.y;w.face=Math.atan2(t.y-w.y,t.x-w.x);

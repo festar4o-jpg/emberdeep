@@ -116,12 +116,29 @@ const GEM_DEFS={
   death_cloud:['ranger',37,'any','spell area duration poison'],
   thunderbolt:['ranger',38,'bow','attack projectile lightning'],
   storm_barrage:['ranger',39,'bow','attack area lightning'],
+  // gravecaller
+  bone_shard:['gravecaller',0,'any','spell projectile physical'],
+  raise_dead:['gravecaller',1,'any','spell minion physical'],
+  corpse_explosion:['gravecaller',2,'any','spell area blood'],
+  bone_spear:['gravecaller',3,'any','spell projectile physical'],
+  grave_grasp:['gravecaller',4,'any','spell area duration poison'],
+  death_nova:['gravecaller',5,'any','spell area poison'],
+  soul_reap:['gravecaller',6,'any','spell area blood'],
+  bone_colossus:['gravecaller',7,'any','spell minion physical'],
+  skeleton_warband:['gravecaller',8,'any','spell minion physical'],
+  army_of_the_dead:['gravecaller',9,'any','spell minion duration physical'],
 };
+// Class-only gems: no other class can cut them, and for their own class they deal OWN_PER more damage per gem level.
+const OWN_PER=0.03,GEM_OWN=new Set(['whirlwind','earthshatter','seismic_wave','meteor','black_hole','chain_lightning','call_of_the_wild','rain_of_arrows','explosive_arrow',
+  'raise_dead','corpse_explosion','bone_colossus','skeleton_warband','army_of_the_dead']);
+const gemCanCut=(c,k)=>!GEM_OWN.has(k)||GEM_DEFS[k][0]===c.cls;
+function ownMul(id){const c=G.char;if(!c||id==null)return 1;const k=gemKeyAt(c,id);return k&&GEM_OWN.has(k)&&GEM_DEFS[k][0]===c.cls?1+OWN_PER*(c.skills[id]||0):1;}
+const ownLine=(c,k)=>!GEM_OWN.has(k)?'':`<div class="gemspi">⭐ ${CLASSES[GEM_DEFS[k][0]].name} only${GEM_DEFS[k][0]===c.cls?` · ${Math.round(OWN_PER*100)}% more damage per gem level (now +${Math.round(OWN_PER*100*(c.skills[gemIdOf(c,k)]||1))}%)`:''}</div>`;
 // Every support gem: the tags a skill must have (need) or must not have (not). What each one does is in support.js.
 const SUPPORT_TAGS={ember:{},frost:{},storm:{},venom:{},leech:{},execute:{},chain:{},haste:{},
   split:{need:['projectile']},spread:{need:['area']},focus:{need:['area']},echo:{not:['movement','minion','detonate','buff']}};
 // skills that take no support gems at all, and single exceptions to the tags
-const SUPPORT_NONE=['war_cry','battle_banner'],SUPPORT_NEVER={echo:['whirlwind']};
+const SUPPORT_NONE=['war_cry','battle_banner','raise_dead','bone_colossus','skeleton_warband','army_of_the_dead'],SUPPORT_NEVER={echo:['whirlwind']};
 const GEM_AT={};for(const k in GEM_DEFS){const [cls,id]=GEM_DEFS[k];(GEM_AT[cls]||(GEM_AT[cls]=[]))[id]=k;}
 const gemTags=k=>{const t=GEM_DEFS[k][3].split(' ');return t.some(x=>x==='poison'||x==='blood'||x==='arcane')?t.concat('chaos'):t;};
 // why support s can't go on gem k, in words; '' when it fits
@@ -132,7 +149,7 @@ function supportWhyNot(s,k){if(SUPPORT_NONE.includes(k))return 'This skill takes
 const supportFitsGem=(s,k)=>!supportWhyNot(s,k);
 // Skill ids: a hero's own class's skills keep their numbers (0-99); a gem from another class is its number there plus
 // that class's base. Everything that stores or passes a skill id (c.skills, c.bar, c.sm, c.sup, G.sk) uses these.
-const CLS_BASE={warden:100,arcanist:200,ranger:300},CLS_OF=[null,'warden','arcanist','ranger'];
+const CLS_BASE={warden:100,arcanist:200,ranger:300,gravecaller:400},CLS_OF=[null,'warden','arcanist','ranger','gravecaller'];
 const skOwner=(c,id)=>id<100?c.cls:CLS_OF[Math.floor(id/100)],skLocal=id=>id%100;
 const skDef=(c,id)=>id==null?null:(SKILLS[skOwner(c,id)]||[])[skLocal(id)]||null;
 const skTree=(c,id)=>TREES[skOwner(c,id)];
@@ -153,4 +170,6 @@ const SPIRIT_SKILLS={
   hawk:{cost:30,t:'The hawk never leaves. It replaces your wolf.',not:'call_of_the_wild'},
   static_field:{cost:40,t:'The field around you never stops.'},
   ice_barrier:{cost:40,t:'The barrier stays until it breaks, then comes back by itself after 8s.',wait:8},
-  call_of_the_wild:{cost:50,t:'When your wolf falls, a new one comes by itself after 6s. It replaces your hawk.',wait:6,not:'hawk'}};
+  call_of_the_wild:{cost:50,t:'When your wolf falls, a new one comes by itself after 6s. It replaces your hawk.',wait:6,not:'hawk'},
+  bone_colossus:{cost:50,t:'A giant skeleton walks with you. If it falls, it rises again after 8s.',wait:8},
+  skeleton_warband:{cost:40,t:'Three skeletons walk with you. When all three have fallen, they rise again after 6s.',wait:6}};

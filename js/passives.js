@@ -57,6 +57,7 @@ function pasBuild(){
     if(i===0)add(id,x,y,'start',{cls:'arcanist',name:'Arcanist',st:[['dmg',3]]});
     else if(i===NO/2)add(id,x,y,'start',{cls:'warden',name:'Warden',st:[['dmg',3]]});
     else if(i===NO*3/4)add(id,x,y,'start',{cls:'ranger',name:'Ranger',st:[['dmg',3]]}); // v1.0.132 (it was a choice node)
+    else if(i===NO/4)add(id,x,y,'start',{cls:'gravecaller',name:'Gravecaller',st:[['dmg',3]]});
     else if(i%2)add(id,x,y,'choice',{opts:PAS_CHOICE});else add(id,x,y,'small',small(ringSmall(i)));}
   for(let i=0;i<NO;i++)link('o'+i,'o'+(i+1)%NO);
   // inner ring: choice and small nodes, and the Heart of Embers in the middle (to the four diagonals)
@@ -93,7 +94,7 @@ function pasBuild(){
   add('j5',115,0,'jewel',{name:'Jewel socket'});link(PAS_CENTER.id,'j5');
   PAS_EDGES=E;}
 pasBuild();
-const pasStart=c=>c.cls==='arcanist'?'o0':c.cls==='ranger'?'o21':'o'+14; // the Ranger: the bottom (his own start node since v1.0.132)
+const pasStart=c=>c.cls==='arcanist'?'o0':c.cls==='ranger'?'o21':c.cls==='gravecaller'?'o7':'o'+14; // the Ranger: the bottom (his own start node since v1.0.132)
 // ---------- points ----------
 const bossBits=c=>{let n=0;for(let k=0;k<PAS_ACTS;k++)if((c.pasBoss||0)&1<<k)n++;return n;};
 const pasEarned=c=>Math.max(0,(c.lvl||1)-1)+PAS_BOSS_PTS*bossBits(c)+(c.para||0);
@@ -155,12 +156,12 @@ function pasRefund(c,id,k=null){if(pasRefundWhyNot(c,id,k))return false;c.gold-=
   jewelFix(c);
   if(G.char===c){refreshStats();saveChar();}return true;}
 // ---------- stats ----------
-const pasKey=(k,cls)=>k==='aspd'||k==='cspd'?(cls==='arcanist'?'cspd':'aspd'):k; // the Warden and the Ranger: Attack Speed // speed: the hero's own speed stat
+const pasKey=(k,cls)=>k==='aspd'||k==='cspd'?(kin(cls)==='arcanist'?'cspd':'aspd'):k; // the Warden and the Ranger: Attack Speed // speed: the hero's own speed stat
 const pasNodeStats=(c,id,k=null)=>{const N=PAS_NODES[id];if(!N)return [];if(N.opts)return N.opts[(c.pas&&(k==null?c.pas.ch:c.pas.wch[k])[id])|0].st;return N.st||[];};
 function pasStats(c,s){s.ks={};if(!c.pas)return;let arm=0;
   const set=c.wset||0,all=c.pas.n.map(id=>[id,null]).concat(wsNodes(c,set).map(id=>[id,set])); // the set in hand's nodes too
   for(const [id,w] of all){const N=PAS_NODES[id];if(N&&N.ks)s.ks[N.ks]=true;
-    for(const [k0,v] of pasNodeStats(c,id,w)){const k=pasKey(k0,c.cls);if(k==='spell'&&c.cls!=='arcanist')continue; /* Spell Damage: the Arcanist's */if(k==='armpct')arm+=v;else s[k]=(s[k]||0)+v;}}
+    for(const [k0,v] of pasNodeStats(c,id,w)){const k=pasKey(k0,c.cls);if(k==='spell'&&kin(c.cls)!=='arcanist')continue; /* Spell Damage: the Arcanist's */if(k==='armpct')arm+=v;else s[k]=(s[k]||0)+v;}}
   if(arm)s.armor*=1+arm/100;jewelStats(c,s,all);if(s.ks.unwavering)s.dr=(s.dr||0)+10;}
 // After every other stat (calcStats, last): keystones that scale the final numbers.
 function pasFinal(c,s){const K=s.ks||{};if(K.glass){s.more=(s.more||1)*1.3;s.life*=0.7;}if(K.bloodmagic)s.life*=0.85;

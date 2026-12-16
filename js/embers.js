@@ -38,7 +38,7 @@ function riftEmbers(L){const c=G.char,E=embOf(c),parts=[];
 // ---------- effects ----------
 function emberStats(c,s){s.embGlacier=0;s.embLeech=0;s.embStorm=0;s.embPyre=0;
   for(const [k,l] of emberWorn(c)){const v=EMB_V[k](l);
-    if(k==='wrath')s.bossdmg=(s.bossdmg||0)+v;else if(k==='haste'){const sk=c.cls==='arcanist'?'cspd':'aspd';s[sk]=(s[sk]||0)+v;}
+    if(k==='wrath')s.bossdmg=(s.bossdmg||0)+v;else if(k==='haste'){const sk=kin(c.cls)==='arcanist'?'cspd':'aspd';s[sk]=(s[sk]||0)+v;}
     else if(k==='bastion')s.dr=(s.dr||0)+v;else if(k==='fortune'){s.gold=(s.gold||0)+v;s.rarity=(s.rarity||0)+v;}
     else if(k==='glacier')s.embGlacier=v;else if(k==='leech')s.embLeech=v;else if(k==='storm')s.embStorm=v;else if(k==='pyre')s.embPyre=v;}}
 const emberHitMul=e=>{const v=G.stats&&G.stats.embGlacier;return v&&(e.chillT>0||e.frozen>0)?1+v/100:1;};

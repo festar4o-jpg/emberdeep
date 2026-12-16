@@ -17,6 +17,7 @@ function spiritStop(c,id){const k=gemKeyAt(c,id),p=G.p;
   if(k==='battle_banner'){G.banner=null;if(p)p.bannerOn=0;}
   else if(k==='hawk'||k==='call_of_the_wild'){const kind=k==='hawk'?'hawk':'wolf';G.pets=(G.pets||[]).filter(q=>q.kind!==kind);}
   else if(k==='ice_barrier'&&p){p.barrier=0;p.barrierT=0;}
+  else if(k==='bone_colossus'||k==='skeleton_warband')G.pets=(G.pets||[]).filter(q=>q.tag!==k);
   if(G.skz)G.skz=G.skz.filter(z=>z.sk!==id);}
 let SPI={c:null,on:[],wait:{}};
 // Every frame outside town (game.js update): keeps what is on running, and stops what no longer is.
@@ -29,6 +30,7 @@ function spiritTick(dt){const c=G.char,p=G.p;if(!c||!p)return;
     if(k==='battle_banner'){up=G.banner&&G.banner.t>0.5;if(up){G.banner.x=p.x;G.banner.y=p.y;}}
     else if(k==='hawk'){const h=(G.pets||[]).find(q=>q.kind==='hawk');up=!!h;if(h)h.t=HAWK_T;}
     else if(k==='call_of_the_wild')up=(G.pets||[]).some(q=>q.kind==='wolf');
+    else if(k==='bone_colossus'||k==='skeleton_warband')up=(G.pets||[]).some(q=>q.tag===k);
     else{const z=(G.skz||[]).find(z=>z.sk===id&&z.k==='fn'&&z.t>0);up=!!z;
       if(z&&k==='ice_barrier'&&p.barrier>0){z.t=Math.max(z.t,1);p.barrierT=Math.max(p.barrierT||0,1);}}
     if(up){SPI.wait[id]=D.wait||0;continue;}

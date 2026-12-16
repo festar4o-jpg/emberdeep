@@ -159,7 +159,7 @@ function itemIcon(it){return svgIcon(iconKey(it));}
 // Same icons as images for drawing loot on the canvas; each is built once and cached.
 const ICON_IMG={};
 function iconImg(k){let im=ICON_IMG[k];if(!im){im=new Image();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="64" height="64">${ICON[k]}</svg>`);ICON_IMG[k]=im;}return im;}
-function slotIcon(sl,cls){const arc=cls==='arcanist',rg=cls==='ranger';return svgIcon(sl==='mainhand'?(arc?'wand':rg?'shortbow':'sword'):sl==='offhand'?(arc?'orb':rg?'quiver':'shield'):sl==='body'?'plate':SLOT_TYPE[sl]);}
+function slotIcon(sl,cls){const arc=kin(cls)==='arcanist',rg=cls==='ranger';return svgIcon(sl==='mainhand'?(arc?'wand':rg?'shortbow':'sword'):sl==='offhand'?(arc?'orb':rg?'quiver':'shield'):sl==='body'?'plate':SLOT_TYPE[sl]);}
 const tierLabel=it=>it.tier?'Tier '+TIER_NAME[it.tier-1]+(it.myth?' Mythic':''):'';
 function typeLabel(it){if(it.slot==='charm')return (CHARM[it.size]||CHARM.small).name;if(it.slot==='weapon'){const w=wOf(it);return w.bow?w.name:(w.hands===2?'Two-Handed ':'One-Handed ')+w.name;}if(it.slot==='focus')return (FOCUS[it.kind]||FOCUS.orb).name;if(KINDS[it.slot]&&KINDS[it.slot][it.kind])return KINDS[it.slot][it.kind].name;return it.slot==='body'&&BODY[it.kind]?BODY[it.kind].name:TYPES[it.slot].name;}
 // PoE-style rarity colours: normal white, magic blue, rare yellow, unique orange-brown; Runebind teal, set green. Currency (gold, gems, runes) is CURRENCY_COL.
@@ -189,6 +189,8 @@ const RNAME=['Common','Magic','Rare','Unique','Runebind','Set']; // Runebinds (4
 const POT_MAX=10;
 
 
+// The class whose gear and casting a class shares (weapons, off hands, Cast Speed, Spell Damage, uniques).
+const kin=cls=>cls==='gravecaller'?'arcanist':cls;
 const CLASSES={
   warden:{name:'Warden',icon:'🪓',color:'#b8683a',res:'Fury',hp:60,hpL:5,mp:100,mpL:0,regen:3,
     desc:'Armored brawler. Cleaves, leaps and whirls through crowds. Builds Fury by hitting.'},
@@ -196,7 +198,9 @@ const CLASSES={
     desc:'Fragile spellcaster. Hurls fire, frost and lightning from a distance. Uses Mana.'},
   // v1.0.124: evade and move are built in (calcStats); Focus refills on its own and with every arrow that hits
   ranger:{name:'Ranger',icon:'🏹',color:'#5a8a3a',res:'Focus',hp:50,hpL:4,mp:100,mpL:0,regen:10,evade:8,move:6,
-    desc:'Nimble archer. Fights from range with bows, traps and a wolf, and dodges blows instead of blocking them. Uses Focus.'}
+    desc:'Nimble archer. Fights from range with bows, traps and a wolf, and dodges blows instead of blocking them. Uses Focus.'},
+  gravecaller:{name:'Gravecaller',icon:'💀',color:'#3f8a68',res:'Mana',hp:44,hpL:4,mp:90,mpL:4,regen:6,
+    desc:'Necromancer. Raises skeletons to fight for you, blows up the fallen, and sometimes what you kill gets back up on your side. Uses Mana.'}
 };
 
 // One resistance roll at affix level l (see the resistances in AFF).
@@ -276,7 +280,7 @@ const RES_NAME={fres:'Fire',cres:'Cold',lres:'Lightning',pres:'Poison'},RES_COL=
 const AFF_KEYS=Object.keys(AFF).filter(k=>!AFF[k].meta&&!AFF[k].charm); // gear (charm stats stay on charms)
 // v1.0.184: "+to skill" and "+% skill damage" roll over every skill of the item's class (before: ids 0-4 only).
 // SKILL_N = skills per class; NO_DMG = skills that hit nothing, so they never roll "+% damage".
-const SKILL_N={warden:23,arcanist:22,ranger:28},NO_DMG={warden:[3,8],arcanist:[],ranger:[]};
+const SKILL_N={warden:23,arcanist:22,ranger:28,gravecaller:10},NO_DMG={warden:[3,8],arcanist:[],ranger:[],gravecaller:[1,7,8,9]};
 const rndSkill=cls=>randi(0,(SKILL_N[cls]||5)-1);
 const rndSkd=cls=>{let i;do i=rndSkill(cls);while((NO_DMG[cls]||[]).includes(i));return 'skd'+i;};
 // skd5 and up: copies of skd0, added after AFF_KEYS so open pools don't get extra skill entries
@@ -324,17 +328,17 @@ let ITEM_ID=Date.now();
 // Uniques roll at u%, set pieces at 0.75*u% (more slots have set pieces, so overall they end up about as rare as
 // uniques); with no unique or set piece for the slot the item becomes a rare.
 function rollRarity(boost){const r=Math.random()*100,u=1.5+boost*2,su=u*1.75,ra=9+boost*6,m=30+boost*5;if(r<u)return 3;if(r<su)return 5;if(r<su+ra)return 2;if(r<su+ra+m)return 1;return 0;}
-const typesFor=cls=>TYPE_KEYS.filter(k=>!TYPES[k].cls||TYPES[k].cls===cls);
+const typesFor=cls=>TYPE_KEYS.filter(k=>!TYPES[k].cls||TYPES[k].cls===kin(cls));
 // A stat limited to some classes (AFF cls: one class or a list).
-const affCls=(k,cls)=>!AFF[k].cls||[].concat(AFF[k].cls).includes(cls);
+const affCls=(k,cls)=>!AFF[k].cls||[].concat(AFF[k].cls).includes(kin(cls));
 const isOff=t=>t==='shield'||t==='focus'||t==='quiver';
 function pickType(cls){const ks=typesFor(cls);let r=Math.random()*ks.reduce((a,k)=>a+TYPES[k].w,0);for(const k of ks){r-=TYPES[k].w;if(r<0)return k;}return 'weapon';}
 // ---------- drops ----------
 // Drop slots and their % weights. 'offhand' is a shield (Warden) or an orb/tome focus (Arcanist).
 const DROP_W={weapon:20,body:14,helm:10,gloves:10,boots:10,belt:10,offhand:10,ring:10,amulet:6};
 const DROP_KEYS=Object.keys(DROP_W),DROP_TOT=DROP_KEYS.reduce((a,k)=>a+DROP_W[k],0);
-const OFF_TYPE={warden:'shield',arcanist:'focus',ranger:'quiver'};
-const otherCls=cls=>Object.keys(CLASSES).filter(k=>k!==cls); // weapons and off-hands for the other classes (stash finds)
+const OFF_TYPE={warden:'shield',arcanist:'focus',ranger:'quiver',gravecaller:'focus'};
+const otherCls=cls=>Object.keys(CLASSES).filter(k=>kin(k)===k&&k!==kin(cls)); // weapons and off-hands for the other classes (stash finds)
 const OWN_CLASS_CHANCE=0.6; // weapons and off-hands: 60% for your class, 20% for each of the others (v1.0.196: was 80%; mercenaries and other heroes need them)
 const PITY=15;              // a slot missing from the last 15 drops is guaranteed next
 const dropSlotOf=it=>isOff(it.slot)?'offhand':it.slot;
@@ -362,13 +366,13 @@ function pickW(ks,wf){let r=Math.random()*ks.reduce((a,k)=>a+wf(k),0);for(const 
 function smartNamed(c,rar,act){const slotW=t=>DROP_W[isOff(t)?'offhand':t]||10;
   const cand=rar===3?Object.keys(UNIQUES).filter(k=>UNIQUES[k].boss==null&&UNIQUES[k].act<=act).map(k=>({uq:k,cls:UNIQUES[k].cls,type:UNIQUES[k].type,w:slotW(UNIQUES[k].type)*uqWeight(k)}))
     :Object.keys(SET_ITEMS).filter(k=>{const S=SETS[SET_ITEMS[k].set];return S.act<=act&&inSetZone(S);}).map(k=>({si:k,cls:SETS[SET_ITEMS[k].set].cls,type:SET_ITEMS[k].type,w:slotW(SET_ITEMS[k].type)}));
-  let ok=cand.filter(o=>o.cls===c.cls);if(!ok.length)ok=cand.filter(o=>!o.cls);if(!ok.length)return null;
+  let ok=cand.filter(o=>o.cls===kin(c.cls));if(!ok.length)ok=cand.filter(o=>!o.cls);if(!ok.length)return null;
   return pickW(ok,o=>o.w);}
 // A set piece or unique no hero has found yet that can drop here (act tiers, set zones): your class's first, then classless.
 function newNamed(c,act){const slotW=t=>DROP_W[isOff(t)?'offhand':t]||10;
   const cand=Object.keys(UNIQUES).filter(k=>UNIQUES[k].boss==null&&UNIQUES[k].act<=act&&!BOOK.uqs[k]).map(k=>({uq:k,cls:UNIQUES[k].cls,type:UNIQUES[k].type,w:slotW(UNIQUES[k].type)*uqWeight(k)}))
     .concat(Object.keys(SET_ITEMS).filter(k=>{const S=SETS[SET_ITEMS[k].set];return S.act<=act&&inSetZone(S)&&!BOOK.sets[k];}).map(k=>({si:k,cls:SETS[SET_ITEMS[k].set].cls,type:SET_ITEMS[k].type,w:slotW(SET_ITEMS[k].type)})));
-  let ok=cand.filter(o=>o.cls===c.cls);if(!ok.length)ok=cand.filter(o=>!o.cls);return ok.length?pickW(ok,o=>o.w):null;}
+  let ok=cand.filter(o=>o.cls===kin(c.cls));if(!ok.length)ok=cand.filter(o=>!o.cls);return ok.length?pickW(ok,o=>o.w):null;}
 let DROP_R=null; // the rarity rollDrop decided, used once by the next genItem
 // Every monster/boss drop goes through here: rarity (with bad-luck protection and smart loot), then the slot with its own
 // bad-luck protection, the class roll for weapons and off-hands, and the base tier. opt.act = the act whose tiers drop
@@ -383,7 +387,7 @@ function rollDrop0(c,ilvl,boost=0,minRarity=0,opt={}){
   const L=lootHere(),due=(c.namedSince||0)>=Math.min(NAMED_PITY,L.pity);const rp=(G.char===c&&G.stats?G.stats.rarity||0:0)+L.rar; /* maps.js: Nightmare and Hell loot */let rar=dropRarity(boost,rp);if(due&&rar!==3&&rar!==5)rar=Math.random()<0.5?3:5;
   if(minRarity>=3&&rar!==3)rar=3;else if(rar<minRarity)rar=minRarity;
   // map uniques (uniques.js boss 'map'): in maps of their Sigil tier, a third of unique drops is one
-  if(rar===3&&!minRarity&&G.char===c&&typeof inMap==='function'&&inMap()&&Math.random()<0.35){const T=c.mapRun.sig.tier,ks=Object.keys(UNIQUES).filter(k=>UNIQUES[k].boss==='map'&&UNIQUES[k].mt<=T&&(!UNIQUES[k].cls||UNIQUES[k].cls===c.cls));
+  if(rar===3&&!minRarity&&G.char===c&&typeof inMap==='function'&&inMap()&&Math.random()<0.35){const T=c.mapRun.sig.tier,ks=Object.keys(UNIQUES).filter(k=>UNIQUES[k].boss==='map'&&UNIQUES[k].mt<=T&&(!UNIQUES[k].cls||UNIQUES[k].cls===kin(c.cls)));
     if(ks.length){const k=pickW(ks,uqWeight),U=UNIQUES[k];return genItem(ilvl,c.cls,boost,U.type,3,U.wt,5,null,k);}}
   // Each slot must appear within its next (PITY+1-misses) drops. Sorted by that deadline, if the j-th slot's deadline is <= j
   // there is no slack left, so the most urgent slot drops now. This forces a slot at 15 misses, and also steps in a little
@@ -437,7 +441,7 @@ function genItem(ilvl,cls,boost=0,forceType,minRarity=0,forceWt,tier,forceSet,fo
   const rm=rarity===3?1.3:rarity===5?1.2:1;
   let bl=ilvl;
   if(TIERED.has(slot)){
-    if(slot==='weapon')it.wt=forceWt||pick(Object.keys(WEAPONS).filter(k=>WEAPONS[k].cls===cls&&WEAPONS[k].act<=(tier||tierOfLvl(ilvl))));
+    if(slot==='weapon')it.wt=forceWt||pick(Object.keys(WEAPONS).filter(k=>WEAPONS[k].cls===kin(cls)&&WEAPONS[k].act<=(tier||tierOfLvl(ilvl))));
     // a weapon type can't come in a tier older than the act that introduces it
     const t=clamp(Math.round(tier||tierOfLvl(ilvl)),slot==='weapon'?WEAPONS[it.wt].act:1,5);
     it.tier=t;bl=baseLvl(t,ilvl);
@@ -591,7 +595,7 @@ function migrateItem(it){
   for(const a of [].concat(it.affs||[],it.imp||[],it.addOpts||[]))if(a&&ITEM_ELEM_OLD[a.k])a.k=ITEM_ELEM_OLD[a.k];
   it.affs=(Array.isArray(it.affs)?it.affs:[]).filter(a=>a&&(a.k==='skill'||AFF[a.k]));
   if(it.imp&&!Array.isArray(it.imp))delete it.imp;
-  if(it.slot==='weapon'&&!WEAPONS[it.wt])it.wt=BASE_WT[it.base]||(it.cls==='arcanist'?'staff':it.cls==='ranger'?'shortbow':'sword');
+  if(it.slot==='weapon'&&!WEAPONS[it.wt])it.wt=BASE_WT[it.base]||(kin(it.cls)==='arcanist'?'staff':it.cls==='ranger'?'shortbow':'sword');
   if(it.slot==='focus'&&!FOCUS[it.kind])it.kind='orb';
   if(KINDS[it.slot]&&!KINDS[it.slot][it.kind])it.kind=kindOfBase(it.slot,it.base); // v1.0.69: base kinds (implicits kept as they were)
   if(it.myth!==true)delete it.myth;if(it.corrupt!==true)delete it.corrupt;if(it.cpw&&!(typeof UPOW!=='undefined'&&UPOW[it.cpw]))delete it.cpw;
@@ -675,16 +679,16 @@ function addItemStats(s,eq,cls){
     if(it.arm)s.armor+=it.arm*m*qm;
     if(it.socketed){const h=hostOf(it);for(const sg of it.socketed){const a=stoneStat(sg,h,cls);s[a.k]+=a.v;}} // gems and runes: flat, not upgraded
     const am=affMul(it); /* affixes: upgrades and the tier bonus; implicits: upgrades only */
-    const fx=spdFixed(it),fm=ancM(it),foreign=(it.slot==='weapon'||TYPES[it.slot]&&TYPES[it.slot].cls)&&it.cls&&it.cls!==cls; // another class's weapon or off hand
-    const sb=foreign?CLS_BASE[it.cls]:0; // "+ to a skill" on another class's weapon or off hand: that class's gem
-    for(const a of it.affs){if(a.k==='skill')s.skill[sb+a.s]+=ancSkill(it,a.v);else if(sb&&AFF[a.k].skd!=null){const k='skd'+(sb+AFF[a.k].skd);s[k]=(s[k]||0)+a.v*am*statCut(a.k);}else s[foreign&&a.k==='cspd'&&cls!=='arcanist'?'aspd':fx||foreign?spdKey(a.k,cls):a.k]+=a.v*(AFF[a.k].flat?fm:am)*statCut(a.k);}
+    const fx=spdFixed(it),fm=ancM(it),foreign=(it.slot==='weapon'||TYPES[it.slot]&&TYPES[it.slot].cls)&&it.cls&&kin(it.cls)!==kin(cls); // another class's weapon or off hand
+    const sb=(it.slot==='weapon'||TYPES[it.slot]&&TYPES[it.slot].cls)&&it.cls&&it.cls!==cls?CLS_BASE[it.cls]:0; // "+ to a skill" on another class's weapon or off hand: that class's gem
+    for(const a of it.affs){if(a.k==='skill')s.skill[sb+a.s]+=ancSkill(it,a.v);else if(sb&&AFF[a.k].skd!=null){const k='skd'+(sb+AFF[a.k].skd);s[k]=(s[k]||0)+a.v*am*statCut(a.k);}else s[foreign&&a.k==='cspd'&&kin(cls)!=='arcanist'?'aspd':fx||foreign?spdKey(a.k,cls):a.k]+=a.v*(AFF[a.k].flat?fm:am)*statCut(a.k);}
     desStats(s,it,cls); // desecrate.js
     for(const a of it.imp||[]){if(sb&&AFF[a.k]&&AFF[a.k].skd!=null){const k='skd'+(sb+AFF[a.k].skd);s[k]=(s[k]||0)+a.v*m*statCut(a.k);continue;}if(a.k==='skill')s.skill[sb+a.s]+=ancSkill(it,a.v);else if(a.k==='allsk')s.skill=s.skill.map(x=>x+a.v); /* Sunfire Crucible */else s[spdKey(a.k,cls)]+=a.v*(AFF[a.k].flat?fm:m)*statCut(a.k);}
   }
 }
 function calcStats(c,swap,at){
   const C=CLASSES[c.cls],L=c.lvl;
-  const s={life:C.hp+C.hpL*(L-1),res:C.mp+C.mpL*(L-1),dmg:0,armor:0,crit:5,critd:50,aspd:0,cspd:0,cdr:0,move:0,loh:0,regen:0.5+L*0.1,block:0,pot:c.potUp||0,spell:0,spirit:0,es:0,espct:0,esdel:0,bleed:0,poisonCh:0,shockCh:0,igniteCh:0,fireAdd:0,coldAdd:0,lightAdd:0,poisAdd:0,stunCh:0,stunDur:0,pw:{},gold:0,rarity:0,skd0:0,skd1:0,skd2:0,skd3:0,skd4:0,bossdmg:0,lifepct:0,thorns:0,evade:0,dr:0,xp:0,lpk:0,potheal:0,maxres:0,fres:0,cres:0,lres:0,pres:0,ares:0,splash:0,pierce:0,explode:0,dmin:3,dmax:5,wspd:1,mh:null,oh:null,skill:Array(340).fill(0),bar:c.bar}; // by skill id, other classes' gems included (gemdefs.js)
+  const s={life:C.hp+C.hpL*(L-1),res:C.mp+C.mpL*(L-1),dmg:0,armor:0,crit:5,critd:50,aspd:0,cspd:0,cdr:0,move:0,loh:0,regen:0.5+L*0.1,block:0,pot:c.potUp||0,spell:0,spirit:0,es:0,espct:0,esdel:0,bleed:0,poisonCh:0,shockCh:0,igniteCh:0,fireAdd:0,coldAdd:0,lightAdd:0,poisAdd:0,stunCh:0,stunDur:0,pw:{},gold:0,rarity:0,skd0:0,skd1:0,skd2:0,skd3:0,skd4:0,bossdmg:0,lifepct:0,thorns:0,evade:0,dr:0,xp:0,lpk:0,potheal:0,maxres:0,fres:0,cres:0,lres:0,pres:0,ares:0,splash:0,pierce:0,explode:0,dmin:3,dmax:5,wspd:1,mh:null,oh:null,skill:Array(440).fill(0),bar:c.bar}; // by skill id, other classes' gems included (gemdefs.js)
   for(let i=5;i<SKILLS[c.cls].length;i++)s['skd'+i]=0;
   s.cls=c.cls; // power() and set bonuses: which speed stat counts
   s.evade+=C.evade||0;s.move+=C.move||0; // v1.0.124: the Ranger's built-in evasion and speed
@@ -719,10 +723,10 @@ const AIL_CH_CAP=75,ADD_CAP=60; // chance to Ignite / Shock / Poison, each; adde
 // v1.0.101: the speed stat that counts for a class: Attack Speed (Warden) or Cast Speed (Arcanist).
 // Fixed stats meant for both classes (set pieces, set bonuses): Attack Speed becomes Cast Speed for the Arcanist.
 // v1.0.102: also implicits, gems and runes, charms and Runebind stats (not stats rolled on ordinary items).
-const spdKey=(k,cls)=>k==='aspd'&&cls==='arcanist'?'cspd':k;
-const spdA=(a,cls)=>a.k==='aspd'&&cls==='arcanist'?Object.assign({},a,{k:'cspd'}):a; // for item card text
+const spdKey=(k,cls)=>k==='aspd'&&kin(cls)==='arcanist'?'cspd':k;
+const spdA=(a,cls)=>a.k==='aspd'&&kin(cls)==='arcanist'?Object.assign({},a,{k:'cspd'}):a; // for item card text
 const spdFixed=it=>!!it.rb||typeof isCharm==='function'&&isCharm(it); // whose rolled stats count as fixed
-const spdOf=s=>s.cls==='arcanist'?(s.cspd||0):(s.aspd||0);
+const spdOf=s=>kin(s.cls)==='arcanist'?(s.cspd||0):(s.aspd||0);
 function power(s){const avg=(s.dmin+s.dmax)/2*s.levelMul;const off=avg*(1+s.dmg/100)*(1+s.crit/100*s.critd/100)*(1+spdOf(s)/100)*(1+(s.bar||[0,1,2,3,4]).reduce((a,id)=>a+(s.skill[id]||0),0)*0.08)*(1+s.cdr/200)*s.wspd*(1+s.spell/100)*(1+s.bleed/100*0.8)*(1+s.stunCh/200)*(1+s.splash/200)*(1+s.pierce*0.1)*(1+s.explode/400)*(1+Object.keys(s.pw).length*0.15)*(1+(s.skd0+s.skd1+s.skd2+s.skd3+s.skd4)/500)*(1+s.bossdmg/400)*(1+addedPct(s)*1.2/100); /* added elemental damage and what it triggers */
   const def=((s.life+(s.esMax||0))*(1+s.armor/150)/(1-s.block/100)*(1+s.pot*0.04)+s.loh*20+s.regen*10)*(1+RES_KEYS.reduce((a,k)=>a+Math.max(0,Math.min(resCap(s)+resPenalty(),(s[k]||0)+(s.ares||0)))/* worth up to the cap after the penalty */,0)/600);return off*Math.sqrt(def/(1-s.evade/100)/(1-s.dr/100))*(1+s.move/400);}
 // ---------- loot filter (per character, set in the menu) ----------

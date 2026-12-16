@@ -236,7 +236,7 @@ function renderSetBook(){const keys=Object.keys(SETS),all=Object.keys(SET_ITEMS)
 function renderBossBook(){const c=G.char;
   $('bookSub').textContent=`🔸 = found as Ancient (${Object.keys(BOOK.anc).length} so far). Every act boss has its own uniques that nothing else drops: each kill has a ${Math.round(BOSS_UQ_CH*100)}% chance at one of them (those your class can use), and a ${Math.round(BOSS_SET_CH*100)}% chance at a set piece, on top of its usual loot. The Endless Depths add 10%. Travel back with the 🌀 Waystone (Boss only).`;
   $('bookList').innerHTML=BOSS_LOOT.map((L,a)=>{const A=ACTS[a],reached=c&&(c.diffDone?25:c.maxDepth||1)>=a*5+5,ks=c?bossLootFor(a,c.cls):L;
-    const sets=Object.keys(SETS).filter(s=>SETS[s].act<=a+1&&(!SETS[s].cls||!c||SETS[s].cls===c.cls)).map(s=>SETS[s].name);
+    const sets=Object.keys(SETS).filter(s=>SETS[s].act<=a+1&&(!SETS[s].cls||!c||SETS[s].cls===kin(c.cls))).map(s=>SETS[s].name);
     return `<div class="slot rb${reached?'':' unk'}"><div class="info"><b style="color:${A.col}">${esc(A.boss)}</b> <span class="fdim">Act ${a+1} · depth ${a+1}-5${reached?'':' · not reached yet'}</span>
       ${ks.map(k=>{const U=UNIQUES[k];return `<div style="color:${RCOL[3]}">${BOOK.uqs[k]?'✓ ':''}${BOOK.anc['u:'+k]?'🔸 ':''}${esc(U.name)} <span class="fdim">(${TYPES[U.type].name})</span></div><div class="fdim">✦ ${esc(UPOW[U.pw[0]].t)}</div>${U.pw.length>1?`<div class="fdim">✦ plus ${U.pw.length>2?U.pw.length-1+' random traits':'a random trait'}, different from copy to copy</div>`:''}`;}).join('')}
       ${a===4?`<div class="fdim">Also: 40% extra Relics of the Ember Core piece</div>`:''}

@@ -179,7 +179,7 @@ const UNIQUES={
 // picked among those your class can use (class uniques only for their class); and BOSS_SET_CH for a set piece.
 const BOSS_LOOT=[0,1,2,3,4].map(a=>Object.keys(UNIQUES).filter(k=>UNIQUES[k].boss===a));
 const BOSS_UQ_CH=0.4,BOSS_SET_CH=0.3;
-const bossLootFor=(a,cls)=>(BOSS_LOOT[a]||[]).filter(k=>!UNIQUES[k].cls||UNIQUES[k].cls===cls);
+const bossLootFor=(a,cls)=>(BOSS_LOOT[a]||[]).filter(k=>!UNIQUES[k].cls||UNIQUES[k].cls===kin(cls));
 // ---------- set items (rarity 5, green) ----------
 // A set has 2–6 pieces in any slots. Each piece is a named item with its own fixed stat list (values rolled, like a
 // unique's affixes). Wearing n different pieces of a set turns on, in green:
@@ -254,12 +254,12 @@ const SET_ITEMS={
 };
 // zone 5: in a dungeon depth of act 5 (any cycle), not in town (so no shop) and not anywhere else.
 const inSetZone=S=>!S.zone||(!G.inTown&&G.depth>0&&actIdx(G.depth)+1===S.zone);
-const setItemsFor=(type,cls,act)=>Object.keys(SET_ITEMS).filter(k=>{const I=SET_ITEMS[k],S=SETS[I.set];return I.type===type&&S.act<=act&&(!S.cls||S.cls===cls)&&inSetZone(S);});
+const setItemsFor=(type,cls,act)=>Object.keys(SET_ITEMS).filter(k=>{const I=SET_ITEMS[k],S=SETS[I.set];return I.type===type&&S.act<=act&&(!S.cls||S.cls===kin(cls))&&inSetZone(S);});
 // Boss trophies: every act boss can drop one of its own uniques (BOSS_LOOT), and has a good chance at a set piece.
 // The endless depths add 10%. (Item Rarity doesn't change these: they are extra drops, not the rarity of a drop.)
 function bossTrophy(e){const c=G.char,ks=bossLootFor(actIdx(G.depth),c.cls),k=ks.length?pick(ks):null,U=k&&UNIQUES[k],mul=1,plus=PD()>25?0.1:0;
   if(U&&Math.random()<Math.min(1,BOSS_UQ_CH*mul+plus)){const it=genItem(PD()+3,c.cls,0,U.type,3,U.wt,dropAct(PD()),null,k);dropItem(e.x+rand(-40,40),e.y+rand(-40,40),it);toast('Boss trophy!',U.name);}
-  if(Math.random()<Math.min(1,BOSS_SET_CH*mul+plus)){const act=dropAct(PD()),ks=Object.keys(SET_ITEMS).filter(si=>{const S=SETS[SET_ITEMS[si].set];return S.act<=act&&(!S.cls||S.cls===c.cls)&&inSetZone(S);});
+  if(Math.random()<Math.min(1,BOSS_SET_CH*mul+plus)){const act=dropAct(PD()),ks=Object.keys(SET_ITEMS).filter(si=>{const S=SETS[SET_ITEMS[si].set];return S.act<=act&&(!S.cls||S.cls===kin(c.cls))&&inSetZone(S);});
     if(ks.length)dropItem(e.x+rand(-40,40),e.y+rand(-40,40),genItem(PD()+3,c.cls,0,null,0,null,act,pick(ks)));}}
 // v1.0.99 boss unique powers. Hooks: game.js hitEnemy (bossPwHitMul, bossPwAfter), killEnemy (plagueSpread),
 // dmgPlayer (boneWardMul), tryDodge (Tyrant's Stride), bossPwTick (timers, from game.js), calcStats (Locket's poison chance).
@@ -312,7 +312,7 @@ function setView(it,c){const k=setOf(it);if(!k)return null;const S=SETS[k],eq=EQ
     own:(SET_ITEMS[it.si].sb||[]).map(([need,l])=>({need,text:txt(l),on:on&&n>=need})),
     bonus:(S.bonus||[]).map(([need,l])=>({need,text:txt(l),on:n>=need})).concat(S.full&&S.full.length?[{need:S.items.length,full:true,text:txt(S.full),on:n>=S.items.length}]:[])};}
 // Uniques of this item type that can drop for a character of cls in act/tier `act`.
-const uniquesFor=(type,cls,act)=>Object.keys(UNIQUES).filter(k=>{const U=UNIQUES[k];return U.boss==null&&U.type===type&&U.act<=act&&(!U.cls||U.cls===cls);});
+const uniquesFor=(type,cls,act)=>Object.keys(UNIQUES).filter(k=>{const U=UNIQUES[k];return U.boss==null&&U.type===type&&U.act<=act&&(!U.cls||U.cls===kin(cls));});
 const itemPowers=it=>!it?[]:it.uq&&UNIQUES[it.uq]?uqPowers(it).concat(it.cpw&&UPOW[it.cpw]?[it.cpw]:[]):it.rb&&RUNEBINDS[it.rb]&&RUNEBINDS[it.rb].pw||[]; // uniques and Runebinds
 // ---------- random extra traits (v1.0.197) ----------
 // A unique's first power is its own; the rest are rolled for each copy (it.tr). A copy from before then has no it.tr and

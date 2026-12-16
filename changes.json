@@ -1,6 +1,13 @@
 {
-  "latest": "1.0.233",
+  "latest": "1.0.234",
   "notes": [
+    {
+      "v": "1.0.234",
+      "t": [
+        "New class: the Gravecaller. Raise skeletons, blow up the fallen, and watch what you kill get back up on your side",
+        "Every class now has skill gems that are theirs alone, stronger in their hands: look for the ⭐"
+      ]
+    },
     {
       "v": "1.0.233",
       "t": [

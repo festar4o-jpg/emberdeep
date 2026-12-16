@@ -32,16 +32,16 @@ function gemSpiritHtml(c,id){const D=spiritDef(c,id),on=(c.spi||[]).includes(id)
 function gemDetailHtml(c,id){const s=skDef(c,id),key=gemKeyAt(c,id),lvl=c.skills[id],r=lvl+(G.stats.skill[id]||0),el=arcElem(id);
   return `<div class="gemhead">${skIcon(s)}<div><b>${s.name}</b> <span style="color:${ELEM_COL[el]}">${elName[el]}</span> · Level ${lvl}${r>lvl?` <span style="color:#f2d04a">(+${r-lvl})</span>`:''}
       <div class="gemtags">${gemNeedHtml(c,key,!!skillNeed(id))} ${gemTags(key).map(t=>`<i>${t}</i>`).join('')}</div></div></div>
-    <div class="gemdesc">${spiritDef(c,id)?gemDesc(c,id,r).replace(/ Costs [^.]*\./,''):gemDesc(c,id,r)+(s.cd>=1?` Cooldown ${s.cd}s.`:'')}</div>${gemXpHtml(c,id)}
+    ${ownLine(c,gemKeyAt(c,id))}<div class="gemdesc">${spiritDef(c,id)?gemDesc(c,id,r).replace(/ Costs [^.]*\./,''):gemDesc(c,id,r)+(s.cd>=1?` Cooldown ${s.cd}s.`:'')}</div>${gemXpHtml(c,id)}
     ${spiritDef(c,id)?gemSpiritHtml(c,id):`<div class="gemsec"><small>Button</small><div class="gemput">${[0,1,2,3,4].map(b=>{const o=c.bar[b];return `<span class="gemslot${o===id?' on':''}" data-put="${b}">${o==null?'＋':skIcon(skDef(c,o))}<small>${b===0?'Main':b+1}</small></span>`;}).join('')}</div></div>
     <div class="gemsec"><small>Weapon set: a skill tied to a set swaps to it by itself when you use it</small><div class="gemput">${[[null,'Either'],[0,'Set I'],[1,'Set II']].map(([n,t])=>`<span class="gemslot set${(c.sset&&c.sset[id]!=null?c.sset[id]:null)===n?' on':''}" data-set="${n==null?'':n}">${t}</span>`).join('')}</div></div>`}
     ${gemSupHtml(c,id)}${gemChangesHtml(c,id)}`;}
 function gemCutHtml(c){const F=[['all','All'],['melee','⚔️ Melee'],['bow','🏹 Bow'],['any','✨ Any weapon']];
-  const keys=Object.keys(GEM_DEFS).filter(k=>(gemFilter==='all'||GEM_DEFS[k][2]===gemFilter)&&!(c.skills[gemIdOf(c,k)]>0));
+  const keys=Object.keys(GEM_DEFS).filter(k=>(gemFilter==='all'||GEM_DEFS[k][2]===gemFilter)&&gemCanCut(c,k)&&!(c.skills[gemIdOf(c,k)]>0));
   let h=`<div class="gemfilt">${F.map(([k,n])=>`<span class="mod${gemFilter===k?' on':''}" data-filt="${k}">${n}</span>`).join('')}<span class="mod" data-cut="close">✕ Back</span></div>`;
   if(GEM_DEFS[gemCut]){const id=gemIdOf(c,gemCut),s=skDef(c,id);
     h+=`<div class="gemsec"><div class="gemhead">${skIcon(s)}<div><b>${s.name}</b><div class="gemtags">${gemNeedHtml(c,gemCut,!!skillNeed(id))} ${gemTags(gemCut).map(t=>`<i>${t}</i>`).join('')}</div></div></div>
-      <div class="gemdesc">${gemDesc(c,id,1)}${s.cd>=1?` Cooldown ${s.cd}s.`:''}</div><div class="btn wide" data-cut="yes">Cut this gem</div></div>`;}
+      ${ownLine(c,gemCut)}<div class="gemdesc">${gemDesc(c,id,1)}${s.cd>=1?` Cooldown ${s.cd}s.`:''}</div><div class="btn wide" data-cut="yes">Cut this gem</div></div>`;}
   return h+`<div class="gemgrid">${keys.map(k=>{const s=skDef(c,gemIdOf(c,k));return `<span class="gemtile${k===gemCut?' on':''}" data-gemcut="${k}">${skIcon(s)}<small>${s.name}</small></span>`;}).join('')}</div>`;}
 function gemXpHtml(c,id){const l=c.skills[id];if(l>=MAX_RANK)return '<div class="gemxp fdim">Highest level</div>';
   if(l>=gemCap(c))return `<div class="gemxp fdim">Levels up further from hero level ${l*3}</div>`;
