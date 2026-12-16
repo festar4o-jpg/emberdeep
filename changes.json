@@ -1,6 +1,13 @@
 {
-  "latest": "1.0.225",
+  "latest": "1.0.226",
   "notes": [
+    {
+      "v": "1.0.226",
+      "t": [
+        "New: Spirit. Battle Banner, Hawk, Static Field, Ice Barrier and Call of the Wild now keep running by themselves: switch them on in your skill gems, no button needed",
+        "You get more Spirit from act bosses, sceptres, amulets and body armour"
+      ]
+    },
     {
       "v": "1.0.225",
       "t": [

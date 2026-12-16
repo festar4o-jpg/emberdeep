@@ -13,7 +13,7 @@ const TYPES={
   focus:{name:'Focus',slots:['offhand'],w:10,cls:'arcanist',pool:['spell','cspd','res','cdr','crit','life','skdmg','bossdmg','fireAdd','coldAdd','lightAdd','poisAdd']},
   quiver:{name:'Quiver',slots:['offhand'],w:10,cls:'ranger',pool:['aspd','crit','critd','dmg','loh','life','evade','move','skdmg','bossdmg','fireAdd','coldAdd','lightAdd','poisAdd']}, // v1.0.124: the Ranger's off hand
   helm:{name:'Helm',slots:['helm'],w:10,pool:['life','armor','crit','cdr','res','fres','cres','lres','pres','lifepct','evade']},
-  body:{name:'Body Armor',slots:['body'],w:14,pool:['life','armor','res','cdr','fres','cres','lres','pres','lifepct','thorns','dr','evade','ares']},
+  body:{name:'Body Armor',slots:['body'],w:14,pool:['life','armor','res','cdr','fres','cres','lres','pres','lifepct','thorns','dr','evade','ares','spirit']},
   gloves:{name:'Gloves',slots:['gloves'],w:10,pool:['aspd','cspd','crit','critd','life','loh','armor','fres','cres','lres','pres','evade']},
   belt:{name:'Belt',slots:['belt'],w:10,pool:['life','pot','armor','res','fres','cres','lres','pres','lifepct','dr','cdr','ares']},
   boots:{name:'Boots',slots:['boots'],w:10,pool:['move','life','armor','cdr','fres','cres','lres','pres','evade','lifepct','res']},
@@ -56,7 +56,7 @@ const WEAPONS={
   runeblade:{name:'Runeblade',cls:'warden',act:4,hands:1,dmg:1,spd:1.05,skill:1,arc:1.1,reach:80,anim:'swing',bases:['Runeblade','Ember Runeblade']},
   demonblade:{name:'Demon Blade',cls:'warden',act:5,hands:1,dmg:1.05,spd:1,explode:40,arc:1.15,reach:80,anim:'swing',bases:['Demon Blade']},
   wand:{name:'Wand',cls:'arcanist',act:1,hands:1,dmg:0.85,spd:1.3,crit:3,spell:8,anim:'flick',bases:['Bone Wand','Yew Wand','Glass Wand','Frost Wand','Ember Wand']},
-  scepter:{name:'Scepter',cls:'arcanist',act:1,hands:1,dmg:1,spd:1,spell:10,anim:'flick',bases:['Iron Scepter','Sun Scepter','Bog Scepter','Crystal Scepter','Ember Scepter']},
+  scepter:{name:'Scepter',cls:'arcanist',act:1,hands:1,dmg:1,spd:1,spell:10,spirit:40,anim:'flick',bases:['Iron Scepter','Sun Scepter','Bog Scepter','Crystal Scepter','Ember Scepter']},
   staff:{name:'Staff',cls:'arcanist',act:1,hands:2,dmg:1.4,spd:0.85,spell:20,anim:'thrust',bases:['Oak Staff','Runed Staff','Elder Staff','Frost Staff','Cinder Staff']},
   rod:{name:'Rod',cls:'arcanist',act:2,hands:1,dmg:0.95,spd:1.1,pierce:1,anim:'flick',bases:['Sand Rod','Bog Rod','Ice Rod','Magma Rod']},
   thornstaff:{name:'Thornstaff',cls:'arcanist',act:3,hands:2,dmg:1.35,spd:0.85,spell:10,splash:35,poison:15,anim:'thrust',bases:['Thornstaff','Frostthorn Staff','Emberthorn Staff']},
@@ -98,7 +98,7 @@ const BODY={
 const ARM={helm:[3,1.5],shield:[4,2],gloves:[1.5,0.8],boots:[1.5,0.8]};
 // Weapon built-in properties as item-card lines.
 function weaponProps(w){const out=[];
-  if(w.crit)out.push(`+${w.crit}% Crit Chance`);if(w.critd)out.push(`+${w.critd}% Crit Damage`);if(w.spell)out.push(`+${w.spell}% Spell Damage`);
+  if(w.crit)out.push(`+${w.crit}% Crit Chance`);if(w.critd)out.push(`+${w.critd}% Crit Damage`);if(w.spell)out.push(`+${w.spell}% Spell Damage`);if(w.spirit)out.push(`+${w.spirit} Spirit`);
   if(w.block)out.push(`+${w.block}% Block Chance`);
   if(w.bleed)out.push(`${w.bleed}% chance to Bleed (80% of hit over 3s)`);if(w.poison)out.push(`${w.poison}% chance to Poison (60% of hit over 3s, stacks)`);if(w.stun)out.push(`${w.stun}% chance to Stun for ${w.stunDur}s`);
   if(w.splash)out.push(`Hits splash ${w.splash}% damage onto nearby enemies`);if(w.pierce)out.push(`Bolts pierce ${w.pierce} enemy`);
@@ -207,7 +207,7 @@ const resRoll=l=>rand(8,14)+Math.min(l,50)*0.4+clamp(l-25,0,25)*0.35+Math.max(0,
 function impRes(l){const k=pick(RES_KEYS);return {k,v:Math.round(resRoll(l)*0.5)};}
 // v1.0.211: item and charm stats give STAT_CUT of their rolled value (resistances and counts keep theirs). Applied where
 // stats are read, so saved items are untouched: tune this one number.
-const STAT_CUT=0.75,NO_CUT=new Set(['fres','cres','lres','pres','ares','maxres','pot','allsk','skill']);
+const STAT_CUT=0.75,NO_CUT=new Set(['fres','cres','lres','pres','ares','maxres','pot','allsk','skill','spirit']);
 const statCut=k=>NO_CUT.has(k)?1:STAT_CUT;
 const PCT_LVL=40,MOVE_CAP=50,pl=l=>Math.min(l,PCT_LVL);
 const PCT_OLD={crit:l=>1+0.035*(l-1),critd:l=>15+1.1*l,aspd:l=>1+0.03*(l-1),cspd:l=>1+0.03*(l-1),cdr:l=>1+0.025*(l-1),move:l=>1+0.025*(l-1)};
@@ -238,6 +238,7 @@ const AFF={
   pres:{ps:'s',t:'+{v}% Poison Resistance',pre:'Antidotal',suf:'of the Serpent',roll:resRoll,flat:1,res:1},
   ares:{ps:'s',t:'+{v}% All Resistances',pre:'Warded',suf:'of the Elements',roll:l=>resRoll(l)*0.5,flat:1,res:1},
   resist:{ps:'s',t:'',pre:'',suf:'',roll:()=>0,flat:1,meta:1},
+  spirit:{ps:'p',t:'+{v} Spirit',pre:'Soulful',suf:'of Spirits',roll:l=>Math.min(30,rand(10,18)+l*0.25),flat:1},
   // v1.0.70: skill damage (skd0-skd4: the wearer's skills in skill-bar order; 'skdmg' rolls one of them), boss damage,
   // % maximum Life, thorns, evasion, less damage taken (myth: only on Mythic bases).
   skd0:{ps:'p',t:'+{v}% damage with skill 1',pre:'Practised',suf:'of Technique',roll:l=>rand(10,16)+l*0.4,flat:1,skd:0},
@@ -668,7 +669,7 @@ function addItemStats(s,eq,cls){
     const it=eq[sl];if(!it)continue;
     const m=upgMul(it),qm=1+(it.q||0)/100; // quality (currency.js Whetstone): base damage and armor
     if(it.slot==='weapon'){const w=wOf(it);const hand={wt:it.wt,dmin:it.dmin*m*qm,dmax:it.dmax*m*qm,spd:w.spd};if(sl==='mainhand')s.mh=hand;else s.oh=hand;
-      s.crit+=w.crit||0;s.critd+=w.critd||0;s.block+=w.block||0;s.bleed+=w.bleed||0;s.poisAdd+=w.poison||0;s.spell+=w.spell||0;if(w.stun){s.stunCh+=w.stun;s.stunDur=Math.max(s.stunDur,w.stunDur);}
+      s.crit+=w.crit||0;s.critd+=w.critd||0;s.block+=w.block||0;s.bleed+=w.bleed||0;s.poisAdd+=w.poison||0;s.spell+=w.spell||0;s.spirit+=w.spirit||0;if(w.stun){s.stunCh+=w.stun;s.stunDur=Math.max(s.stunDur,w.stunDur);}
       s.splash+=w.splash||0;s.pierce=Math.max(s.pierce,w.pierce||0);s.explode=Math.max(s.explode,w.explode||0);}
     for(const k of itemPowers(it))s.pw[k]=true;
     if(it.arm)s.armor+=it.arm*m*qm;
@@ -682,7 +683,7 @@ function addItemStats(s,eq,cls){
 }
 function calcStats(c,swap,at){
   const C=CLASSES[c.cls],L=c.lvl;
-  const s={life:C.hp+C.hpL*(L-1),res:C.mp+C.mpL*(L-1),dmg:0,armor:0,crit:5,critd:50,aspd:0,cspd:0,cdr:0,move:0,loh:0,regen:0.5+L*0.1,block:0,pot:c.potUp||0,spell:0,bleed:0,poisonCh:0,shockCh:0,igniteCh:0,fireAdd:0,coldAdd:0,lightAdd:0,poisAdd:0,stunCh:0,stunDur:0,pw:{},gold:0,rarity:0,skd0:0,skd1:0,skd2:0,skd3:0,skd4:0,bossdmg:0,lifepct:0,thorns:0,evade:0,dr:0,xp:0,lpk:0,potheal:0,maxres:0,fres:0,cres:0,lres:0,pres:0,ares:0,splash:0,pierce:0,explode:0,dmin:3,dmax:5,wspd:1,mh:null,oh:null,skill:Array(340).fill(0),bar:c.bar}; // by skill id, other classes' gems included (gemdefs.js)
+  const s={life:C.hp+C.hpL*(L-1),res:C.mp+C.mpL*(L-1),dmg:0,armor:0,crit:5,critd:50,aspd:0,cspd:0,cdr:0,move:0,loh:0,regen:0.5+L*0.1,block:0,pot:c.potUp||0,spell:0,spirit:0,bleed:0,poisonCh:0,shockCh:0,igniteCh:0,fireAdd:0,coldAdd:0,lightAdd:0,poisAdd:0,stunCh:0,stunDur:0,pw:{},gold:0,rarity:0,skd0:0,skd1:0,skd2:0,skd3:0,skd4:0,bossdmg:0,lifepct:0,thorns:0,evade:0,dr:0,xp:0,lpk:0,potheal:0,maxres:0,fres:0,cres:0,lres:0,pres:0,ares:0,splash:0,pierce:0,explode:0,dmin:3,dmax:5,wspd:1,mh:null,oh:null,skill:Array(340).fill(0),bar:c.bar}; // by skill id, other classes' gems included (gemdefs.js)
   for(let i=5;i<SKILLS[c.cls].length;i++)s['skd'+i]=0;
   s.cls=c.cls; // power() and set bonuses: which speed stat counts
   s.evade+=C.evade||0;s.move+=C.move||0; // v1.0.124: the Ranger's built-in evasion and speed

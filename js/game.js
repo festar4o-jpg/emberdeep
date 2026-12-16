@@ -233,7 +233,7 @@ function update(dt){
   const p=G.p,s=G.stats,C=CLASSES[G.char.cls];G.time+=dt;riftTick(dt);coachTick(dt); // rifts.js: the Rift clock; coach.js: first-fight prompts
   bannerTick(p,dt);skzTick(p,dt); // skillalts.js: Battle Banner, Ice Barrier, Storm Orb, Black Hole
   if(p.stormT>0)p.stormT-=dt; // embers.js: Storm
-  petTick(dt); // ranger.js: the wolf
+  spiritTick(dt);petTick(dt); // spirit.js; ranger.js: the wolf
   compTick(dt); // companion.js: the hired fighter
   // timers
   for(let i=0;i<5;i++)if(p.cd[i]>0)p.cd[i]-=dt;

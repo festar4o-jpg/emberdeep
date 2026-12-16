@@ -146,3 +146,11 @@ function heldKinds(e=G.char.equip){const k=[e.mainhand,e.offhand].map(it=>it&&it
 function skillNeed(id){const k=gemKeyAt(G.char,id),N=k&&NEED[GEM_DEFS[k][2]];return N&&N.kinds&&!heldKinds(setEquip(G.char,id)).some(x=>N.kinds.includes(x))?N:null;}
 let reqMsgAt=0;
 function sayNeed(N){const t=Date.now();if(t-reqMsgAt<1200)return;reqMsgAt=t;floatText(G.p.x,G.p.y-G.p.r-24,'Requires: '+N.t,'#ff9a8a',false);}
+// Spirit skills: switched on instead of cast, and reserve this much Spirit while on (spirit.js). Tune here.
+const SPIRIT_BASE=60,SPIRIT_PER_BOSS=15;
+const SPIRIT_SKILLS={
+  battle_banner:{cost:30,t:'The banner follows you and never runs out.'},
+  hawk:{cost:30,t:'The hawk never leaves. It replaces your wolf.',not:'call_of_the_wild'},
+  static_field:{cost:40,t:'The field around you never stops.'},
+  ice_barrier:{cost:40,t:'The barrier stays until it breaks, then comes back by itself after 8s.',wait:8},
+  call_of_the_wild:{cost:50,t:'When your wolf falls, a new one comes by itself after 6s. It replaces your hawk.',wait:6,not:'hawk'}};

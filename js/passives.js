@@ -116,7 +116,7 @@ function fixPassives(c){
 // An act boss dies (game.js killEnemy): the first kill of each act's boss gives PAS_BOSS_PTS points.
 function pasBossKill(e){const c=G.char;if(!c||e.ab||!(e.kind>=0&&e.kind<PAS_ACTS))return;const bit=1<<e.kind;
   if((c.pasBoss||0)&bit)return;c.pasBoss=(c.pasBoss||0)|bit;
-  toast(`+${PAS_BOSS_PTS} passive points`,`First kill of ${e.name||'the act boss'} · ${pasFree(c)} to spend`);}
+  toast(`+${PAS_BOSS_PTS} passive points, +${SPIRIT_PER_BOSS} Spirit`,`First kill of ${e.name||'the act boss'} · ${pasFree(c)} to spend`);}
 // ---------- taking nodes ----------
 const pasHas=(c,id)=>id===pasStart(c)||!!(c.pas&&c.pas.n.includes(id));
 const pasIn=(c,id,k)=>pasHas(c,id)||k!=null&&wsNodes(c,k).includes(id); // have it, shared or in set k
