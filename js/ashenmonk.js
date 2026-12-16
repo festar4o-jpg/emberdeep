@@ -81,4 +81,3 @@ function monkReach(e,max){const p=G.p,a=Math.atan2(e.y-p.y,e.x-p.x),d=Math.hypot
   ].forEach(([sub,shape,name,icon,el,o,drop,cv],n)=>{const id=10+n;shaped(cls,id,name,icon,shape,o,drop,cv,conv,ch);
     T.elem[id]=el;T.psk[id]=sub;T.req[id]=[20,0];T.br.psk.ids.push(id);});}
 // painted icons, borrowed from the other classes' sheet (main.js)
-const MONK_ART=['warden0','warden13','ranger6','warden3','warden16','arcanist25','arcanist1','arcanist6','warden28','warden7','warden27','arcanist10','arcanist18','warden12'];

@@ -1,6 +1,12 @@
 {
-  "latest": "1.0.244",
+  "latest": "1.0.245",
   "notes": [
+    {
+      "v": "1.0.245",
+      "t": [
+        "The Gravecaller, Stormlancer and Ashen Monk have their own painted skill, class and path icons"
+      ]
+    },
     {
       "v": "1.0.244",
       "t": [

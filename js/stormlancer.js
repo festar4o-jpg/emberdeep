@@ -82,4 +82,3 @@ function lanceStrike(e,m,o){G.fx.push({type:'bolt',pts:[{x:e.x,y:e.y-260},{x:e.x
   ].forEach(([sub,shape,name,icon,el,o,drop,cv],n)=>{const id=10+n;shaped(cls,id,name,icon,shape,o,drop,cv,conv,ch);
     T.elem[id]=el;T.psk[id]=sub;T.req[id]=[20,0];T.br.psk.ids.push(id);});}
 // painted icons, borrowed from the other classes' sheet (main.js)
-const LANCE_ART=['warden15','warden30','arcanist15','arcanist22','warden25','ranger27','warden19','arcanist16','warden17','warden29','ranger24','arcanist14','ranger38','ranger39'];

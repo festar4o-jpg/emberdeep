@@ -85,6 +85,5 @@ function graveKill(e){if(e.summoned)return;const L=G.graves||(G.graves=[]);L.pus
   ].forEach(([sub,shape,name,icon,el,o,drop,cv],n)=>{const id=10+n;shaped(cls,id,name,icon,shape,o,drop,cv||null,conv,ch);
     T.elem[id]=el;T.psk[id]=sub;T.req[id]=[20,0];T.br.psk.ids.push(id);});}
 // painted icons, borrowed from the other classes' sheet (main.js)
-const GRAVE_ART=['arcanist17','arcanist19','warden10','arcanist12','arcanist18','ranger19','warden25','warden24','ranger28','arcanist20','warden20','arcanist13','arcanist28','arcanist29'];
 // uniques.js: Shroud of the Unburied; subclasses.js perkTakenMul
 const graveTakenMul=()=>hasPw('graveShroud')?1-Math.min(0.2,0.04*(G.pets||[]).filter(q=>q.kind==='skel'&&q.hp>0).length):1;

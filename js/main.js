@@ -53,4 +53,4 @@ if(typeof location!=='undefined'&&/[?&]icons=1(&|$)/.test(location.search||'')){
 // Debug: ?art=1 adds a button that shows the newly painted monsters, shrines, chests and loot (debug/art.js; not shipped).
 if(typeof location!=='undefined'&&/[?&]art=1(&|$)/.test(location.search||'')){const s=document.createElement('script');s.src='debug/art.js';document.head.appendChild(s);}
 // every skill's painted icon is named by its class and place (tools/hero-art/build-icons.js)
-for(const k in SKILLS)SKILLS[k].forEach((s,i)=>{s.art=k==='gravecaller'?GRAVE_ART[i]:k==='stormlancer'?LANCE_ART[i]:k==='ashenmonk'?MONK_ART[i]:k+i;});
+for(const k in SKILLS)SKILLS[k].forEach((s,i)=>{s.art=k+i;});
