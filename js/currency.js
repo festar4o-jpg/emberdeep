@@ -76,6 +76,7 @@ function curBlockBase(k,it){if(!it||it.slot==='charm'||it.rb)return 'Not on char
   if(k==='spindle')return it.socketed&&it.socketed.length?'Unsocket its stones first':mx>1||!it.sockets?null:'Holds only one socket';}
 function curBlock(k,it){if(it&&it.corrupt)return 'Corrupted: it can\'t be changed';if(k==='corrupt')return !it||it.slot==='charm'||it.rb?'Not on charms or Runebinds':null;
   if(k==='awl'||k==='spindle'||k==='whet')return curBlockBase(k,it);
+  if(CURS[k]&&CURS[k].ess)return !curEditable(it)?'Only magic and rare gear':essBlock(k,it);
   if(k==='crucible')return !it||it.slot==='charm'||it.rarity>2||it.rb?'Only white, magic and rare gear':it.sunfire?'Already burned by a Crucible':null;
   if(!curEditable(it))return 'Only white, magic and rare gear and charms';
   if(CURS[k]&&CURS[k].cat)return it.cat===k?'Already on this item':null;
@@ -94,7 +95,8 @@ function curBlock(k,it){if(it&&it.corrupt)return 'Corrupted: it can\'t be change
 function useCur(k,it){if(curCount(k)<1||curBlock(k,it))return null;let msg='';const cat=it.cat;
   if(CURS[k].cat){it.cat=k;CUR[k]--;if(!CUR[k])delete CUR[k];storeCur();playSfx('chime');return 'Ready: the next Spark, Crown, Shard or Cinder on this item uses it';}
   if(k==='corrupt'){msg=corruptItem(it);CUR[k]--;if(!CUR[k])delete CUR[k];storeCur();playSfx(/nothing happened/.test(msg)?'craft_fail':'phase');return msg;}
-  if(k==='crucible'){it.sunfire=true;it.imp=(it.imp||[]).concat([{k:'allsk',v:1}]);msg='+1 to All Skills, burned in';}
+  if(CURS[k].ess)msg=essUse(k,it);
+  else if(k==='crucible'){it.sunfire=true;it.imp=(it.imp||[]).concat([{k:'allsk',v:1}]);msg='+1 to All Skills, burned in';}
   else if(k==='awl'){it.sockets=(it.sockets||0)+1;msg=`Now ${it.sockets} socket${it.sockets>1?'s':''}`;}
   else if(k==='spindle'){const mx=maxSockets(it),was=it.sockets||0;let n=randi(1,mx);if(mx>1)while(n===was)n=randi(1,mx);it.sockets=n;msg=`Now ${n} socket${n>1?'s':''}`;}
   else if(k==='whet'){it.q=Math.min(qualMax(it),(it.q||0)+5);msg=`Quality ${it.q+(it.sup?15:0)}%`;}
@@ -129,7 +131,7 @@ function openCurrency(it,equipped){curFor=it?{it,equipped}:null;renderCurrency()
 function closeCurrency(){$('curOv').classList.add('hidden');const f=curFor;curFor=null;if(f)openItem(f.it,f.equipped);else setPause();}
 function renderCurrency(){const it=curFor&&curFor.it;
   $('curSub').innerHTML=it?`Crafting <b style="color:${itCol(it)}">${esc(it.name)}</b>: tap a currency to use one.`:'Currency drops from monsters and is shared by all your heroes. Use it at the ✦ Crafting Bench in town.';
-  $('curList').innerHTML=CUR_KEYS.map(k=>{const C=CURS[k],n=curCount(k),why=it?(n<1?'None left':curBlock(k,it)):null;
+  $('curList').innerHTML=CUR_KEYS.filter(k=>!CURS[k].ess||curCount(k)>0).map(k=>{const C=CURS[k],n=curCount(k),why=it?(n<1?'None left':curBlock(k,it)):null;
     return `<div class="slot${it&&!why?' cur-ok':''}${it&&why?' unk':''}" data-cur="${k}"><div class="ic" style="color:${C.col}">${C.ic}</div><div class="info"><b style="color:${C.col}">${C.name}</b> <span class="fdim">×${n}</span><div>${esc(C.desc)}</div>${why&&n>0?`<div class="fdim">${esc(why)}</div>`:''}</div></div>`;}).join('');
   if(it)$('curList').querySelectorAll('[data-cur]').forEach(el=>el.onclick=()=>{const k=el.dataset.cur,msg=useCur(k,it);if(!msg)return;toast(CURS[k].name,msg);refreshStats();renderInv();saveChar();renderCurrency();});}
 const curAny=it=>CUR_KEYS.some(k=>curCount(k)>0&&!curBlock(k,it));

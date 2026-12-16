@@ -85,6 +85,7 @@ function placeEncounters(depth,rooms,start,exit,isBoss,spot){
   for(let k=0;k<nS;k++){const q=take();if(q)G.feats.push({kind:'shrine',type:pick(Object.keys(SHRINES)),x:q.x,y:q.y,r:22,used:false});}
   if(!isBoss&&Math.random()<0.35){const q=take();if(q)G.feats.push({kind:'chest',x:q.x,y:q.y,r:20,state:'idle',wave:0,waitT:0});}
   if(!isBoss&&Math.random()<0.06+0.02*a){const q=take();if(q){const t=makeEnemy('thief',q.x,q.y,depth,false,'thief');G.enemies.push(t);}}
+  if(!isBoss)placeCrystal(depth,take()); // essences.js
 }
 
 // ---------- using shrines and chests ----------

@@ -1,6 +1,13 @@
 {
-  "latest": "1.0.227",
+  "latest": "1.0.228",
   "notes": [
+    {
+      "v": "1.0.228",
+      "t": [
+        "New: essences. Look for a monster frozen in a crystal, break it out and kill it for an essence that puts a stat of your choice on an item, at the Crafting Bench",
+        "The blacksmith's Rare Essence is now called Rare Crystal"
+      ]
+    },
     {
       "v": "1.0.227",
       "t": [

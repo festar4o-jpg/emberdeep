@@ -13,10 +13,10 @@
 // base tier (Tier III = 6 crafts), rings and amulets by their act. Upgrade a white base first for more crafts.
 // The stat count sets the rarity: 0 white, 1-2 magic, 3-6 rare.
 // Charms and Runebinds can't be smithed.
-// Salvage materials, one per rarity: white → Iron Scrap, magic → Arcane Dust, rare → Rare Essence,
+// Salvage materials, one per rarity: white → Iron Scrap, magic → Arcane Dust, rare → Rare Crystal,
 // unique and Runebind → Primal Shard. Items from later acts give more.
 const MATS={scrap:{name:'Iron Scrap',ic:'🔩',from:'white items',use:'Quality, Add Socket, Upgrade Base'},dust:{name:'Arcane Dust',ic:'✨',from:'blue items and charms',use:'Enchant, Reforge, Add Socket, Upgrade Base'},
-  essence:{name:'Rare Essence',ic:'💠',from:'yellow items and grand charms',use:'Reforge, Enchant a rare, Add Socket, Upgrade Base'},primal:{name:'Primal Shard',ic:'🔶',from:'uniques, set items and Runebinds',use:'Enchant a unique, Upgrade Base to Tier IV–V'}};
+  essence:{name:'Rare Crystal',ic:'💠',from:'yellow items and grand charms',use:'Reforge, Enchant a rare, Add Socket, Upgrade Base'},primal:{name:'Primal Shard',ic:'🔶',from:'uniques, set items and Runebinds',use:'Enchant a unique, Upgrade Base to Tier IV–V'}};
 const MAT_KEYS=Object.keys(MATS);
 // Old saves had essence (magic tier) and shard (rare tier); the shard key marks that format.
 const matsOf=c=>{const m=c.mats&&typeof c.mats==='object'?c.mats:(c.mats={});
@@ -234,7 +234,7 @@ function setSmithTab(t){smithTab=t;salvPick.clear();smithSel=null;smithAff=null;
 function smithItems(){const c=G.char;return smithTab==='salvage'?c.bag.slice():EQ_SLOTS.map(s=>c.equip[s]).concat(c.w2?[c.w2.mainhand,c.w2.offhand]:[]).filter(Boolean).concat(c.bag.filter(it=>it.slot!=='charm'));}
 function costHtml(cost){const c=G.char,m=matsOf(c);return `<span class="${c.gold>=cost.gold?'':'no'}">${cost.gold}🪙</span>`+MAT_KEYS.filter(k=>cost[k]).map(k=>` <span class="${m[k]>=cost[k]?'':'no'}">${cost[k]}${MATS[k].ic}</span>`).join('');}
 const matLine=(gold,m)=>`+${gold}🪙`+MAT_KEYS.filter(k=>m[k]).map(k=>` &nbsp;+${m[k]} ${MATS[k].ic} ${MATS[k].name}`).join('');
-const MAT_HELP=`🔩 Iron Scrap (white), ✨ Arcane Dust (blue), 💠 Rare Essence (yellow), 🔶 Primal Shard (unique and Runebind). Items from later acts give more: up to x3 in Act 5.`;
+const MAT_HELP=`🔩 Iron Scrap (white), ✨ Arcane Dust (blue), 💠 Rare Crystal (yellow), 🔶 Primal Shard (unique and Runebind). Items from later acts give more: up to x3 in Act 5.`;
 function renderSmith(){
   const c=G.char,m=matsOf(c),items=smithItems();
   $('smithTabs').innerHTML=[['craft',pic('smith')+' Craft'],['salvage',pic('update')+' Salvage']].map(([k,n])=>`<div class="tab${k===smithTab?' on':''}" data-t="${k}">${n}</div>`).join('');
