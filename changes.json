@@ -1,6 +1,12 @@
 {
-  "latest": "1.0.245",
+  "latest": "1.0.246",
   "notes": [
+    {
+      "v": "1.0.246",
+      "t": [
+        "Scythes, halberds, katanas and quarterstaffs look like what they are in your hero's hands"
+      ]
+    },
     {
       "v": "1.0.245",
       "t": [
