@@ -9,16 +9,16 @@ const COMP_SLOTS=['weapon','helm','body','gloves','boots'],COMP_REVIVE=20,COMP_S
 // act: whose town hires them (0 = Act 1). fig: whose painted figure. wts: the weapons they can use. hit, life: how hard
 // they strike and how tough they are. range: 0 fights up close. bare: what they wear and hold before you give them gear.
 const COMP_TYPES={
-  scout:{act:0,title:'Crypt Scout',fig:'ranger',names:['Mira','Sefa','Ilse'],wts:['shortbow','longbow','crossbow','recurve','repeater','greatbow'],use:'bows and crossbows',hit:0.85,life:0.9,range:250,
+  scout:{act:0,title:'Crypt Scout',fig:'ranger',names:['Mira','Sefa','Ilse'],wts:['shortbow','longbow','crossbow','recurve','repeater','greatbow','hornbow','warbow','dragonbow'],use:'bows and crossbows',hit:0.85,life:0.9,range:250,
     d:'Shoots from a distance with fire or frost arrows.',bare:{body:{kind:'leather'},boots:{kind:'treads'},weapon:{slot:'weapon',wt:'shortbow'}},shot:'arrow',picks:['fire','cold'],aura:'aim'},
-  guard:{act:1,title:'Dune Guard',fig:'warden',names:['Garrick','Dunn','Torren'],wts:['spear','greataxe'],use:'spears and great axes',hit:1.1,life:1.25,range:0,
+  guard:{act:1,title:'Dune Guard',fig:'warden',names:['Garrick','Dunn','Torren'],wts:['spear','greataxe','halberd','scythe'],use:'spears and great axes',hit:1.1,life:1.25,range:0,
     d:'Fights up close with a long weapon and carries an aura that helps you both.',bare:{body:{kind:'chain'},boots:{kind:'treads'},weapon:{slot:'weapon',wt:'spear'}},picks:['might','defy','prayer','thorns','frost']},
   // v1.0.202: Acts 3-5. The Knight has no shield slot yet (the Dune Guard's aura list, tougher); the Reaver hits hardest.
-  mystic:{act:2,title:'Marsh Mystic',fig:'arcanist',names:['Veyra','Oshun','Maelis'],wts:['wand','scepter','staff','rod','thornstaff','runewand'],use:'wands, scepters and staves',hit:0.95,life:0.85,range:230,
+  mystic:{act:2,title:'Marsh Mystic',fig:'arcanist',names:['Veyra','Oshun','Maelis'],wts:['wand','scepter','staff','rod','thornstaff','runewand','skullwand','crystalstaff','voidstaff'],use:'wands, scepters and staves',hit:0.95,life:0.85,range:230,
     d:'Casts fire, frost or lightning bolts from a distance and keeps you mended with Prayer.',bare:{body:{kind:'robe'},boots:{kind:'striders'},weapon:{slot:'weapon',wt:'staff'}},shot:'bolt',picks:['fire','cold','lightning'],aura:'prayer'},
-  knight:{act:3,title:'Citadel Knight',fig:'warden',names:['Aldric','Brandt','Corvin'],wts:['sword','mace','axe','scimitar','flail'],use:'swords, maces and axes',hit:1,life:1.5,range:0,
+  knight:{act:3,title:'Citadel Knight',fig:'warden',names:['Aldric','Brandt','Corvin'],wts:['sword','mace','axe','scimitar','flail','rapier'],use:'swords, maces and axes',hit:1,life:1.5,range:0,
     d:'A sturdy fighter up close with an aura of your choice. The toughest of the three melee mercenaries.',bare:{body:{kind:'plate'},boots:{kind:'greaves'},weapon:{slot:'weapon',wt:'sword'}},picks:['might','defy','prayer','thorns','frost']},
-  reaver:{act:4,title:'Ember Reaver',fig:'warden',names:['Kharn','Vulk','Zaru'],wts:['greatsword','maul','greataxe','spear'],use:'two-handed weapons',hit:1.35,life:1.1,range:0,
+  reaver:{act:4,title:'Ember Reaver',fig:'warden',names:['Kharn','Vulk','Zaru'],wts:['greatsword','maul','greataxe','spear','katana','scythe','halberd','executioner','titanblade','reaper'],use:'two-handed weapons',hit:1.35,life:1.1,range:0,
     d:'Hits hardest of all with a two-handed weapon and carries an aura of might, thorns or frost.',bare:{body:{kind:'chain'},boots:{kind:'treads'},weapon:{slot:'weapon',wt:'greatsword'}},picks:['might','thorns','frost']}};
 // v1.0.194: auras, like Diablo 2's Act 2 mercenaries. They help you and the mercenary while they stand (not in town) and
 // grow with your level up to 40. v(level): the strength.

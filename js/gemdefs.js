@@ -2,7 +2,7 @@
 // Definitions for weapons, skill gems and support gems: the one place that says what needs what. Tune here.
 //
 // WEAPON_KIND: every weapon type is one kind. NEED: what a skill's `needs` accepts, and the words the game shows.
-const WEAPON_KIND={sword:'melee',axe:'melee',mace:'melee',dagger:'melee',greatsword:'melee',maul:'melee',scimitar:'melee',spear:'melee',quarterstaff:'melee',flail:'melee',greataxe:'melee',runeblade:'melee',demonblade:'melee',
+const WEAPON_KIND={sword:'melee',axe:'melee',mace:'melee',dagger:'melee',greatsword:'melee',maul:'melee',scimitar:'melee',spear:'melee',quarterstaff:'melee',flail:'melee',greataxe:'melee',runeblade:'melee',demonblade:'melee',rapier:'melee',katana:'melee',scythe:'melee',halberd:'melee',executioner:'melee',titanblade:'melee',reaper:'melee',skullwand:'caster',crystalstaff:'caster',voidstaff:'caster',hornbow:'bow',warbow:'bow',dragonbow:'bow',
   wand:'caster',scepter:'caster',staff:'caster',rod:'caster',thornstaff:'caster',runewand:'caster',spellblade:'caster',demonstaff:'caster',
   shortbow:'bow',longbow:'bow',crossbow:'bow',recurve:'bow',repeater:'bow',greatbow:'bow'};
 const NEED={any:{kinds:null,t:'Any weapon',ic:''},melee:{kinds:['melee'],t:'Melee weapon',ic:'⚔️'},bow:{kinds:['bow'],t:'Bow',ic:'🏹'},caster:{kinds:['caster'],t:'Wand, scepter or staff',ic:'🪄'}};

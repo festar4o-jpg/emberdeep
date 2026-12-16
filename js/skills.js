@@ -8,7 +8,7 @@ function gainRes(v){G.p.res=Math.min(G.stats.res,G.p.res+v);}
 
 // Arcane Bolt look per weapon type: [speed, radius, colour].
 const BOLT={none:[600,6.5,'#c48bff'],wand:[600,5,'#c48bff'],scepter:[600,6.5,'#ff9a4a'],staff:[500,8.5,'#c48bff'],rod:[680,6,'#7fe0ff'],
-  thornstaff:[500,8.5,'#8ae05a'],runewand:[600,5,'#7ff0ff'],demonstaff:[500,9,'#ff4a3a'],spellblade:[640,6,'#d8a0ff']};
+  thornstaff:[500,8.5,'#8ae05a'],runewand:[600,5,'#7ff0ff'],demonstaff:[500,9,'#ff4a3a'],spellblade:[640,6,'#d8a0ff'],skullwand:[620,5.5,'#b070ff'],crystalstaff:[600,8,'#9fe4ff'],voidstaff:[520,9.5,'#a050ff']};
 const SKILLS={
   warden:[
     {name:'Cleave',icon:'🪓',cd:0.59,cost:0, // v1.0.100: 15% slower (was 0.5)

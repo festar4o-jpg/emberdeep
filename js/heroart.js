@@ -26,7 +26,7 @@ const HA_BODY={robe:['mage_vest','mage_skirt'],leather:['leather_chest','leather
 const HA_HEAD={warden:'head_short',arcanist:'head_bald',ranger:'head_long',gravecaller:'mage_hood',ashenmonk:'head_bald'};
 // Weapon type -> layer (some bases get their own look). 'xbow': drawn over the longbow's poses.
 const HA_WEAPON={sword:'longsword',runeblade:'longsword',demonblade:'longsword',scimitar:'shortsword',spellblade:'shortsword',dagger:'dagger',
-  axe:'hand_axe',greataxe:'battle_axe',mace:'mace',flail:'reinforced_club',maul:'maul',greatsword:'greatsword',spear:'spear',quarterstaff:'staff',
+  axe:'hand_axe',greataxe:'battle_axe',mace:'mace',flail:'reinforced_club',maul:'maul',greatsword:'greatsword',spear:'spear',quarterstaff:'staff',rapier:'shortsword',katana:'longsword',scythe:'battle_axe',halberd:'battle_axe',executioner:'greatsword',titanblade:'greatsword',reaper:'battle_axe',skullwand:'wand',crystalstaff:'staff',voidstaff:'greatstaff',hornbow:'shortbow',warbow:'greatbow',dragonbow:'greatbow',
   wand:'wand',runewand:'wand',scepter:'rod',rod:'rod',staff:'staff',thornstaff:'staff',demonstaff:'greatstaff',
   shortbow:'shortbow',recurve:'longbow',longbow:'longbow',greatbow:'greatbow',crossbow:'xbow',repeater:'xbow'};
 const HA_BASES={'War Hammer':'war_hammer','Zweihander':'zweihander','Cudgel':'reinforced_club'};

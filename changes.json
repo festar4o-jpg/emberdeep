@@ -1,6 +1,13 @@
 {
-  "latest": "1.0.238",
+  "latest": "1.0.239",
   "notes": [
+    {
+      "v": "1.0.239",
+      "t": [
+        "13 new weapon types: rapiers, katanas, scythes, halberds, executioner swords, new bows, wands and staffs",
+        "The best ones only drop in Nightmare (Titan Blade, Dragonbone Bow) and Hell (Soul Scythe, Void Staff)"
+      ]
+    },
     {
       "v": "1.0.238",
       "t": [

@@ -50,7 +50,7 @@ const WEAPONS={
   greatsword:{name:'Greatsword',cls:'warden',act:1,hands:2,dmg:1.85,spd:0.7,critd:15,arc:1.6,reach:96,anim:'heavy',bases:['Greatsword','Claymore','Zweihander','Glacier Blade','Ashen Colossus']},
   maul:{name:'Maul',cls:'warden',act:1,hands:2,dmg:2.05,spd:0.6,stun:25,stunDur:1,arc:1.4,reach:90,anim:'heavy',bases:['Maul','War Hammer','Great Mace','Avalanche Maul','Molten Maul']},
   scimitar:{name:'Scimitar',cls:'warden',act:2,hands:1,dmg:0.95,spd:1.12,critd:20,arc:1.25,reach:76,anim:'swing',bases:['Scimitar','Bog Scimitar','Frost Scimitar','Sunfire Scimitar']},
-  quarterstaff:{name:'Quarterstaff',cls:'warden',act:1,hands:2,dmg:1.4,spd:1.02,block:8,arc:1.3,reach:110,anim:'swing',bases:['Ash Staff','Ironwood Staff','Temple Staff','Frostwood Staff','Cinder Staff']},
+  quarterstaff:{name:'Quarterstaff',cls:'warden',act:1,hands:2,dmg:1.4,spd:1.02,block:8,arc:1.3,reach:110,anim:'swing',bases:['Ash Staff','Ironwood Staff','Temple Staff','Frostwood Staff','Cinder Bo']},
   spear:{name:'Spear',cls:'warden',act:1,hands:2,dmg:1.55,spd:0.8,arc:0.5,reach:132,anim:'thrust',bases:['Hunting Spear','Spear','Pike','Frost Lance','Hellfire Glaive']},
   flail:{name:'Flail',cls:'warden',act:3,hands:1,dmg:1,spd:0.92,splash:35,arc:1.1,reach:84,anim:'swing',bases:['Flail','Frost Flail','Ember Flail']},
   greataxe:{name:'Greataxe',cls:'warden',act:3,hands:2,dmg:1.95,spd:0.66,bleed:35,arc:1.5,reach:92,anim:'heavy',bases:['Greataxe','Glacial Bardiche','Headsman of Embers']},
@@ -70,7 +70,21 @@ const WEAPONS={
   repeater:{name:'Repeater',cls:'ranger',act:4,hands:1,bow:1,dmg:0.82,spd:1.4,pierce:1,anim:'bow',bases:['Repeater','Ember Repeater']},
   greatbow:{name:'Greatbow',cls:'ranger',act:5,hands:1,bow:1,dmg:1.5,spd:0.8,critd:25,anim:'bow',bases:['Demon Greatbow']},
   spellblade:{name:'Spellblade',cls:'arcanist',act:2,hands:1,dmg:0.95,spd:1.1,spell:8,crit:2,anim:'flick',bases:['Spellblade','Bog Spellblade','Frost Spellblade','Sunfire Spellblade']}, // v1.0.71
-  demonstaff:{name:'Demon Staff',cls:'arcanist',act:5,hands:2,dmg:1.45,spd:0.85,spell:15,explode:40,anim:'thrust',bases:['Demon Staff']}
+  demonstaff:{name:'Demon Staff',cls:'arcanist',act:5,hands:2,dmg:1.45,spd:0.85,spell:15,explode:40,anim:'thrust',bases:['Demon Staff']},
+  // v1.0.239: more archetypes. diff: drops only where that difficulty's rules apply (1 Nightmare and up, 2 Hell)
+  rapier:{name:'Rapier',cls:'warden',act:1,hands:1,dmg:0.78,spd:1.35,crit:8,arc:0.55,reach:86,anim:'stab',bases:['Rapier','Estoc','Duelist Blade','Frost Needle','Ember Rapier']},
+  katana:{name:'Katana',cls:'warden',act:2,hands:2,dmg:1.5,spd:0.98,crit:7,critd:20,arc:1.35,reach:96,anim:'swing',bases:['Katana','Mire Katana','Frost Katana','Ember Katana']},
+  scythe:{name:'Scythe',cls:'warden',act:2,hands:2,dmg:1.75,spd:0.74,bleed:30,arc:1.9,reach:108,anim:'heavy',bases:['Scythe','Grave Scythe','Frost Scythe','Cinder Scythe']},
+  halberd:{name:'Halberd',cls:'warden',act:3,hands:2,dmg:1.9,spd:0.7,bleed:15,stun:10,stunDur:0.7,arc:1.1,reach:126,anim:'heavy',bases:['Halberd','Glacial Halberd','Ember Halberd']},
+  executioner:{name:"Executioner's Sword",cls:'warden',act:4,hands:2,dmg:2.25,spd:0.56,critd:35,arc:1.7,reach:104,anim:'heavy',bases:["Executioner's Sword",'Hangman of Embers']},
+  titanblade:{name:'Titan Blade',cls:'warden',act:5,diff:1,hands:2,dmg:2.45,spd:0.58,splash:30,arc:1.8,reach:116,anim:'heavy',bases:['Titan Blade']},
+  reaper:{name:'Soul Scythe',cls:'warden',act:5,diff:2,hands:2,dmg:2.3,spd:0.7,bleed:50,explode:30,arc:2.1,reach:120,anim:'heavy',bases:['Soul Scythe']},
+  hornbow:{name:'Horn Bow',cls:'ranger',act:2,hands:1,bow:1,dmg:0.98,spd:1.18,crit:7,anim:'bow',bases:['Horn Bow','Mire Hornbow','Frost Hornbow','Ember Hornbow']},
+  warbow:{name:'War Bow',cls:'ranger',act:4,hands:1,bow:1,dmg:1.6,spd:0.72,pierce:2,anim:'bow',bases:['War Bow','Cinder Warbow']},
+  dragonbow:{name:'Dragonbone Bow',cls:'ranger',act:5,diff:1,hands:1,bow:1,dmg:1.4,spd:0.95,explode:35,anim:'bow',bases:['Dragonbone Bow']},
+  skullwand:{name:'Skull Wand',cls:'arcanist',act:2,hands:1,dmg:0.95,spd:1.2,spell:12,crit:4,anim:'flick',bases:['Skull Wand','Mire Skull','Frozen Skull','Burning Skull']},
+  crystalstaff:{name:'Crystal Staff',cls:'arcanist',act:3,hands:2,dmg:1.3,spd:0.95,spell:26,pierce:2,anim:'thrust',bases:['Crystal Staff','Glacier Staff','Sunstone Staff']},
+  voidstaff:{name:'Void Staff',cls:'arcanist',act:5,diff:2,hands:2,dmg:1.6,spd:0.88,spell:32,explode:30,anim:'thrust',bases:['Void Staff']}
 };
 const FIST={name:'Fists',hands:1,dmg:1,spd:1,arc:1.1,reach:72,anim:'swing'};
 // Base names used before tiers existed (saves from v2 have no weapon type, only these names).
@@ -130,6 +144,19 @@ const ICON={
   wand:'<path d="M8 26L20 12" stroke="#e6dcc3" stroke-width="3" stroke-linecap="round"/><path d="M23 4l1.5 4 4 1.5-4 1.5L23 15l-1.5-4-4-1.5 4-1.5z" fill="#ffd36b"/>',
   scimitar:'<path d="M8 24C15 21 22 14 25 4c2 7-2 15-15 22z" fill="#cfd6dc" stroke="#7d8790"/><path d="M5.5 20.5l5 5" stroke="#c9a24a" stroke-width="2.5" stroke-linecap="round"/><path d="M8 23l-4 4" stroke="#6b4423" stroke-width="3" stroke-linecap="round"/>',
   quarterstaff:'<path d="M5 29L27 5" stroke="#8a5f35" stroke-width="3" stroke-linecap="round"/><path d="M6 28l4-4M22 10l4-4" stroke="#c9a24a" stroke-width="3.6" stroke-linecap="round"/>',
+  rapier:'<path d="M9 23L28 4" stroke="#d8dee3" stroke-width="1.8" stroke-linecap="round"/><path d="M5 19c2 6 6 8 9 6" fill="none" stroke="#c9a24a" stroke-width="2"/><path d="M9 23l-5 5" stroke="#6b4423" stroke-width="3" stroke-linecap="round"/>',
+  katana:'<path d="M10 22C18 16 24 9 28 2c0 9-6 17-16 22z" fill="#dfe6ea" stroke="#6e767d"/><circle cx="10" cy="23" r="3" fill="#222" stroke="#c9a24a"/><path d="M8 25l-5 5" stroke="#7a1f1f" stroke-width="3.2" stroke-linecap="round"/>',
+  scythe:'<path d="M7 30L22 5" stroke="#7a5230" stroke-width="3" stroke-linecap="round"/><path d="M22 4C14-1 6 3 2 12c7-6 13-6 19-2z" fill="#cfd6dc" stroke="#6e767d"/>',
+  halberd:'<path d="M5 30L24 6" stroke="#7a5230" stroke-width="2.8" stroke-linecap="round"/><path d="M23 7l2-7 3 5zM19 9c-7-4-9 3-7 9 3-3 6-3 10-3z" fill="#bfc6cc" stroke="#6e767d"/>',
+  executioner:'<path d="M9 21L23 3h6v6L13 25z" fill="#b8c0c6" stroke="#4d545a" stroke-width="1.3"/><path d="M5 17l11 11" stroke="#8a1a1a" stroke-width="3" stroke-linecap="round"/><path d="M9 23l-6 6" stroke="#3a2a1a" stroke-width="3.5" stroke-linecap="round"/>',
+  titanblade:'<path d="M7 19L22 1h9v9L13 25z" fill="#8fb4c8" stroke="#2e4a5a" stroke-width="1.4"/><path d="M15 17L26 5" stroke="#dff4ff" stroke-width="1.6"/><path d="M3 15l14 14" stroke="#c9a24a" stroke-width="3.2" stroke-linecap="round"/><path d="M8 24l-6 6" stroke="#3a2a1a" stroke-width="3.6" stroke-linecap="round"/>',
+  reaper:'<path d="M7 30L22 5" stroke="#2a1420" stroke-width="3.2" stroke-linecap="round"/><path d="M23 4C13-2 4 3 1 15c8-9 14-8 20-4z" fill="#3a0f18" stroke="#ff4a5a"/><circle cx="22" cy="6" r="3" fill="#e8dcc4" stroke="#5a1a1a"/>',
+  hornbow:'<path d="M9 3c14 5 14 21 0 26" fill="none" stroke="#e6dcc3" stroke-width="3" stroke-linecap="round"/><path d="M9 3v26" stroke="#8a7444" stroke-width="1"/><path d="M5 16h20" stroke="#c8b088" stroke-width="1.5"/>',
+  warbow:'<path d="M8 1c17 6 17 24 0 30" fill="none" stroke="#3a3a42" stroke-width="3.8" stroke-linecap="round"/><path d="M8 1v30" stroke="#e8dcc4" stroke-width="1"/><path d="M3 16h25M28 16l-5-4M28 16l-5 4" stroke="#cfd6dc" stroke-width="1.8"/>',
+  dragonbow:'<path d="M8 2c16 4 18 24 0 28" fill="none" stroke="#e8dcc4" stroke-width="3.4" stroke-linecap="round"/><path d="M16 7l6-3-2 6M19 14l7-1-5 5M16 25l6 3-2-6" fill="#ff7a3a"/><path d="M8 2v28" stroke="#ff5a2a" stroke-width="1.2"/>',
+  skullwand:'<path d="M7 28l11-13" stroke="#4a3a2a" stroke-width="3" stroke-linecap="round"/><circle cx="22" cy="9" r="6" fill="#e8dcc4" stroke="#5a4a3a"/><circle cx="20" cy="8" r="1.6" fill="#7a2fd0"/><circle cx="25" cy="8" r="1.6" fill="#7a2fd0"/>',
+  crystalstaff:'<path d="M8 30L19 12" stroke="#9aa3aa" stroke-width="2.8" stroke-linecap="round"/><path d="M22 0l6 8-6 10-6-10z" fill="#9fe4ff" stroke="#2e7ca8"/><path d="M22 0v18" stroke="#dff4ff"/>',
+  voidstaff:'<path d="M8 30L19 12" stroke="#1a1026" stroke-width="3.2" stroke-linecap="round"/><circle cx="22" cy="8" r="7" fill="#08030f" stroke="#a050ff" stroke-width="2"/><circle cx="22" cy="8" r="2.5" fill="#e0b0ff"/>',
   spear:'<path d="M5 29L22 10" stroke="#8a5f35" stroke-width="2.6" stroke-linecap="round"/><path d="M20 12l3-8 7-1-1 7-8 3z" fill="#cfd6dc" stroke="#6e767d"/><path d="M18.5 11.5l3 3" stroke="#c9a24a" stroke-width="2.2"/>',
   flail:'<path d="M5 28l8-9" stroke="#7a5230" stroke-width="3" stroke-linecap="round"/><path d="M13 19c3-2 5-4 6.5-6.5" stroke="#8f979e" stroke-width="1.6" stroke-dasharray="1.6 1.2" fill="none"/><circle cx="22.5" cy="9.5" r="5" fill="#9aa3aa" stroke="#5c646b"/><path d="M22.5 2v3M22.5 14v3M15 9.5h3M27 9.5h3M17.5 4.5l2 2M25.5 12.5l2 2M27.5 4.5l-2 2" stroke="#5c646b" stroke-width="1.8" stroke-linecap="round"/>',
   runeblade:'<path d="M9 23L25 7h1v1L10 24z" fill="#9fc4e8" stroke="#3a6a9a"/><path d="M13 19l2-2M17 15l2-2M21 11l2-2" stroke="#7ff0ff" stroke-width="1.4"/><path d="M6.5 19.5l6 6" stroke="#c9a24a" stroke-width="2.5" stroke-linecap="round"/><path d="M9 23l-4 4" stroke="#3a2a4a" stroke-width="3" stroke-linecap="round"/>',
@@ -451,7 +478,7 @@ function genItem(ilvl,cls,boost=0,forceType,minRarity=0,forceWt,tier,forceSet,fo
   const rm=rarity===3?1.3:rarity===5?1.2:1;
   let bl=ilvl;
   if(TIERED.has(slot)){
-    if(slot==='weapon')it.wt=forceWt||((cls==='stormlancer'||cls==='ashenmonk')&&Math.random()<0.5?(cls==='ashenmonk'?'quarterstaff':'spear'):0)||pick(Object.keys(WEAPONS).filter(k=>WEAPONS[k].cls===kin(cls)&&WEAPONS[k].act<=(tier||tierOfLvl(ilvl))));
+    if(slot==='weapon')it.wt=forceWt||((cls==='stormlancer'||cls==='ashenmonk')&&Math.random()<0.5?(cls==='ashenmonk'?'quarterstaff':'spear'):0)||pick(Object.keys(WEAPONS).filter(k=>WEAPONS[k].cls===kin(cls)&&(WEAPONS[k].diff||0)<=diffHere()&&WEAPONS[k].act<=(tier||tierOfLvl(ilvl))));
     // a weapon type can't come in a tier older than the act that introduces it
     const t=clamp(Math.round(tier||tierOfLvl(ilvl)),slot==='weapon'?WEAPONS[it.wt].act:1,5);
     it.tier=t;bl=baseLvl(t,ilvl);

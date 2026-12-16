@@ -232,7 +232,8 @@ function drawWeapon(wt,glow){
   const glowAt=(x,r,col)=>{const g=ctx.createRadialGradient(x,0,1,x,0,r);g.addColorStop(0,'#fff');g.addColorStop(0.4,col);g.addColorStop(1,col+'00');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,0,r,0,TAU);ctx.fill();};
   switch(wt){
     // v1.0.124: bows (drawn side-on: limbs bent back, the string, an arrow nocked) and crossbows
-    case 'shortbow':case 'longbow':case 'recurve':case 'greatbow':{const L=wt==='longbow'||wt==='greatbow'?16:12,col=wt==='greatbow'?'#5a1a18':wt==='recurve'?'#7a3a2a':'#8a5f35';
+    case 'hornbow':case 'warbow':case 'dragonbow':
+    case 'shortbow':case 'longbow':case 'recurve':case 'greatbow':{const L=wt==='longbow'||wt==='greatbow'||wt==='warbow'||wt==='dragonbow'?16:12,col={greatbow:'#5a1a18',recurve:'#7a3a2a',hornbow:'#e6dcc3',warbow:'#3a3a42',dragonbow:'#d8c8a0'}[wt]||'#8a5f35';
       ctx.strokeStyle=col;ctx.lineWidth=wt==='greatbow'?3.4:2.8;ctx.beginPath();ctx.moveTo(-2,-L);ctx.quadraticCurveTo(8,0,-2,L);ctx.stroke();
       ctx.strokeStyle='#e8dcc4';ctx.lineWidth=0.8;ctx.beginPath();ctx.moveTo(-2,-L);ctx.lineTo(glow?-7:-3,0);ctx.lineTo(-2,L);ctx.stroke();
       ln('#c8b088',1.4,glow?-7:-3,14);poly('#cfd6dc','#6e767d',[[14,-2],[18,0],[14,2]]);break;}
@@ -250,6 +251,15 @@ function drawWeapon(wt,glow){
     case 'staff':ln('#8a5f35',4,-16,33);glowAt(37,glow?16:10,'#c48bff');break;
     case 'scimitar':ln('#5a3a1e',3.5,-4,3);guard(3,4.5,2.6);ctx.fillStyle='#b4b8b8';ctx.strokeStyle='#5d6268';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(3,-2);ctx.quadraticCurveTo(20,-3,31,-9);ctx.quadraticCurveTo(24,1,3,2);ctx.closePath();ctx.fill();ctx.stroke();break;
     case 'quarterstaff':ln('#8a5f35',3.4,-30,48);ln('#c9a24a',4.6,-30,-23);ln('#c9a24a',4.6,41,48);break;
+    case 'rapier':ln('#6b4423',3,-4,3);guard(3,5,2.4);poly('#d8dee3','#7d8790',[[3,-1],[34,-0.7],[39,0],[34,0.7],[3,1]]);break;
+    case 'katana':ln('#7a1f1f',3.5,-10,3);guard(3,4.5,2.6);ctx.fillStyle='#dfe6ea';ctx.strokeStyle='#5d6268';ctx.lineWidth=1.1;ctx.beginPath();ctx.moveTo(3,-1.8);ctx.quadraticCurveTo(28,-3,48,-8);ctx.quadraticCurveTo(30,1,3,1.8);ctx.closePath();ctx.fill();ctx.stroke();break;
+    case 'scythe':case 'reaper':{const d=wt==='reaper';ln(d?'#2a1420':'#7a5230',3.6,-16,46);if(d&&glow)glowAt(40,16,'#ff3a4a');poly(d?'#3a0f18':'#b0b4b4',d?'#ff4a5a':'#50565c',[[42,-2],[47,-2],[46,-16],[38,-28],[26,-34],[36,-20],[41,-10]]);break;}
+    case 'halberd':ln('#7a5230',3.4,-16,50);poly('#b0b4b4','#50565c',[[50,-2.5],[64,0],[50,2.5]]);poly('#9a9ea0','#4c5258',[[36,-2],[48,-2],[52,-17],[32,-14]]);break;
+    case 'executioner':ln('#3a2a1a',4,-12,4);guard(4,8,3.5);poly('#b8c0c6','#4d545a',[[4,-3.5],[50,-5],[52,0],[50,5],[4,3.5]]);break;
+    case 'titanblade':ln('#3a2a1a',4.5,-13,4);guard(4,10,4);if(glow)glowAt(30,18,'#9fe4ff');poly('#8fb4c8','#2e4a5a',[[4,-5.5],[50,-5],[60,0],[50,5],[4,5.5]]);break;
+    case 'skullwand':ln('#4a3a2a',2.8,-3,15);glowAt(19,glow?12:6,'#b070ff');ctx.fillStyle='#e8dcc4';ctx.beginPath();ctx.arc(19,0,4.5,0,TAU);ctx.fill();break;
+    case 'crystalstaff':ln('#9aa3aa',3.6,-16,31);glowAt(38,glow?16:9,'#9fe4ff');poly('#9fe4ff','#2e7ca8',[[30,0],[38,-5],[48,0],[38,5]]);break;
+    case 'voidstaff':ln('#1a1026',4,-16,31);glowAt(37,glow?18:12,'#a050ff');ctx.fillStyle='#08030f';ctx.beginPath();ctx.arc(37,0,6,0,TAU);ctx.fill();break;
     case 'spear':ln('#8a5f35',3.2,-14,47);ln('#c9a24a',4.5,43,46);poly('#b0b4b4','#50565c',[[46,-3.2],[60,0],[46,3.2]]);break;
     case 'flail':{ln('#7a5230',3.2,-4,13);const sw=Math.sin(G.time*9)*3;ctx.strokeStyle='#8f979e';ctx.lineWidth=1.6;ctx.setLineDash([2,1.5]);ctx.beginPath();ctx.moveTo(13,0);ctx.quadraticCurveTo(18,sw,23,sw*0.6);ctx.stroke();ctx.setLineDash([]);
       ctx.strokeStyle='#4d545a';ctx.lineWidth=2;for(let k=0;k<6;k++){const q=k/6*TAU;ctx.beginPath();ctx.moveTo(27+Math.cos(q)*3.5,sw*0.6+Math.sin(q)*3.5);ctx.lineTo(27+Math.cos(q)*7.5,sw*0.6+Math.sin(q)*7.5);ctx.stroke();}
