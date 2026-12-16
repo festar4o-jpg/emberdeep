@@ -433,6 +433,7 @@ function itemRows(it,cls){const R={},add=(key,label,v,t,k)=>{const r=R[key]||(R[
   const m=upgMul(it)*(1+(it.q||0)/100);
   if(it.slot==='weapon'){add('wdmg','Weapon Dmg',(it.dmin+it.dmax)/2*m,null,null);add('wspd','Attacks/s',wOf(it).spd,null,null);}
   if(it.arm)add('barm','Base Armor',it.arm*m,null,null);
+  for(const [k,v] of it.des&&it.des.st||[])add(k,shortName(k),v*statCut(k),null,k);
   for(const a0 of it.imp||[]){const a=spdA(a0,G.char&&G.char.cls);if(a.k==='skill')add('sk'+a.s,skName(cls,a.s),ancSkill(it,a.v),null,'skill');else add(a.k,shortName(a.k),a.v*(AFF[a.k].flat?ancM(it):upgMul(it))*statCut(a.k),null,a.k);}
   for(const a0 of it.affs){const a=spdFixed(it)?spdA(a0,G.char&&G.char.cls):a0;if(a.k==='skill')add('sk'+a.s,skName(cls,a.s),ancSkill(it,a.v),null,'skill');else if(AFF[a.k])add(a.k,AFF[a.k].skd!=null?SKILLS[cls][AFF[a.k].skd].name:shortName(a.k),+affVal(a,affMul(it),ancM(it)),a.t,a.k);}
   if(it.socketed){const h=hostOf(it);for(const sg of it.socketed){const st=stoneStat(sg,h);add(st.k,shortName(st.k),st.v,null,st.k);}}
@@ -508,6 +509,7 @@ function tipCard(x,c,D,O){const mm=upgMul(x),col=itCol(x),cls=x.cls||c.cls,seen=
   if(x.upg)h+=`<div class="tl tupgl"><span class="tt">⚒ Upgraded +${x.upg}: +${Math.round(upgStep(x)*100*x.upg)}% ${x.tier?'base stats':'to its stats'}</span></div>`;
   // stats
   if(x.affs.length){h+=rule;x.affs.forEach((a0,i)=>{const a=spdFixed(x)?spdA(a0,G.char&&G.char.cls):a0,k=a.k==='skill'?'sk'+a.s:a.k;h+=line(esc(affText(a,affMul(x),cls,ancM(x))),k,(a.k==='skill'?'tskl':'taff r'+x.rarity)+(O&&O.pick?' sm-aff'+(O.sel===i?' sel':''):''),a.t?`<span class="tbadge" style="color:${TIER_COL[a.t]};border-color:${TIER_COL[a.t]}">T${a.t}</span>`:'',O&&O.pick?` data-a="${i}"`:'');});}
+  h+=desTip(x,cls); // desecrate.js
   // powers, set
   const pws=itemPowers(x);if(pws.length){h+=rule;for(const k of pws)h+=powerHtml(k,c)+(D&&!D.B['pw:'+k]?'<div class="tl"><span class="tr"><span class="tdf up">new power</span></span></div>':'');}
   if(setOf(x))h+=rule+setHtml(x,c);

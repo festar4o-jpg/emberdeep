@@ -678,6 +678,7 @@ function addItemStats(s,eq,cls){
     const fx=spdFixed(it),fm=ancM(it),foreign=(it.slot==='weapon'||TYPES[it.slot]&&TYPES[it.slot].cls)&&it.cls&&it.cls!==cls; // another class's weapon or off hand
     const sb=foreign?CLS_BASE[it.cls]:0; // "+ to a skill" on another class's weapon or off hand: that class's gem
     for(const a of it.affs){if(a.k==='skill')s.skill[sb+a.s]+=ancSkill(it,a.v);else if(sb&&AFF[a.k].skd!=null){const k='skd'+(sb+AFF[a.k].skd);s[k]=(s[k]||0)+a.v*am*statCut(a.k);}else s[foreign&&a.k==='cspd'&&cls!=='arcanist'?'aspd':fx||foreign?spdKey(a.k,cls):a.k]+=a.v*(AFF[a.k].flat?fm:am)*statCut(a.k);}
+    desStats(s,it,cls); // desecrate.js
     for(const a of it.imp||[]){if(sb&&AFF[a.k]&&AFF[a.k].skd!=null){const k='skd'+(sb+AFF[a.k].skd);s[k]=(s[k]||0)+a.v*m*statCut(a.k);continue;}if(a.k==='skill')s.skill[sb+a.s]+=ancSkill(it,a.v);else if(a.k==='allsk')s.skill=s.skill.map(x=>x+a.v); /* Sunfire Crucible */else s[spdKey(a.k,cls)]+=a.v*(AFF[a.k].flat?fm:m)*statCut(a.k);}
   }
 }

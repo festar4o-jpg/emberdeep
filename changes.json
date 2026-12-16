@@ -1,6 +1,13 @@
 {
-  "latest": "1.0.230",
+  "latest": "1.0.231",
   "notes": [
+    {
+      "v": "1.0.231",
+      "t": [
+        "New: desecration. Bones from elites and bosses bury a hidden stat in a yellow item: reveal it at the Crafting Bench and pick one of three",
+        "New Omen of the Grave: see five choices instead of three"
+      ]
+    },
     {
       "v": "1.0.230",
       "t": [

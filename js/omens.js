@@ -7,12 +7,14 @@ const OMENS={
   keeping:{name:'Keeping',ic:'🔒',col:'#f2d04a',orb:'Cinder of Unmaking',desc:'The next Cinder of Unmaking on this item keeps its best stat'},
   plenty:{name:'Plenty',ic:'🌾',col:'#d8e070',orb:'Shard of Accretion',desc:'The next Shard of Accretion on this item adds 2 stats, when there is room for 2'},
   heights:{name:'Heights',ic:'⛰️',col:'#ffb347',orb:'Star-Iron',desc:'The next Star-Iron on this item raises its best stat that can still go up'},
-  fortune:{name:'Fortune',ic:'🩸',col:'#e05060',orb:'Abyssal Ember',desc:'The next Abyssal Ember on this item always does something'}};
+  fortune:{name:'Fortune',ic:'🩸',col:'#e05060',orb:'Abyssal Ember',desc:'The next Abyssal Ember on this item always does something'},
+  grave:{name:'the Grave',ic:'👁️',col:'#c890ff',orb:'Reveal',desc:'Revealing the buried stat on this item shows 5 choices instead of 3'}};
 const OM_FOR={ash:'blade',cinder:'keeping',shard:'plenty',star:'heights',corrupt:'fortune'};
 const OM_CHANCE=1/4,OM_BOSS=0.25,OM_KILLS=40,OM_MIN=10,OM_DMG=1.3,OM_WEAK=0.75;
 for(const id in OMENS){const O=OMENS[id];CURS['om_'+id]={name:'Omen of '+O.name,ic:O.ic,col:O.col,w:0,om:id,desc:O.desc};CUR_KEYS.push('om_'+id);}
 function omBlock(k,it){if(it.om)return 'An omen is already waiting on this item';const id=CURS[k].om;
   if(id==='fortune')return it.slot==='charm'||it.rb?'Not on charms or Runebinds':null;
+  if(id==='grave')return !curEditable(it)||it.slot==='charm'||it.rarity!==2?'Only rare (yellow) gear':it.des&&(it.des.opts||it.des.st)?'Its buried stat was already revealed':null;
   if(!curEditable(it))return 'Only white, magic and rare gear and charms';
   return id==='mercy'&&it.slot==='charm'?'Not on charms':null;}
 // Is orb k the one the item's omen is waiting for?
