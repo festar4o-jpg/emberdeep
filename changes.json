@@ -1,6 +1,13 @@
 {
-  "latest": "1.0.241",
+  "latest": "1.0.242",
   "notes": [
+    {
+      "v": "1.0.242",
+      "t": [
+        "Support gems now work like skill gems: monsters drop an uncut one, and you cut it into the support you want",
+        "No more free support pick. Supports you already have stay yours"
+      ]
+    },
     {
       "v": "1.0.241",
       "t": [

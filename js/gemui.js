@@ -1,6 +1,6 @@
 'use strict';
 // The ✨ screen: skill gems (with their buttons, support gems and changes), cutting new gems, and the class bonus tree.
-let gemSel=null,gemSlot=null,gemCut=null,gemFilter='all',arcPrev=null,arcSure=false;
+let gemSel=null,gemSlot=null,gemCut=null,supPrev=null,gemFilter='all',arcPrev=null,arcSure=false;
 const elName={phys:'Physical',blood:'Blood',pois:'Poison',arcane:'Arcane',fire:'Fire',cold:'Frost',light:'Lightning'};
 const gemNeedHtml=(c,k,blocked)=>{const N=NEED[GEM_DEFS[k][2]];return `<span class="gemneed${blocked?' no':''}">${N.kinds?N.ic+' Needs: '+N.t:'Works with any weapon'}</span>`;};
 const gemDesc=(c,id,r)=>skDef(c,id).desc(r).split(CLASSES[skOwner(c,id)].res).join(CLASSES[c.cls].res);
@@ -14,10 +14,11 @@ function gemSupHtml(c,id){const key=gemKeyAt(c,id);if(!supOk(c,id))return '<div 
     const g=SUPS[row[s]];return `<span class="gemslot${g?' on':''}${gemSlot===s?' sel':''}" data-slot="${s}">${g?g.ic:'＋'}<small>${g?g.name:'Empty'}</small></span>`;}).join('')}</div>`;
   if(gemSlot!=null&&gemSlot<n){const own=supOwned(c),fit=[],no=[];
     for(const k of own){const why=supportWhyNot(k,key)||(row.some((x,m)=>x===k&&m!==gemSlot)?'Already on this skill':'');(why?no:fit).push([k,why]);}
-    h+=`<div class="fdim">${c.supFree?`${c.supOwn.length} of ${Object.keys(SUPS).length} support gems found. More drop from monsters, most from bosses.`:'Your first support gem is free: pick the one you want to keep.'}</div>`;
+    h+=`<div class="fdim">${own.length} of ${Object.keys(SUPS).length} support gems cut. ${c.uncutSup?`💎 You have ${c.uncutSup} uncut: choose below what to cut.`:'No uncut support gems. They drop from monsters, most from bosses.'}</div>`;
     if(row[gemSlot])h+='<div class="suppick" data-sup=""><b>Take the gem out</b></div>';
     h+=fit.map(([k])=>{const g=SUPS[k];return `<div class="suppick" data-sup="${k}"><b>${g.ic} ${g.name}</b>: ${g.t}. <i>${supPrice(c,id,g)}</i></div>`;}).join('');
-    h+=no.map(([k,why])=>`<div class="suppick no">${SUPS[k].ic} ${SUPS[k].name}: <i>${why}</i></div>`).join('');}
+    h+=no.map(([k,why])=>`<div class="suppick no">${SUPS[k].ic} ${SUPS[k].name}: <i>${why}</i></div>`).join('');
+    if(c.uncutSup)h+=Object.keys(SUPS).filter(k=>!own.includes(k)).map(k=>{const g=SUPS[k],why=supportWhyNot(k,key);return `<div class="suppick${supPrev===k?' on':''}" data-supcut="${k}">💎 <b>${g.ic} ${g.name}</b>: ${g.t}.${why?` <i>${why}</i>`:''} <i>${supPrev===k?'Tap again to cut it. This uses up the uncut gem':'Tap to cut'}</i></div>`;}).join('');}
   return h+'</div>';}
 function gemChangesHtml(c,id){const lvl=c.skills[id],row=c.sm[id]||[];
   return '<div class="gemsec"><small>Changes: tap to read, tap again to take</small>'+skTree(c,id).ch[skLocal(id)].map((tier,t)=>{const open=lvl>=CH_RANK[t];
@@ -63,8 +64,10 @@ function gemBind(c,box){const on=(sel,fn)=>box.querySelectorAll(sel).forEach(b=>
   on('[data-put]',d=>{if(arcPlace(c,gemSel,+d.put)){playSfx('click');done();}});
   on('[data-spirit]',()=>{const no=spiritToggle(c,gemSel);if(no){toast(no,'Switch another Spirit skill off, or find gear with Spirit');return;}playSfx('click');done();});
   on('[data-set]',d=>{setSkillSet(c,gemSel,d.set===''?null:+d.set);playSfx('click');done();});
-  on('[data-slot]',d=>{gemSlot=gemSlot===+d.slot?null:+d.slot;show();});
+  on('[data-slot]',d=>{supPrev=null;gemSlot=gemSlot===+d.slot?null:+d.slot;show();});
   on('[data-sup]',d=>{if(supSet(c,gemSel,gemSlot,d.sup||null)){gemSlot=null;playSfx('click');done();}});
+  on('[data-supcut]',d=>{const k=d.supcut;if(supPrev!==k){supPrev=k;show();return;} // first tap asks, second cuts
+    supPrev=null;if(cutSupport(c,k)){if(supSet(c,gemSel,gemSlot,k))gemSlot=null;playSfx('click');done();}});
   on('[data-ch]',d=>{const [t,j]=d.ch.split(':').map(Number),k=skTree(c,gemSel).ch[skLocal(gemSel)][t][j].k;
     if(arcPrev===k&&arcPick(c,gemSel,t,j)){arcPrev=null;playSfx('click');refreshStats();done();}else{arcPrev=k;renderSkills();}}); // first tap reads, second takes
   on('[data-cut]',d=>{const a=d.cut;

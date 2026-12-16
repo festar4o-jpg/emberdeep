@@ -23,20 +23,21 @@ const SUP_FREE_MUL=0.85,SUP_SLOT_LVL=[1,1,5,10,15];
 const supOk=(c,id)=>c.skills[id]>0&&!SUPPORT_NONE.includes(gemKeyAt(c,id));
 const supFits=(c,id,k)=>supOk(c,id)&&supportFitsGem(k,gemKeyAt(c,id));
 const supSlots=(c,id)=>!supOk(c,id)?0:SUP_SLOT_LVL.filter(l=>c.skills[id]>=l).length;
-// Gems a hero owns: c.supOwn. Until the free first pick (c.supFree) every gem is on offer.
-const supOwned=c=>c.supFree?c.supOwn:Object.keys(SUPS);
-const SUP_DROP={normal:0.002,elite:0.04,su:0.2,zboss:0.2,boss:0.5}; // chance per kill of a gem the hero doesn't have yet
-function dropSupport(kind){const c=G.char,own=c.supOwn||(c.supOwn=[]),left=Object.keys(SUPS).filter(k=>!own.includes(k));
-  if(!left.length||Math.random()>=(SUP_DROP[kind]||0))return;
-  const k=pick(left);own.push(k);toast(`Support gem found: ${SUPS[k].ic} ${SUPS[k].name}`,'Open ✨ to put it in a skill',true);saveChar();}
+// Gems a hero has cut: c.supOwn. Uncut ones waiting: c.uncutSup. They only come from monster drops.
+const supOwned=c=>c.supOwn||(c.supOwn=[]);
+const SUP_DROP={normal:0.002,elite:0.04,su:0.2,zboss:0.2,boss:0.5}; // chance per kill of an uncut support gem
+function dropSupport(kind){const c=G.char;
+  if(supOwned(c).length+(c.uncutSup||0)>=Object.keys(SUPS).length||Math.random()>=(SUP_DROP[kind]||0))return;
+  c.uncutSup=(c.uncutSup||0)+1;toast('💎 Uncut support gem found','Open ✨, tap a support slot and choose what it becomes',true);$('skDot').classList.remove('hidden');saveChar();}
+function cutSupport(c,k){const own=supOwned(c);if(!(c.uncutSup>0)||!Object.hasOwn(SUPS,k)||own.includes(k))return false;
+  own.push(k);c.uncutSup--;return true;}
 function supOf(c,id){const row=c&&c.sup&&c.sup[id];return row?row.slice(0,supSlots(c,id)).filter(Boolean):[];}
 // The same gem can support several skills, but only once on each.
 function supSet(c,id,slot,k){if(!(slot>=0&&slot<supSlots(c,id)))return false;
   const S=c.sup||(c.sup={}),row=S[id]||SUP_SLOT_LVL.map(()=>null);
   if(k!==null&&(!supOwned(c).includes(k)||!supFits(c,id,k)||row.some((x,n)=>x===k&&n!==slot)))return false;
-  if(k&&!c.supFree){c.supFree=true;c.supOwn=[...new Set((c.supOwn||[]).concat(k))];}
   row[slot]=k;S[id]=row;return true;}
-function supFix(c){c.supFree=c.supFree===true;c.supOwn=[...new Set(Array.isArray(c.supOwn)?c.supOwn:[])].filter(k=>Object.hasOwn(SUPS,k));
+function supFix(c){delete c.supFree;c.uncutSup=Math.max(0,Math.floor(+c.uncutSup)||0);c.supOwn=[...new Set(Array.isArray(c.supOwn)?c.supOwn:[])].filter(k=>Object.hasOwn(SUPS,k));
   const S=c.sup&&typeof c.sup==='object'&&!Array.isArray(c.sup)?c.sup:{},out={};
   for(const id in S){const key=gemKeyAt(c,+id);if(!Array.isArray(S[id])||!key)continue;const seen=new Set();
     const row=SUP_SLOT_LVL.map((l,n)=>{const k=S[id][n];if(!Object.hasOwn(SUPS,k)||seen.has(k)||!c.supOwn.includes(k)||!supportFitsGem(k,key))return null;seen.add(k);return k;});

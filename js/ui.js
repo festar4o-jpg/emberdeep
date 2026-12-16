@@ -22,7 +22,7 @@ function buildSkillBar(){
     box.appendChild(d);skillEls.push(d);}
   $('skDot').classList.toggle('hidden',!canLearnAny());
 }
-function canLearnAny(){const c=G.char;if(c.lvl>=SUB_LVL&&!c.sub&&hasPaths(c))return true; /* subclasses.js: a path to choose */return c.uncut>0||treeBrs(c).some(br=>arcCanRank(c,br));}
+function canLearnAny(){const c=G.char;if(c.lvl>=SUB_LVL&&!c.sub&&hasPaths(c))return true; /* subclasses.js: a path to choose */return c.uncut>0||c.uncutSup>0||treeBrs(c).some(br=>arcCanRank(c,br));}
 // HUD writes go through hud(): a page write only when the value changed (each write can make the page redo its layout).
 // k: 'text' / 'html' / 'title', '-name' a CSS variable, '.name' a class on/off, anything else a style property.
 const HUDC=new WeakMap(),r2=v=>Math.round(v*100)/100,pc=v=>Math.round(v*1000)/10+'%';
