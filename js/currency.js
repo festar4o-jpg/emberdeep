@@ -11,7 +11,7 @@ const CUR_KEY='emberdeep_currency';
 // w: drop weight (Star-Iron is the rare one) · use: which items it works on.
 const CURS={
   spark:{name:'Spark of Awakening',ic:'✦',col:'#9ab0ff',w:30,desc:'A white item becomes magic, with 1–2 random stats'},
-  crown:{name:'Crown of Ascension',ic:'♛',col:'#f2d04a',w:13,desc:'A magic item becomes rare, gaining one random stat'},
+  crown:{name:'Crown of Ascension',ic:'♛',col:'#f2d04a',w:13,desc:'A magic item becomes rare, gaining random stats until it has 3'},
   shard:{name:'Shard of Accretion',ic:'◆',col:'#c8e0ff',w:9,desc:'Adds one random stat to a magic or rare item with a free prefix or suffix'},
   cinder:{name:'Cinder of Unmaking',ic:'✹',col:'#ff8a4a',w:12,desc:'Rerolls every stat of a rare item'},
   tear:{name:'Tear of Fate',ic:'💧',col:'#7fe0ff',w:9,desc:'Rerolls the values of every stat, keeping their tiers'},
@@ -101,7 +101,8 @@ function useCur(k,it){if(curCount(k)<1||curBlock(k,it))return null;let msg='';co
   else if(k==='spindle'){const mx=maxSockets(it),was=it.sockets||0;let n=randi(1,mx);if(mx>1)while(n===was)n=randi(1,mx);it.sockets=n;msg=`Now ${n} socket${n>1?'s':''}`;}
   else if(k==='whet'){it.q=Math.min(qualMax(it),(it.q||0)+5);msg=`Quality ${it.q+(it.sup?15:0)}%`;}
   else if(k==='spark'){const keys=keysWithCat(it,curAddPool(it,1),randi(1,2),1,1);it.affs=keys.map(x=>newAff(it,x));msg='Awakened: now magic';}
-  else if(k==='crown'){const P=curAddPool(it,2);it.affs.push(newAff(it,catPick(it,P)||pick(P)));msg='Ascended: now rare';}
+  else if(k==='crown'){const P=curAddPool(it,2);it.affs.push(newAff(it,catPick(it,P)||pick(P)));
+    while(it.affs.length<3){const Q=curAddPool(it,2);if(!Q.length)break;it.affs.push(newAff(it,pick(Q)));} /* rare starts at 3 stats (smith.js restat) */msg='Ascended: now rare';}
   else if(k==='shard'){const P=curAddPool(it),a=newAff(it,catPick(it,P)||pick(P));it.affs.push(a);msg='Added '+affText(a,1,it.cls)+(a.t?` (T${a.t})`:'');}
   else if(k==='cinder'){if(isCharm(it)){const C=CHARM[it.size],sk=it.affs.filter(a=>a.k==='skill');it.affs=sk.concat(keysWithCat(it,charmPool(it,it.cls),randi(C.n[0],C.n[1]),9,9).map(x=>newAff(it,x)));}
     else it.affs=keysWithCat(it,affPool(it),rerollN(it),MAX_PRE,MAX_SUF).map(x=>newAff(it,x)).concat(Math.random()<0.3?[{k:'skill',s:rndSkill(it.cls),v:1}]:[]);msg='Every stat rerolled';}

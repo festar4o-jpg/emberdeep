@@ -1,6 +1,12 @@
 {
-  "latest": "1.0.228",
+  "latest": "1.0.229",
   "notes": [
+    {
+      "v": "1.0.229",
+      "t": [
+        "Fixed: a Crown of Ascension used on a blue item with only one stat left it blue"
+      ]
+    },
     {
       "v": "1.0.228",
       "t": [
