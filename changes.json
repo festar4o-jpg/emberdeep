@@ -1,6 +1,13 @@
 {
-  "latest": "1.0.226",
+  "latest": "1.0.227",
   "notes": [
+    {
+      "v": "1.0.227",
+      "t": [
+        "New: tree jewels. Your passive tree has six sockets for jewels you find from elites and bosses",
+        "Three unique jewels to hunt for: Echoing Heart, Hollow Crown and The Prism"
+      ]
+    },
     {
       "v": "1.0.226",
       "t": [

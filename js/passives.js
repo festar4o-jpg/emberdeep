@@ -86,6 +86,9 @@ function pasBuild(){
   [[4,PAS_NOTABLE.inner[0]],[12,PAS_NOTABLE.inner[1]]].forEach(([k,B])=>{let prev='i'+k;const a=ai(k);
     [235,175].forEach((r,j)=>{const [x,y]=at(r,a+(j?0.32:0.2)),id=`h${k}_${j}`;add(id,x,y,'small',small(B.sm[j]));link(prev,id);prev=id;});
     const [x,y]=at(140,a+0.5);add(B.id,x,y,'notable',{name:B.name,st:B.st});link(prev,B.id);});
+  // jewel sockets (jewels.js): inward from the outer ring on each side, one by the Ranger, one by the Heart
+  [12,16,2,26,22].forEach((i,n)=>{const [x,y]=at(505,ao(i));add('j'+n,x,y,'jewel',{name:'Jewel socket'});link('o'+i,'j'+n);});
+  add('j5',115,0,'jewel',{name:'Jewel socket'});link(PAS_CENTER.id,'j5');
   PAS_EDGES=E;}
 pasBuild();
 const pasStart=c=>c.cls==='arcanist'?'o0':c.cls==='ranger'?'o21':'o'+14; // the Ranger: the bottom (his own start node since v1.0.132)
@@ -110,6 +113,7 @@ function fixPassives(c){
   const P=wsInit(c);for(const k of [0,1]){const ch=P.wch[k]||{},out={};
     P.w[k]=(Array.isArray(P.w[k])?P.w[k]:[]).filter((id,i,a)=>PAS_NODES[id]&&!pasHas(c,id)&&a.indexOf(id)===i);
     for(const id of P.w[k])if(PAS_NODES[id].opts)out[id]=PAS_NODES[id].opts[ch[id]]?ch[id]:0;P.wch[k]=out;}
+  jewelFix(c);
   if(typeof c.pasBoss!=='number'){let b=0;const all=c.won||(c.diffDone||0)>=1||(c.diff||0)>0;
     for(let k=0;k<PAS_ACTS;k++)if(all||(c.maxDepth||1)>5*(k+1))b|=1<<k;c.pasBoss=b;}
   return c.pas;}
@@ -131,6 +135,7 @@ function pasTake(c,id,opt,k=null){if(!c.pas)fixPassives(c);if(pasWhyNot(c,id,k))
   if(k==null){P.n.push(id);if(N.opts)P.ch[id]=opt|0;
     for(const s of [0,1]){P.w[s]=P.w[s].filter(x=>x!==id);delete P.wch[s][id];}} // a set that had it gets its point back
   else{P.w[k].push(id);if(N.opts)P.wch[k][id]=opt|0;}
+  jewelFix(c);
   if(G.char===c){refreshStats();saveChar();}return true;}
 // ---------- refunds (v1.0.107, PoE2 style: gold per node, no free full reset) ----------
 // A node can be taken back when everything else you have, in both weapon sets too, still connects to your start.
@@ -145,6 +150,7 @@ function pasRefundWhyNot(c,id,k=null){if(id===pasStart(c))return 'Your starting 
   if(!pasStillLinked(c,id,k))return 'Take back the nodes beyond it first';if((c.gold||0)<pasRefundCost(c))return `Needs ${pasRefundCost(c)} gold`;return '';}
 function pasRefund(c,id,k=null){if(pasRefundWhyNot(c,id,k))return false;c.gold-=pasRefundCost(c);const P=wsInit(c);
   if(k==null){P.n=P.n.filter(x=>x!==id);delete P.ch[id];}else{P.w[k]=P.w[k].filter(x=>x!==id);delete P.wch[k][id];}
+  jewelFix(c);
   if(G.char===c){refreshStats();saveChar();}return true;}
 // ---------- stats ----------
 const pasKey=(k,cls)=>k==='aspd'||k==='cspd'?(cls==='arcanist'?'cspd':'aspd'):k; // the Warden and the Ranger: Attack Speed // speed: the hero's own speed stat
@@ -153,7 +159,7 @@ function pasStats(c,s){s.ks={};if(!c.pas)return;let arm=0;
   const set=c.wset||0,all=c.pas.n.map(id=>[id,null]).concat(wsNodes(c,set).map(id=>[id,set])); // the set in hand's nodes too
   for(const [id,w] of all){const N=PAS_NODES[id];if(N&&N.ks)s.ks[N.ks]=true;
     for(const [k0,v] of pasNodeStats(c,id,w)){const k=pasKey(k0,c.cls);if(k==='spell'&&c.cls!=='arcanist')continue; /* Spell Damage: the Arcanist's */if(k==='armpct')arm+=v;else s[k]=(s[k]||0)+v;}}
-  if(arm)s.armor*=1+arm/100;if(s.ks.unwavering)s.dr=(s.dr||0)+10;}
+  if(arm)s.armor*=1+arm/100;jewelStats(c,s,all);if(s.ks.unwavering)s.dr=(s.dr||0)+10;}
 // After every other stat (calcStats, last): keystones that scale the final numbers.
 function pasFinal(c,s){const K=s.ks||{};if(K.glass){s.more=(s.more||1)*1.3;s.life*=0.7;}if(K.bloodmagic)s.life*=0.85;
   if(K.overload){for(const k of ['igniteCh','shockCh','poisonCh'])s[k]=Math.min(AIL_CH_CAP,(s[k]||0)*2);s.crit=0;s.noCrit=true;}}

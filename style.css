@@ -492,3 +492,9 @@ body.lefty #swapBtn{right:auto;left:calc(var(--arc) + 82px + env(safe-area-inset
 .gemspi{font-size:12px;color:#9fe8d8;margin-bottom:6px;}.gemspi.no{color:#f88;}
 .gemon{min-height:48px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;margin:0;}
 .gemon.on{border-color:#7fe8d4;color:#7fe8d4;box-shadow:0 0 6px #7fe8d455;}
+/* tree jewels (jewels.js) */
+#treeInfo .jwrow{display:flex;gap:6px;align-items:center;border:1px solid var(--edge);border-radius:6px;padding:6px;background:#0006;}
+#treeInfo .jwrow.on{border-color:var(--gold);}
+#treeInfo .jwrow>div:first-child{flex:1;min-width:0;}#treeInfo .jwrow b{font-weight:normal;}
+#treeInfo .jwrow small{display:block;font-size:12px;color:#cdb;}
+#treeInfo .jwrow .btn{min-width:58px;min-height:42px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;margin:0;}
