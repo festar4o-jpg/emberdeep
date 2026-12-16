@@ -1,6 +1,13 @@
 {
-  "latest": "1.0.224",
+  "latest": "1.0.225",
   "notes": [
+    {
+      "v": "1.0.225",
+      "t": [
+        "Weapon set points: give each weapon set its own part of the passive tree. Open the tree and tap Set I or Set II",
+        "One extra point every 2 levels from level 12, 20 at level 50"
+      ]
+    },
     {
       "v": "1.0.224",
       "t": [

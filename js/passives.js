@@ -94,12 +94,22 @@ const bossBits=c=>{let n=0;for(let k=0;k<PAS_ACTS;k++)if((c.pasBoss||0)&1<<k)n++
 const pasEarned=c=>Math.max(0,(c.lvl||1)-1)+PAS_BOSS_PTS*bossBits(c)+(c.para||0);
 const pasSpent=c=>c.pas&&Array.isArray(c.pas.n)?c.pas.n.length:0;
 const pasFree=c=>Math.max(0,pasEarned(c)-pasSpent(c));
+// Weapon set points (PoE2 style): extra points, spent once for each weapon set (weaponset.js). c.pas.w[set] holds that
+// set's nodes and c.pas.wch[set] its choices; they only count while that set is in hand. k below: 0 or 1 for a set,
+// null for the shared tree.
+const wsEarned=c=>Math.max(0,Math.floor(((c.lvl||1)-10)/2));
+const wsNodes=(c,k)=>(c.pas&&c.pas.w&&c.pas.w[k])||[];
+const wsFree=(c,k)=>Math.max(0,wsEarned(c)-wsNodes(c,k).length);
+const wsInit=c=>{const P=c.pas;if(!Array.isArray(P.w))P.w=[[],[]];if(!Array.isArray(P.wch))P.wch=[{},{}];return P;};
 // v13: an empty tree, and act bosses already beaten (worked out from how far the hero got) count as first kills.
 function fixPassives(c){
   if(!c.pas||typeof c.pas!=='object'||!Array.isArray(c.pas.n))c.pas={n:[],ch:{}};
   if(!c.pas.ch||typeof c.pas.ch!=='object')c.pas.ch={};
   c.pas.n=c.pas.n.filter((id,i,a)=>PAS_NODES[id]&&id!==pasStart(c)&&a.indexOf(id)===i); // nodes that no longer exist are refunded
   for(const id of Object.keys(c.pas.ch))if(!c.pas.n.includes(id)||!PAS_NODES[id].opts||!PAS_NODES[id].opts[c.pas.ch[id]])delete c.pas.ch[id];
+  const P=wsInit(c);for(const k of [0,1]){const ch=P.wch[k]||{},out={};
+    P.w[k]=(Array.isArray(P.w[k])?P.w[k]:[]).filter((id,i,a)=>PAS_NODES[id]&&!pasHas(c,id)&&a.indexOf(id)===i);
+    for(const id of P.w[k])if(PAS_NODES[id].opts)out[id]=PAS_NODES[id].opts[ch[id]]?ch[id]:0;P.wch[k]=out;}
   if(typeof c.pasBoss!=='number'){let b=0;const all=c.won||(c.diffDone||0)>=1||(c.diff||0)>0;
     for(let k=0;k<PAS_ACTS;k++)if(all||(c.maxDepth||1)>5*(k+1))b|=1<<k;c.pasBoss=b;}
   return c.pas;}
@@ -109,29 +119,40 @@ function pasBossKill(e){const c=G.char;if(!c||e.ab||!(e.kind>=0&&e.kind<PAS_ACTS
   toast(`+${PAS_BOSS_PTS} passive points`,`First kill of ${e.name||'the act boss'} · ${pasFree(c)} to spend`);}
 // ---------- taking nodes ----------
 const pasHas=(c,id)=>id===pasStart(c)||!!(c.pas&&c.pas.n.includes(id));
-const pasNext=(c,id)=>!pasHas(c,id)&&PAS_NODES[id].adj.some(a=>pasHas(c,a)); // touches what you have
+const pasIn=(c,id,k)=>pasHas(c,id)||k!=null&&wsNodes(c,k).includes(id); // have it, shared or in set k
+const pasNext=(c,id,k=null)=>!pasIn(c,id,k)&&PAS_NODES[id].adj.some(a=>pasIn(c,a,k)); // touches what you have
 // Why a node can't be taken right now ('' = it can).
-function pasWhyNot(c,id){const N=PAS_NODES[id];if(!N)return 'No such node';if(pasHas(c,id))return 'Taken';if(N.soon)return 'Coming in the next update';
-  if(!pasNext(c,id))return 'Take a node next to it first';if(!pasFree(c))return 'No passive points left';return '';}
-function pasTake(c,id,opt){if(pasWhyNot(c,id))return false;const N=PAS_NODES[id];if(N.opts&&!N.opts[opt|0])return false;
-  if(!c.pas)fixPassives(c);c.pas.n.push(id);if(N.opts)c.pas.ch[id]=opt|0;
+function pasWhyNot(c,id,k=null){const N=PAS_NODES[id];if(!N)return 'No such node';if(pasIn(c,id,k))return 'Taken';if(N.soon)return 'Coming in the next update';
+  if(!pasNext(c,id,k))return 'Take a node next to it first';
+  if(k==null)return pasFree(c)?'':'No passive points left';
+  return wsFree(c,k)?'':wsEarned(c)?'No weapon set points left for this set':'Weapon set points start at level 12';}
+function pasTake(c,id,opt,k=null){if(!c.pas)fixPassives(c);if(pasWhyNot(c,id,k))return false;const N=PAS_NODES[id];if(N.opts&&!N.opts[opt|0])return false;
+  const P=wsInit(c);
+  if(k==null){P.n.push(id);if(N.opts)P.ch[id]=opt|0;
+    for(const s of [0,1]){P.w[s]=P.w[s].filter(x=>x!==id);delete P.wch[s][id];}} // a set that had it gets its point back
+  else{P.w[k].push(id);if(N.opts)P.wch[k][id]=opt|0;}
   if(G.char===c){refreshStats();saveChar();}return true;}
 // ---------- refunds (v1.0.107, PoE2 style: gold per node, no free full reset) ----------
-// A node can be taken back when everything else you have still connects to your start. Choice nodes: take it back
-// and take it again to pick another bonus.
+// A node can be taken back when everything else you have, in both weapon sets too, still connects to your start.
 const pasRefundCost=c=>{const L=c.lvl||1;return Math.round(20+12*L+0.4*L*L+20*(c.para||0));};
-function pasStillLinked(c,without){const st=pasStart(c),keep=new Set(c.pas.n.filter(id=>id!==without)),seen=new Set([st]),q=[st];
+function pasLinked(c,ids){const st=pasStart(c),keep=new Set(ids),seen=new Set([st]),q=[st];
   while(q.length)for(const a of PAS_NODES[q.shift()].adj)if(keep.has(a)&&!seen.has(a)){seen.add(a);q.push(a);}return seen.size===keep.size+1;}
-function pasRefundWhyNot(c,id){if(id===pasStart(c))return 'Your starting point';if(!c.pas||!c.pas.n.includes(id))return 'Not taken';
-  if(!pasStillLinked(c,id))return 'Take back the nodes beyond it first';if((c.gold||0)<pasRefundCost(c))return `Needs ${pasRefundCost(c)} gold`;return '';}
-function pasRefund(c,id){if(pasRefundWhyNot(c,id))return false;c.gold-=pasRefundCost(c);c.pas.n=c.pas.n.filter(x=>x!==id);delete c.pas.ch[id];
+function pasStillLinked(c,without,k=null){
+  if(k!=null)return pasLinked(c,c.pas.n.concat(wsNodes(c,k).filter(id=>id!==without)));
+  const n=c.pas.n.filter(id=>id!==without);return [[],wsNodes(c,0),wsNodes(c,1)].every(w=>pasLinked(c,n.concat(w)));}
+function pasRefundWhyNot(c,id,k=null){if(id===pasStart(c))return 'Your starting point';
+  if(!c.pas||!(k==null?c.pas.n:wsNodes(c,k)).includes(id))return pasHas(c,id)?'Part of your shared tree: take it back there':'Not taken';
+  if(!pasStillLinked(c,id,k))return 'Take back the nodes beyond it first';if((c.gold||0)<pasRefundCost(c))return `Needs ${pasRefundCost(c)} gold`;return '';}
+function pasRefund(c,id,k=null){if(pasRefundWhyNot(c,id,k))return false;c.gold-=pasRefundCost(c);const P=wsInit(c);
+  if(k==null){P.n=P.n.filter(x=>x!==id);delete P.ch[id];}else{P.w[k]=P.w[k].filter(x=>x!==id);delete P.wch[k][id];}
   if(G.char===c){refreshStats();saveChar();}return true;}
 // ---------- stats ----------
 const pasKey=(k,cls)=>k==='aspd'||k==='cspd'?(cls==='arcanist'?'cspd':'aspd'):k; // the Warden and the Ranger: Attack Speed // speed: the hero's own speed stat
-const pasNodeStats=(c,id)=>{const N=PAS_NODES[id];if(!N)return [];if(N.opts)return N.opts[(c.pas&&c.pas.ch[id])|0].st;return N.st||[];};
+const pasNodeStats=(c,id,k=null)=>{const N=PAS_NODES[id];if(!N)return [];if(N.opts)return N.opts[(c.pas&&(k==null?c.pas.ch:c.pas.wch[k])[id])|0].st;return N.st||[];};
 function pasStats(c,s){s.ks={};if(!c.pas)return;let arm=0;
-  for(const id of c.pas.n){const N=PAS_NODES[id];if(N&&N.ks)s.ks[N.ks]=true;
-    for(const [k0,v] of pasNodeStats(c,id)){const k=pasKey(k0,c.cls);if(k==='spell'&&c.cls!=='arcanist')continue; /* Spell Damage: the Arcanist's */if(k==='armpct')arm+=v;else s[k]=(s[k]||0)+v;}}
+  const set=c.wset||0,all=c.pas.n.map(id=>[id,null]).concat(wsNodes(c,set).map(id=>[id,set])); // the set in hand's nodes too
+  for(const [id,w] of all){const N=PAS_NODES[id];if(N&&N.ks)s.ks[N.ks]=true;
+    for(const [k0,v] of pasNodeStats(c,id,w)){const k=pasKey(k0,c.cls);if(k==='spell'&&c.cls!=='arcanist')continue; /* Spell Damage: the Arcanist's */if(k==='armpct')arm+=v;else s[k]=(s[k]||0)+v;}}
   if(arm)s.armor*=1+arm/100;if(s.ks.unwavering)s.dr=(s.dr||0)+10;}
 // After every other stat (calcStats, last): keystones that scale the final numbers.
 function pasFinal(c,s){const K=s.ks||{};if(K.glass){s.more=(s.more||1)*1.3;s.life*=0.7;}if(K.bloodmagic)s.life*=0.85;

@@ -482,3 +482,5 @@ body.lefty #swapBtn{right:auto;left:calc(var(--arc) + 82px + env(safe-area-inset
 #wsetRow{margin-bottom:8px;}#wsetRow .tab{min-height:40px;display:flex;align-items:center;justify-content:center;}
 .gemslot.set{min-height:44px;font-size:13px;max-width:110px;}
 .gemxp{font-size:11px;}.gemxp .bar{height:7px;background:#0009;border:1px solid var(--edge);border-radius:5px;overflow:hidden;}.gemxp .bar i{display:block;height:100%;background:linear-gradient(90deg,#3a9a8a,#7fe0c8);}.gemxp small{color:var(--dim);}
+/* weapon set points (treeui.js) */
+#treeTabs{display:flex;gap:6px;pointer-events:auto;}#treeTabs .btn{min-height:40px;box-sizing:border-box;display:flex;align-items:center;opacity:.6;}#treeTabs .btn.on{opacity:1;border-color:currentColor;box-shadow:0 0 6px currentColor;}
