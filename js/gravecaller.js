@@ -8,7 +8,7 @@ function skelMake(tag,sk,o){if(hasPw('uqTwin')&&!o.half){const h=Object.assign({
   const p=G.p,on=k=>o.pre&&hasMod(o.pre+'_'+k);
   const big=hasPerk('bigArmy'),life=Math.round(G.stats.life*o.life*(on('tough')?1.6:1)*(on('long')?1.3:1)*(big?1.4:1)),b=rand(0,TAU);
   let x=p.x+Math.cos(b)*60,y=p.y+Math.sin(b)*60;if(blockedAt(x,y,14)){x=p.x;y=p.y;}
-  const look=makeEnemy('archer',x,y,1,false,'skel',null);look.r=Math.round(look.r*(o.size||1));
+  const look=makeEnemy('archer',x,y,1,false,'skel',null);look.r=Math.round(look.r*(o.size||1));look.art='skel';
   const w={kind:'skel',tag,sk,x,y,r:look.r,hp:life,maxHp:life,look,m:o.m*(on('hard')?1.4:1)*(on('long')?1.15:1)*(big?1.25:1),every:(o.every||1)/(on('fast')?1.3:1),
     vamp:on('vamp'),boom:on('burst'),t:o.t||0,bite:0.4,walk:0,hurt:0,face:p.face};
   (G.pets||(G.pets=[])).push(w);G.fx.push({type:'ring',x,y,r0:6,r1:55,t:0,max:0.4,col:'#7fe0a0'});burst(x,y,16,'#9fe8b8',170);return w;}
@@ -20,7 +20,7 @@ function skelTick(w,dt){const p=G.p;w.hurt=Math.max(0,w.hurt-dt);w.bite-=dt;
   const dp=Math.hypot(p.x-w.x,p.y-w.y);if(dp>620||G.inTown&&dp>220){w.x=p.x;w.y=p.y;}
   const e=G.inTown?null:nearest(w.x,w.y,SKEL_LEASH);let gx=p.x+Math.cos(w.look.seed)*75,gy=p.y+Math.sin(w.look.seed)*55;
   if(e&&dp<520){const reach=e.r+w.r+10,d=Math.hypot(e.x-w.x,e.y-w.y);gx=e.x;gy=e.y;w.face=Math.atan2(e.y-w.y,e.x-w.x);
-    if(d<=reach){gx=w.x;gy=w.y;if(w.bite<=0){w.bite=w.every;const was=G.sk;G.sk=w.sk;hitEnemy(e,w.m*petMul()*(p.boneRage>G.time?1.3:1),{kb:15});G.sk=was;if(hasPw('graveCold')&&!e.dead)chillHit(e,0.25,1.5,true);if(w.vamp)healPlayer(G.stats.life*0.004,true);burst(e.x,e.y,5,'#d8d0b8',100);}}}
+    if(d<=reach){gx=w.x;gy=w.y;if(w.bite<=0){w.bite=w.every;w.look._lunge=G.time; /* monart.js: the sword swing */const was=G.sk;G.sk=w.sk;hitEnemy(e,w.m*petMul()*(p.boneRage>G.time?1.3:1),{kb:15});G.sk=was;if(hasPw('graveCold')&&!e.dead)chillHit(e,0.25,1.5,true);if(w.vamp)healPlayer(G.stats.life*0.004,true);burst(e.x,e.y,5,'#d8d0b8',100);}}}
   const dx=gx-w.x,dy=gy-w.y,dd=Math.hypot(dx,dy);if(dd>10){const st=Math.min(dd,SKEL_SPD*dt);moveEnt(w,dx/dd*st,dy/dd*st);w.walk+=st;if(!e)w.face=Math.atan2(dy,dx);}
   for(const q of G.enemies){if(q.dead||q.hidden||!q.aggro||!(q.dmg>0)||Math.hypot(q.x-w.x,q.y-w.y)>q.r+w.r+8)continue;
     q.skelT=(q.skelT||0)-dt;if(q.skelT<=0){q.skelT=(ETYPES[q.type].cd||1.4)*1.3;w.hp-=q.dmg*0.6;w.hurt=0.15;if(w.hp<=0){skelDie(w);return;}}}}

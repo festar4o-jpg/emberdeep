@@ -1,6 +1,12 @@
 {
-  "latest": "1.0.243",
+  "latest": "1.0.244",
   "notes": [
+    {
+      "v": "1.0.244",
+      "t": [
+        "The Gravecaller's skeletons have their own look: green bones with a sword and shield"
+      ]
+    },
     {
       "v": "1.0.243",
       "t": [
