@@ -1,6 +1,12 @@
 {
-  "latest": "1.0.242",
+  "latest": "1.0.243",
   "notes": [
+    {
+      "v": "1.0.243",
+      "t": [
+        "The new classes have their own look: a dark green Gravecaller, an ember-orange Ashen Monk and a storm-blue Stormlancer"
+      ]
+    },
     {
       "v": "1.0.242",
       "t": [

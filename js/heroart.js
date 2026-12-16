@@ -23,6 +23,10 @@ const HA_ORDER=[['main','feet','legs','hands','chest','off','head'],['main','fee
   ['feet','legs','hands','main','chest','head','off'],['main','feet','legs','hands','chest','head','off']];
 // Armour type -> layer. Body armour also dresses the legs; nothing worn: plain cloth shirt, trousers and sandals.
 const HA_BODY={robe:['mage_vest','mage_skirt'],leather:['leather_chest','leather_pants'],chain:['chain_cuirass','chain_greaves'],plate:['plate_cuirass','plate_greaves']};
+// The three newer classes share the man's layers, so each dyes them: [colour, how much, multiplied by]. It wins over the act colour.
+const HA_DYE={gravecaller:{chest:['#5f8f3c',.6,'#4d5648'],legs:['#5f8f3c',.6,'#434b40'],head:['#5f8f3c',.6,'#4d5648']},
+  ashenmonk:{chest:['#ff6a14',.85,'#ffb27a'],legs:['#ff6a14',.85,'#ff9c5c']},
+  stormlancer:{chest:['#2f7dff',.75,'#a9c8ff'],legs:['#2f7dff',.75,'#8fb2f0']}};
 const HA_HEAD={warden:'head_short',arcanist:'head_bald',ranger:'head_long',gravecaller:'mage_hood',ashenmonk:'head_bald'};
 // Weapon type -> layer (some bases get their own look). 'xbow': drawn over the longbow's poses.
 const HA_WEAPON={sword:'longsword',runeblade:'longsword',demonblade:'longsword',scimitar:'shortsword',spellblade:'shortsword',dagger:'dagger',
@@ -34,7 +38,7 @@ const HA_SHIELD={tower:'shield',kite:'kite_shield',buckler:'buckler'};
 const haOn=()=>SETTINGS.hero!=='drawn'&&typeof Image!=='undefined'&&typeof fetch==='function';
 // The layers for a hero's class and gear: {sex, L:{feet,legs,hands,chest,head,main,off}, xbow}.
 function heroArtLook(C2){const eq=C2.equip||{},f=C2.cls==='ranger',P=f?'f_':'m_',L={};const k=s=>eq[s]&&eq[s].kind;
-  const robe=k('body')==='robe',[ch,lg]=HA_BODY[k('body')]||(C2.cls==='gravecaller'||C2.cls==='ashenmonk'?HA_BODY.robe:C2.cls==='stormlancer'?HA_BODY.leather:['cloth_shirt','cloth_pants']);L.chest=P+ch;L.legs=P+lg;
+  const robe=k('body')==='robe',[ch,lg]=HA_BODY[k('body')]||(C2.cls==='gravecaller'||C2.cls==='ashenmonk'?HA_BODY.robe:C2.cls==='stormlancer'?['chain_cuirass','leather_pants']:['cloth_shirt','cloth_pants']);L.chest=P+ch;L.legs=P+lg;
   const h=k('helm');L.head=P+(h==='greathelm'?'plate_helm':h==='hood'?(kin(C2.cls)==='arcanist'?'mage_hood':'leather_hood'):HA_HEAD[C2.cls]||'head_short');
   const g=k('gloves');L.hands=P+(g==='gauntlets'?'plate_gauntlets':g==='bracers'?'chain_gloves':g==='wraps'?(robe?'mage_sleeves':'leather_gloves'):'default_hands');
   const b=k('boots');L.feet=P+(b==='greaves'?'plate_boots':b==='treads'?'chain_boots':b==='striders'?(robe?'mage_boots':'leather_boots'):'cloth_sandals');
@@ -43,6 +47,7 @@ function heroArtLook(C2){const eq=C2.equip||{},f=C2.cls==='ranger',P=f?'f_':'m_'
   const off=eq.offhand;if(off&&off.slot==='shield')L.off=haLayer(P,HA_SHIELD[off.kind]||'kite_shield');
   if(L.main&&!HA_IDX_HAS(L.main))delete L.main; // e.g. a bow on the man: not in the set
   const it={chest:eq.body,legs:eq.body,head:eq.helm,hands:eq.gloves,feet:eq.boots,main:mw,off:L.off?off:null};
+  const dye=HA_DYE[C2.cls];if(dye)for(const s in dye)if(s!=='head'||h==='hood'||!h)it[s]=Object.assign({},it[s],{tint:dye[s].join()});
   return {sex:f?'f':'m',L,xbow,it,quiver:off&&off.slot==='quiver'?off:null,focus:off&&off.slot==='focus'?off:null};}
 // The man has no bows and the woman no melee weapons, staffs or shields: they borrow each other's layer (same poses).
 const haLayer=(P,n)=>HA_IDX_HAS(P+n)?P+n:(P==='m_'?'f_':'m_')+n;
@@ -116,7 +121,8 @@ function haVariant(n,fr,kind,col){return artVariant(HA.img[n],n,fr,kind,col);}
 // Any sheet's frame (id names the sheet) recoloured or as a silhouette; also used by monart.js for hit flashes.
 function artVariant(img,id,fr,kind,col){const key=id+'|'+fr[0]+'|'+fr[1]+'|'+kind+col;let c=HA_VAR.get(key);if(c)return c;
   if(HA_VAR.size>700)HA_VAR.clear();const w=Math.ceil(fr[2]*HA_VAR_S),h=Math.ceil(fr[3]*HA_VAR_S);c=mkCanvas(w,h);const x=c.getContext('2d');x.drawImage(img,fr[0],fr[1],fr[2],fr[3],0,0,w,h);
-  if(kind==='tint'){x.globalCompositeOperation='color';x.globalAlpha=HA_TINT_A;x.fillStyle=col;x.fillRect(0,0,w,h);
+  if(kind==='tint'){const [c1,a1,mul]=col.split(',');x.globalCompositeOperation='color';x.globalAlpha=+a1||HA_TINT_A;x.fillStyle=c1;x.fillRect(0,0,w,h);
+    if(mul){x.globalCompositeOperation='multiply';x.globalAlpha=1;x.fillStyle=mul;x.fillRect(0,0,w,h);}
     x.globalAlpha=1;x.globalCompositeOperation='destination-in';x.drawImage(img,fr[0],fr[1],fr[2],fr[3],0,0,w,h);}
   else{x.globalCompositeOperation='source-in';x.fillStyle=col;x.fillRect(0,0,w,h);}
   HA_VAR.set(key,c);return c;}
