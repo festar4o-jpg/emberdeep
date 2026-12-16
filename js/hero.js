@@ -16,7 +16,8 @@ const HERO_LOOK={
   arcanist:{skin:'#c2a284',hair:'#18121c',torso:'#33243e',chest:'#3e2c4c',trim:'#8a6a30',legs:'#251c2e',boots:'#16121a',sleeve:'#33243e',w:9.5,d:5.5,waist:7,robe:1,head:'cowl',hood:'#2a1e34'},
   ranger:{skin:'#b08862',hair:'#352616',torso:'#384024',chest:'#46502c',trim:'#6a5234',legs:'#3a3024',boots:'#261b10',sleeve:'#424626',w:10.5,d:6,waist:8,head:'hood',hood:'#2f3a20',quiver:1},
   gravecaller:{skin:'#b9b3a0',hair:'#101410',torso:'#1d2a24',chest:'#24372d',trim:'#7fae8e',legs:'#161e1a',boots:'#0d110e',sleeve:'#1d2a24',w:9.5,d:5.5,waist:7,robe:1,head:'cowl',hood:'#101914'},
-  stormlancer:{skin:'#b58c68',hair:'#1c2230',torso:'#2c3a52',chest:'#384a68',trim:'#8fb4e0',legs:'#2a2a30',boots:'#1a1512',sleeve:'#33425c',w:11,d:6,waist:8,head:'bare'}};
+  stormlancer:{skin:'#b58c68',hair:'#1c2230',torso:'#2c3a52',chest:'#384a68',trim:'#8fb4e0',legs:'#2a2a30',boots:'#1a1512',sleeve:'#33425c',w:11,d:6,waist:8,head:'bare'},
+  ashenmonk:{skin:'#b98a66',hair:'#3a2a20',torso:'#b8a890',chest:'#cbbca2',trim:'#c8622a',legs:'#9c8c76',boots:'#3a2a1c',sleeve:'#b8a890',w:10,d:5.5,waist:7,robe:1,head:'bare'}};
 // A point of the hero's floor frame (facing ang) on screen, relative to the feet: [x, y].
 function heroProj(ang,lx,ly,h){const c=Math.cos(ang),s=Math.sin(ang);return [lx*c-ly*s,(lx*s+ly*c)*TILT-h];}
 // How far a point of the floor frame lies toward the camera (bigger = nearer, drawn later).

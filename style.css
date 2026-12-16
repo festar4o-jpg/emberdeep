@@ -515,3 +515,9 @@ body.lefty #swapBtn{right:auto;left:calc(var(--arc) + 82px + env(safe-area-inset
 .pi.i-cl_stormlancer,.i-cl_stormlancer::before{background-position:9.091% 23.077%;filter:hue-rotate(185deg) brightness(1.05);}
 .pi.i-path_skypiercer,.i-path_skypiercer::before{background-position:54.545% 76.923%;filter:hue-rotate(110deg);}
 .pi.i-path_tempestknight,.i-path_tempestknight::before{background-position:90.909% 23.077%;filter:saturate(1.3) brightness(1.1);}
+/* six classes: three by two; the Ashen Monk's portrait and path pictures, borrowed and recoloured */
+.classes{grid-template-columns:repeat(3,minmax(0,1fr));}
+@media (max-width:640px){.classes{grid-template-columns:repeat(2,minmax(0,1fr));}}
+.pi.i-cl_ashenmonk,.i-cl_ashenmonk::before{background-position:9.091% 23.077%;filter:sepia(.7) saturate(1.6) hue-rotate(-18deg);}
+.pi.i-path_stillflame,.i-path_stillflame::before{background-position:81.818% 23.077%;filter:brightness(1.15);}
+.pi.i-path_smokewalker,.i-path_smokewalker::before{background-position:72.727% 76.923%;filter:saturate(.15);}

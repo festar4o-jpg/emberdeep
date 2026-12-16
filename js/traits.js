@@ -37,6 +37,13 @@ RZ.snow=(z,p,dt)=>{z.x=p.x;z.y=p.y;z.tick-=dt;if(fr(0,1)<0.8)part(z.x+fr(-z.R,z.
   if(z.tick<=0){z.tick=0.5;for(const e of trNear(z.R,z.x,z.y)){chillHit(e,0.2,0.8,true);hitEnemy(e,z.m,{splashed:true,quiet:true,el:'cold'});}}};
 
 const TRAITS={
+  // ---------- Ashen Monk (v1.0.237) ----------
+  matins:{u:'morningbell',cls:'ashenmonk',t:'Every 8th hit bursts fire around the enemy',n:0.5,hit:e=>trNth('matins',8)&&trBlast(e.x,e.y,90,0.5,'#ff8a2a')},
+  coalWalk:{u:'ashfeet',cls:'ashenmonk',t:'Your dodge leaves burning coals behind (every 4s at most)',n:0.1,dodge:()=>trReady('coalWalk',4)&&trPatch(G.p.x,G.p.y,60,2,0.1)},
+  unshaken:{u:'quietmind',cls:'ashenmonk',t:'Being hit wraps you in a barrier (every 10s at most)',d:'Barrier of 6% of your Life',hurt:()=>trReady('unshaken',10)&&trShield(0.06)},
+  rosary:{u:'prayerknot',cls:'ashenmonk',t:'Every 8th kill heals you',d:'2% of your Life',kill:()=>trNth('rosary',8)&&trHeal(0.02)},
+  silkBreath:{u:'cindersilk',cls:'ashenmonk',t:'Casting Ash Bell gives back some Focus',d:'12 Focus',cast:id=>isSk(id,'ash_bell')&&trRes(12)},
+  lastRites:{u:'lastember',cls:'ashenmonk',t:'Every 10th kill takes 0.5s off your cooldowns',d:'0.5s off each',kill:()=>trNth('lastRites',10)&&(trCdCut(0.5),true)},
   // ---------- Stormlancer (v1.0.236) ----------
   needleSpark:{u:'skyneedle',cls:'stormlancer',t:'Every 8th hit jumps lightning to a nearby enemy',n:0.5,hit:e=>trNth('needleSpark',8)&&trZap(e,0.5,'#ffe24a')},
   galeSpring:{u:'galesteps',cls:'stormlancer',t:'Your dodge gives you 8% more damage for 3s',d:'+8% damage for 3s',dodge:()=>trBuff('galeSpring',0.08,3)},

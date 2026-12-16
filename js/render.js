@@ -249,6 +249,7 @@ function drawWeapon(wt,glow){
     case 'scepter':ln('#c9a24a',3,-3,16);if(glow)glowAt(19.5,13,'#ff8a2a');ctx.fillStyle='#ff8a2a';ctx.strokeStyle='#c9a24a';ctx.lineWidth=2;ctx.beginPath();ctx.arc(19.5,0,4.5,0,TAU);ctx.fill();ctx.stroke();break;
     case 'staff':ln('#8a5f35',4,-16,33);glowAt(37,glow?16:10,'#c48bff');break;
     case 'scimitar':ln('#5a3a1e',3.5,-4,3);guard(3,4.5,2.6);ctx.fillStyle='#b4b8b8';ctx.strokeStyle='#5d6268';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(3,-2);ctx.quadraticCurveTo(20,-3,31,-9);ctx.quadraticCurveTo(24,1,3,2);ctx.closePath();ctx.fill();ctx.stroke();break;
+    case 'quarterstaff':ln('#8a5f35',3.4,-30,48);ln('#c9a24a',4.6,-30,-23);ln('#c9a24a',4.6,41,48);break;
     case 'spear':ln('#8a5f35',3.2,-14,47);ln('#c9a24a',4.5,43,46);poly('#b0b4b4','#50565c',[[46,-3.2],[60,0],[46,3.2]]);break;
     case 'flail':{ln('#7a5230',3.2,-4,13);const sw=Math.sin(G.time*9)*3;ctx.strokeStyle='#8f979e';ctx.lineWidth=1.6;ctx.setLineDash([2,1.5]);ctx.beginPath();ctx.moveTo(13,0);ctx.quadraticCurveTo(18,sw,23,sw*0.6);ctx.stroke();ctx.setLineDash([]);
       ctx.strokeStyle='#4d545a';ctx.lineWidth=2;for(let k=0;k<6;k++){const q=k/6*TAU;ctx.beginPath();ctx.moveTo(27+Math.cos(q)*3.5,sw*0.6+Math.sin(q)*3.5);ctx.lineTo(27+Math.cos(q)*7.5,sw*0.6+Math.sin(q)*7.5);ctx.stroke();}
@@ -290,6 +291,7 @@ function drawSetAuraMotes(p,z){const t=G.time,cs=auraCols();ctx.save();ctx.globa
     ctx.fillStyle=`rgba(${auraLight(c)},${0.8*al})`;ctx.beginPath();ctx.arc(x,y,1.1,0,TAU);ctx.fill();}
   ctx.restore();}
 function drawPlayer(){
+  monkPips();
   if(TILT!==1){drawHero25();if(setAuraOn())drawSetAuraMotes(G.p,0);return;} // hero.js: the standing hero for the angled camera
   const p=G.p,C=CLASSES[G.char.cls];let z=0;if(p.leap){z=Math.sin(Math.min(1,p.leap.t/p.leap.dur)*Math.PI)*40;}
   const aura=setAuraOn();

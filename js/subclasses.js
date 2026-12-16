@@ -8,6 +8,14 @@
 const SUB_LVL=20,SUB_PERK_LVLS=[20,28,36,44];
 const hasPaths=c=>!!(c&&(SUBCLASSES[c.cls]||[]).length); // v1.0.124: a class without paths yet is never asked to choose
 const SUBCLASSES={
+  ashenmonk:[
+    {k:'stillflame',name:'Still Flame',icon:'🔥',col:'#ff8a2a',t:'The big hit: charge it faster and make it count. Special skills: Falling Bell, Pyre Circle.',
+     perks:[{k:'quickEmbers',t:'The blast comes on every 5th attack instead of every 6th'},{k:'greatToll',t:'The blast is 40% wider and deals 30% more damage'},
+       {k:'flameEye',t:'Burning enemies take 25% more damage from you',on:{burn:25}},{k:'innerFire',t:'Each blast heals you for 6% of your Life'}]},
+    {k:'smokewalker',name:'Smoke Walker',icon:'💨',col:'#a9b4bd',t:'The dance: in and out of the pack before anything can touch you. Special skills: Smoke Screen, Cinder Fan.',
+     perks:[{k:'lightAsAsh',t:'+8% Evade and +6% Movement Speed',st:{evade:8,move:6}},{k:'smokeSteps',t:'Flicker Step strikes 3 more enemies and recharges 30% faster'},
+       {k:'calmBody',t:'+10% Life and 8% less damage taken',st:{lifepct:10,dr:8}},{k:'smokeRush',t:'After Palm Strike or Flicker Step you deal 25% more damage for 3s'}]}
+  ],
   stormlancer:[
     {k:'skypiercer',name:'Skypiercer',icon:'🎯',col:'#9fd8ff',t:'The throw: farther, more often, and deadly the moment you land. Special skills: Javelin Fan, Thunderfall.',
      perks:[{k:'longThrow',t:'Lightning Throw flies 40% farther and its landing blast is 40% wider'},{k:'quickThrow',t:'Lightning Throw recharges 35% faster'},
@@ -140,5 +148,5 @@ function arrowMul(q,e){if(!q.arrow)return 1;let m=1;if(hasPw('heartseek')&&e.hp>
   return m;}
 
 // +% damage from data perks for a hit of element el on enemy e (arctree.js arcHitMul)
-function perkDataMul(c,e,el){let m=G.p&&G.p.arriveT>G.time&&hasPerk('arrival')?1.25:1;for(const P of livePerks(c)){if(P.el&&P.el[el])m*=1+P.el[el]/100;const o=P.on;if(!o)continue;
+function perkDataMul(c,e,el){let m=G.p&&G.p.arriveT>G.time&&(hasPerk('arrival')||hasPerk('smokeRush'))?1.25:1;for(const P of livePerks(c)){if(P.el&&P.el[el])m*=1+P.el[el]/100;const o=P.on;if(!o)continue;
   if(o.burn&&e.burnT>0)m*=1+o.burn/100;if(o.cold&&(e.frozen>0||e.chillT>0))m*=1+o.cold/100;if(o.shock&&e.shockT>0)m*=1+o.shock/100;if(o.pois&&e.pois&&e.pois.length)m*=1+o.pois/100;}return m;}

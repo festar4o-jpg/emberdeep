@@ -1,6 +1,14 @@
 {
-  "latest": "1.0.236",
+  "latest": "1.0.237",
   "notes": [
+    {
+      "v": "1.0.237",
+      "t": [
+        "New class: the Ashen Monk. Five attacks charge you up, and the sixth goes off in a huge blast",
+        "Two paths at level 20, the Still Flame and the Smoke Walker, and six uniques of its own",
+        "New weapon: the quarterstaff"
+      ]
+    },
     {
       "v": "1.0.236",
       "t": [

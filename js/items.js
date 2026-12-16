@@ -50,6 +50,7 @@ const WEAPONS={
   greatsword:{name:'Greatsword',cls:'warden',act:1,hands:2,dmg:1.85,spd:0.7,critd:15,arc:1.6,reach:96,anim:'heavy',bases:['Greatsword','Claymore','Zweihander','Glacier Blade','Ashen Colossus']},
   maul:{name:'Maul',cls:'warden',act:1,hands:2,dmg:2.05,spd:0.6,stun:25,stunDur:1,arc:1.4,reach:90,anim:'heavy',bases:['Maul','War Hammer','Great Mace','Avalanche Maul','Molten Maul']},
   scimitar:{name:'Scimitar',cls:'warden',act:2,hands:1,dmg:0.95,spd:1.12,critd:20,arc:1.25,reach:76,anim:'swing',bases:['Scimitar','Bog Scimitar','Frost Scimitar','Sunfire Scimitar']},
+  quarterstaff:{name:'Quarterstaff',cls:'warden',act:1,hands:2,dmg:1.4,spd:1.02,block:8,arc:1.3,reach:110,anim:'swing',bases:['Ash Staff','Ironwood Staff','Temple Staff','Frostwood Staff','Cinder Staff']},
   spear:{name:'Spear',cls:'warden',act:1,hands:2,dmg:1.55,spd:0.8,arc:0.5,reach:132,anim:'thrust',bases:['Hunting Spear','Spear','Pike','Frost Lance','Hellfire Glaive']},
   flail:{name:'Flail',cls:'warden',act:3,hands:1,dmg:1,spd:0.92,splash:35,arc:1.1,reach:84,anim:'swing',bases:['Flail','Frost Flail','Ember Flail']},
   greataxe:{name:'Greataxe',cls:'warden',act:3,hands:2,dmg:1.95,spd:0.66,bleed:35,arc:1.5,reach:92,anim:'heavy',bases:['Greataxe','Glacial Bardiche','Headsman of Embers']},
@@ -128,6 +129,7 @@ const ICON={
   tome:'<path d="M6 5h17a3 3 0 0 1 3 3v19H9a3 3 0 0 1-3-3z" fill="#7a2a2a" stroke="#3a1212" stroke-width="1.2"/><path d="M9 24h17" stroke="#e8dcc4" stroke-width="2"/><path d="M16 9l3 5-3 5-3-5z" fill="#ffd36b"/>',
   wand:'<path d="M8 26L20 12" stroke="#e6dcc3" stroke-width="3" stroke-linecap="round"/><path d="M23 4l1.5 4 4 1.5-4 1.5L23 15l-1.5-4-4-1.5 4-1.5z" fill="#ffd36b"/>',
   scimitar:'<path d="M8 24C15 21 22 14 25 4c2 7-2 15-15 22z" fill="#cfd6dc" stroke="#7d8790"/><path d="M5.5 20.5l5 5" stroke="#c9a24a" stroke-width="2.5" stroke-linecap="round"/><path d="M8 23l-4 4" stroke="#6b4423" stroke-width="3" stroke-linecap="round"/>',
+  quarterstaff:'<path d="M5 29L27 5" stroke="#8a5f35" stroke-width="3" stroke-linecap="round"/><path d="M6 28l4-4M22 10l4-4" stroke="#c9a24a" stroke-width="3.6" stroke-linecap="round"/>',
   spear:'<path d="M5 29L22 10" stroke="#8a5f35" stroke-width="2.6" stroke-linecap="round"/><path d="M20 12l3-8 7-1-1 7-8 3z" fill="#cfd6dc" stroke="#6e767d"/><path d="M18.5 11.5l3 3" stroke="#c9a24a" stroke-width="2.2"/>',
   flail:'<path d="M5 28l8-9" stroke="#7a5230" stroke-width="3" stroke-linecap="round"/><path d="M13 19c3-2 5-4 6.5-6.5" stroke="#8f979e" stroke-width="1.6" stroke-dasharray="1.6 1.2" fill="none"/><circle cx="22.5" cy="9.5" r="5" fill="#9aa3aa" stroke="#5c646b"/><path d="M22.5 2v3M22.5 14v3M15 9.5h3M27 9.5h3M17.5 4.5l2 2M25.5 12.5l2 2M27.5 4.5l-2 2" stroke="#5c646b" stroke-width="1.8" stroke-linecap="round"/>',
   runeblade:'<path d="M9 23L25 7h1v1L10 24z" fill="#9fc4e8" stroke="#3a6a9a"/><path d="M13 19l2-2M17 15l2-2M21 11l2-2" stroke="#7ff0ff" stroke-width="1.4"/><path d="M6.5 19.5l6 6" stroke="#c9a24a" stroke-width="2.5" stroke-linecap="round"/><path d="M9 23l-4 4" stroke="#3a2a4a" stroke-width="3" stroke-linecap="round"/>',
@@ -190,7 +192,7 @@ const POT_MAX=10;
 
 
 // The class whose gear and casting a class shares (weapons, off hands, Cast Speed, Spell Damage, uniques).
-const kin=cls=>cls==='gravecaller'?'arcanist':cls==='stormlancer'?'warden':cls;
+const kin=cls=>cls==='gravecaller'?'arcanist':cls==='stormlancer'||cls==='ashenmonk'?'warden':cls;
 const CLASSES={
   warden:{name:'Warden',icon:'🪓',color:'#b8683a',res:'Fury',hp:60,hpL:5,mp:100,mpL:0,regen:3,
     desc:'Armored brawler. Cleaves, leaps and whirls through crowds. Builds Fury by hitting.'},
@@ -202,7 +204,9 @@ const CLASSES={
   gravecaller:{name:'Gravecaller',icon:'💀',color:'#3f8a68',res:'Mana',hp:44,hpL:4,mp:90,mpL:4,regen:6,
     desc:'Necromancer. Raises skeletons to fight for you, blows up the fallen, and sometimes what you kill gets back up on your side. Uses Mana.'},
   stormlancer:{name:'Stormlancer',icon:'⚡',color:'#4a78b8',res:'Focus',hp:52,hpL:4,mp:100,mpL:0,regen:10,move:5,
-    desc:'Spear fighter. Stabs, leaps out of danger, and throws the spear through a pack to appear where it lands. Uses Focus.'}
+    desc:'Spear fighter. Stabs, leaps out of danger, and throws the spear through a pack to appear where it lands. Uses Focus.'},
+  ashenmonk:{name:'Ashen Monk',icon:'🥋',color:'#c8622a',res:'Focus',hp:48,hpL:4,mp:100,mpL:0,regen:10,move:6,evade:5,
+    desc:'Staff fighter in light robes. Quick strikes build up embers, and the sixth attack rings out in one huge blast. Uses Focus.'}
 };
 
 // One resistance roll at affix level l (see the resistances in AFF).
@@ -282,7 +286,7 @@ const RES_NAME={fres:'Fire',cres:'Cold',lres:'Lightning',pres:'Poison'},RES_COL=
 const AFF_KEYS=Object.keys(AFF).filter(k=>!AFF[k].meta&&!AFF[k].charm); // gear (charm stats stay on charms)
 // v1.0.184: "+to skill" and "+% skill damage" roll over every skill of the item's class (before: ids 0-4 only).
 // SKILL_N = skills per class; NO_DMG = skills that hit nothing, so they never roll "+% damage".
-const SKILL_N={warden:23,arcanist:22,ranger:28,gravecaller:10,stormlancer:10},NO_DMG={warden:[3,8],arcanist:[],ranger:[],gravecaller:[1,7,8,9],stormlancer:[]};
+const SKILL_N={warden:23,arcanist:22,ranger:28,gravecaller:10,stormlancer:10,ashenmonk:10},NO_DMG={ashenmonk:[],warden:[3,8],arcanist:[],ranger:[],gravecaller:[1,7,8,9],stormlancer:[]};
 const rndSkill=cls=>randi(0,(SKILL_N[cls]||5)-1);
 const rndSkd=cls=>{let i;do i=rndSkill(cls);while((NO_DMG[cls]||[]).includes(i));return 'skd'+i;};
 // skd5 and up: copies of skd0, added after AFF_KEYS so open pools don't get extra skill entries
@@ -339,7 +343,7 @@ function pickType(cls){const ks=typesFor(cls);let r=Math.random()*ks.reduce((a,k
 // Drop slots and their % weights. 'offhand' is a shield (Warden) or an orb/tome focus (Arcanist).
 const DROP_W={weapon:20,body:14,helm:10,gloves:10,boots:10,belt:10,offhand:10,ring:10,amulet:6};
 const DROP_KEYS=Object.keys(DROP_W),DROP_TOT=DROP_KEYS.reduce((a,k)=>a+DROP_W[k],0);
-const OFF_TYPE={warden:'shield',arcanist:'focus',ranger:'quiver',gravecaller:'focus',stormlancer:'shield'};
+const OFF_TYPE={warden:'shield',arcanist:'focus',ranger:'quiver',gravecaller:'focus',stormlancer:'shield',ashenmonk:'shield'};
 const otherCls=cls=>Object.keys(CLASSES).filter(k=>kin(k)===k&&k!==kin(cls)); // weapons and off-hands for the other classes (stash finds)
 const OWN_CLASS_CHANCE=0.6; // weapons and off-hands: 60% for your class, 20% for each of the others (v1.0.196: was 80%; mercenaries and other heroes need them)
 const PITY=15;              // a slot missing from the last 15 drops is guaranteed next
@@ -443,7 +447,7 @@ function genItem(ilvl,cls,boost=0,forceType,minRarity=0,forceWt,tier,forceSet,fo
   const rm=rarity===3?1.3:rarity===5?1.2:1;
   let bl=ilvl;
   if(TIERED.has(slot)){
-    if(slot==='weapon')it.wt=forceWt||(cls==='stormlancer'&&Math.random()<0.5?'spear':0)||pick(Object.keys(WEAPONS).filter(k=>WEAPONS[k].cls===kin(cls)&&WEAPONS[k].act<=(tier||tierOfLvl(ilvl))));
+    if(slot==='weapon')it.wt=forceWt||((cls==='stormlancer'||cls==='ashenmonk')&&Math.random()<0.5?(cls==='ashenmonk'?'quarterstaff':'spear'):0)||pick(Object.keys(WEAPONS).filter(k=>WEAPONS[k].cls===kin(cls)&&WEAPONS[k].act<=(tier||tierOfLvl(ilvl))));
     // a weapon type can't come in a tier older than the act that introduces it
     const t=clamp(Math.round(tier||tierOfLvl(ilvl)),slot==='weapon'?WEAPONS[it.wt].act:1,5);
     it.tier=t;bl=baseLvl(t,ilvl);
@@ -690,7 +694,7 @@ function addItemStats(s,eq,cls){
 }
 function calcStats(c,swap,at){
   const C=CLASSES[c.cls],L=c.lvl;
-  const s={life:C.hp+C.hpL*(L-1),res:C.mp+C.mpL*(L-1),dmg:0,armor:0,crit:5,critd:50,aspd:0,cspd:0,cdr:0,move:0,loh:0,regen:0.5+L*0.1,block:0,pot:c.potUp||0,spell:0,spirit:0,es:0,espct:0,esdel:0,bleed:0,poisonCh:0,shockCh:0,igniteCh:0,fireAdd:0,coldAdd:0,lightAdd:0,poisAdd:0,stunCh:0,stunDur:0,pw:{},gold:0,rarity:0,skd0:0,skd1:0,skd2:0,skd3:0,skd4:0,bossdmg:0,lifepct:0,thorns:0,evade:0,dr:0,xp:0,lpk:0,potheal:0,maxres:0,fres:0,cres:0,lres:0,pres:0,ares:0,splash:0,pierce:0,explode:0,dmin:3,dmax:5,wspd:1,mh:null,oh:null,skill:Array(540).fill(0),bar:c.bar}; // by skill id, other classes' gems included (gemdefs.js)
+  const s={life:C.hp+C.hpL*(L-1),res:C.mp+C.mpL*(L-1),dmg:0,armor:0,crit:5,critd:50,aspd:0,cspd:0,cdr:0,move:0,loh:0,regen:0.5+L*0.1,block:0,pot:c.potUp||0,spell:0,spirit:0,es:0,espct:0,esdel:0,bleed:0,poisonCh:0,shockCh:0,igniteCh:0,fireAdd:0,coldAdd:0,lightAdd:0,poisAdd:0,stunCh:0,stunDur:0,pw:{},gold:0,rarity:0,skd0:0,skd1:0,skd2:0,skd3:0,skd4:0,bossdmg:0,lifepct:0,thorns:0,evade:0,dr:0,xp:0,lpk:0,potheal:0,maxres:0,fres:0,cres:0,lres:0,pres:0,ares:0,splash:0,pierce:0,explode:0,dmin:3,dmax:5,wspd:1,mh:null,oh:null,skill:Array(640).fill(0),bar:c.bar}; // by skill id, other classes' gems included (gemdefs.js)
   for(let i=5;i<SKILLS[c.cls].length;i++)s['skd'+i]=0;
   s.cls=c.cls; // power() and set bonuses: which speed stat counts
   s.evade+=C.evade||0;s.move+=C.move||0; // v1.0.124: the Ranger's built-in evasion and speed

@@ -18,6 +18,12 @@ const BONE_WARD=2,BONE_WARD_MAX=10,BONE_WARD_T=5,FURY_HITS=3,FURY_MUL=1.5,FURY_T
   BITE_SLOW=0.3,BITE_MUL=1.2,EMBER_EVERY=4,EMBER_MULT=0.8,EMBER_R=70;
 const HOOK_N=2,HOOK_R=200,CRY_ECHO=3,DOOR_MAX=10,DOOR_MULT=0.4,HOOK_KEEP=0.5;
 const UPOW={
+  monkBell:{cls:'ashenmonk',t:'Ash Bell tolls 2 more times',d:()=>'Each toll wider than the last'},
+  monkFeet:{cls:'ashenmonk',t:'If Flicker Step kills an enemy, it is ready again at once',d:()=>'It still costs Focus'},
+  monkMind:{cls:'ashenmonk',t:'Your ember blast needs one attack fewer',d:()=>'Every 5th attack instead of every 6th'},
+  monkKnot:{cls:'ashenmonk',t:'Your ember blast leaves fire on the ground',d:()=>pwDet(0.25,'to enemies standing in it, for 3s')},
+  monkSilk:{cls:'ashenmonk',t:'Your ember blast wraps you in a barrier',d:()=>'Barrier of 15% of your Life, for 4s'},
+  monkLast:{cls:'ashenmonk',t:'Thousand Palms lasts twice as long',d:()=>'6s instead of 3s'},
   lanceEcho:{cls:'stormlancer',t:"Lightning Throw's landing blast goes off a second time",d:()=>'0.6s later, same damage'},
   lanceRefund:{cls:'stormlancer',t:'If your thrown spear kills an enemy, Lightning Throw is ready again at once',d:()=>'It still costs Focus'},
   lanceFork:{cls:'stormlancer',t:'Static jumps to 3 more enemies',d:()=>pwDet(0.4,'to each')},
@@ -114,6 +120,13 @@ function pwSource(k){for(const u in UNIQUES)if(UNIQUES[u].pw.includes(k))return 
   if(typeof RUNEBINDS!=='undefined')for(const r in RUNEBINDS)if((RUNEBINDS[r].pw||[]).includes(k))return RUNEBINDS[r].name+' (rune word)';
   for(const s in SETS)if(SETS[s].full.some(f=>f.pw===k))return SETS[s].name+' (full set)';return '?';}
 const UNIQUES={
+  // v1.0.237: the Ashen Monk's own (effects: ashenmonk.js; second traits: traits.js)
+  morningbell:{name:'The Morning Bell',type:'weapon',wt:'quarterstaff',cls:'ashenmonk',act:1,pw:['monkBell']},
+  ashfeet:{name:'Ashfoot Wraps',type:'boots',cls:'ashenmonk',act:2,pw:['monkFeet']},
+  quietmind:{name:'The Quiet Mind',type:'helm',cls:'ashenmonk',act:3,pw:['monkMind']},
+  prayerknot:{name:'Prayer Knot',type:'ring',cls:'ashenmonk',act:3,pw:['monkKnot']},
+  cindersilk:{name:'Cindersilk',type:'body',kind:'robe',cls:'ashenmonk',act:4,pw:['monkSilk']},
+  lastember:{name:'The Last Ember',type:'weapon',wt:'quarterstaff',cls:'ashenmonk',act:5,boss:4,strong:1,pw:['monkLast']},
   // v1.0.236: the Stormlancer's own (effects: stormlancer.js; second traits: traits.js)
   skyneedle:{name:'Skyneedle',type:'weapon',wt:'spear',cls:'stormlancer',act:1,pw:['lanceEcho']},
   galesteps:{name:'Galesteps',type:'boots',cls:'stormlancer',act:2,pw:['lanceRefund']},

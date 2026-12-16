@@ -2,7 +2,7 @@
 // Definitions for weapons, skill gems and support gems: the one place that says what needs what. Tune here.
 //
 // WEAPON_KIND: every weapon type is one kind. NEED: what a skill's `needs` accepts, and the words the game shows.
-const WEAPON_KIND={sword:'melee',axe:'melee',mace:'melee',dagger:'melee',greatsword:'melee',maul:'melee',scimitar:'melee',spear:'melee',flail:'melee',greataxe:'melee',runeblade:'melee',demonblade:'melee',
+const WEAPON_KIND={sword:'melee',axe:'melee',mace:'melee',dagger:'melee',greatsword:'melee',maul:'melee',scimitar:'melee',spear:'melee',quarterstaff:'melee',flail:'melee',greataxe:'melee',runeblade:'melee',demonblade:'melee',
   wand:'caster',scepter:'caster',staff:'caster',rod:'caster',thornstaff:'caster',runewand:'caster',spellblade:'caster',demonstaff:'caster',
   shortbow:'bow',longbow:'bow',crossbow:'bow',recurve:'bow',repeater:'bow',greatbow:'bow'};
 const NEED={any:{kinds:null,t:'Any weapon',ic:''},melee:{kinds:['melee'],t:'Melee weapon',ic:'⚔️'},bow:{kinds:['bow'],t:'Bow',ic:'🏹'},caster:{kinds:['caster'],t:'Wand, scepter or staff',ic:'🪄'}};
@@ -146,11 +146,27 @@ const GEM_DEFS={
   thunderfall:['stormlancer',11,'any','spell area lightning'],
   arc_lance:['stormlancer',12,'melee','attack melee area lightning'],
   eye_of_the_storm:['stormlancer',13,'any','spell area duration lightning'],
+  // ashen monk
+  staff_strike:['ashenmonk',0,'melee','attack melee area physical'],
+  palm_strike:['ashenmonk',1,'any','attack melee area movement fire'],
+  flicker_step:['ashenmonk',2,'any','attack melee movement physical'],
+  ash_bell:['ashenmonk',3,'any','spell area duration fire'],
+  sweeping_kick:['ashenmonk',4,'melee','attack melee area physical'],
+  cinder_burst:['ashenmonk',5,'any','spell area fire'],
+  ember_fist:['ashenmonk',6,'any','spell projectile area fire'],
+  burning_circle:['ashenmonk',7,'any','spell area duration fire'],
+  incense_burner:['ashenmonk',8,'any','spell totem duration fire'],
+  thousand_palms:['ashenmonk',9,'any','attack melee area duration fire'],
+  falling_bell:['ashenmonk',10,'any','spell area fire'],
+  pyre_circle:['ashenmonk',11,'any','spell area fire'],
+  smoke_screen:['ashenmonk',12,'any','spell area duration poison'],
+  cinder_fan:['ashenmonk',13,'melee','attack melee area fire'],
 };
 // Class-only gems: no other class can cut them, and for their own class they deal OWN_PER more damage per gem level.
 const OWN_PER=0.03,GEM_OWN=new Set(['whirlwind','earthshatter','seismic_wave','meteor','black_hole','chain_lightning','call_of_the_wild','rain_of_arrows','explosive_arrow',
   'raise_dead','corpse_explosion','bone_colossus','skeleton_warband','army_of_the_dead',
-  'lightning_throw','static_vault','storm_call','tempest']);
+  'lightning_throw','static_vault','storm_call','tempest',
+  'palm_strike','flicker_step','ash_bell','thousand_palms']);
 const gemCanCut=(c,k)=>!GEM_OWN.has(k)||GEM_DEFS[k][0]===c.cls;
 function ownMul(id){const c=G.char;if(!c||id==null)return 1;const k=gemKeyAt(c,id);return k&&GEM_OWN.has(k)&&GEM_DEFS[k][0]===c.cls?1+OWN_PER*(c.skills[id]||0):1;}
 const ownLine=(c,k)=>!GEM_OWN.has(k)?'':`<div class="gemspi">⭐ ${CLASSES[GEM_DEFS[k][0]].name} only${GEM_DEFS[k][0]===c.cls?` · ${Math.round(OWN_PER*100)}% more damage per gem level (now +${Math.round(OWN_PER*100*(c.skills[gemIdOf(c,k)]||1))}%)`:''}</div>`;
@@ -169,7 +185,7 @@ function supportWhyNot(s,k){if(SUPPORT_NONE.includes(k))return 'This skill takes
 const supportFitsGem=(s,k)=>!supportWhyNot(s,k);
 // Skill ids: a hero's own class's skills keep their numbers (0-99); a gem from another class is its number there plus
 // that class's base. Everything that stores or passes a skill id (c.skills, c.bar, c.sm, c.sup, G.sk) uses these.
-const CLS_BASE={warden:100,arcanist:200,ranger:300,gravecaller:400,stormlancer:500},CLS_OF=[null,'warden','arcanist','ranger','gravecaller','stormlancer'];
+const CLS_BASE={warden:100,arcanist:200,ranger:300,gravecaller:400,stormlancer:500,ashenmonk:600},CLS_OF=[null,'warden','arcanist','ranger','gravecaller','stormlancer','ashenmonk'];
 const skOwner=(c,id)=>id<100?c.cls:CLS_OF[Math.floor(id/100)],skLocal=id=>id%100;
 const skDef=(c,id)=>id==null?null:(SKILLS[skOwner(c,id)]||[])[skLocal(id)]||null;
 const skTree=(c,id)=>TREES[skOwner(c,id)];
