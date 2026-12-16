@@ -37,6 +37,17 @@ function callWolf(r){const p=G.p;if(!G.pets)G.pets=[];hintRanger('wolf');const p
     const w={kind:'wolf',x,y,r:WOLF_R*(alpha?1.3:1),hp:life,maxHp:life,m,big:alpha,face:p.face,bite:0,walk:0,hurt:0};G.pets.push(w);ws.push(w);}
   if(n>n0){const w=ws[n0];w.maxHp=w.hp=Math.round(life*0.5);w.m=m*0.4;w.big=false;} // the young wolf
   for(const w of ws){G.fx.push({type:'ring',x:w.x,y:w.y,r0:6,r1:60,t:0,max:0.4,col:'#c8c0b0'});burst(w.x,w.y,16,'#bfb8a8',180);}}
+// Monsters go for the nearest minion they can see before the hero (game.js enemy loop). Not bosses: their patterns are aimed at the hero.
+const PET_DRAW=300;
+function petTarget(e){if(!G.pets||e.type==='boss'||e.zb)return null;let best=null,bd=PET_DRAW;
+  for(const w of G.pets){if(w.hp<=0||w.kind==='hawk')continue;const d=dist(e,w);if(d>=bd)continue;
+    let see=true;for(let s=TILE/2;s<d&&see;s+=TILE/2)see=!wallAt(Math.floor((e.x+(w.x-e.x)*s/d)/TILE),Math.floor((e.y+(w.y-e.y)*s/d)/TILE));
+    if(see){bd=d;best=w;}}
+  return best;}
+const petProxy=w=>({pet:w,x:w.x,y:w.y,r:w.r,face:w.face,dead:false});
+function petHurt(w,raw){if(w.hp<=0)return;w.hp-=raw*0.6/supPet(w,'life');w.hurt=0.15;if(w.hp>0)return;
+  if(w.kind==='skel')skelDie(w);else{burst(w.x,w.y,20,'#8a8070',200);floatText(w.x,w.y-20,'Your wolf falls','#c8b088',false);}}
+function petBlocks(q){for(const w of G.pets||[])if(w.hp>0&&w.kind!=='hawk'&&Math.hypot(w.x-q.x,w.y-q.y)<w.r+q.r){petHurt(w,q.dmg);return true;}return false;}
 function petTick(dt){if(!G.pets||!G.pets.length)return;const p=G.p;
   let wi=0;for(const w of G.pets){if(w.hp<=0)continue;if(w.kind==='hawk'){hawkTick(w,dt);continue;}if(w.kind==='skel'){skelTick(w,dt);continue;}const side=wi++?1:-1;w.hurt=Math.max(0,w.hurt-dt);w.bite-=dt;w.hp=Math.min(w.maxHp,w.hp+w.maxHp*(hasPerk('thickHide')?0.06:0.02)*dt);
     const dp=Math.hypot(p.x-w.x,p.y-w.y);if(dp>WOLF_FAR||G.inTown&&dp>200){w.x=p.x;w.y=p.y;} // left behind (a new area, a portal): back at your side
@@ -45,7 +56,7 @@ function petTick(dt){if(!G.pets||!G.pets.length)return;const p=G.p;
       if(d<=reach){gx=w.x;gy=w.y;if(w.bite<=0){w.bite=WOLF_BITE/(1+(G.stats.aspd||0)/100)/supPet(w,'spd');const sk=G.sk;G.sk=skId('call_of_the_wild');hitEnemy(t,w.m*petMul(),{weapon:true,kb:20,bleed:hasPw('wolfFang')});G.sk=sk;petKill(t);if(hasPw('wildHunt'))gainRes(3); /* subclasses.js: Pack Leader, Alpha Roar */gainRes(1);if(hasMod('wfBond'))healPlayer(G.stats.life*0.005,true);burst(t.x,t.y,5,'#c8c0b0',100);if(fr(0,1)<0.5)playSfx('bite');}}}
     const dx=gx-w.x,dy=gy-w.y,dd=Math.hypot(dx,dy);if(dd>8){const st=Math.min(dd,WOLF_SPD*supPet(w,'spd')*(t?1.15:dp>120?1.3:1)*dt);moveEnt(w,dx/dd*st,dy/dd*st);w.walk+=st;if(!t)w.face=Math.atan2(dy,dx);}
     // monsters next to it hit it now and then (every one of their attack times)
-    for(const e of G.enemies){if(e.dead||e.hidden||!e.aggro||!(e.dmg>0))continue;if(Math.hypot(e.x-w.x,e.y-w.y)>e.r+w.r+8){continue;}
+    for(const e of G.enemies){if(e.dead||e.hidden||!e.aggro||e.tgt||!(e.dmg>0))continue;if(Math.hypot(e.x-w.x,e.y-w.y)>e.r+w.r+8){continue;}
       e.wolfT=(e.wolfT||0)-dt;if(e.wolfT<=0){e.wolfT=(ETYPES[e.type].cd||1.4)*1.3;w.hp-=e.dmg*0.6/supPet(w,'life');w.hurt=0.15;if(w.hp<=0)break;}}
     if(w.hp<=0){burst(w.x,w.y,20,'#8a8070',200);floatText(w.x,w.y-20,'Your wolf falls','#c8b088',false);}}
   G.pets=G.pets.filter(w=>w.hp>0);}

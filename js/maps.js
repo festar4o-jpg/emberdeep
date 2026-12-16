@@ -513,7 +513,7 @@ function computeFlow(){
   while(h<t){const c=q[h++];const cx=c%MW,cy=(c/MW)|0,d=f[c];if(d>45)continue;
     for(const [ax,ay] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=cx+ax,ny=cy+ay;if(nx<0||ny<0||nx>=MW||ny>=MH)continue;const n=ny*MW+nx;if(f[n]!==-1||G.grid[n]!==0)continue;f[n]=d+1;q[t++]=n;}}
 }
-function flowDir(e){
+function flowDir(e){if(G.p.pet)return null; /* the flow field leads to the hero */
   const tx=Math.floor(e.x/TILE),ty=Math.floor(e.y/TILE);const here=G.flow[ty*MW+tx];
   let best=null,bd=here<0?9999:here;
   for(const [ax,ay] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const nx=tx+ax,ny=ty+ay;if(solid(nx,ny))continue;if(ax&&ay&&(solid(tx+ax,ty)||solid(tx,ty+ay)))continue;const d=G.flow[ny*MW+nx];if(d>=0&&d<bd){bd=d;best=[nx,ny];}}

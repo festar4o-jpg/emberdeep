@@ -109,7 +109,8 @@ function tryDodge(){const p=G.p;if(hasKs('unwavering'))return false; /* passives
 const BLINK_DIST=175;
 // el: the hit's element (a resistance key) when not the attacker's own (src.elem, src.elemS share of the hit).
 function dmgPlayer(raw,src,el){
-  const p=G.p;if(p.dead||p.leap||p.dodge)return false;raw*=underMul()*bossTakenMul()*seasonTaken()*omTaken(); /* seasons.js */
+  const p=G.p;if(p.pet){petHurt(p.pet,raw);return false;}
+  if(p.dead||p.leap||p.dodge)return false;raw*=underMul()*bossTakenMul()*seasonTaken()*omTaken(); /* seasons.js */
   if(G.stats.evade>0&&Math.random()*100<G.stats.evade){floatText(p.x,p.y-p.r-8,'Evade','#a8e0c0',false);return false;} // v1.0.70: evasion
   raw*=1-(G.stats.dr||0)/100; // less damage taken /* bossfight.js: underleveled for the area, boss matchup */
   raw*=modTakenMul()*playerShockMul()*perkTakenMul()*boneWardMul()*trTaken(); // uniques.js: Ossuary Mantle · traits.js
@@ -136,7 +137,7 @@ function checkDeath(p){if(p.hp<=0&&!p.dead){p.hp=0;p.dead=true;playSfx('death');
 const ONE_HIT_CAP=0.5,DEATH_WAIT=1500; // ms: the hero's fall plays out before the death screen
 // Lava ignores armor and block.
 function burnPlayer(v,col,poison){const p=G.p;if(p.dead||poison&&hasKs('hollow'))return;const d=Math.max(1,Math.round(v));p.hp-=esTake(p,d,poison?1:0);G.killer='fire and ruin';p.hurt=Math.max(p.hurt,0.12);floatText(p.x+rand(-6,6),p.y-p.r-8,d,col||'#ff9a3a',false);checkDeath(p);}
-function slowPlayer(amt,t){const p=G.p;if(hasKs('unwavering'))return; /* passives.js */p.slowAmt=Math.max(p.slowT>0?p.slowAmt:0,amt);p.slowT=Math.max(p.slowT||0,t);}
+function slowPlayer(amt,t){const p=G.p;if(p.pet||hasKs('unwavering'))return; /* passives.js */p.slowAmt=Math.max(p.slowT>0?p.slowAmt:0,amt);p.slowT=Math.max(p.slowT||0,t);}
 // Enemy ground hazards (poison clouds, fire patches) damage the player over time.
 // A hazard's damage taken through its element's resistance.
 const HAZ_RES={fire:'fres',frost:'cres',poison:'pres'},resMul=k=>k?1-resOf(G.stats,k)/100:1;
@@ -274,6 +275,7 @@ function update(dt){
   G.flowT-=dt;if(G.flowT<=0){G.flowT=0.25;computeFlow();}
   // enemies
   for(const e of G.enemies){
+    G.p=p; /* the previous monster may have been after a minion */
     if(e.dead)continue;e.flash-=dt;
     if(e.stunCd>0)e.stunCd-=dt;
     if(e.shieldT>0)e.shieldT-=dt;
@@ -295,18 +297,19 @@ function update(dt){
       e.hp=Math.min(e.maxHp,e.hp+e.maxHp*T.regen*dt);if(Math.random()<dt*5)G.parts.push({x:e.x+rand(-e.r,e.r)*0.7,y:e.y+rand(-e.r,e.r)*0.5,vx:0,vy:-35,life:0.6,max:0.6,col:'#7fe060',s:3});}
     if(e.stun>0){e.stun-=dt;continue;}if(e.frozen>0){e.frozen-=dt;continue;}
     if(e.fearT>0){fleeStep(e,dt);continue;} // skillmods.js: Terrify
-    const d=dist(e,p);
+    let d=dist(e,p);
     if(!e.aggro&&d<(T.ai==='turret'?400:360))aggroPack(e);
     if(!e.aggro||p.dead)continue;
+    e.tgt=petTarget(e);if(e.tgt){G.p=petProxy(e.tgt);d=dist(e,G.p);} /* minions draw the monster: until the next one, G.p is the minion */
     if(e.affs&&e.affs.length)affixTick(e,d,dt);
     if(e.busy>0)e.busy-=dt;else e.cd-=dt; // bosses don't count down to the next move mid-pattern
-    const toP=Math.atan2(p.y-e.y,p.x-e.x);e.face=e.wind>0&&e.lockA!=null?e.lockA:toP; /* big attacks keep their aim */
-    if(e.dash>0){e.dash-=dt;moveEnt(e,e.dvx*dt,e.dvy*dt);if(!e.dashHit&&dist(e,p)<e.r+p.r+6){e.dashHit=true;dmgPlayer(e.dashDmg||e.dmg*1.5,e);G.shake=8;}continue;}
+    const toP=Math.atan2(G.p.y-e.y,G.p.x-e.x);e.face=e.wind>0&&e.lockA!=null?e.lockA:toP; /* big attacks keep their aim */
+    if(e.dash>0){e.dash-=dt;moveEnt(e,e.dvx*dt,e.dvy*dt);if(!e.dashHit&&dist(e,G.p)<e.r+G.p.r+6){e.dashHit=true;dmgPlayer(e.dashDmg||e.dmg*1.5,e);G.shake=8;}continue;}
     if(e.wind>0){e.wind-=dt;if(e.wind<=0){const act=e.act;e.act=null;e.tele=null;e.lockA=null;
       if(typeof act==='function')act();
       else if(act==='charge'){e.dash=0.5;e.dashHit=false;e.dvx=Math.cos(e.chargeA)*560;e.dvy=Math.sin(e.chargeA)*560;}
-      else if(act==='slam'){if(d<120+p.r)dmgPlayer(e.dmg*1.3,e);G.shake=10;G.fx.push({type:'ring',x:e.x,y:e.y,r0:10,r1:125,t:0,max:0.3,col:'#ff4a3a'});}
-      else if(d<e.r+p.r+T.range+14)dmgPlayer(e.dmg,e);}continue;}
+      else if(act==='slam'){if(d<120+G.p.r)dmgPlayer(e.dmg*1.3,e);G.shake=10;G.fx.push({type:'ring',x:e.x,y:e.y,r0:10,r1:125,t:0,max:0.3,col:'#ff4a3a'});}
+      else if(d<e.r+G.p.r+T.range+14)dmgPlayer(e.dmg,e);}continue;}
     const slow=(G.terrain[tileIdx(e.x,e.y)]===T_POISON?0.6:1)*chillMul(e); // ailments.js
     if(!e.stepped)e.pace=0;e.stepped=false; // a monster that stood still gets going over PACE_MON seconds
     const step=(ang,mul)=>{e.stepped=true;e.pace=Math.min(1,(e.pace||0)+dt/PACE_MON);const v=e.spd*mul*slow*(0.35+0.65*e.pace)*dt;moveEnt(e,Math.cos(ang)*v,Math.sin(ang)*v);};
@@ -314,6 +317,7 @@ function update(dt){
     AI[T.ai](e,T,d,toP,step,chase,e.cdMul||1,dt);
     if(T.trail){e.trailT=(e.trailT||0)-dt;if(e.trailT<=0){e.trailT=0.35;addEHaz(e.x,e.y,24,2.6,e.dmg*0.5,'fire');}}
   }
+  G.p=p;
   // separation
   const al=G.enemies.filter(e=>!e.dead&&e.aggro&&!e.hidden);
   for(let i=0;i<al.length;i++)for(let j=i+1;j<al.length;j++){const a=al[i],b=al[j];const dx=b.x-a.x,dy=b.y-a.y,dd=Math.hypot(dx,dy),m=a.r+b.r;if(dd<m&&dd>0.01){const push=(m-dd)*0.5,nx=dx/dd,ny=dy/dd;if(a.spd)moveEnt(a,-nx*push,-ny*push);if(b.spd)moveEnt(b,nx*push,ny*push);}}
@@ -330,7 +334,7 @@ function update(dt){
         if(q.pierce>0){q.pierce--;q.life=life;hit=false;(q.hits||(q.hits=new Set())).add(e);continue;}}break;}}
       if(!hit&&q.life<=0&&q.explode){explodeAt(q.x,q.y,q.explode,q.mult,q.boom);if(q.onboom)q.onboom(q.x,q.y);}G.sk=null;}
     else if(q.from==='m'){for(const e of G.enemies){if(e.dead||e.hidden||Math.hypot(e.x-q.x,e.y-q.y)>=e.r+q.r)continue;q.life=0;compHit(e,q.dmg,q.crit,q.el);break;}} /* companion.js */
-    else if(compBlocks(q)){q.life=0;}
+    else if(compBlocks(q)||petBlocks(q)){q.life=0;}
     else if(!p.dead&&Math.hypot(p.x-q.x,p.y-q.y)<p.r+q.r){q.life=0;if(dmgPlayer(q.dmg,q.src)&&q.slow)slowPlayer(q.slow,1.6);if(q.r>=7)burst(q.x,q.y,8,q.col,120);}
   }
   G.proj=G.proj.filter(q=>q.life>0);

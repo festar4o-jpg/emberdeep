@@ -1,6 +1,18 @@
 {
-  "latest": "1.0.249",
+  "latest": "1.0.251",
   "notes": [
+    {
+      "v": "1.0.251",
+      "t": [
+        "Search the passive tree: type what you want and every node with it lights up"
+      ]
+    },
+    {
+      "v": "1.0.250",
+      "t": [
+        "Monsters go for your minions before they go for you"
+      ]
+    },
     {
       "v": "1.0.249",
       "t": [
