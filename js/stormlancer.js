@@ -42,6 +42,8 @@ function lanceStrike(e,m,o){G.fx.push({type:'bolt',pts:[{x:e.x,y:e.y-260},{x:e.x
       land();if(hasPw('lanceEcho'))later(0.6,land);
       if(o('ground'))patch(to.x,to.y,3,m*0.12);if(o('heal'))healPlayer(G.stats.life*0.06,true);
       if(hasPw('lanceWard')){p.barrier=Math.max(p.barrier||0,G.stats.life*0.15);p.barrierT=Math.max(p.barrierT||0,4);}
+      if(hasPw('ascField'))G.hazards.push({sk,x:to.x,y:to.y,r:R,t:3,tick:0.5,mult:m*0.15,zap:true,el:'light'});
+      if(hasPw('ascThird')&&G.btn!=null&&(p.throwN=(p.throwN||0)+1)%3===0)p.lanceFree=true;
       if(p.lanceFree){p.lanceFree=false;const b=G.btn;if(b!=null)later(0,()=>{p.cd[b]=0;});}
       G.shake=Math.max(G.shake,8);}};
   mods(2,[['far','Long Vault','Jumps 40% farther'],['wide','Wide Discharge','The discharge is 50% wider'],['stun','Numbing','The discharge Stuns for 1s'],

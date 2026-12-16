@@ -324,13 +324,13 @@ function toggleSkills(){if(!G.char)return;const o=$('skOv');o.classList.toggle('
 let skTab='gems';
 function renderSkills(){
   const c=G.char;hintDid('skills'); // hints.js: seen
-  const pathDot=c.lvl>=SUB_LVL&&!c.sub&&hasPaths(c)?' <span style="color:#f55">●</span>':''; // subclasses.js: the Path tab
+  const pathDot=(c.lvl>=SUB_LVL&&!c.sub&&hasPaths(c))||ascFree(c)?' <span style="color:#f55">●</span>':''; // subclasses.js: the Path tab
   const tabs=[['gems','💎 Skill gems'],['class',`${pic('cl_'+c.cls)} Class bonus${c.skillPts>0?` (${c.skillPts})`:''}`],['path','Path'+pathDot]];
   if(!tabs.some(t=>t[0]===skTab))skTab='gems';
   $('skTabs').innerHTML=tabs.map(([k,n])=>`<div class="tab${skTab===k?' on':''}" data-t="${k}">${n}</div>`).join('');
   $('skTabs').querySelectorAll('[data-t]').forEach(el=>el.onclick=()=>{skTab=el.dataset.t;subAsk=null;arcPrev=null;arcSure=false;renderSkills();});
   $('skMain').classList.toggle('hidden',skTab==='path');$('pathView').classList.toggle('hidden',skTab!=='path');
-  if(skTab==='path'){$('pathView').innerHTML=pathHtml(c);
+  if(skTab==='path'){$('pathView').innerHTML=pathHtml(c);ascBind(c,$('pathView'));
     $('pathView').querySelectorAll('[data-sub]').forEach(b=>b.onclick=()=>{pickSub(b.dataset.sub);renderSkills();});
     $('pathView').querySelectorAll('[data-sure]').forEach(b=>b.onclick=()=>{pickSub(b.dataset.sure,true);if(c.sub){grantPathGems(c);saveChar();buildSkillBar();}renderSkills();$('skDot').classList.toggle('hidden',!canLearnAny());});
     $('pathView').querySelectorAll('[data-no]').forEach(b=>b.onclick=()=>{subAsk=null;renderSkills();});return;}

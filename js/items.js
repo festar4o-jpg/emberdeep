@@ -677,7 +677,7 @@ function migrateChar(c){
   if(c.diff==null){c.diff=0;c.diffDone=c.won?1:0;c.dsave={};if((c.maxDepth||1)>25){c.endMax=c.maxDepth;c.maxDepth=25;}}
   if(c.actSeen==null){const d=c.depth||1;c.actSeen=stageOf(d)===1?d-1:d-stageOf(d)+1;} // depth N is already Act ceil(N/5); only show titles for acts not yet entered
   migrateCharms(c);matsOf(c); // crafting materials
-  if(c.sub===undefined)c.sub=null;fixSub(c); // v12: subclasses (subclasses.js)
+  if(c.sub===undefined)c.sub=null;fixSub(c);fixAsc(c); // v12: subclasses (subclasses.js)
   fixPassives(c); // v13: passive tree (passives.js)
   fixRift(c); // v14: Ember Rifts (rifts.js)
   fixTree(c); // v18-19: skill trees (arctree.js): older heroes get their points back

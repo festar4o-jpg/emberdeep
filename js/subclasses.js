@@ -106,15 +106,15 @@ function pathHtml(c){const L=SUBCLASSES[c.cls]||[],mine=subOf(c);
   const head=mine?`<div class="sub">You are a <b style="color:${mine.col}">${pic('path_'+mine.k)} ${mine.name}</b>. Your path is chosen for good.</div>`
     :c.lvl<SUB_LVL?`<div class="sub">At level ${SUB_LVL} you choose one of these paths <b>for good</b>. You are level ${c.lvl}.</div>`
     :`<div class="sub">Choose your path. <b>This can't be changed later.</b></div>`;
-  return head+`<div class="cols2">${L.map(S=>{const ask=subAsk===S.k&&!mine;
+  return head+ascHtml(c)+`<div class="cols2">${L.map(S=>{const ask=subAsk===S.k&&!mine;
     const btn=mine?'':c.lvl<SUB_LVL?`<div class="btn sm dis">Level ${SUB_LVL}</div>`:ask?`<div class="pathask">Become a ${S.name} for good?<div class="btn sm" data-sure="${S.k}">Yes, choose ${S.name}</div><div class="btn sm" data-no="1">Not yet</div></div>`:`<div class="btn sm" data-sub="${S.k}">Choose ${S.name}</div>`;
     return `<div class="pathcard${mine===S?' mine':''}${mine&&mine!==S?' other':''}" style="border-color:${S.col}"><div class="pn" style="color:${S.col}">${pic('path_'+S.k)} ${S.name}</div><div class="pt">${S.t}</div>${perkRows(S)}${pathSkHtml(c,S)}${btn}</div>`;}).join('')}</div>`;}
 
 // ---------- perk effects ----------
 // Hooks: game.js dmgPlayer (Block Heal, Block Stun, Last Stand), items.js calcStats (Iron Hide, Heavy Crit: perkStats),
 // game.js hitEnemy (Deep Cuts: bleedMul, Blood Scent), game.js killEnemy (Kill Rush), skills.js skillCd (Kill Rush).
-const livePerks=c=>{const S=subOf(c);return S?S.perks.filter(P=>c.lvl>=P.lvl):[];};
-function perkStats(c,s,eq){for(const P of livePerks(c))if(P.st)for(const k in P.st){if(k==='lifepct')s.life*=1+P.st[k]/100;else s[spdKey(k,c.cls)]+=P.st[k];} // plain stat perks (they run after the caps below, so cap again)
+const livePerks=c=>{const S=subOf(c);return S?S.perks.filter(P=>c.lvl>=P.lvl).concat(ascLive(c)):[];}; // pathtree.js: taken path nodes
+function perkStats(c,s,eq){for(const P of livePerks(c)){if(P.pw)s.pw[P.pw]=true;if(P.st)for(const k in P.st){if(k==='lifepct')s.life*=1+P.st[k]/100;else{const q=spdKey(k,c.cls);s[q]=(s[q]||0)+P.st[k];}}} // plain stat perks (they run after the caps below, so cap again)
   s.dr=Math.min(s.dr,30);s.block=Math.min(s.block,50);s.evade=Math.min(s.evade,40);for(const k of ['igniteCh','shockCh','poisonCh'])s[k]=Math.min(s[k],AIL_CH_CAP);
   if(perkOn(c,'ironHide')){s.armor*=1.3;s.thorns*=1.3;}if(perkOn(c,'heavyCrit')&&is2h(eq.mainhand))s.crit+=10;
   if(perkOn(c,'kindling'))s.igniteCh=Math.min(AIL_CH_CAP,s.igniteCh+15);

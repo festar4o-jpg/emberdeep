@@ -1,6 +1,12 @@
 {
-  "latest": "1.0.251",
+  "latest": "1.0.252",
   "notes": [
+    {
+      "v": "1.0.252",
+      "t": [
+        "Path nodes: once you pick your path, it opens its own tree of 12 special nodes with 8 points to spend"
+      ]
+    },
     {
       "v": "1.0.251",
       "t": [

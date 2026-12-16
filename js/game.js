@@ -49,7 +49,7 @@ function killEnemy(e){
   affixDeath(e);
   if(hasPw('bloodrage'))healPlayer(G.stats.life*0.02,true);
   if(hasPw('plagueSpread'))plagueSpread(e); // uniques.js: Plaguebearer's Locket
-  perkKill();pyreBurst(e); // subclasses.js: Kill Rush, Pyre Burst
+  perkKill();pyreBurst(e);ascSpread(e); // subclasses.js: Kill Rush, Pyre Burst
   if(G.stats.lpk)healPlayer(G.stats.lpk,true); // charms: Life per Kill
   if(hasPw('soulHarvest')){G.p.souls=Math.min(10,(G.p.souls||0)+1);G.p.soulT=4;}
   if(e.frozen>0&&hasPw('shatter'))iceShards(e);
