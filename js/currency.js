@@ -78,6 +78,7 @@ function curBlock(k,it){if(it&&it.corrupt)return 'Corrupted: it can\'t be change
   if(k==='awl'||k==='spindle'||k==='whet')return curBlockBase(k,it);
   if(CURS[k]&&CURS[k].om)return omBlock(k,it);
   if(CURS[k]&&CURS[k].bone)return boneBlock(k,it);
+  if(k==='hammer')return hammerBlock(it);
   if(CURS[k]&&CURS[k].ess)return !curEditable(it)?'Only magic and rare gear':essBlock(k,it);
   if(k==='crucible')return !it||it.slot==='charm'||it.rarity>2||it.rb?'Only white, magic and rare gear':it.sunfire?'Already burned by a Crucible':null;
   if(!curEditable(it))return 'Only white, magic and rare gear and charms';
@@ -89,8 +90,8 @@ function curBlock(k,it){if(it&&it.corrupt)return 'Corrupted: it can\'t be change
   if(k==='crown')return it.rarity!==1?'Only magic items':curAddPool(it,2).length?null:'No stat can be added';
   if(k==='shard')return it.rarity<1?'Only magic and rare items':n>=ADD_MAX?`Adding stops at ${ADD_MAX} stats`:curAddPool(it).length?null:'No free prefix or suffix';
   if(k==='cinder')return it.rarity===2?null:'Only rare items';
-  if(k==='tear')return it.rarity>=1&&tieredAffs(it).length?null:'Only magic and rare items';
-  if(k==='ash')return it.rarity>=1&&n?null:'No stats to remove';
+  if(k==='tear')return it.rarity<1||!tieredAffs(it).length?'Only magic and rare items':tieredAffs(it).some(a=>!a.fz)?null:'Its only stat like that is locked';
+  if(k==='ash')return it.rarity<1||!n?'No stats to remove':fzFree(it).length?null:'Its only stat is locked';
   if(k==='star')return it.rarity<1?'Only magic and rare items':tieredAffs(it).some(a=>a.t>bestTierFor(it))?null:'Every stat is already at its best tier';
   return 'Unknown';}
 // Applies currency k to the item (pays one). Returns a short text of what happened, or null.
@@ -100,6 +101,7 @@ function useCur(k,it){if(curCount(k)<1||curBlock(k,it))return null;let msg='';co
   if(k==='corrupt'){msg=corruptItem(it,om);delete it.om;CUR[k]--;if(!CUR[k])delete CUR[k];storeCur();playSfx(/nothing happened/.test(msg)?'craft_fail':'phase');return msg;}
   if(CURS[k].ess)msg=essUse(k,it);
   else if(CURS[k].bone)msg=boneUse(k,it);
+  else if(k==='hammer')msg=hammerUse(it,om);
   else if(k==='crucible'){it.sunfire=true;it.imp=(it.imp||[]).concat([{k:'allsk',v:1}]);msg='+1 to All Skills, burned in';}
   else if(k==='awl'){it.sockets=(it.sockets||0)+1;msg=`Now ${it.sockets} socket${it.sockets>1?'s':''}`;}
   else if(k==='spindle'){const mx=maxSockets(it),was=it.sockets||0;let n=randi(1,mx);if(mx>1)while(n===was)n=randi(1,mx);it.sockets=n;msg=`Now ${n} socket${n>1?'s':''}`;}
@@ -109,10 +111,10 @@ function useCur(k,it){if(curCount(k)<1||curBlock(k,it))return null;let msg='';co
     while(it.affs.length<3){const Q=curAddPool(it,2);if(!Q.length)break;it.affs.push(newAff(it,pick(Q)));} /* rare starts at 3 stats (smith.js restat) */msg='Ascended: now rare';}
   else if(k==='shard'){const P=curAddPool(it),a=newAff(it,catPick(it,P)||pick(P));it.affs.push(a);msg='Added '+affText(a,1,it.cls)+(a.t?` (T${a.t})`:'');
     if(om){const Q=curAddPool(it);if(Q.length){const b=newAff(it,pick(Q));it.affs.push(b);msg+=' and '+affText(b,1,it.cls)+(b.t?` (T${b.t})`:'');}}}
-  else if(k==='cinder'){if(om&&omStats(it).length)omCinder(it);else if(isCharm(it)){const C=CHARM[it.size],sk=it.affs.filter(a=>a.k==='skill');it.affs=sk.concat(keysWithCat(it,charmPool(it,it.cls),randi(C.n[0],C.n[1]),9,9).map(x=>newAff(it,x)));}
+  else if(k==='cinder'){if(om&&omStats(it).length)omCinder(it);else if(fzOf(it))fzCinder(it);else if(isCharm(it)){const C=CHARM[it.size],sk=it.affs.filter(a=>a.k==='skill');it.affs=sk.concat(keysWithCat(it,charmPool(it,it.cls),randi(C.n[0],C.n[1]),9,9).map(x=>newAff(it,x)));}
     else it.affs=keysWithCat(it,affPool(it),rerollN(it),MAX_PRE,MAX_SUF).map(x=>newAff(it,x)).concat(Math.random()<0.3?[{k:'skill',s:rndSkill(it.cls),v:1}]:[]);msg='Every stat rerolled';}
-  else if(k==='tear'){for(const a of tieredAffs(it))a.v=reTier(it,a);msg='Values rerolled, tiers kept';}
-  else if(k==='ash'){const st=it.affs.filter(a=>a.k!=='skill'),a=om?omWorst(st):pick(st);it.affs.splice(it.affs.indexOf(a),1);msg='Removed '+affText(a,1,it.cls);}
+  else if(k==='tear'){for(const a of tieredAffs(it))if(!a.fz)a.v=reTier(it,a);msg='Values rerolled, tiers kept';}
+  else if(k==='ash'){const st=fzFree(it),a=om?omWorst(st):pick(st);it.affs.splice(it.affs.indexOf(a),1);msg='Removed '+affText(a,1,it.cls);}
   else if(k==='star'){const best=bestTierFor(it),a=om?omStar(it):pick(tieredAffs(it).filter(x=>x.t>best));a.t--;a.v=reTier(it,a);msg=`${affText(a,1,it.cls)} rose to T${a.t}`;}
   if(om){msg+=` · ${CURS[it.om].name} used`;delete it.om;}
   if(CRAFTS_ADD.has(k)&&cat){delete it.cat;msg+=` · ${CURS[cat].name} used`;} // a catalyst lasts one craft
@@ -138,7 +140,7 @@ function openCurrency(it,equipped){curFor=it?{it,equipped}:null;renderCurrency()
 function closeCurrency(){$('curOv').classList.add('hidden');const f=curFor;curFor=null;if(f)openItem(f.it,f.equipped);else setPause();}
 function renderCurrency(){const it=curFor&&curFor.it;
   $('curSub').innerHTML=it?`Crafting <b style="color:${itCol(it)}">${esc(it.name)}</b>: tap a currency to use one.`:'Currency drops from monsters and is shared by all your heroes. Use it at the ✦ Crafting Bench in town.';
-  $('curList').innerHTML=CUR_KEYS.filter(k=>!(CURS[k].ess||CURS[k].om||CURS[k].bone)||curCount(k)>0).map(k=>{const C=CURS[k],n=curCount(k),why=it?(n<1?'None left':curBlock(k,it)):null;
+  $('curList').innerHTML=CUR_KEYS.filter(k=>!(CURS[k].ess||CURS[k].om||CURS[k].bone||CURS[k].hammer)||curCount(k)>0).map(k=>{const C=CURS[k],n=curCount(k),why=it?(n<1?'None left':curBlock(k,it)):null;
     return `<div class="slot${it&&!why?' cur-ok':''}${it&&why?' unk':''}" data-cur="${k}"><div class="ic" style="color:${C.col}">${C.ic}</div><div class="info"><b style="color:${C.col}">${C.name}</b> <span class="fdim">×${n}</span><div>${esc(C.desc)}</div>${why&&n>0?`<div class="fdim">${esc(why)}</div>`:''}</div></div>`;}).join('');
   if(it)$('curList').querySelectorAll('[data-cur]').forEach(el=>el.onclick=()=>{const k=el.dataset.cur,msg=useCur(k,it);if(!msg)return;toast(CURS[k].name,msg);refreshStats();renderInv();saveChar();renderCurrency();});}
 const curAny=it=>CUR_KEYS.some(k=>curCount(k)>0&&!curBlock(k,it));
@@ -197,6 +199,6 @@ function corruptItem(it,sure){it.corrupt=true;const none=()=>sure?imp():'Corrupt
     if(r<0.5)return imp();if(r<0.75){for(const a of it.affs)if(a.k!=='skill'&&AFF[a.k]&&!AFF[a.k].flat||AFF[a.k]&&AFF[a.k].flat&&!['pot','block','maxres','allsk'].includes(a.k))a.v=fmtAff(a.k,a.v*rand(1.15,1.25));return 'Corrupted: its stats grew stronger';}
     return none();}
   if(r<0.25)return imp();
-  if(r<0.5){const T=it.affs.filter(a=>a.t>1&&tiered(a.k));if(T.length){const a=pick(T);a.t--;a.v=reTier(it,a);return `Corrupted: ${affText(a,1,it.cls)} rose to T${a.t}`;}return none();}
-  if(r<0.75&&it.rarity>=1){const n=Math.max(1,it.affs.filter(a=>a.k!=='skill').length);it.affs=pickAffKeys(affPool(it),n,it.rarity===1?1:MAX_PRE,it.rarity===1?1:MAX_SUF).map(k=>rollAff(k,affLvl(it.ilvl,it.tier),1,{il:it.ilvl,worst:3},it.cls));restat(it);return 'Corrupted: every stat rerolled at T1–T3';}
+  if(r<0.5){const T=it.affs.filter(a=>a.t>1&&!a.fz&&tiered(a.k));if(T.length){const a=pick(T);a.t--;a.v=reTier(it,a);return `Corrupted: ${affText(a,1,it.cls)} rose to T${a.t}`;}return none();}
+  if(r<0.75&&it.rarity>=1){const n=Math.max(1,it.affs.filter(a=>a.k!=='skill').length);it.affs=fzReroll(it,[fzOf(it)].filter(Boolean),n,k=>rollAff(k,affLvl(it.ilvl,it.tier),1,{il:it.ilvl,worst:3},it.cls),pickAffKeys,it.rarity===1?1:MAX_PRE,it.rarity===1?1:MAX_SUF);restat(it);return 'Corrupted: every stat rerolled at T1–T3';}
   return none();}

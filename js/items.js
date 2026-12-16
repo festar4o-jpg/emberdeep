@@ -375,7 +375,7 @@ let DROP_R=null; // the rarity rollDrop decided, used once by the next genItem
 // (default: from item level); opt.top = always that act's tier (bosses). Rare and better items always come in the
 // current act's tier, so a rare from the current act is often an upgrade; whites and blues can come in older tiers.
 // Every drop roll: a unique or set item may come out Ancient (ancCh).
-function rollDrop(c,ilvl,boost=0,minRarity=0,opt={}){const it=rollDrop0(c,ilvl,boost,minRarity,opt);if(it&&(it.rarity===3||it.rarity===5)&&G.char===c){const ch=ancCh();if(ch>0&&Math.random()<EMB_CH)makeEmber(it);else if(Math.random()<ch)makeAncient(it);}return it;}
+function rollDrop(c,ilvl,boost=0,minRarity=0,opt={}){const it=rollDrop0(c,ilvl,boost,minRarity,opt);fzFound(it);if(it&&(it.rarity===3||it.rarity===5)&&G.char===c){const ch=ancCh();if(ch>0&&Math.random()<EMB_CH)makeEmber(it);else if(Math.random()<ch)makeAncient(it);}return it;}
 function rollDrop0(c,ilvl,boost=0,minRarity=0,opt={}){
   const ds=c.dropSince||(c.dropSince={});for(const k of DROP_KEYS)if(typeof ds[k]!=='number')ds[k]=0;
   const tier0=opt.act||tierOfLvl(ilvl);
@@ -730,7 +730,7 @@ function power(s){const avg=(s.dmin+s.dmax)/2*s.levelMul;const off=avg*(1+s.dmg/
 // 2..5 = hide below that tier. rares (default on) keeps rares and uniques visible. Untiered jewelry is never hidden.
 // Hidden items stay on the ground but aren't drawn and aren't picked up.
 const filterMin=c=>{const f=c&&c.filter;if(!f||!f.min)return 0;return f.min==='auto'?dropAct(PD())-1:f.min;};
-function lootHidden(it){const c=G.char;if(!it||!it.tier||!c||it.sockets)return false; /* socketed bases always show (Runebind material) */
+function lootHidden(it){const c=G.char;if(!it||!it.tier||!c||it.sockets||fzOf(it))return false; /* socketed bases (Runebind material) and fractured items always show */
   if(it.rarity===0&&!it.myth&&diffHere()===2&&!(c.filter&&c.filter.hellWhites===false))return true; // v1.0.74: plain whites hidden in Hell and maps (Mythic bases always show)
   const min=filterMin(c);if(!min||it.tier>=min)return false;
   return !(c.filter.rares!==false&&it.rarity>=2);}

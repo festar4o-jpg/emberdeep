@@ -1,6 +1,13 @@
 {
-  "latest": "1.0.231",
+  "latest": "1.0.232",
   "notes": [
+    {
+      "v": "1.0.232",
+      "t": [
+        "New: fracturing. A Fracturing Hammer locks a stat on a yellow item forever, so you can reroll the rest without losing it",
+        "Some yellow items drop already fractured: look for the 🔒. New Omen of the Anchor makes the Hammer lock your best stat"
+      ]
+    },
     {
       "v": "1.0.231",
       "t": [

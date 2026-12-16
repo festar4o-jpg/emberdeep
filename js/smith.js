@@ -48,7 +48,7 @@ const matCost=(it,m)=>{const mul=salvageMul(it),o={};for(const k in m)o[k]=Math.
 // v1.0.51: gold prices lowered about 25-30% (materials unchanged: salvage yields were raised with the drop change).
 const SMITH_OPS={
   reforge:{name:'Reforge',desc:(it,keep)=>keep!=null&&it.affs[keep]?'Reroll every stat except the chosen one (+50% cost)':'Reroll every stat of a rare (tap a stat first to keep it)',
-    cost:(it,keep)=>{const k=keep!=null&&it.affs&&it.affs[keep]?REFORGE_KEEP:1,o={gold:Math.round((30+it.ilvl*9)*k)},m=matCost(it,{essence:4,dust:4});for(const x in m)o[x]=Math.round(m[x]*k);return o;}},
+    cost:(it,keep)=>{const k=keep!=null&&it.affs&&it.affs[keep]&&!it.affs[keep].fz?REFORGE_KEEP:1,o={gold:Math.round((30+it.ilvl*9)*k)},m=matCost(it,{essence:4,dust:4});for(const x in m)o[x]=Math.round(m[x]*k);return o;}},
   enchant:{name:'Enchant',desc:'Reroll the chosen stat into a different one',cost:it=>({gold:20+it.ilvl*6,...matCost(it,{dust:5,...(it.rarity===3||it.rarity===5?{primal:1}:it.rarity===2?{essence:2}:{})})})},
   hone:{name:'Hone',desc:'Same stat, new number (it can come out lower)',cost:it=>({gold:15+it.ilvl*4,...matCost(it,{dust:3,...(it.rarity===3||it.rarity===5?{primal:1}:it.rarity===2?{essence:1}:{})})})},
   quality:{name:'Quality',desc:'Superior: +15% base damage or armor',cost:it=>({gold:15+it.ilvl*4,...matCost(it,{scrap:8})})},
@@ -121,6 +121,7 @@ function smithBlock(op,it,affIdx){if(it.corrupt)return 'Corrupted: it can\'t be 
   if(it.slot==='charm')return 'Charms cannot be smithed';
   if(it.rarity===4)return 'Runebinds cannot be changed';
   if(CRAFT_OPS.has(op)&&craftLimited(it)&&!(op==='add'&&it.addOpts&&it.addOpts.length)&&!craftsLeft(it))return `No crafts left (${craftMax(it)} on ${it.tier?'a Tier '+TIER_NAME[it.tier-1]+' base':'Act '+itemAct(it)+' jewelry'})`;
+  if(['remove','enchant','hone'].includes(op)&&affIdx!=null&&it.affs[affIdx]&&it.affs[affIdx].fz)return 'Fractured: this stat is locked forever';
   if(op==='add'){if(!craftLimited(it))return 'Only white, magic and rare items';if(statCount(it)>=ADD_MAX)return `Adding stops at ${ADD_MAX} stats: a 5th and 6th only come from drops`;return addPool(it).length?null:'No stats left to add';}
   if(op==='remove'){if(!craftLimited(it))return 'Only white, magic and rare items';if(!it.affs.length)return 'No stats to remove';return affIdx==null||!it.affs[affIdx]?'Tap a stat above to choose it':null;}
   if(op==='reforge')return it.rarity===2?null:'Only rares can be reforged';
@@ -154,6 +155,9 @@ function smith(op,it,affIdx){const c=G.char;if(smithBlock(op,it,affIdx))return f
 // Reforge: every stat rerolled; a kept stat (keep = its index) stays as it is, in its place, and the new stats
 // fill the prefix/suffix room it leaves (never the same stat twice). A kept +1 skill means no second one.
 function reforgeAffs(it,keep,rm){const K=keep!=null?it.affs[keep]:null,L=affLvl(it.ilvl,it.tier),T=smithT(it),n=rerollN(it);
+  const F=fzOf(it);
+  if(F){const keep2=K&&K!==F?[F,K]:[F];it.affs=fzReroll(it,keep2,Math.max(n,3),k=>rollAff(k,L,rm,T,it.cls),pickAffKeys,MAX_PRE,MAX_SUF);
+    if(K&&K.k==='skill')it.affs.push(K);else if(Math.random()<0.3)it.affs.push({k:'skill',s:rndSkill(it.cls),v:1});return;}
   if(!K){it.affs=pickAffKeys(affPool(it),n,MAX_PRE,MAX_SUF).map(k=>rollAff(k,L,rm,T,it.cls));if(Math.random()<0.3)it.affs.push({k:'skill',s:rndSkill(it.cls),v:1});return;}
   const sk=K.k==='skill',pre=!sk&&isPre(K.k),pool=affPool(it).filter(k=>k!==K.k);
   const out=[];for(const k of pickAffKeys(pool,sk?n:n-1,MAX_PRE-(pre?1:0),MAX_SUF-(!sk&&!pre?1:0))){let a=rollAff(k,L,rm,T,it.cls);
@@ -170,7 +174,7 @@ function toggleLock(it){if(it.lock)delete it.lock;else it.lock=true;saveChar();r
 function salvageItem(c,it){const i=c.bag.indexOf(it);if(i<0||isLocked(it))return null;c.bag.splice(i,1);returnStones(c,it);playSfx('hammer');
   const gold=salvageValue(it);c.gold+=gold;return {gold,mats:grantSalvage(c,it)};}
 // Bag items the bulk button for a rarity takes. Locked items, charms and socketed items (Runebind bases, gems inside) are kept.
-const bulkSalvageItems=(c,r)=>c.bag.filter(it=>it.rarity===r&&it.slot!=='charm'&&!it.sockets&&!isLocked(it));
+const bulkSalvageItems=(c,r)=>c.bag.filter(it=>it.rarity===r&&it.slot!=='charm'&&!it.sockets&&!isLocked(it)&&!fzOf(it));
 // What a bulk salvage would give, without doing it.
 function bulkSalvagePreview(c,r){const items=bulkSalvageItems(c,r),mats={};let gold=0;
   for(const it of items){gold+=salvageValue(it);addMats(mats,salvageMats(it));}
@@ -186,7 +190,7 @@ const BULK=[{r:0,label:'white'},{r:1,label:'blue'},{r:2,label:'yellow'}];
 // Runebinds (those can still be tapped in by hand, except locked ones). The rarity buttons leave socketed items out
 // (they have their own button), since a socketed white is a Runebind base.
 let salvMode='one';const salvPick=new Set();
-const autoPickable=it=>it.slot!=='charm'&&!isLocked(it)&&it.rarity<=2;
+const autoPickable=it=>it.slot!=='charm'&&!isLocked(it)&&it.rarity<=2&&!fzOf(it);
 // a weapon or off-hand of another kind than what is worn may be for another build, so it is never "worse"
 const otherKind=(c,it)=>{if(it.slot==='weapon'){const w=c.w2||{},h=[c.equip.mainhand,c.equip.offhand,w.mainhand,w.offhand].filter(o=>o&&o.slot==='weapon');return h.length>0&&!h.some(o=>WEAPON_KIND[o.wt]===WEAPON_KIND[it.wt]);}
   const o=c.equip.offhand;return ['shield','focus','quiver'].includes(it.slot)&&!(o&&o.slot===it.slot);};

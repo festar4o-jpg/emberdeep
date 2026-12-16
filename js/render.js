@@ -124,7 +124,7 @@ function drawLootAt(l){const bob=Math.sin(G.time*4+l.x)*2;upr(l.x,l.y);LBL_OFF=l
     if(im.complete&&im.naturalWidth)ctx.drawImage(im,l.x-15,iy-15,30,30);
     else{ctx.save();ctx.translate(l.x,iy);ctx.rotate(Math.PI/4);ctx.fillStyle=col;ctx.fillRect(-6,-6,12,12);ctx.restore();} // until the icon has loaded
     const cmp=lootCmp(l),tag=lootTag(l.item,cmp); // fx.js: dark box, edged in the rarity colour
-    lootLabel(l.x,l.y-24,l.item.name,col,l.item.rarity?col:'#5a5650',tag&&tag.t,tag&&tag.col,!l.item.rarity);}finally{ctx.restore();LBL_OFF=0;}}
+    lootLabel(l.x,l.y-24,(fzOf(l.item)?'🔒 ':'')+l.item.name,col,l.item.rarity?col:'#5a5650',tag&&tag.t,tag&&tag.col,!l.item.rarity);}finally{ctx.restore();LBL_OFF=0;}}
 // ---------- raised walls (angled camera) ----------
 // Each wall tile stands one tile tall: its painted top is lifted one row up (covering the floor behind it) and, where
 // floor lies in front, the tile's own spot becomes its front face, shaded darker toward the floor. A row is drawn in the

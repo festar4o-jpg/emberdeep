@@ -18,7 +18,7 @@ function boneBlock(k,it){const B=BONES[CURS[k].bone];
   return it.des?'This item already has a buried stat':null;}
 const desEats=it=>it.affs.filter(a=>a.k!=='skill').length>=DES_EAT;
 function boneUse(k,it){let lost='';
-  if(desEats(it)){const a=pick(it.affs.filter(a=>a.k!=='skill'));it.affs.splice(it.affs.indexOf(a),1);lost=` · it ate ${affText(a,1,it.cls)}`;}
+  if(desEats(it)){const a=pick(fzFree(it));it.affs.splice(it.affs.indexOf(a),1);lost=` · it ate ${affText(a,1,it.cls)}`;}
   it.des={b:CURS[k].bone};return 'Something is buried in it now'+lost;}
 const desLine=(st,cls)=>st.map(([k,v])=>v<0?affText({k,v:-v},1,cls).replace('+','-'):affText({k,v},1,cls)) /* affText rounds a negative up to 1 */.join(', ');
 // Rolls the choices the first time only, and saves them at once: closing the game doesn't reroll them.

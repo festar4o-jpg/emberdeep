@@ -19,7 +19,7 @@ for(const id in ESS)for(const g of [0,1]){const E0=ESS[id],k=(g?'gess_':'ess_')+
 // The stat this essence would put on the item, or null.
 function essStat(E1,it){const P=affPool(it),have=new Set(it.affs.map(a=>a.k));return ESS[E1.id].stats.find(k=>P.includes(k)&&!have.has(k))||null;}
 // The stats that can be torn out to make room for k.
-function essOut(it,k){return it.affs.filter(a=>a.k!=='skill'&&affFits({affs:it.affs.filter(x=>x!==a)},k,2));}
+function essOut(it,k){return it.affs.filter(a=>a.k!=='skill'&&!a.fz&&affFits({affs:it.affs.filter(x=>x!==a)},k,2));}
 function essBlock(k,it){const E1=CURS[k].ess,D=ESS[E1.id];
   if(it.slot==='charm')return 'Not on charms';
   if(E1.g?it.rarity!==2:it.rarity!==1)return E1.g?'Only rare (yellow) items':'Only magic (blue) items';

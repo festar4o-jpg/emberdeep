@@ -8,13 +8,15 @@ const OMENS={
   plenty:{name:'Plenty',ic:'🌾',col:'#d8e070',orb:'Shard of Accretion',desc:'The next Shard of Accretion on this item adds 2 stats, when there is room for 2'},
   heights:{name:'Heights',ic:'⛰️',col:'#ffb347',orb:'Star-Iron',desc:'The next Star-Iron on this item raises its best stat that can still go up'},
   fortune:{name:'Fortune',ic:'🩸',col:'#e05060',orb:'Abyssal Ember',desc:'The next Abyssal Ember on this item always does something'},
-  grave:{name:'the Grave',ic:'👁️',col:'#c890ff',orb:'Reveal',desc:'Revealing the buried stat on this item shows 5 choices instead of 3'}};
-const OM_FOR={ash:'blade',cinder:'keeping',shard:'plenty',star:'heights',corrupt:'fortune'};
+  grave:{name:'the Grave',ic:'👁️',col:'#c890ff',orb:'Reveal',desc:'Revealing the buried stat on this item shows 5 choices instead of 3'},
+  anchor:{name:'the Anchor',ic:'⚓',col:'#9fe8ff',orb:'Fracturing Hammer',desc:'The next Fracturing Hammer on this item locks its best stat'}};
+const OM_FOR={ash:'blade',cinder:'keeping',shard:'plenty',star:'heights',corrupt:'fortune',hammer:'anchor'};
 const OM_CHANCE=1/4,OM_BOSS=0.25,OM_KILLS=40,OM_MIN=10,OM_DMG=1.3,OM_WEAK=0.75;
 for(const id in OMENS){const O=OMENS[id];CURS['om_'+id]={name:'Omen of '+O.name,ic:O.ic,col:O.col,w:0,om:id,desc:O.desc};CUR_KEYS.push('om_'+id);}
 function omBlock(k,it){if(it.om)return 'An omen is already waiting on this item';const id=CURS[k].om;
   if(id==='fortune')return it.slot==='charm'||it.rb?'Not on charms or Runebinds':null;
   if(id==='grave')return !curEditable(it)||it.slot==='charm'||it.rarity!==2?'Only rare (yellow) gear':it.des&&(it.des.opts||it.des.st)?'Its buried stat was already revealed':null;
+  if(id==='anchor')return !curEditable(it)||it.slot==='charm'||it.rarity!==2?'Only rare (yellow) gear':fzOf(it)?'This item already has a locked stat':null;
   if(!curEditable(it))return 'Only white, magic and rare gear and charms';
   return id==='mercy'&&it.slot==='charm'?'Not on charms':null;}
 // Is orb k the one the item's omen is waiting for?
@@ -29,14 +31,15 @@ function omTwo(it){if(!isCharm(it)&&statCount(it)+2>ADD_MAX)return false;
   return curAddPool(it).some(k=>curAddPool({...it,affs:it.affs.concat({k:k==='resist'?RES_KEYS.find(x=>!it.affs.some(a=>a.k===x)):k})}).length);}
 // What the omen will do to this orb, for the bench ('' when it has nothing to say).
 function omNote(k,it){if(!omOn(k,it)||curBlock(k,it))return '';const O=CURS[it.om],id=O.om,say=(w,a)=>`${O.ic} ${w}: ${affText(a,1,it.cls)}${a.t?` (T${a.t})`:''}`;
-  if(id==='blade')return say('Will remove',omWorst(omStats(it)));
+  if(id==='blade')return say('Will remove',omWorst(fzFree(it)));
+  if(id==='anchor')return say('Will lock',omBest(fzFree(it)));
   if(id==='mercy')return say('Will eat',omWorst(essOut(it,essStat(CURS[k].ess,it))));
-  if(id==='keeping')return omStats(it).length?say('Will keep',omBest(omStats(it))):'';
+  if(id==='keeping')return fzFree(it).length?say('Will keep',omBest(fzFree(it))):'';
   if(id==='heights')return say('Will raise',omStar(it));
   if(id==='plenty')return O.ic+(omTwo(it)?' Will add 2 stats':' Only room for 1: the omen will keep waiting');
   return O.ic+' Will do something for sure';}
 // Cinder with Keeping: every stat rerolled except the best one.
-function omCinder(it){const keep=omBest(omStats(it)),ch=isCharm(it),C=ch&&CHARM[it.size];
+function omCinder(it){if(fzOf(it)){fzCinder(it,omBest(fzFree(it)));return;}const keep=omBest(omStats(it)),ch=isCharm(it),C=ch&&CHARM[it.size];
   const n=ch?Math.max(omStats(it).length,1):Math.max(rerollN(it),3);
   const P=(ch?charmPool(it,it.cls):affPool(it)).filter(k=>k!==keep.k&&!(k==='resist'&&RES_KEYS.includes(keep.k))),pre=isPre(keep.k)?1:0;
   const keys=n>1?keysWithCat(it,P,n-1,ch?9:MAX_PRE-pre,ch?9:MAX_SUF-(1-pre)):[];
