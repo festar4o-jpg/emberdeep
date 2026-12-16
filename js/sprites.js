@@ -197,7 +197,7 @@ function creatureSprite(e,T){const P=painterFor(e,T);if(!P)return null;const r=M
 // Boots, cape or cloak, the body armour kind (none / robe / leather / chain / plate, tinted by its tier: steel,
 // then frost-blue at Tier IV and blackened red at Tier V), pauldrons and straps, then the head: a helm if one is worn.
 const ARMOR_TINT=[null,null,null,['#7d8c9a','#a8c4dc'],['#3e2622','#c0502a']]; // [plate, trim] by tier
-function heroPaint(x,r,f,cls,body,helm,tier){const W=cls==='warden',RG=cls==='ranger',s=swing(f),T=ARMOR_TINT[(tier||1)-1]; // RG (v1.0.124): the Ranger's forest-green cloak and hood
+function heroPaint(x,r,f,cls,body,helm,tier){const W=cls==='warden',RG=cls==='ranger'||cls==='stormlancer',s=swing(f),T=ARMOR_TINT[(tier||1)-1]; // RG (v1.0.124): the Ranger's forest-green cloak and hood
   for(const sd of [-1,1]){oval(x,sd*s*r*0.38-r*0.05,sd*r*0.3,r*0.27,r*0.15,'#22180f',1);x.fillStyle='rgba(160,140,110,.35)';x.fillRect(sd*s*r*0.38+r*0.12,sd*r*0.3-r*0.08,1,r*0.16);}
   // cape (warden: oxblood wool) / cloak (arcanist: dusk cloth with a worn gold hem)
   path(x,[[r*0.05,-r*0.86],[-r*0.8,-r*0.98+s*r*0.08],[-r*1.3,-r*0.42],[-r*1.4+s*r*0.08,0],[-r*1.3,r*0.42],[-r*0.8,r*0.98-s*r*0.08],[r*0.05,r*0.86]]);

@@ -18,6 +18,12 @@ const BONE_WARD=2,BONE_WARD_MAX=10,BONE_WARD_T=5,FURY_HITS=3,FURY_MUL=1.5,FURY_T
   BITE_SLOW=0.3,BITE_MUL=1.2,EMBER_EVERY=4,EMBER_MULT=0.8,EMBER_R=70;
 const HOOK_N=2,HOOK_R=200,CRY_ECHO=3,DOOR_MAX=10,DOOR_MULT=0.4,HOOK_KEEP=0.5;
 const UPOW={
+  lanceEcho:{cls:'stormlancer',t:"Lightning Throw's landing blast goes off a second time",d:()=>'0.6s later, same damage'},
+  lanceRefund:{cls:'stormlancer',t:'If your thrown spear kills an enemy, Lightning Throw is ready again at once',d:()=>'It still costs Focus'},
+  lanceFork:{cls:'stormlancer',t:'Static jumps to 3 more enemies',d:()=>pwDet(0.4,'to each')},
+  lanceRod:{cls:'stormlancer',t:'Storm Call calls down 4 more bolts',d:()=>'They hit as hard as the others'},
+  lanceWard:{cls:'stormlancer',t:'Lightning Throw wraps you in a barrier when you land',d:()=>'Barrier of 15% of your Life, for 4s'},
+  lanceTempest:{cls:'stormlancer',t:'Tempest lasts twice as long',d:()=>'12s instead of 6s'},
   graveHarvest:{cls:'gravecaller',t:'Every body you blow up with Corpse Explosion gets up as a skeleton for 6s',d:()=>'Up to 4 at once'},
   graveExtra:{cls:'gravecaller',t:'Raise Dead raises one more skeleton',d:()=>'It bites as hard as the others'},
   graveBoom:{cls:'gravecaller',t:'Your skeletons explode when they fall',d:()=>'3 bites of damage to every enemy around it'},
@@ -108,6 +114,13 @@ function pwSource(k){for(const u in UNIQUES)if(UNIQUES[u].pw.includes(k))return 
   if(typeof RUNEBINDS!=='undefined')for(const r in RUNEBINDS)if((RUNEBINDS[r].pw||[]).includes(k))return RUNEBINDS[r].name+' (rune word)';
   for(const s in SETS)if(SETS[s].full.some(f=>f.pw===k))return SETS[s].name+' (full set)';return '?';}
 const UNIQUES={
+  // v1.0.236: the Stormlancer's own (effects: stormlancer.js; second traits: traits.js)
+  skyneedle:{name:'Skyneedle',type:'weapon',wt:'spear',cls:'stormlancer',act:1,pw:['lanceEcho']},
+  galesteps:{name:'Galesteps',type:'boots',cls:'stormlancer',act:2,pw:['lanceRefund']},
+  thunderbrow:{name:'Thunderbrow',type:'helm',cls:'stormlancer',act:3,pw:['lanceFork']},
+  conductor:{name:'The Conductor',type:'ring',cls:'stormlancer',act:3,pw:['lanceRod']},
+  stormhide:{name:'Stormhide',type:'body',kind:'leather',cls:'stormlancer',act:4,pw:['lanceWard']},
+  heavensplit:{name:'Heavensplitter',type:'weapon',wt:'spear',cls:'stormlancer',act:5,boss:4,strong:1,pw:['lanceTempest']},
   // v1.0.235: the Gravecaller's own (effects: gravecaller.js; second traits: traits.js)
   marrowbook:{name:'The Marrow Codex',type:'focus',kind:'tome',cls:'gravecaller',act:1,pw:['graveHarvest']},
   gravespade:{name:"The Gravedigger's Due",type:'weapon',wt:'staff',cls:'gravecaller',act:2,pw:['graveExtra']},

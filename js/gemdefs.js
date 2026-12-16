@@ -131,10 +131,26 @@ const GEM_DEFS={
   marrow_storm:['gravecaller',11,'any','spell area duration physical'],
   plague_pit:['gravecaller',12,'any','spell area duration poison'],
   bloat:['gravecaller',13,'any','spell area poison'],
+  // stormlancer
+  spear_jab:['stormlancer',0,'melee','attack melee area physical'],
+  lightning_throw:['stormlancer',1,'melee','attack projectile area movement lightning'],
+  static_vault:['stormlancer',2,'any','attack area movement lightning'],
+  storm_call:['stormlancer',3,'any','spell area lightning'],
+  spear_sweep:['stormlancer',4,'melee','attack melee area physical'],
+  static_ring:['stormlancer',5,'any','spell area lightning'],
+  gale_javelin:['stormlancer',6,'melee','attack projectile cold'],
+  charged_ground:['stormlancer',7,'any','spell area duration lightning'],
+  lightning_rod:['stormlancer',8,'any','spell totem duration lightning'],
+  tempest:['stormlancer',9,'any','spell area duration lightning'],
+  javelin_fan:['stormlancer',10,'melee','attack area lightning'],
+  thunderfall:['stormlancer',11,'any','spell area lightning'],
+  arc_lance:['stormlancer',12,'melee','attack melee area lightning'],
+  eye_of_the_storm:['stormlancer',13,'any','spell area duration lightning'],
 };
 // Class-only gems: no other class can cut them, and for their own class they deal OWN_PER more damage per gem level.
 const OWN_PER=0.03,GEM_OWN=new Set(['whirlwind','earthshatter','seismic_wave','meteor','black_hole','chain_lightning','call_of_the_wild','rain_of_arrows','explosive_arrow',
-  'raise_dead','corpse_explosion','bone_colossus','skeleton_warband','army_of_the_dead']);
+  'raise_dead','corpse_explosion','bone_colossus','skeleton_warband','army_of_the_dead',
+  'lightning_throw','static_vault','storm_call','tempest']);
 const gemCanCut=(c,k)=>!GEM_OWN.has(k)||GEM_DEFS[k][0]===c.cls;
 function ownMul(id){const c=G.char;if(!c||id==null)return 1;const k=gemKeyAt(c,id);return k&&GEM_OWN.has(k)&&GEM_DEFS[k][0]===c.cls?1+OWN_PER*(c.skills[id]||0):1;}
 const ownLine=(c,k)=>!GEM_OWN.has(k)?'':`<div class="gemspi">⭐ ${CLASSES[GEM_DEFS[k][0]].name} only${GEM_DEFS[k][0]===c.cls?` · ${Math.round(OWN_PER*100)}% more damage per gem level (now +${Math.round(OWN_PER*100*(c.skills[gemIdOf(c,k)]||1))}%)`:''}</div>`;
@@ -153,7 +169,7 @@ function supportWhyNot(s,k){if(SUPPORT_NONE.includes(k))return 'This skill takes
 const supportFitsGem=(s,k)=>!supportWhyNot(s,k);
 // Skill ids: a hero's own class's skills keep their numbers (0-99); a gem from another class is its number there plus
 // that class's base. Everything that stores or passes a skill id (c.skills, c.bar, c.sm, c.sup, G.sk) uses these.
-const CLS_BASE={warden:100,arcanist:200,ranger:300,gravecaller:400},CLS_OF=[null,'warden','arcanist','ranger','gravecaller'];
+const CLS_BASE={warden:100,arcanist:200,ranger:300,gravecaller:400,stormlancer:500},CLS_OF=[null,'warden','arcanist','ranger','gravecaller','stormlancer'];
 const skOwner=(c,id)=>id<100?c.cls:CLS_OF[Math.floor(id/100)],skLocal=id=>id%100;
 const skDef=(c,id)=>id==null?null:(SKILLS[skOwner(c,id)]||[])[skLocal(id)]||null;
 const skTree=(c,id)=>TREES[skOwner(c,id)];

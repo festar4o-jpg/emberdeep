@@ -26,7 +26,7 @@ function hitEnemy(e,mult,opts={}){
   if(opts.stun&&e.type==='boss')e.stun=Math.max(e.stun,opts.stun*0.3);
   if(opts.freeze)freezeEnemy(e,opts.freeze);
   bossPwAfter(e,opts); // uniques.js: Rimebound Seal chill, Grasp of the Cinder King
-  if(direct(opts))trRun('hit',e,opts,r.crit); // traits.js
+  if(direct(opts)){trRun('hit',e,opts,r.crit);stormHit();} // traits.js
   perkHitAfter(e,opts); // subclasses.js: Storm Siphon (before this hit's own shock)
   arcOnHit(e,mult,hel,opts);applyAilments(e,r.d,opts);supHit(e,r.d,opts,mult); // support.js; ailments.js: Ignite, Shock, Chill, Poison
   if(opts.kb&&!ETYPES[e.type].heavy){const a=Math.atan2(e.y-G.p.y,e.x-G.p.x);moveEnt(e,Math.cos(a)*opts.kb*0.3,Math.sin(a)*opts.kb*0.3);}
@@ -177,7 +177,7 @@ function toast(a,b,big){const t=$('toast');t.classList.toggle('big',!!big);t.inn
 // ---------- start / depth ----------
 function newChar(name,cls){
   const c={coach:1 /* coach.js: first-fight prompts and early loot */,id:'c'+Date.now(),name,cls,lvl:1,xp:0,gold:0,depth:1,maxDepth:1,skills:[1],emb:{own:{},slots:[null,null]},sub:null,pas:{n:[],ch:{}},pasBoss:0,skillPts:0,equip:Object.fromEntries(EQ_SLOTS.map(s=>[s,null])),bag:[],ver:SAVE_VER,actSeen:0,diff:0,diffDone:0,dsave:{}};
-  const w=genItem(1,cls,0,'weapon',0,cls==='warden'?'sword':cls==='ranger'?'shortbow':'wand');w.rarity=0; /* the Gravecaller too */w.affs=[];delete w.uq;w.name=w.base;c.equip.mainhand=w;
+  const w=genItem(1,cls,0,'weapon',0,cls==='stormlancer'?'spear':cls==='warden'?'sword':cls==='ranger'?'shortbow':'wand');w.rarity=0; /* the Gravecaller too */w.affs=[];delete w.uq;w.name=w.base;c.equip.mainhand=w;
   if(cls==='ranger'){const q=genItem(1,cls,0,'quiver');q.rarity=0;q.affs=[];delete q.uq;q.name=q.base;c.equip.offhand=q;} // v1.0.124: a plain quiver
   if(kin(cls)==='arcanist'){const o=genItem(1,cls,0,'focus');o.rarity=0;o.affs=[];delete o.uq;o.kind='orb';o.base=o.name='Orb';o.imp=[{k:'spell',v:10}];c.equip.offhand=o;}
   if(cls==='warden'){const sh=genItem(1,cls,0,'shield');sh.rarity=0;sh.affs=[];delete sh.uq;sh.name=sh.base;c.equip.offhand=sh;}

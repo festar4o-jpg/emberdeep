@@ -8,6 +8,14 @@
 const SUB_LVL=20,SUB_PERK_LVLS=[20,28,36,44];
 const hasPaths=c=>!!(c&&(SUBCLASSES[c.cls]||[]).length); // v1.0.124: a class without paths yet is never asked to choose
 const SUBCLASSES={
+  stormlancer:[
+    {k:'skypiercer',name:'Skypiercer',icon:'🎯',col:'#9fd8ff',t:'The throw: farther, more often, and deadly the moment you land. Special skills: Javelin Fan, Thunderfall.',
+     perks:[{k:'longThrow',t:'Lightning Throw flies 40% farther and its landing blast is 40% wider'},{k:'quickThrow',t:'Lightning Throw recharges 35% faster'},
+       {k:'skyEye',t:'Shocked enemies take 25% more damage from you',on:{shock:25}},{k:'arrival',t:'After Lightning Throw you deal 25% more damage for 3s'}]},
+    {k:'tempestknight',name:'Tempest Knight',icon:'⚡',col:'#ffe24a',t:'The melee: stay in the pack, and let the static do the work. Special skills: Arc Lance, Eye of the Storm.',
+     perks:[{k:'stormVein',t:'+20% Lightning damage',el:{light:20}},{k:'overcharge',t:'Static goes off on every 4th hit instead of every 6th, and reaches 5 enemies'},
+       {k:'stormMail',t:'+10% Life and 8% less damage taken',st:{lifepct:10,dr:8}},{k:'faraday',t:'Each time Static goes off you get a barrier of 6% of your Life'}]}
+  ],
   gravecaller:[
     {k:'bonelord',name:'Bonelord',icon:'💀',col:'#e0d8c0',t:'The army: tougher skeletons, more dead getting up, and a horde that gets angry. Special skills: Bone Prison, Marrow Storm.',
      perks:[{k:'bigArmy',t:'Your skeletons have 40% more Life and deal 25% more damage'},{k:'moreDead',t:'1 in 3 monsters you kill gets back up, up to 6 at once'},
@@ -132,5 +140,5 @@ function arrowMul(q,e){if(!q.arrow)return 1;let m=1;if(hasPw('heartseek')&&e.hp>
   return m;}
 
 // +% damage from data perks for a hit of element el on enemy e (arctree.js arcHitMul)
-function perkDataMul(c,e,el){let m=1;for(const P of livePerks(c)){if(P.el&&P.el[el])m*=1+P.el[el]/100;const o=P.on;if(!o)continue;
+function perkDataMul(c,e,el){let m=G.p&&G.p.arriveT>G.time&&hasPerk('arrival')?1.25:1;for(const P of livePerks(c)){if(P.el&&P.el[el])m*=1+P.el[el]/100;const o=P.on;if(!o)continue;
   if(o.burn&&e.burnT>0)m*=1+o.burn/100;if(o.cold&&(e.frozen>0||e.chillT>0))m*=1+o.cold/100;if(o.shock&&e.shockT>0)m*=1+o.shock/100;if(o.pois&&e.pois&&e.pois.length)m*=1+o.pois/100;}return m;}

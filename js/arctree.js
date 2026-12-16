@@ -326,6 +326,7 @@ function arcCdBase(id){const c=G.char,sk=skDef(c,id);if(!sk)return 1;const s=G.s
   if(isBasic(c,id)){const mod=isSk(id,'cleave')&&p?(1+(p.momT>0?0.06*(p.momN||0):0))*(p.buffT>0&&hasMod('battlefury')?1.25:1)*rushMul():1; // skillmods.js: Momentum, Battle Fury; subclasses.js: Kill Rush
     return sk.cd/(s.wspd*speed*mod);}
   if(isSk(id,'leap_slam')){if(hasPw('bloodleap'))return 0.35;if(hasMod('longleap'))return Math.max(0.5,(sk.cd-1.5)*cdr);}if(isSk(id,'earthshatter')&&hasPw('faultline'))return sk.cd*0.5*cdr;
+  if(isSk(id,'lightning_throw')&&hasPerk('quickThrow'))return sk.cd*0.65*cdr;
   if((isSk(id,'call_of_the_wild')||isSk(id,'hawk'))&&hasPerk('wildCall')||isSk(id,'corpse_explosion')&&hasPerk('volatile'))return sk.cd*0.7*cdr; // subclasses.js: Wild Call
     if(isSk(id,'spike_trap')&&hasMod('trHair'))return Math.max(0.5,(sk.cd-1.5)*cdr);if(isSk(id,'fire_trap')&&hasMod('ftQuick'))return sk.cd*0.5*cdr;if(isSk(id,'explosive_arrow')&&hasMod('exPayload'))return (sk.cd+3)*cdr;
   let cd=sk.cd*cdr;

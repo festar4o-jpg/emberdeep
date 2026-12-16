@@ -5,6 +5,7 @@
 function weaponFam(){const s=G.stats,h=s.mh||s.oh;return h?WEAPON_KIND[h.wt]||null:null;}
 // [damage at rank r, resource per hit, extra pierce, more options for the hit]
 const WBASIC={warden:{0:[r=>1+0.12*(r-1),7,0,{}],5:[r=>1.6+0.14*(r-1),10,0,{bleed:true}]},
+  stormlancer:{0:[r=>1+0.12*(r-1),4,0,{}]},
   ranger:{0:[r=>0.9+0.13*(r-1),3,0,{}],5:[r=>1.8+0.16*(r-1),2,99,{}]}};
 function weaponBasic(fam,r,[dmg,gain,pierce,o]){const p=G.p,m=dmg(r),w=wOf(G.char.equip.mainhand)||FIST;
   if(fam==='melee'){const t=nearest(p.x,p.y,170);if(t)p.face=Math.atan2(t.y-p.y,t.x-p.x);

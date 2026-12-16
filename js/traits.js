@@ -37,6 +37,13 @@ RZ.snow=(z,p,dt)=>{z.x=p.x;z.y=p.y;z.tick-=dt;if(fr(0,1)<0.8)part(z.x+fr(-z.R,z.
   if(z.tick<=0){z.tick=0.5;for(const e of trNear(z.R,z.x,z.y)){chillHit(e,0.2,0.8,true);hitEnemy(e,z.m,{splashed:true,quiet:true,el:'cold'});}}};
 
 const TRAITS={
+  // ---------- Stormlancer (v1.0.236) ----------
+  needleSpark:{u:'skyneedle',cls:'stormlancer',t:'Every 8th hit jumps lightning to a nearby enemy',n:0.5,hit:e=>trNth('needleSpark',8)&&trZap(e,0.5,'#ffe24a')},
+  galeSpring:{u:'galesteps',cls:'stormlancer',t:'Your dodge gives you 8% more damage for 3s',d:'+8% damage for 3s',dodge:()=>trBuff('galeSpring',0.08,3)},
+  browBolt:{u:'thunderbrow',cls:'stormlancer',t:'Being hit bursts lightning around you (every 4s at most)',n:0.5,hurt:()=>trReady('browBolt',4)&&trBlast(G.p.x,G.p.y,120,0.5,'#ffe24a')},
+  baton:{u:'conductor',cls:'stormlancer',t:'Casting Storm Call gives back some Focus',d:'12 Focus',cast:id=>isSk(id,'storm_call')&&trRes(12)},
+  hideSpark:{u:'stormhide',cls:'stormlancer',t:'Every 8th kill heals you',d:'2% of your Life',kill:()=>trNth('hideSpark',8)&&trHeal(0.02)},
+  splitSky:{u:'heavensplit',cls:'stormlancer',t:'Every 10th kill takes 0.5s off your cooldowns',d:'0.5s off each',kill:()=>trNth('splitSky',10)&&(trCdCut(0.5),true)},
   // ---------- Gravecaller (v1.0.235) ----------
   marrowInk:{u:'marrowbook',cls:'gravecaller',t:'Casting Corpse Explosion gives back some Mana',d:'8 Mana',cast:id=>isSk(id,'corpse_explosion')&&trRes(8)},
   graveTithe:{u:'gravespade',cls:'gravecaller',t:'Every 8th kill heals you',d:'2% of your Life',kill:()=>trNth('graveTithe',8)&&trHeal(0.02)},

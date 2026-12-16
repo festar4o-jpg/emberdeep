@@ -1,6 +1,14 @@
 {
-  "latest": "1.0.235",
+  "latest": "1.0.236",
   "notes": [
+    {
+      "v": "1.0.236",
+      "t": [
+        "New class: the Stormlancer. Throw your spear through a pack and appear where it lands",
+        "Two paths at level 20, the Skypiercer and the Tempest Knight, and six uniques of its own",
+        "Spears can now drop from Act 1"
+      ]
+    },
     {
       "v": "1.0.235",
       "t": [
