@@ -29,7 +29,7 @@ function essBlock(k,it){const E1=CURS[k].ess,D=ESS[E1.id];
   return null;}
 function essUse(k,it){const E1=CURS[k].ess,s=essStat(E1,it),[lo,hi]=ESS_TIER[E1.g],best=bestTierFor(it),t=Math.max(best,randi(lo,hi)),l=affLvl(it.ilvl,it.tier);
   let lost='';
-  if(E1.g){const a=pick(essOut(it,s));it.affs.splice(it.affs.indexOf(a),1);lost=` · lost ${affText(a,1,it.cls)}`;}
+  if(E1.g){const O=essOut(it,s),a=omOn(k,it)?omWorst(O):pick(O);it.affs.splice(it.affs.indexOf(a),1);lost=` · lost ${affText(a,1,it.cls)}`;}
   const n={k:s,v:tierVal(s,l,t),t};it.affs.push(n);
   while(it.affs.length<3){const have=new Set(it.affs.map(a=>a.k)),P=affPool(it).filter(x=>!have.has(x)&&x!=='resist'&&affFits(it,x,2));if(!P.length)break;it.affs.push(rollAff(pick(P),l,1,{il:it.ilvl},it.cls));}
   return `Added ${affText(n,1,it.cls)} (T${t})${lost}`;}

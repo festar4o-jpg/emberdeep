@@ -74,7 +74,7 @@ const SHRINE_T=30;
 function shrineStats(s){const b=G.p&&G.p.shr;if(!b)return;
   if(b.dmg>0)s.dmg+=40;if(b.speed>0){s.move+=30;s.aspd+=30;s.cspd+=30;}if(b.armor>0)s.armor=s.armor*1.6+4*PD();}
 const shrineXp=v=>G.p&&G.p.shr&&G.p.shr.xp>0?v*1.5:v;
-function shrineText(){const b=G.p&&G.p.shr;if(!b)return '';return Object.keys(SHRINES).filter(k=>b[k]>0).map(k=>`${SHRINES[k].icon} ${SHRINES[k].short} ${b[k]>9000?'(map)':Math.ceil(b[k])+'s'}`).join('  ');}
+function shrineText(){const b=G.p&&G.p.shr;if(!b)return omHud();return omHud()+Object.keys(SHRINES).filter(k=>b[k]>0).map(k=>`${SHRINES[k].icon} ${SHRINES[k].short} ${b[k]>9000?'(map)':Math.ceil(b[k])+'s'}`).join('  ');}
 
 // ---------- level placement ----------
 // Shrines (0-2), a cursed chest (not on boss depths) and, rarely, a treasure thief — each in its own room.
@@ -85,7 +85,7 @@ function placeEncounters(depth,rooms,start,exit,isBoss,spot){
   for(let k=0;k<nS;k++){const q=take();if(q)G.feats.push({kind:'shrine',type:pick(Object.keys(SHRINES)),x:q.x,y:q.y,r:22,used:false});}
   if(!isBoss&&Math.random()<0.35){const q=take();if(q)G.feats.push({kind:'chest',x:q.x,y:q.y,r:20,state:'idle',wave:0,waitT:0});}
   if(!isBoss&&Math.random()<0.06+0.02*a){const q=take();if(q){const t=makeEnemy('thief',q.x,q.y,depth,false,'thief');G.enemies.push(t);}}
-  if(!isBoss)placeCrystal(depth,take()); // essences.js
+  if(!isBoss){placeCrystal(depth,take());placeAltar(depth,take());} // essences.js, omens.js
 }
 
 // ---------- using shrines and chests ----------

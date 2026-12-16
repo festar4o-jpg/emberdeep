@@ -76,6 +76,7 @@ function curBlockBase(k,it){if(!it||it.slot==='charm'||it.rb)return 'Not on char
   if(k==='spindle')return it.socketed&&it.socketed.length?'Unsocket its stones first':mx>1||!it.sockets?null:'Holds only one socket';}
 function curBlock(k,it){if(it&&it.corrupt)return 'Corrupted: it can\'t be changed';if(k==='corrupt')return !it||it.slot==='charm'||it.rb?'Not on charms or Runebinds':null;
   if(k==='awl'||k==='spindle'||k==='whet')return curBlockBase(k,it);
+  if(CURS[k]&&CURS[k].om)return omBlock(k,it);
   if(CURS[k]&&CURS[k].ess)return !curEditable(it)?'Only magic and rare gear':essBlock(k,it);
   if(k==='crucible')return !it||it.slot==='charm'||it.rarity>2||it.rb?'Only white, magic and rare gear':it.sunfire?'Already burned by a Crucible':null;
   if(!curEditable(it))return 'Only white, magic and rare gear and charms';
@@ -92,9 +93,10 @@ function curBlock(k,it){if(it&&it.corrupt)return 'Corrupted: it can\'t be change
   if(k==='star')return it.rarity<1?'Only magic and rare items':tieredAffs(it).some(a=>a.t>bestTierFor(it))?null:'Every stat is already at its best tier';
   return 'Unknown';}
 // Applies currency k to the item (pays one). Returns a short text of what happened, or null.
-function useCur(k,it){if(curCount(k)<1||curBlock(k,it))return null;let msg='';const cat=it.cat;
+function useCur(k,it){if(curCount(k)<1||curBlock(k,it))return null;let msg='';const cat=it.cat,om=omOn(k,it)&&(k!=='shard'||omTwo(it));
+  if(CURS[k].om){it.om=k;CUR[k]--;if(!CUR[k])delete CUR[k];storeCur();playSfx('chime');return 'Waiting: it works with the next '+OMENS[CURS[k].om].orb+' on this item';}
   if(CURS[k].cat){it.cat=k;CUR[k]--;if(!CUR[k])delete CUR[k];storeCur();playSfx('chime');return 'Ready: the next Spark, Crown, Shard or Cinder on this item uses it';}
-  if(k==='corrupt'){msg=corruptItem(it);CUR[k]--;if(!CUR[k])delete CUR[k];storeCur();playSfx(/nothing happened/.test(msg)?'craft_fail':'phase');return msg;}
+  if(k==='corrupt'){msg=corruptItem(it,om);delete it.om;CUR[k]--;if(!CUR[k])delete CUR[k];storeCur();playSfx(/nothing happened/.test(msg)?'craft_fail':'phase');return msg;}
   if(CURS[k].ess)msg=essUse(k,it);
   else if(k==='crucible'){it.sunfire=true;it.imp=(it.imp||[]).concat([{k:'allsk',v:1}]);msg='+1 to All Skills, burned in';}
   else if(k==='awl'){it.sockets=(it.sockets||0)+1;msg=`Now ${it.sockets} socket${it.sockets>1?'s':''}`;}
@@ -103,12 +105,14 @@ function useCur(k,it){if(curCount(k)<1||curBlock(k,it))return null;let msg='';co
   else if(k==='spark'){const keys=keysWithCat(it,curAddPool(it,1),randi(1,2),1,1);it.affs=keys.map(x=>newAff(it,x));msg='Awakened: now magic';}
   else if(k==='crown'){const P=curAddPool(it,2);it.affs.push(newAff(it,catPick(it,P)||pick(P)));
     while(it.affs.length<3){const Q=curAddPool(it,2);if(!Q.length)break;it.affs.push(newAff(it,pick(Q)));} /* rare starts at 3 stats (smith.js restat) */msg='Ascended: now rare';}
-  else if(k==='shard'){const P=curAddPool(it),a=newAff(it,catPick(it,P)||pick(P));it.affs.push(a);msg='Added '+affText(a,1,it.cls)+(a.t?` (T${a.t})`:'');}
-  else if(k==='cinder'){if(isCharm(it)){const C=CHARM[it.size],sk=it.affs.filter(a=>a.k==='skill');it.affs=sk.concat(keysWithCat(it,charmPool(it,it.cls),randi(C.n[0],C.n[1]),9,9).map(x=>newAff(it,x)));}
+  else if(k==='shard'){const P=curAddPool(it),a=newAff(it,catPick(it,P)||pick(P));it.affs.push(a);msg='Added '+affText(a,1,it.cls)+(a.t?` (T${a.t})`:'');
+    if(om){const Q=curAddPool(it);if(Q.length){const b=newAff(it,pick(Q));it.affs.push(b);msg+=' and '+affText(b,1,it.cls)+(b.t?` (T${b.t})`:'');}}}
+  else if(k==='cinder'){if(om&&omStats(it).length)omCinder(it);else if(isCharm(it)){const C=CHARM[it.size],sk=it.affs.filter(a=>a.k==='skill');it.affs=sk.concat(keysWithCat(it,charmPool(it,it.cls),randi(C.n[0],C.n[1]),9,9).map(x=>newAff(it,x)));}
     else it.affs=keysWithCat(it,affPool(it),rerollN(it),MAX_PRE,MAX_SUF).map(x=>newAff(it,x)).concat(Math.random()<0.3?[{k:'skill',s:rndSkill(it.cls),v:1}]:[]);msg='Every stat rerolled';}
   else if(k==='tear'){for(const a of tieredAffs(it))a.v=reTier(it,a);msg='Values rerolled, tiers kept';}
-  else if(k==='ash'){const st=it.affs.filter(a=>a.k!=='skill'),a=pick(st);it.affs.splice(it.affs.indexOf(a),1);msg='Removed '+affText(a,1,it.cls);}
-  else if(k==='star'){const best=bestTierFor(it),a=pick(tieredAffs(it).filter(x=>x.t>best));a.t--;a.v=reTier(it,a);msg=`${affText(a,1,it.cls)} rose to T${a.t}`;}
+  else if(k==='ash'){const st=it.affs.filter(a=>a.k!=='skill'),a=om?omWorst(st):pick(st);it.affs.splice(it.affs.indexOf(a),1);msg='Removed '+affText(a,1,it.cls);}
+  else if(k==='star'){const best=bestTierFor(it),a=om?omStar(it):pick(tieredAffs(it).filter(x=>x.t>best));a.t--;a.v=reTier(it,a);msg=`${affText(a,1,it.cls)} rose to T${a.t}`;}
+  if(om){msg+=` · ${CURS[it.om].name} used`;delete it.om;}
   if(CRAFTS_ADD.has(k)&&cat){delete it.cat;msg+=` · ${CURS[cat].name} used`;} // a catalyst lasts one craft
   if(!['awl','spindle','whet','crucible'].includes(k)){delete it.addOpts;if(isCharm(it))it.name=charmName(it);else restat(it);}CUR[k]--;if(!CUR[k])delete CUR[k];storeCur();
   if(k==='star')playSfx('unique');else craftSfx();return msg;}
@@ -132,7 +136,7 @@ function openCurrency(it,equipped){curFor=it?{it,equipped}:null;renderCurrency()
 function closeCurrency(){$('curOv').classList.add('hidden');const f=curFor;curFor=null;if(f)openItem(f.it,f.equipped);else setPause();}
 function renderCurrency(){const it=curFor&&curFor.it;
   $('curSub').innerHTML=it?`Crafting <b style="color:${itCol(it)}">${esc(it.name)}</b>: tap a currency to use one.`:'Currency drops from monsters and is shared by all your heroes. Use it at the ✦ Crafting Bench in town.';
-  $('curList').innerHTML=CUR_KEYS.filter(k=>!CURS[k].ess||curCount(k)>0).map(k=>{const C=CURS[k],n=curCount(k),why=it?(n<1?'None left':curBlock(k,it)):null;
+  $('curList').innerHTML=CUR_KEYS.filter(k=>!(CURS[k].ess||CURS[k].om)||curCount(k)>0).map(k=>{const C=CURS[k],n=curCount(k),why=it?(n<1?'None left':curBlock(k,it)):null;
     return `<div class="slot${it&&!why?' cur-ok':''}${it&&why?' unk':''}" data-cur="${k}"><div class="ic" style="color:${C.col}">${C.ic}</div><div class="info"><b style="color:${C.col}">${C.name}</b> <span class="fdim">×${n}</span><div>${esc(C.desc)}</div>${why&&n>0?`<div class="fdim">${esc(why)}</div>`:''}</div></div>`;}).join('');
   if(it)$('curList').querySelectorAll('[data-cur]').forEach(el=>el.onclick=()=>{const k=el.dataset.cur,msg=useCur(k,it);if(!msg)return;toast(CURS[k].name,msg);refreshStats();renderInv();saveChar();renderCurrency();});}
 const curAny=it=>CUR_KEYS.some(k=>curCount(k)>0&&!curBlock(k,it));
@@ -152,10 +156,12 @@ function renderBench(){const c=G.char,items=benchItems();if(benchSel&&!items.inc
   const it=benchSel;
   if(!it){$('benchInfo').innerHTML='<p class="fdim">Pick an item on the left. Currency is shared by all your heroes.</p>';return;}
   let h=tipCard(it,c);
+  if(it.om&&CURS[it.om])h+=`<div class="slot" data-omoff="1"><div class="ic">${CURS[it.om].ic}</div><div class="info"><b style="color:${CURS[it.om].col}">${CURS[it.om].name} is waiting</b><div>${esc(CURS[it.om].desc)}</div><div class="fdim">Tap to take it back off</div></div></div>`;
   const rows=CUR_KEYS.filter(k=>curCount(k)>0).map(k=>{const C=CURS[k],why=curBlock(k,it);
-    return `<div class="slot${why?' unk':' cur-ok'}" data-cur="${k}"><div class="ic" style="color:${C.col}">${C.ic}</div><div class="info"><b style="color:${C.col}">${C.name}</b> <span class="fdim">×${curCount(k)}</span><div>${esc(C.desc)}</div>${why?`<div class="fdim">${esc(why)}</div>`:''}</div></div>`;});
+    return `<div class="slot${why?' unk':' cur-ok'}" data-cur="${k}"><div class="ic" style="color:${C.col}">${C.ic}</div><div class="info"><b style="color:${C.col}">${C.name}</b> <span class="fdim">×${curCount(k)}</span><div>${esc(C.desc)}</div>${why?`<div class="fdim">${esc(why)}</div>`:''}${omNote(k,it)?`<div style="color:${CURS[it.om].col}">${esc(omNote(k,it))}</div>`:''}</div></div>`;});
   h+=rows.length?rows.join(''):'<p class="fdim">You have no currency.</p>';
   $('benchInfo').innerHTML=h;
+  $('benchInfo').querySelectorAll('[data-omoff]').forEach(el=>el.onclick=()=>{omTakeOff(it);saveChar();renderBench();});
   $('benchInfo').querySelectorAll('[data-cur]').forEach(el=>el.onclick=()=>{const k=el.dataset.cur,msg=useCur(k,it);if(!msg)return;
     toast(CURS[k].name,msg);refreshStats();renderInv();saveChar();renderBench();});}
 tap('benchClose',closeBench);
@@ -180,13 +186,13 @@ function drawBench(){const {x,y}=G.bench,t=G.time;
 const CORRUPT_IMP={quiver:[['aspd',10],['critd',20],['evade',5]],weapon:[['skd'+0,30],['bossdmg',18],['critd',25],['aspd',10]],focus:[['spell',18],['cdr',8],['bossdmg',15]],shield:[['block',6],['dr',5],['ares',12]],
   helm:[['maxres',1],['lifepct',8],['evade',6]],body:[['maxres',2],['lifepct',10],['dr',6]],gloves:[['aspd',9],['critd',20],['bossdmg',12]],boots:[['move',8],['evade',6],['ares',12]],
   belt:[['lifepct',8],['potheal',30],['pot',1]],ring:[['ares',10],['bossdmg',12],['crit',2.5]],amulet:[['allsk',1],['lifepct',8],['ares',12]]};
-function corruptItem(it){it.corrupt=true;const r=Math.random(),uq=it.rarity===3||it.rarity===5;delete it.addOpts;
+function corruptItem(it,sure){it.corrupt=true;const none=()=>sure?imp():'Corrupted: nothing happened'; /* sure: Omen of Fortune */const r=Math.random(),uq=it.rarity===3||it.rarity===5;delete it.addOpts;
   const imp=()=>{const P=CORRUPT_IMP[it.slot]||CORRUPT_IMP.ring,[k0,v]=pick(P),k=k0==='skd0'?rndSkd(it.cls||G.char.cls):k0;it.imp=(it.imp||[]).concat([{k,v,corrupt:1}]);return `Corrupted: ${affText({k,v},1,it.cls||G.char.cls)}`;};
   if(uq){if(r<0.25&&it.rarity===3){const have=new Set(itemPowers(it)),cls=it.cls||G.char.cls,ks=Object.keys(UPOW).filter(k=>!have.has(k)&&(!UPOW[k].cls||UPOW[k].cls===cls));
       if(ks.length){it.cpw=pick(ks);return `Corrupted: a new power! ${UPOW[it.cpw].t}`;}}
     if(r<0.5)return imp();if(r<0.75){for(const a of it.affs)if(a.k!=='skill'&&AFF[a.k]&&!AFF[a.k].flat||AFF[a.k]&&AFF[a.k].flat&&!['pot','block','maxres','allsk'].includes(a.k))a.v=fmtAff(a.k,a.v*rand(1.15,1.25));return 'Corrupted: its stats grew stronger';}
-    return 'Corrupted: nothing happened';}
+    return none();}
   if(r<0.25)return imp();
-  if(r<0.5){const T=it.affs.filter(a=>a.t>1&&tiered(a.k));if(T.length){const a=pick(T);a.t--;a.v=reTier(it,a);return `Corrupted: ${affText(a,1,it.cls)} rose to T${a.t}`;}return 'Corrupted: nothing happened';}
+  if(r<0.5){const T=it.affs.filter(a=>a.t>1&&tiered(a.k));if(T.length){const a=pick(T);a.t--;a.v=reTier(it,a);return `Corrupted: ${affText(a,1,it.cls)} rose to T${a.t}`;}return none();}
   if(r<0.75&&it.rarity>=1){const n=Math.max(1,it.affs.filter(a=>a.k!=='skill').length);it.affs=pickAffKeys(affPool(it),n,it.rarity===1?1:MAX_PRE,it.rarity===1?1:MAX_SUF).map(k=>rollAff(k,affLvl(it.ilvl,it.tier),1,{il:it.ilvl,worst:3},it.cls));restat(it);return 'Corrupted: every stat rerolled at T1–T3';}
-  return 'Corrupted: nothing happened';}
+  return none();}

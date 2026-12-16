@@ -1,6 +1,13 @@
 {
-  "latest": "1.0.229",
+  "latest": "1.0.230",
   "notes": [
+    {
+      "v": "1.0.230",
+      "t": [
+        "New: omens. They make your next craft safer or stronger, like a Cinder that keeps your best stat",
+        "Look for a blood altar: take its price, kill the monsters and the omen is yours. Act bosses sometimes drop one too"
+      ]
+    },
     {
       "v": "1.0.229",
       "t": [
