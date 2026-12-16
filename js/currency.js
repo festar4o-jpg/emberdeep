@@ -138,7 +138,7 @@ tap('curBtn',()=>openCurrency(null));
 // ---------- the Crafting Bench (v1.0.77): the only place to use currency, in every town ----------
 // Left: every item you can craft (worn, charm pouch, bag); right: the chosen item's card and the currencies for it.
 let benchSel=null;
-function benchItems(){const c=G.char;return EQ_SLOTS.map(s=>c.equip[s]).filter(Boolean).concat(charmsOf(c),c.bag).filter(it=>!it.rb);}
+function benchItems(){const c=G.char;return EQ_SLOTS.map(s=>c.equip[s]).concat(c.w2?[c.w2.mainhand,c.w2.offhand]:[]).filter(Boolean).concat(charmsOf(c),c.bag).filter(it=>!it.rb);}
 function openBench(){if(!G.char||G.paused||!G.inTown)return;benchSel=null;$('benchOv').classList.remove('hidden');renderBench();setPause();}
 function closeBench(){$('benchOv').classList.add('hidden');benchSel=null;setPause();}
 function renderBench(){const c=G.char,items=benchItems();if(benchSel&&!items.includes(benchSel))benchSel=null;

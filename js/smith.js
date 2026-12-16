@@ -187,7 +187,10 @@ const BULK=[{r:0,label:'white'},{r:1,label:'blue'},{r:2,label:'yellow'}];
 // (they have their own button), since a socketed white is a Runebind base.
 let salvMode='one';const salvPick=new Set();
 const autoPickable=it=>it.slot!=='charm'&&!isLocked(it)&&it.rarity<=2;
-const worseThanWorn=(c,it)=>{if(it.slot==='charm')return false;if(!fitsFor(c,it).length)return true;return power(calcStats(c,it))<power(calcStats(c))*0.999;};
+// a weapon or off-hand of another kind than what is worn may be for another build, so it is never "worse"
+const otherKind=(c,it)=>{if(it.slot==='weapon'){const w=c.w2||{},h=[c.equip.mainhand,c.equip.offhand,w.mainhand,w.offhand].filter(o=>o&&o.slot==='weapon');return h.length>0&&!h.some(o=>WEAPON_KIND[o.wt]===WEAPON_KIND[it.wt]);}
+  const o=c.equip.offhand;return ['shield','focus','quiver'].includes(it.slot)&&!(o&&o.slot===it.slot);};
+const worseThanWorn=(c,it)=>{if(it.slot==='charm'||otherKind(c,it))return false;if(!fitsFor(c,it).length)return true;return power(calcStats(c,it))<power(calcStats(c))*0.999;};
 const QUICK=[{k:'r0',label:'Normal',col:RCOL[0],f:(c,it)=>it.rarity===0&&!it.sockets},{k:'r1',label:'Magic',col:RCOL[1],f:(c,it)=>it.rarity===1&&!it.sockets},
   {k:'r2',label:'Rare',col:RCOL[2],f:(c,it)=>it.rarity===2&&!it.sockets},{k:'sock',label:'With sockets',col:'#9a8a70',f:(c,it)=>!!it.sockets},
   {k:'worse',label:'Worse than worn',col:'#c06050',f:worseThanWorn}];
@@ -228,7 +231,7 @@ let smithSel=null,smithAff=null,smithTab='craft',smithAskFn=null;
 function openSmith(){if(!G.char||G.paused||!G.inTown)return;salvMode='one';salvPick.clear();smithSel=null;smithAff=null;smithTab='craft';smithAskFn=null;$('smithOv').classList.remove('hidden');$('smithAsk').classList.add('hidden');renderSmith();setPause();}
 function closeSmith(){$('smithOv').classList.add('hidden');$('smithAsk').classList.add('hidden');smithAskFn=null;setPause();}
 function setSmithTab(t){smithTab=t;salvPick.clear();smithSel=null;smithAff=null;renderSmith();}
-function smithItems(){const c=G.char;return smithTab==='salvage'?c.bag.slice():EQ_SLOTS.map(s=>c.equip[s]).filter(Boolean).concat(c.bag.filter(it=>it.slot!=='charm'));}
+function smithItems(){const c=G.char;return smithTab==='salvage'?c.bag.slice():EQ_SLOTS.map(s=>c.equip[s]).concat(c.w2?[c.w2.mainhand,c.w2.offhand]:[]).filter(Boolean).concat(c.bag.filter(it=>it.slot!=='charm'));}
 function costHtml(cost){const c=G.char,m=matsOf(c);return `<span class="${c.gold>=cost.gold?'':'no'}">${cost.gold}🪙</span>`+MAT_KEYS.filter(k=>cost[k]).map(k=>` <span class="${m[k]>=cost[k]?'':'no'}">${cost[k]}${MATS[k].ic}</span>`).join('');}
 const matLine=(gold,m)=>`+${gold}🪙`+MAT_KEYS.filter(k=>m[k]).map(k=>` &nbsp;+${m[k]} ${MATS[k].ic} ${MATS[k].name}`).join('');
 const MAT_HELP=`🔩 Iron Scrap (white), ✨ Arcane Dust (blue), 💠 Rare Essence (yellow), 🔶 Primal Shard (unique and Runebind). Items from later acts give more: up to x3 in Act 5.`;

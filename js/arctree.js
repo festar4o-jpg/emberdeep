@@ -22,10 +22,10 @@ const ARC_ELEM=['arcane','fire','cold','light','fire','cold','fire','cold','ligh
 const ARC_CONV={boltVenom:[0,'pois'],boltFire:[0,'fire'],boltFrost:[0,'cold'],boltSpark:[0,'light'],fbFrost:[1,'cold'],comet:[4,'cold'],chFire:[3,'fire'],bzStorm:[13,'light'],stFrost:[15,'cold'],sfFire:[16,'fire']};
 const treeOf=c=>TREES[c.cls];
 const skillId=(c,b)=>c.bar?c.bar[b]:null;
-const isBasic=(c,id)=>treeOf(c).basic.includes(id);
+const isBasic=(c,id)=>id!=null&&skTree(c,id).basic.includes(skLocal(id));
 const NO_SKILL={name:'Empty',icon:'＋',cd:0,cost:0,soon:true,desc:()=>'No skill on this button. Open ✨ to put one here.'};
 const arcHas=(c,k)=>{const sm=c.sm;if(sm)for(const id in sm)if(sm[id].includes(k))return true;return false;};
-function arcElem(id){const c=G.char,T=treeOf(c);for(const k of (c.sm&&c.sm[id])||[]){const v=k&&T.conv[k];if(v&&v[0]===id)return v[1];}return T.elem[id]||null;}
+function arcElem(id){const c=G.char;if(id==null)return null;const T=skTree(c,id),n=skLocal(id);for(const k of (c.sm&&c.sm[id])||[]){const v=k&&T.conv[k];if(v&&v[0]===n)return v[1];}return T.elem[n]||null;}
 
 // ---------- changes: three tiers each, one pick per tier ----------
 const ARC_C=(k,name,t)=>({k,name,t});
@@ -131,7 +131,7 @@ SKILLS.arcanist=[
   // 0
   {name:'Arcane Bolt',icon:'✴️',cd:0.45,cost:0,
     desc:r=>`Fire a bolt for ${pct(wmul(0.95,0.12,r))} weapon damage. Each hit restores 2 Mana.`,
-    cast(r){const a=aimPoint(560),wt=G.stats.mh&&G.stats.mh.wt,B=BOLT[wt]||BOLT.none,oc=boltCharge(),sip=hasMod('siphon'),el=arcElem(0),col=oc?'#ffe27a':el==='arcane'?B[2]:ELEM_COL[el],twin=hasMod('boltTwin'),m=wmul(0.95,0.12,r),p=G.p;
+    cast(r){const a=aimPoint(560),wt=G.stats.mh&&G.stats.mh.wt,B=BOLT[wt]||BOLT.none,oc=boltCharge(),sip=hasMod('siphon'),el=arcElem(skId('arcane_bolt')),col=oc?'#ffe27a':el==='arcane'?B[2]:ELEM_COL[el],twin=hasMod('boltTwin'),m=wmul(0.95,0.12,r),p=G.p;
       const base=Math.atan2(a.y-p.y,a.x-p.x),L=Math.max(80,Math.hypot(a.x-p.x,a.y-p.y));
       for(const k of twin?[-1,1]:[0]){const ox=-Math.sin(base)*9*k,oy=Math.cos(base)*9*k;
         shoot({x:p.x+Math.cos(base)*L+ox,y:p.y+Math.sin(base)*L+oy},B[0],B[1]*(oc?1.6:1),col,{mult:m*(oc?3:1)*(twin?0.6:1),onhit:()=>{gainRes(twin?1:2);if(sip)healPlayer(G.stats.life*(twin?0.005:0.01),true);},weapon:true,pierce:G.stats.pierce+(hasMod('pierce')?2:0),explode:hasPw('blast')?55:0,home:hasPw('homing')});}
@@ -139,7 +139,7 @@ SKILLS.arcanist=[
   // 1
   {name:'Fireball',icon:'🔥',cd:0.9,cost:12,
     desc:r=>`Hurl a fireball that explodes for ${pct(wmul(1.7,0.22,r))} damage in an area. Costs 12 Mana.`,
-    cast(r){const a=aimPoint(600),F=fireballMod(),p=G.p,ice=arcElem(1)==='cold',col=ice?'#9fe4ff':'#ff8a2a',trail=hasMod('fbTrail'),m=wmul(1.7,0.22,r),sk=G.sk,tri=hasMod('fbTriple')||hasPw('split');
+    cast(r){const a=aimPoint(600),F=fireballMod(),p=G.p,ice=arcElem(skId('fireball'))==='cold',col=ice?'#9fe4ff':'#ff8a2a',trail=hasMod('fbTrail'),m=wmul(1.7,0.22,r),sk=G.sk,tri=hasMod('fbTriple')||hasPw('split');
       const mm=((hasPw('split')||hasMod('fbTriple'))?0.55:1)*F.mult,base=Math.atan2(a.y-p.y,a.x-p.x),L=Math.max(80,Math.hypot(a.x-p.x,a.y-p.y)),os=tri?(hasPw('split')&&hasMod('fbTriple')?[-0.6,-0.3,0,0.3,0.6]:[-0.3,0,0.3]):[0];
       for(const o of os){shoot({x:p.x+Math.cos(base+o)*L,y:p.y+Math.sin(base+o)*L},430*F.spd,(tri?9:10)*F.size,col,{mult:m*mm,explode:(tri?70:78)*F.blast});
         const q=G.proj[G.proj.length-1];q.boom={col:ice?'#9fe4ff':null};if(trail)q.onboom=(x,y)=>G.hazards.push({sk,x,y,r:55,t:3,tick:0.25,mult:wmul(0.2,0.025,r)});}
@@ -158,7 +158,7 @@ SKILLS.arcanist=[
     desc:r=>`Lightning jumps between ${Math.min(8,3+Math.floor((r-1)/2))} enemies for ${pct(wmul(1.25,0.15,r))} damage each. Costs 18 Mana.`,
     cast(r){const p=G.p;let cur=nearest(p.x,p.y,340);if(!cur){p.res+=18;if(G.btn!=null)p.cd[G.btn]=0.2;return;}
       const hit=new Set(),endless=hasPw('endless')&&p.res>G.stats.res*0.5,n=endless?30:Math.min(8,3+Math.floor((r-1)/2))+(hasPw('stormweave')?4:0)+(hasPerk('stormReach')?2:0); // subclasses.js: Storm Reach
-      const fork=hasMod('fork'),over=hasMod('overload'),back=hasMod('chReturn'),gnd=hasMod('chGround'),m0=wmul(1.25,0.15,r)*(fork?0.75:1),fire=arcElem(3)==='fire';let patches=0;
+      const fork=hasMod('fork'),over=hasMod('overload'),back=hasMod('chReturn'),gnd=hasMod('chGround'),m0=wmul(1.25,0.15,r)*(fork?0.75:1),fire=arcElem(skId('chain_lightning'))==='fire';let patches=0;
       const chainFrom=(cur,pts)=>{for(let k=0;k<n&&cur;k++){hit.add(cur);pts.push({x:cur.x,y:cur.y});hitEnemy(cur,m0*(over?Math.pow(1.15,k):1),{});if(back)gainRes(3);if(gnd&&patches<3){patches++;ground(cur.x,cur.y,55,2,wmul(0.25,0.03,r),{zap:true});}cur=nearest(cur.x,cur.y,210,endless?new Set([cur]):hit);}};
       const pts=[{x:p.x,y:p.y}],second=fork?nearest(p.x,p.y,340,new Set([cur])):null;chainFrom(cur,pts);
       if(second&&!second.dead&&!hit.has(second)){const pts2=[{x:p.x,y:p.y}];chainFrom(second,pts2);G.fx.push({type:'bolt',pts:pts2,t:0,max:0.22,col:fire?'#ff8a2a':null});}
@@ -245,7 +245,7 @@ SKILLS.arcanist=[
   // 13
   {name:'Blizzard',icon:'🌨️',cd:9,cost:45,sfx:'nova',
     desc:r=>`A blizzard rages over an area for 4s, hitting everything inside for ${pct(wmul(0.4,0.05,r))} damage twice a second and Chilling it. Costs 45 Mana.`,
-    cast(r){const a=aimPoint(420),follow=hasMod('bzFollow'),R=130*(hasMod('bzWide')?1.4:1),m=wmul(0.4,0.05,r),storm=arcElem(13)==='light',col=storm?'#ffe24a':'#bfe8ff';let x=a.x,y=a.y,tick=0.2,hail=0.6;
+    cast(r){const a=aimPoint(420),follow=hasMod('bzFollow'),R=130*(hasMod('bzWide')?1.4:1),m=wmul(0.4,0.05,r),storm=arcElem(skId('blizzard'))==='light',col=storm?'#ffe24a':'#bfe8ff';let x=a.x,y=a.y,tick=0.2,hail=0.6;
       arcZone(4+(hasMod('bzLong')?2.5:0),(z,p,dt)=>{if(follow){x=p.x;y=p.y;}tick-=dt;hail-=dt;
         for(let k=0;k<2;k++){const b=rand(0,TAU),d=Math.sqrt(Math.random())*R;part(x+Math.cos(b)*d,y+Math.sin(b)*d-30,fr(-20,20),120,0.3,col,3);}
         if(tick<=0){tick=0.5;for(const e of G.enemies){if(e.dead||e.hidden||Math.hypot(e.x-x,e.y-y)>=R*supArea(G.sk)+e.r)continue;hitEnemy(e,m,{});if(hasMod('bzFreeze')&&!storm&&!e.dead)chillHit(e,0.4,2,false);}
@@ -262,7 +262,7 @@ SKILLS.arcanist=[
   // 15
   {name:'Storm Step',icon:'🌠',cd:5,cost:20,sfx:'chain',
     desc:r=>`Flash the way you're steering (standing still: up to your target), blasting both where you leave and where you land for ${pct(wmul(1.3,0.16,r))} damage. Costs 20 Mana.`,
-    cast(r){const p=G.p,far=hasMod('stFar')?1.5:1,t=aimPoint(260*far),sx=p.x,sy=p.y,m=wmul(1.3,0.16,r),ice=arcElem(15)==='cold',o=ice?{freeze:1.2}:{},col=ice?'#9fe4ff':'#ffe24a';
+    cast(r){const p=G.p,far=hasMod('stFar')?1.5:1,t=aimPoint(260*far),sx=p.x,sy=p.y,m=wmul(1.3,0.16,r),ice=arcElem(skId('storm_step'))==='cold',o=ice?{freeze:1.2}:{},col=ice?'#9fe4ff':'#ffe24a';
       // toward the target, stopping short of it; walls stop the step
       let a=p.face;if(joy.active&&(joy.dx||joy.dy))a=Math.atan2(joy.dy,joy.dx);const L=joy.active?260*far:Math.min(260*far,Math.max(60,Math.hypot(t.x-sx,t.y-sy)-30));
       for(let d=14;d<=L;d+=14){const x=sx+Math.cos(a)*d,y=sy+Math.sin(a)*d;if(blockedAt(x,y,p.r))break;p.x=x;p.y=y;}
@@ -274,7 +274,7 @@ SKILLS.arcanist=[
   // 16
   {name:'Static Field',icon:'🌐',cd:12,cost:35,sfx:'nova',
     desc:r=>`For 6s a charged field around you zaps every enemy inside twice a second for ${pct(wmul(0.3,0.04,r))} damage. Costs 35 Mana.`,
-    cast(r){const R=150*(hasMod('sfWide')?1.4:1),T=6+(hasMod('sfLong')?3:0),m=wmul(0.3,0.04,r),fire=arcElem(16)==='fire',col=fire?'#ff8a2a':'#ffe24a';let tick=0;if(hasMod('sfWard'))G.p.fieldWardT=T;
+    cast(r){const R=150*(hasMod('sfWide')?1.4:1),T=6+(hasMod('sfLong')?3:0),m=wmul(0.3,0.04,r),fire=arcElem(skId('static_field'))==='fire',col=fire?'#ff8a2a':'#ffe24a';let tick=0;if(hasMod('sfWard'))G.p.fieldWardT=T;
       arcZone(T,(z,p,dt)=>{tick-=dt;if(fr(0,1)<0.7){const b=fr(0,TAU);part(p.x+Math.cos(b)*R*fr(0.5,1),p.y+Math.sin(b)*R*fr(0.5,1),0,0,0.2,col,3);}
         if(tick<=0){tick=0.5;let n=0;for(const e of G.enemies){if(e.dead||e.hidden||dist(e,p)>=R*supArea(G.sk)+e.r)continue;n++;zap(p.x,p.y,e,m);}if(hasMod('sfMana'))gainRes(n);G.fx.push({type:'ring',x:p.x,y:p.y,r0:R*supArea(G.sk)-12,r1:R*supArea(G.sk),t:0,max:0.4,col});}
         if(z.t<=0&&hasMod('sfNova')){aoe(p.x,p.y,R+30,m*6,{});arcRing(p.x,p.y,R+30,col);burst(p.x,p.y,30,col,260);G.shake=Math.max(G.shake,8);}});}},
@@ -322,19 +322,19 @@ SKILLS.arcanist=[
 
 // ---------- cooldowns ----------
 function arcCd(id){return arcCdBase(id)*supCd(G.char,id);} // support.js: Haste, Echo
-function arcCdBase(id){const c=G.char,sk=SKILLS[c.cls][id];if(!sk)return 1;const s=G.stats,p=G.p,w=c.cls==='warden',rg=c.cls==='ranger',speed=1+((c.cls==='arcanist'?s.cspd:s.aspd)||0)/100,cdr=1-s.cdr/100;
-  if(isBasic(c,id)){const mod=w&&id===0&&p?(1+(p.momT>0?0.06*(p.momN||0):0))*(p.buffT>0&&hasMod('battlefury')?1.25:1)*rushMul():1; // skillmods.js: Momentum, Battle Fury; subclasses.js: Kill Rush
+function arcCdBase(id){const c=G.char,sk=skDef(c,id);if(!sk)return 1;const s=G.stats,p=G.p,w=c.cls==='warden',rg=c.cls==='ranger',speed=1+((c.cls==='arcanist'?s.cspd:s.aspd)||0)/100,cdr=1-s.cdr/100;
+  if(isBasic(c,id)){const mod=isSk(id,'cleave')&&p?(1+(p.momT>0?0.06*(p.momN||0):0))*(p.buffT>0&&hasMod('battlefury')?1.25:1)*rushMul():1; // skillmods.js: Momentum, Battle Fury; subclasses.js: Kill Rush
     return sk.cd/(s.wspd*speed*mod);}
-  if(w){if(id===1&&hasPw('bloodleap'))return 0.35;if(id===1&&hasMod('longleap'))return Math.max(0.5,(sk.cd-1.5)*cdr);if(id===4&&hasPw('faultline'))return sk.cd*0.5*cdr;}
-  if(rg){if((id===3||id===8)&&hasPerk('wildCall'))return sk.cd*0.7*cdr; // subclasses.js: Wild Call
-    if(id===2&&hasMod('trHair'))return Math.max(0.5,(sk.cd-1.5)*cdr);if(id===7&&hasMod('ftQuick'))return sk.cd*0.5*cdr;if(id===9&&hasMod('exPayload'))return (sk.cd+3)*cdr;}
+  if(isSk(id,'leap_slam')){if(hasPw('bloodleap'))return 0.35;if(hasMod('longleap'))return Math.max(0.5,(sk.cd-1.5)*cdr);}if(isSk(id,'earthshatter')&&hasPw('faultline'))return sk.cd*0.5*cdr;
+  if((isSk(id,'call_of_the_wild')||isSk(id,'hawk'))&&hasPerk('wildCall'))return sk.cd*0.7*cdr; // subclasses.js: Wild Call
+    if(isSk(id,'spike_trap')&&hasMod('trHair'))return Math.max(0.5,(sk.cd-1.5)*cdr);if(isSk(id,'fire_trap')&&hasMod('ftQuick'))return sk.cd*0.5*cdr;if(isSk(id,'explosive_arrow')&&hasMod('exPayload'))return (sk.cd+3)*cdr;
   let cd=sk.cd*cdr;
-  if(c.cls==='arcanist'){if(id===1)cd/=speed; // v1.0.101: Cast Speed also speeds up Fireball
-    if(id===2)cd*=(hasMod('coldsnap')?0.5:1);if(id===15&&hasMod('stQuick'))cd*=0.65;}
+  if(isSk(id,'fireball'))cd/=speed; // v1.0.101: Cast Speed also speeds up Fireball
+  if(isSk(id,'frost_nova'))cd*=(hasMod('coldsnap')?0.5:1);if(isSk(id,'storm_step')&&hasMod('stQuick'))cd*=0.65;
   return cd;}
 
 // ---------- branch focus bonuses and cross-branch combos ----------
-function branchPts(c,br){const B=treeOf(c).br[br];if(!B)return 0;let n=0;for(const id of B.ids){n+=c.skills[id]||0;for(const k of (c.sm&&c.sm[id])||[])if(k)n++;}return n;}
+function branchPts(c,br){return (c.tree&&c.tree[br])||0;} // points spent in the class bonus tree (gems.js)
 const FOCUS_AT=[5,10,18,26];
 const ARC_FOCUS={fire:['+12% Fire damage','+25% chance to Ignite with Fire hits','Burning enemies take 15% more damage from you','Wildfire: burning enemies explode when they die'],
   cold:['+12% Frost damage','Enemies Freeze after 1 fewer Frost hit','Chilled and Frozen enemies take 18% more damage from you','Frozen enemies shatter into ice shards when they die'],
@@ -353,7 +353,7 @@ const ARC_COMBOS=[{k:'thermal',name:'Thermal Shock',a:'fire',b:'cold',t:'Fire hi
   {k:'galvanic',name:'Galvanic Blood',a:'light',b:'blood',t:'Lightning and Blood hits deal 20% more to enemies carrying the other effect'}];
 const comboOn=k=>{const C=ARC_COMBOS.find(x=>x.k===k);return !!G.char&&branchPts(G.char,C.a)>=COMBO_AT&&branchPts(G.char,C.b)>=COMBO_AT;};
 // damage multiplier on one enemy for a hit of element el (game.js hitEnemy)
-function arcHitMul(e,el,opts){const p=G.p;let m=1;const bled=e.bleedT>0;
+function arcHitMul(e,el,opts){const p=G.p;let m=treeDmgMul(G.char,el);const bled=e.bleedT>0;
   const burn=e.burnT>0,cold=e.frozen>0||e.chillT>0,shock=e.shockT>0,pois=!!(e.pois&&e.pois.length);
   if(ARC_FOCUS[el]&&focusOn(el,0))m*=1.12;
   if(pois&&focusOn('pois',2))m*=1.15;if(hexed(e))m*=1+e.hex.amp; // Plague Hex
@@ -388,62 +388,3 @@ function arcKill(e){
   if(e.frozen>0&&focusOn('cold',3)&&!hasPw('shatter'))iceShards(e);
   if(e.burnT>0&&focusOn('fire',3)){const x=e.x,y=e.y;e.burnT=0;G.delayed.push({sk:null,t:0.12,fn:()=>{aoe(x,y,80,0.7,{splashed:true,el:'fire'});fxExplosion(x,y,70);}});}}
 
-// ---------- points: learning, changes, buttons, reset ----------
-const MAX_RANK=15;
-function arcLock(c,id){const br_=treeOf(c).br,[lvl,pts]=treeOf(c).req[id];if(c.lvl<lvl)return `Requires level ${lvl}`;
-  const ps=treeOf(c).psk&&treeOf(c).psk[id];if(ps&&c.sub!==ps){const S=(SUBCLASSES[c.cls]||[]).find(S=>S.k===ps);return `Path skill: needs the ${S?S.name:ps} path`;} // subclasses.js
-  const br=Object.keys(br_).find(k=>br_[k].ids.includes(id));if(!c.skills[id]&&pts&&branchPts(c,br)<pts)return `Requires ${pts} point${pts>1?'s':''} in ${br_[br].name}`;return '';}
-const arcCanRank=(c,id)=>c.skillPts>0&&c.skills[id]<MAX_RANK&&!arcLock(c,id);
-function arcRank(c,id){if(!arcCanRank(c,id))return false;const isNew=!c.skills[id];c.skills[id]++;c.skillPts--;
-  if(isNew&&!c.bar.includes(id)){const b=c.bar.indexOf(null);if(b>=0)arcPlace(c,id,b);} // a new skill goes on the first empty button
-  return true;}
-// pick change j of tier t: buying a tier costs 1 point, swapping within it is free
-function arcPick(c,id,t,j){const M=treeOf(c).ch[id][t][j];if(!M||c.skills[id]<CH_RANK[t])return false;
-  const row=c.sm[id]||[null,null,null];if(row[t]===M.k)return false;
-  if(!row[t]){if(c.skillPts<=0)return false;c.skillPts--;}row[t]=M.k;c.sm[id]=row;return true;}
-// put skill id on button b; it swaps places with what was there. The same button again takes it off.
-function arcPlace(c,id,b){if(!c.skills[id])return false;const from=c.bar.indexOf(id),old=c.bar[b];
-  if(from===b)c.bar[b]=null;else{c.bar[b]=id;if(from>=0)c.bar[from]=old;}
-  if(G.char===c&&G.p){G.stats=calcStats(c);for(const k of from>=0&&from!==b?[b,from]:[b]){G.p.cdMax[k]=c.bar[k]==null?1:arcCd(c.bar[k]);G.p.cd[k]=c.bar[k]==null||isBasic(c,c.bar[k])?0:G.p.cdMax[k];}}
-  return true;}
-const arcSpent=c=>c.skills.reduce((a,v)=>a+v,0)-1+Object.values(c.sm).reduce((a,row)=>a+row.filter(Boolean).length,0);
-const respecCost=c=>c.lvl<10?0:c.lvl*50;
-function arcClear(c){c.skills=Array(SKILLS[c.cls].length).fill(0);c.skills[0]=1;c.sm={};c.sup={};c.bar=[0,null,null,null,null];}
-function arcRespec(c){const cost=respecCost(c);if(c.gold<cost||arcSpent(c)<=0)return false;c.gold-=cost;c.skillPts+=arcSpent(c);arcClear(c);
-  if(G.char===c&&G.p){G.p.cd.fill(0);refreshStats();}return true;}
-// Save cleanup (items.js migrateChar, game.js newChar). A hero from before the tree gets every point back.
-function fixTree(c){if(!TREES[c.cls])return;delete c.mods;delete c.amods;delete c.alt;supFix(c); // support.js
-
-  if(!Array.isArray(c.bar)||!c.sm){const old=Array.isArray(c.skills)?c.skills:[1];c.skillPts=(c.skillPts||0)+Math.max(0,old.reduce((a,v)=>a+(+v||0),0)-1);arcClear(c);return;}
-  const N=SKILLS[c.cls].length,ch=treeOf(c).ch;c.skills=Array.from({length:N},(_,i)=>clamp(Math.floor(+c.skills[i])||0,i?0:1,MAX_RANK));
-  const sm={};for(let id=0;id<N;id++){const row=c.sm[id];if(!Array.isArray(row))continue;const r=[0,1,2].map(t=>c.skills[id]>=CH_RANK[t]&&ch[id][t].some(m=>m.k===row[t])?row[t]:null);if(r.some(Boolean))sm[id]=r;}c.sm=sm;
-  const seen=new Set();c.bar=[0,1,2,3,4].map(b=>{const id=c.bar[b];if(!Number.isInteger(id)||!(c.skills[id]>0)||seen.has(id))return null;seen.add(id);return id;});}
-
-// ---------- the skill screen (inside ui.js renderSkills) ----------
-let arcPrev=null,arcSure=false; // the change being read before it's bought; Reset asks twice
-const elName={phys:'Physical',blood:'Blood',pois:'Poison',arcane:'Arcane',fire:'Fire',cold:'Frost',light:'Lightning'};
-function arcBarHtml(c){return `<div class="arcbar">${[0,1,2,3,4].map(b=>{const s=c.bar[b]==null?null:SKILLS[c.cls][c.bar[b]];return `<span class="arcslot${s?'':' empty'}"><small>${b===0?'Main':b+1}</small>${s?skIcon(s):'＋'}</span>`;}).join('')}</div>`;}
-function arcFocusHtml(c,br){const B=treeOf(c).br[br];if(br==='psk')return `<div class="arcfocus fdim">Each path has two special skills that only that path can learn. Choose your path on the Path tab at level ${SUB_LVL}.</div>`;if(br==='core')return `<div class="arcfocus fdim">${B.name} skills belong to no branch and count for no focus bonus. Their tier III changes can turn many of them into an element.</div>`;
-  const n=branchPts(c,br),BR=treeOf(c).br;
-  return `<div class="arcfocus"><b style="color:${B.col}">${B.name} focus: ${n} point${n===1?'':'s'}</b>${ARC_FOCUS[br].map((t,i)=>`<div class="${n>=FOCUS_AT[i]?'on':'fdim'}">${n>=FOCUS_AT[i]?'✔':FOCUS_AT[i]} · ${t}</div>`).join('')}
-    ${ARC_COMBOS.filter(x=>(x.a===br||x.b===br)&&BR[x.a]&&BR[x.b]).map(x=>{const on=branchPts(c,x.a)>=COMBO_AT&&branchPts(c,x.b)>=COMBO_AT;return `<div class="${on?'on':'fdim'}">${on?'✔':'✦'} <b>${x.name}</b> (${COMBO_AT} ${BR[x.a].name} + ${COMBO_AT} ${BR[x.b].name}): ${x.t}</div>`;}).join('')}</div>`;}
-function arcChangesHtml(c,id){const rank=c.skills[id],row=c.sm[id]||[];
-  return treeOf(c).ch[id].map((tier,t)=>{const open=rank>=CH_RANK[t];
-    const chips=tier.map((m,j)=>`<span class="mod${row[t]===m.k?' on':''}${open?'':' lk'}${arcPrev===m.k?' prev':''}" data-ch="${id}:${t}:${j}">${m.name}</span>`).join('');
-    const pv=tier.find(m=>m.k===arcPrev),sel=tier.find(m=>m.k===row[t]),show=pv||sel;
-    const act=pv&&pv!==sel?(!open?`Needs rank ${CH_RANK[t]}`:row[t]?'Tap again to swap (free)':c.skillPts>0?'Tap again to take it (1 point)':'No skill points left'):'';
-    return `<div class="arctier"><small>${['I','II','III'][t]}${open?'':' 🔒'+CH_RANK[t]}</small><div class="mods">${chips}</div></div>${show?`<div class="modt"><b>${show.name}:</b> ${show.t}${act?` <i>${act}</i>`:''}</div>`:''}`;}).join('');}
-function arcRowHtml(c,id){const s=SKILLS[c.cls][id],base=c.skills[id],bonus=G.stats.skill[id]||0,r=base?base+bonus:1,lock=arcLock(c,id),el=arcElem(id);
-  const places=base?`<div class="arcput"><small>Button:</small>${[0,1,2,3,4].map(b=>`<span class="mod${c.bar[b]===id?' on':''}" data-put="${id}:${b}">${b===0?'Main':b+1}</span>`).join('')}</div>`:'';
-  return `<div class="skrow${!base&&lock?' locked':''}"><div class="ic">${skIcon(s)}</div><div class="info"><b>${s.name}</b> <span style="color:${ELEM_COL[el]}">${elName[el]}</span> ${base?`· Rank ${base}${bonus?` <span style="color:#f2d04a">(+${bonus})</span>`:''}`:lock?`· ${lock}`:'· Not learned'}
-    <div>${s.desc(r)}</div>${base&&base<MAX_RANK?`<div class="nx">Next rank: ${s.desc(r+1)}</div>`:''}${s.cd>=1?`<div>Cooldown ${s.cd}s</div>`:''}${base&&hasKs('bloodmagic')&&s.cost>0?`<div style="color:#e04060">Blood Magic: costs Life instead of Mana</div>`:''}${places}${supRowHtml(c,id)}${base?arcChangesHtml(c,id):''}</div>
-    <div class="btn sm${arcCanRank(c,id)?'':' dis'}" data-rank="${id}">${base?'+':'Learn'}</div></div>`;}
-function arcViewHtml(c,br){const cost=respecCost(c),spent=arcSpent(c);
-  return arcBarHtml(c)+'<div class="fdim arctip">Tap a button number under a skill to move it. Its changes (I, II, III) alter how it works: tap once to read, again to take.</div>'+arcFocusHtml(c,br)+`<div class="cols2">${treeOf(c).br[br].ids.map((id,n)=>arcRowHtml(c,id)).join('')}</div>`
-    +`<div class="btn wide${spent>0&&c.gold>=cost?'':' dis'}" data-reset="1">${arcSure?'Tap again to reset every skill point':`Reset skill points (${cost?cost+'🪙':'free below level 10'})`}</div>`;}
-function arcBind(c,box){const done=()=>{saveChar();renderSkills();buildSkillBar();};supBind(c,box,done);
-  box.querySelectorAll('[data-rank]').forEach(b=>b.onclick=()=>{arcSure=false;if(arcRank(c,+b.dataset.rank)){refreshStats();done();}});
-  box.querySelectorAll('[data-put]').forEach(b=>b.onclick=()=>{arcSure=false;const [id,k]=b.dataset.put.split(':').map(Number);if(arcPlace(c,id,k)){playSfx('click');done();}});
-  box.querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>{arcSure=false;const [id,t,j]=b.dataset.ch.split(':').map(Number),k=treeOf(c).ch[id][t][j].k;
-    if(arcPrev===k&&arcPick(c,id,t,j)){arcPrev=null;playSfx('click');refreshStats();done();}else{arcPrev=k;renderSkills();}}); // first tap reads, second takes
-  box.querySelectorAll('[data-reset]').forEach(b=>b.onclick=()=>{if(!arcSure){if(arcSpent(c)>0&&c.gold>=respecCost(c)){arcSure=true;renderSkills();}return;}arcSure=false;if(arcRespec(c))done();});}

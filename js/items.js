@@ -55,7 +55,7 @@ const WEAPONS={
   greataxe:{name:'Greataxe',cls:'warden',act:3,hands:2,dmg:1.95,spd:0.66,bleed:35,arc:1.5,reach:92,anim:'heavy',bases:['Greataxe','Glacial Bardiche','Headsman of Embers']},
   runeblade:{name:'Runeblade',cls:'warden',act:4,hands:1,dmg:1,spd:1.05,skill:1,arc:1.1,reach:80,anim:'swing',bases:['Runeblade','Ember Runeblade']},
   demonblade:{name:'Demon Blade',cls:'warden',act:5,hands:1,dmg:1.05,spd:1,explode:40,arc:1.15,reach:80,anim:'swing',bases:['Demon Blade']},
-  wand:{name:'Wand',cls:'arcanist',act:1,hands:1,dmg:0.85,spd:1.3,crit:3,anim:'flick',bases:['Bone Wand','Yew Wand','Glass Wand','Frost Wand','Ember Wand']},
+  wand:{name:'Wand',cls:'arcanist',act:1,hands:1,dmg:0.85,spd:1.3,crit:3,spell:8,anim:'flick',bases:['Bone Wand','Yew Wand','Glass Wand','Frost Wand','Ember Wand']},
   scepter:{name:'Scepter',cls:'arcanist',act:1,hands:1,dmg:1,spd:1,spell:10,anim:'flick',bases:['Iron Scepter','Sun Scepter','Bog Scepter','Crystal Scepter','Ember Scepter']},
   staff:{name:'Staff',cls:'arcanist',act:1,hands:2,dmg:1.4,spd:0.85,spell:20,anim:'thrust',bases:['Oak Staff','Runed Staff','Elder Staff','Frost Staff','Cinder Staff']},
   rod:{name:'Rod',cls:'arcanist',act:2,hands:1,dmg:0.95,spd:1.1,pierce:1,anim:'flick',bases:['Sand Rod','Bog Rod','Ice Rod','Magma Rod']},
@@ -82,8 +82,8 @@ const FOCUS={orb:{name:'Orb',bases:[['Orb'],['Seer Orb'],['Marsh Orb'],['Frost O
 const wOf=it=>it&&it.slot==='weapon'?WEAPONS[it.wt]||FIST:null;
 const is2h=it=>{const w=wOf(it);return !!w&&w.hands===2;};
 // Which slots this character can put the item in (class rules, one-hand vs two-hand).
-function fitsFor(c,it){const T=TYPES[it.slot];if(!T||(T.cls&&T.cls!==c.cls))return [];
-  if(it.slot==='weapon'){const w=WEAPONS[it.wt];if(!w||w.cls!==c.cls)return [];return w.hands===1&&c.cls==='warden'?['mainhand','offhand']:['mainhand'];}
+function fitsFor(c,it){const T=TYPES[it.slot];if(!T)return [];
+  if(it.slot==='weapon'){const w=WEAPONS[it.wt];if(!w)return [];return w.hands===1&&!w.bow?['mainhand','offhand']:['mainhand'];} // any class, any weapon, dual wield included
   return T.slots;}
 const slotOpen=(eq,sl)=>sl!=='offhand'||!is2h(eq.mainhand);
 const TYPE_KEYS=Object.keys(TYPES);
@@ -569,7 +569,7 @@ const TIER_COL=[null,'#ffb347','#f2d04a','#e8dcc4','#b8a888','#a09070','#8c7c64'
 const tierTag=a=>a&&a.t?` <span class="atier" style="color:${TIER_COL[a.t]}">(T${a.t})</span>`:'';
 
 // ---------- save migration (v1: weapon/helm/armor/ring → v2: 10 slots) ----------
-const SAVE_VER=22; // 22: Life per Second off weapons and armour, damage off gloves: those stats became resistances · 21: a unique's extra traits are its own (it.tr, uniques.js) · 20: mercenaries have a type and gloves and boots slots (companion.js compInit) · 19: Warden and Ranger skill trees (c.mods, c.amods, c.alt gone; points given back) · 18: the Arcanist's skill tree (c.bar, c.sm; skill points given back) · 17: percent stats capped at affix level 40 (old items shrunk; old save backed up) · 16: Ember gems (c.emb, none on old heroes) · 15: second skills (c.alt, all first skills on old heroes) · 14: Ember Rifts (c.rift) · 13: passive tree (c.pas empty, c.pasBoss from progress) · 12: subclasses (c.sub, none on old heroes) · 11: skill modifiers (c.mods, none picked on old heroes) · 10: affix tiers (each old stat gets the tier its value fits) · 9: 9: difficulties (c.diff, c.diffDone, c.dsave) and the endless reach apart (c.endMax) · 8: items reset to the v1.0.48 affix and upgrade rules (each old save is kept as a backup)
+const SAVE_VER=23; // 23: skill gems (learned skills become gems of that level, skill points back for the class bonus tree) and a second weapon set (gems.js fixTree) · 22: Life per Second off weapons and armour, damage off gloves: those stats became resistances · 21: a unique's extra traits are its own (it.tr, uniques.js) · 20: mercenaries have a type and gloves and boots slots (companion.js compInit) · 19: Warden and Ranger skill trees (c.mods, c.amods, c.alt gone; points given back) · 18: the Arcanist's skill tree (c.bar, c.sm; skill points given back) · 17: percent stats capped at affix level 40 (old items shrunk; old save backed up) · 16: Ember gems (c.emb, none on old heroes) · 15: second skills (c.alt, all first skills on old heroes) · 14: Ember Rifts (c.rift) · 13: passive tree (c.pas empty, c.pasBoss from progress) · 12: subclasses (c.sub, none on old heroes) · 11: skill modifiers (c.mods, none picked on old heroes) · 10: affix tiers (each old stat gets the tier its value fits) · 9: 9: difficulties (c.diff, c.diffDone, c.dsave) and the endless reach apart (c.endMax) · 8: items reset to the v1.0.48 affix and upgrade rules (each old save is kept as a backup)
 const OLD_BODY_KIND={'Robe':'robe','Leather Vest':'leather','Chain Mail':'chain','Scale Coat':'chain','Plate Armor':'plate'};
 const ITEM_ELEM_OLD={igniteCh:'fireAdd',shockCh:'lightAdd',poisonCh:'poisAdd'};
 // v1.0.211: a stat its slot may no longer have becomes a resistance the item lacks, as good as the old roll's tier.
@@ -674,13 +674,15 @@ function addItemStats(s,eq,cls){
     if(it.arm)s.armor+=it.arm*m*qm;
     if(it.socketed){const h=hostOf(it);for(const sg of it.socketed){const a=stoneStat(sg,h,cls);s[a.k]+=a.v;}} // gems and runes: flat, not upgraded
     const am=affMul(it); /* affixes: upgrades and the tier bonus; implicits: upgrades only */
-    const fx=spdFixed(it);const fm=ancM(it);for(const a of it.affs){if(a.k==='skill')s.skill[a.s]+=ancSkill(it,a.v);else s[fx?spdKey(a.k,cls):a.k]+=a.v*(AFF[a.k].flat?fm:am)*statCut(a.k);}
-    for(const a of it.imp||[]){if(a.k==='skill')s.skill[a.s]+=ancSkill(it,a.v);else if(a.k==='allsk')s.skill=s.skill.map(x=>x+a.v); /* Sunfire Crucible */else s[spdKey(a.k,cls)]+=a.v*(AFF[a.k].flat?fm:m)*statCut(a.k);}
+    const fx=spdFixed(it),fm=ancM(it),foreign=(it.slot==='weapon'||TYPES[it.slot]&&TYPES[it.slot].cls)&&it.cls&&it.cls!==cls; // another class's weapon or off hand
+    const sb=foreign?CLS_BASE[it.cls]:0; // "+ to a skill" on another class's weapon or off hand: that class's gem
+    for(const a of it.affs){if(a.k==='skill')s.skill[sb+a.s]+=ancSkill(it,a.v);else if(sb&&AFF[a.k].skd!=null){const k='skd'+(sb+AFF[a.k].skd);s[k]=(s[k]||0)+a.v*am*statCut(a.k);}else s[foreign&&a.k==='cspd'&&cls!=='arcanist'?'aspd':fx||foreign?spdKey(a.k,cls):a.k]+=a.v*(AFF[a.k].flat?fm:am)*statCut(a.k);}
+    for(const a of it.imp||[]){if(sb&&AFF[a.k]&&AFF[a.k].skd!=null){const k='skd'+(sb+AFF[a.k].skd);s[k]=(s[k]||0)+a.v*m*statCut(a.k);continue;}if(a.k==='skill')s.skill[sb+a.s]+=ancSkill(it,a.v);else if(a.k==='allsk')s.skill=s.skill.map(x=>x+a.v); /* Sunfire Crucible */else s[spdKey(a.k,cls)]+=a.v*(AFF[a.k].flat?fm:m)*statCut(a.k);}
   }
 }
 function calcStats(c,swap,at){
   const C=CLASSES[c.cls],L=c.lvl;
-  const s={life:C.hp+C.hpL*(L-1),res:C.mp+C.mpL*(L-1),dmg:0,armor:0,crit:5,critd:50,aspd:0,cspd:0,cdr:0,move:0,loh:0,regen:0.5+L*0.1,block:0,pot:c.potUp||0,spell:0,bleed:0,poisonCh:0,shockCh:0,igniteCh:0,fireAdd:0,coldAdd:0,lightAdd:0,poisAdd:0,stunCh:0,stunDur:0,pw:{},gold:0,rarity:0,skd0:0,skd1:0,skd2:0,skd3:0,skd4:0,bossdmg:0,lifepct:0,thorns:0,evade:0,dr:0,xp:0,lpk:0,potheal:0,maxres:0,fres:0,cres:0,lres:0,pres:0,ares:0,splash:0,pierce:0,explode:0,dmin:3,dmax:5,wspd:1,mh:null,oh:null,skill:Array(SKILLS[c.cls].length).fill(0),bar:c.bar}; // by skill id
+  const s={life:C.hp+C.hpL*(L-1),res:C.mp+C.mpL*(L-1),dmg:0,armor:0,crit:5,critd:50,aspd:0,cspd:0,cdr:0,move:0,loh:0,regen:0.5+L*0.1,block:0,pot:c.potUp||0,spell:0,bleed:0,poisonCh:0,shockCh:0,igniteCh:0,fireAdd:0,coldAdd:0,lightAdd:0,poisAdd:0,stunCh:0,stunDur:0,pw:{},gold:0,rarity:0,skd0:0,skd1:0,skd2:0,skd3:0,skd4:0,bossdmg:0,lifepct:0,thorns:0,evade:0,dr:0,xp:0,lpk:0,potheal:0,maxres:0,fres:0,cres:0,lres:0,pres:0,ares:0,splash:0,pierce:0,explode:0,dmin:3,dmax:5,wspd:1,mh:null,oh:null,skill:Array(340).fill(0),bar:c.bar}; // by skill id, other classes' gems included (gemdefs.js)
   for(let i=5;i<SKILLS[c.cls].length;i++)s['skd'+i]=0;
   s.cls=c.cls; // power() and set bonuses: which speed stat counts
   s.evade+=C.evade||0;s.move+=C.move||0; // v1.0.124: the Ranger's built-in evasion and speed

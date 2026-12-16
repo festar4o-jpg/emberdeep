@@ -43,18 +43,18 @@ const TRAITS={
   rubble:{u:'quakeplate',cls:'warden',t:'Hitting an armour-broken enemy gives you a small barrier (every 6s at most)',d:'Barrier of 6% of your Life',hit:e=>e.brokenUntil>G.time&&trReady('rubble',6)&&trShield(0.06)},
   aftershock:{u:'tremorblade',cls:'warden',t:'Every 8th hit cracks the ground and stuns around the target',n:0.35,hit:e=>trNth('aftershock',8)&&trBlast(e.x,e.y,70,0.35,'#ffd090',{stun:0.4})},
   riptide:{u:'maelstrom',cls:'warden',t:'Whirlwind heals you a little for each enemy it kills',d:'1.5% Life for each kill while spinning',kill:()=>G.p.spin>0&&trHeal(0.015)},
-  redLanding:{u:'bloodleap',cls:'warden',t:'Leap Slam makes enemies around your landing Bleed',n:0.35,cast:(id)=>{if(id!==1)return false;G.delayed.push({sk:1,t:0.45,fn:()=>{for(const e of trNear(110))trBleed(e,0.35);}});return true;}},
+  redLanding:{u:'bloodleap',cls:'warden',t:'Leap Slam makes enemies around your landing Bleed',n:0.35,cast:(id)=>{if(!isSk(id,'leap_slam'))return false;G.delayed.push({sk:id,t:0.45,fn:()=>{for(const e of trNear(110))trBleed(e,0.35);}});return true;}},
   // ---------- Arcanist ----------
-  wandEcho:{u:'echoes',cls:'arcanist',t:'Every 5th skill (not your basic attack) happens twice',d:'Every 5th skill',cast:(id,sk,r,big)=>{if(!big||id===15||!trNth('wandEcho',5))return false; /* 15: Storm Step would move you again */
+  wandEcho:{u:'echoes',cls:'arcanist',t:'Every 5th skill (not your basic attack) happens twice',d:'Every 5th skill',cast:(id,sk,r,big)=>{if(!big||isSk(id,'storm_step')||!trNth('wandEcho',5))return false; /* 15: Storm Step would move you again */
     G.delayed.push({sk:id,t:0.35,fn:()=>{if(!G.p.dead){sk.cast(r);floatText(G.p.x,G.p.y-G.p.r-24,'Echo!','#c48bff',false);}}});return true;}},
-  snowstorm:{u:'winter',cls:'arcanist',t:'Frost Nova leaves a snowstorm that follows you for 3s',n:0.12,cast:id=>{if(id!==2)return false;G.skz=G.skz.filter(z=>z.k!=='snow');G.skz.push({k:'snow',x:G.p.x,y:G.p.y,t:3,tick:0,R:110,m:0.12,sk:2});return true;}},
+  snowstorm:{u:'winter',cls:'arcanist',t:'Frost Nova leaves a snowstorm that follows you for 3s',n:0.12,cast:id=>{if(!isSk(id,'frost_nova'))return false;G.skz=G.skz.filter(z=>z.k!=='snow');G.skz.push({k:'snow',x:G.p.x,y:G.p.y,t:3,tick:0,R:110,m:0.12,sk:id});return true;}},
   manaSurge:{u:'sorrows',cls:'arcanist',t:'At full Mana, your next skill (not your basic attack) spends 20% more of your Mana and you deal 20% more damage for 1.5s',d:'+20% damage for 1.5s',
     cast:(id,sk,r,big,full)=>{if(!big||!full)return false;G.p.res=Math.max(0,G.p.res-G.stats.res*0.2);floatText(G.p.x,G.p.y-G.p.r-24,'Surge','#9ab0ff',false);return trBuff('manaSurge',0.2,1.5);}},
   starEmbers:{u:'starcaller',cls:'arcanist',t:'Every 4th enemy you kill bursts into burning ash',n:0.35,kill:e=>trNth('starEmbers',4)&&trBlast(e.x,e.y,70,0.35,'#ff8a2a')},
   staticCharge:{u:'stormband',cls:'arcanist',t:'Every 6th hit arcs lightning to another enemy',n:0.3,hit:e=>trNth('staticCharge',6)&&trZap(e,0.3,'#ffe24a')},
   ninthCircle:{u:'ninth',cls:'arcanist',t:'Every 12th hit releases a circle of 9 small bolts',n:0.15,hit:()=>trNth('ninthCircle',12)&&trBurst(9,0.15,'#d8a0ff')},
   cinderTrail:{u:'scattering',cls:'arcanist',t:'Every 5th kill leaves burning ground',n:0.1,kill:e=>trNth('cinderTrail',5)&&trPatch(e.x,e.y,55,2.5,0.1,'fire')},
-  rimeShell:{u:'rimeheart',cls:'arcanist',t:'Frost Nova wraps you in an ice barrier',d:'Barrier of 8% of your Life',cast:id=>id===2&&trShield(0.08)},
+  rimeShell:{u:'rimeheart',cls:'arcanist',t:'Frost Nova wraps you in an ice barrier',d:'Barrier of 8% of your Life',cast:id=>isSk(id,'frost_nova')&&trShield(0.08)},
   stormTap:{u:'stormcaller',cls:'arcanist',t:'Critical hits give back Mana (twice a second at most)',d:'+3 Mana',hit:(e,o,crit)=>crit&&trReady('stormTap',0.5)&&trRes(3)},
   starGazer:{u:'fallingsky',cls:'arcanist',t:'Standing near 4 or more enemies, you deal 10% more damage',d:'+10% damage',tick:()=>trNear(180).length>=4&&trBuff('starGazer',0.1,0.5)},
   // ---------- Ranger ----------
@@ -87,7 +87,7 @@ const TRAITS={
   // ---------- sets: one more piece of the full bonus (act 3+) ----------
   emberOath:{set:'cinderguard',cls:'warden',t:'Every 8th kill gives you 10% more damage for 4s',d:'+10% damage for 4s',kill:()=>trNth('emberOath',8)&&trBuff('emberOath',0.1,4)},
   royalGuard:{set:'hollowking',cls:'warden',t:'Blocking heals you a little (every 2s at most)',d:'2% of your Life',block:()=>trReady('royalGuard',2)&&trHeal(0.02)},
-  winterHeart:{set:'frostbound',cls:'arcanist',t:'You take 10% less damage for 3s after casting Frost Nova',d:'10% less damage for 3s',cast:id=>id===2&&trGuard('winterHeart',0.1,3)},
+  winterHeart:{set:'frostbound',cls:'arcanist',t:'You take 10% less damage for 3s after casting Frost Nova',d:'10% less damage for 3s',cast:id=>isSk(id,'frost_nova')&&trGuard('winterHeart',0.1,3)},
   liveWire:{set:'stormweaver',cls:'arcanist',t:'Being hit zaps a nearby enemy (every 3s at most)',n:0.5,hurt:()=>trReady('liveWire',3)&&trZap(G.p,0.5,'#6a96ff')},
   swornResolve:{set:'oathsworn',cls:'warden',t:'While spinning you deal 8% more damage',d:'+8% damage during Whirlwind',mul:()=>G.p.spin>0?1.08:1},
   stolenTime:{set:'unseenhour',t:'Every 10th critical hit takes 0.5s off your cooldowns',d:'0.5s off each',hit:(e,o,crit)=>crit&&trNth('stolenTime',10)&&(trCdCut(0.5),true)},

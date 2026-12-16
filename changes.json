@@ -1,6 +1,22 @@
 {
-  "latest": "1.0.222",
+  "latest": "1.0.224",
   "notes": [
+    {
+      "v": "1.0.224",
+      "t": [
+        "Skills are gems now: any class can use any of the 103 skills. Find an uncut gem and choose what it becomes",
+        "Skills you had already learned are yours as gems, and all your skill points are back for your new class bonus",
+        "Two weapon sets with a swap button: tie a skill to a set and it changes weapons by itself",
+        "Up to 5 support gems on each skill"
+      ]
+    },
+    {
+      "v": "1.0.223",
+      "t": [
+        "Any weapon on any class: try a bow Warden, a Ranger with an axe or an Arcanist with a greatsword",
+        "Your basic attack follows your weapon: bows shoot, melee weapons swing, wands and staffs fire bolts"
+      ]
+    },
     {
       "v": "1.0.222",
       "t": [

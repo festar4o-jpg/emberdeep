@@ -14,7 +14,7 @@ const COACH_STEPS=[
   ['potion','Low on life: tap the red bottle to drink a potion. Potions refill in town.','potBtn',()=>G.p.hp<G.stats.life*0.45&&G.p.potions>0,()=>G.p.potions<COACH.base.pot||G.p.potions<=0||G.p.hp>=G.stats.life*0.8],
   ['loot','Loot! Walk over it to pick it up.',null,()=>G.loot.some(l=>!l.taken&&l.item&&Math.hypot(l.x-G.p.x,l.y-G.p.y)<300),()=>G.char.bag.length>COACH.base.bag],
   ['equip','Open 🎒 and tap the new item to wear it.','bagBtn',()=>G.char.bag.some(it=>it&&it.rarity>=1),()=>coachWorn()!==COACH.base.eq||!G.char.bag.some(it=>it&&it.rarity>=1)],
-  ['skill','Level up! Tap ✨ to learn a new skill.','skBtn',()=>G.char.skillPts>0&&G.char.lvl>=2,()=>G.char.skills.filter(v=>v>0).length>1||G.char.skillPts===0]];
+  ['skill','You have an uncut skill gem. Tap ✨ and choose a skill.','skBtn',()=>G.char.uncut>0,()=>G.char.skills.filter(v=>v>0).length>1||!G.char.uncut]];
 // only for heroes made since v1.0.163 (c.coach), and not for a player who already has a hero of level 10 or more
 function coachOn(){const c=G.char;return SETTINGS.hints!==false&&!!c&&!!G.p&&!INTRO.on&&!!c.coach&&!SAVES.some(s=>s&&s.id!==c.id&&(s.lvl||0)>=10);}
 const coachWorn=()=>EQ_SLOTS.map(s=>G.char.equip[s]?G.char.equip[s].id:'').join();

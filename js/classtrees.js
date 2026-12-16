@@ -101,12 +101,12 @@ const M=(a,b)=>r=>wmul(a,b,r);
   old(8,m1(3),ARC_C('banSlam','Standard of War','Planting it slams everything nearby'),['fire','Burning Standard'],['light','Storm Standard']);
   old(9,m1(4),hitCh(cls,9,'open','Upheaval'),['light','Storm Wave'],['blood','Red Tide']);
   // War Cry and Battle Banner: their element changes (or the new effect) make them strike too
-  const strikes=id=>{const c=G.char;return arcElem(id)!=='phys'||id===3&&hasMod('wcBlast')||id===8&&hasMod('banSlam');};
+  const strikes=id=>{const c=G.char;return arcElem(id)!=='phys'||isSk(id,'war_cry')&&hasMod('wcBlast')||isSk(id,'battle_banner')&&hasMod('banSlam');};
   const cry=SKILLS.warden[3].cast,banner=SKILLS.warden[8].cast;
-  SKILLS.warden[3]=Object.assign({},SKILLS.warden[3],{cast(r){cry(r);if(strikes(3)){const p=G.p,m=wmul(1.2,0.15,r)*(hasMod('wcBlast')&&arcElem(3)!=='phys'?1.5:1),col=ELEM_COL[arcElem(3)];aoe(p.x,p.y,200,m,{});arcRing(p.x,p.y,205,col);burst(p.x,p.y,24,col,240);}}});
-  SKILLS.warden[8]=Object.assign({},SKILLS.warden[8],{cast(r){banner(r);if(!strikes(8))return;const B=G.banner,x=B.x,y=B.y,m=wmul(0.4,0.05,r),col=ELEM_COL[arcElem(8)];
+  SKILLS.warden[3]=Object.assign({},SKILLS.warden[3],{cast(r){cry(r);if(strikes(3)){const p=G.p,m=wmul(1.2,0.15,r)*(hasMod('wcBlast')&&arcElem(skId('war_cry'))!=='phys'?1.5:1),col=ELEM_COL[arcElem(skId('war_cry'))];aoe(p.x,p.y,200,m,{});arcRing(p.x,p.y,205,col);burst(p.x,p.y,24,col,240);}}});
+  SKILLS.warden[8]=Object.assign({},SKILLS.warden[8],{cast(r){banner(r);if(!strikes(8))return;const B=G.banner,x=B.x,y=B.y,m=wmul(0.4,0.05,r),col=ELEM_COL[arcElem(skId('battle_banner'))];
     if(hasMod('banSlam')){aoe(x,y,150,wmul(1.5,0.18,r),{stun:0.5});arcRing(x,y,155,col);G.shake=Math.max(G.shake,7);}
-    if(arcElem(8)!=='phys'){let tick=1;arcZone(B.t,(z,p,dt)=>{tick-=dt;if(G.banner!==B){z.t=0;return;}if(tick<=0){tick=1;aoe(x,y,BANNER_R,m,{quiet:true});arcRing(x,y,BANNER_R,col);}});}}});
+    if(arcElem(skId('battle_banner'))!=='phys'){let tick=1;arcZone(B.t,(z,p,dt)=>{tick-=dt;if(G.banner!==B){z.t=0;return;}if(tick<=0){tick=1;aoe(x,y,BANNER_R,m,{quiet:true});arcRing(x,y,BANNER_R,col);}});}}});
   const dmg=t=>d=>t.replace('#',d);
   shaped(cls,10,'Blood Nova','🩸','nova',{cd:6,cost:25,sfx:'slam',R:150,mult:M(1.6,0.2),text:dmg('A burst of blood around you for # damage that makes enemies Bleed.')},'stun',['fire','Boiling Nova'],conv,ch);
   shaped(cls,11,'Hemorrhage','💔','det',{cd:4,cost:25,sfx:'stab',of:'blood',mult:M(1.5,0.19),text:dmg('Burst every Bleeding enemy near you for # damage plus 1.5x the bleed it had left. Make them Bleed first.')},null,null,conv,ch);

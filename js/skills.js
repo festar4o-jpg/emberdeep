@@ -68,7 +68,7 @@ const SKILLS={
   ]
 };
 function rk(i){const c=G.char;return c.skills[i]>0?c.skills[i]+(G.stats.skill[i]||0):0;} // i: a skill id (= the button, except for the Arcanist)
-const SPIN_REST=1.5,isWhirl=id=>id===2&&G.char.cls==='warden';
+const SPIN_REST=1.5,isWhirl=id=>isSk(id,'whirlwind');
 // A spin ran out: Whirlwind waits at least SPIN_REST, whatever shortens its cooldown.
 function spinEnd(p){p.spinRest=SPIN_REST;for(let i=0;i<5;i++)if(isWhirl(skillId(G.char,i))&&!(p.cd[i]>=SPIN_REST))p.cd[i]=p.cdMax[i]=SPIN_REST;}
 function skillCd(i){const id=skillId(G.char,i);return id==null?1:arcCd(id);} // i: the button (arctree.js)
@@ -76,23 +76,26 @@ function skillCd(i){const id=skillId(G.char,i);return id==null?1:arcCd(id);} // 
 const ATK_DUR={swing:0.24,stab:0.14,heavy:0.46,flick:0.2,thrust:0.28,bow:0.22};
 function startAtk(style,hand,i){const p=G.p,s=G.stats;if(!style){const w=wOf(G.char.equip.mainhand)||FIST;style=w.anim;}
   const b=G.btn??i,id=skillId(G.char,b),dur=Math.min(ATK_DUR[style]||0.24,id!=null&&isBasic(G.char,id)?skillCd(b)*0.95:0.5);p.atk={style,hand:hand||'mh',t:0,dur};
-  if(id===0&&G.char.cls==='warden')skillSfx('warden',0,style);} // sfx.js: the weapon's whoosh
+  if(isSk(id,'cleave'))skillSfx('warden',0,style);} // sfx.js: the weapon's whoosh
 function tryCast(i){
   const p=G.p;if(G.paused||!p||p.dead||playerFrozen())return; // ailments.js: no casting while frozen
   // v1.0.98: other skills can be used during Leap Slam (in the air) and Whirlwind; only Leap Slam waits for its own landing
-  const id=skillId(G.char,i),r=id==null?0:rk(id);if(r<=0||p.cd[i]>0||p.leap&&(id===1||id===6))return; // i: the button
+  const id=skillId(G.char,i),r=id==null?0:rk(id);if(r<=0||p.cd[i]>0||p.leap&&(isSk(id,'leap_slam')||isSk(id,'charge')))return; // i: the button
   if(isWhirl(id)&&(p.spin>0||p.spinRest>0))return; // v1.0.211: no recast while spinning, nor for SPIN_REST after
   const sk=skillAt(G.char,i); // skillalts.js
   if(sk.soon)return; // v1.0.124: a skill that isn't ready yet
+  if(!isBasic(G.char,id)){const N=skillNeed(id);if(N){sayNeed(N);return;}} // gemdefs.js: wrong weapon
   const lc=lifeCost(i); // Bloodleap Greaves: pay Life instead of Fury
   const cost=modCost(i,sk.cost); // skillmods.js: Rapid Fire
   if(lc?p.hp<=lc+1:p.res<cost){if(!lc&&G.char.cls==='ranger')hintRanger('focus');return;} // hints.js
+  if(!swapFor(id))return; // weaponset.js: a skill tied to the other weapon set
   const full=p.res>=G.stats.res*0.98; /* traits.js: Mantle of Sorrows */
   if(lc){p.hp-=lc;floatText(p.x,p.y-p.r-8,'-'+lc,'#e04060',false);}else p.res-=cost;
   p.cd[i]=skillCd(i);p.cdMax[i]=p.cd[i];
   if(!isBasic(G.char,id)&&hasPw('ouroboros')&&Math.random()<0.3){p.cd[i]=0;floatText(p.x,p.y-p.r-24,'Free!','#ff9a3a',false);
     if(combo('Eye of the Storm'))for(let j=1;j<5;j++)if(j!==i&&p.cd[j]>0)p.cd[j]=Math.max(0,p.cd[j]-1);}
-  if(id===3&&hasPw('cryEcho')){const buff=()=>{if(!G.p.dead&&!G.p.buffAmt)G.p.buffAmt=0.3+0.04*(r-1);warEcho();};G.delayed.push({sk:3,t:CRY_ECHO,fn:buff});} /* uniques.js: Warlord's Visage */
-  G.sk=id;G.btn=i;try{supCast(id,sk,r);}finally{G.sk=null;G.btn=null;}if(sk.sfx)playSfx(sk.sfx);else skillSfx(G.char.cls,id);castMark(id);trRun('cast',id,sk,r,!isBasic(G.char,id),full); /* skillalts.js: a second skill's own sound */ // sfx.js; G.sk: hits from this cast count as this skill (+% skill damage)
-  if(G.char.cls==='arcanist')startAtk(null,'mh',i);else if(G.char.cls==='ranger'){if(!isBasic(G.char,id))startAtk('bow','mh',i);}else if(id===1||id===4||id>=10&&id!==17)startAtk(is2h(G.char.equip.mainhand)?'heavy':'swing','mh',i);
+  if(isSk(id,'war_cry')&&hasPw('cryEcho')){const buff=()=>{if(!G.p.dead&&!G.p.buffAmt)G.p.buffAmt=0.3+0.04*(r-1);warEcho();};G.delayed.push({sk:id,t:CRY_ECHO,fn:buff});} /* uniques.js: Warlord's Visage */
+  G.sk=id;G.btn=i;try{supCast(id,sk,r);}finally{G.sk=null;G.btn=null;}if(sk.sfx)playSfx(sk.sfx);else skillSfx(skOwner(G.char,id),skLocal(id));castMark(id);trRun('cast',id,sk,r,!isBasic(G.char,id),full); /* skillalts.js: a second skill's own sound */ // sfx.js; G.sk: hits from this cast count as this skill (+% skill damage)
+  const wf=weaponFam();if(id>=100){const spell=gemTags(gemKeyAt(G.char,id)).includes('spell');if(spell||!isBasic(G.char,id))startAtk(spell?null:wf==='bow'?'bow':is2h(G.char.equip.mainhand)?'heavy':'swing','mh',i);}
+  else if(G.char.cls==='arcanist')startAtk(null,'mh',i);else if(G.char.cls==='ranger'){if(!isBasic(G.char,id))startAtk(wf&&wf!=='bow'?null:'bow','mh',i);}else if(id===1||id===4||id>=10&&id!==17)startAtk(wf==='bow'?'bow':is2h(G.char.equip.mainhand)?'heavy':'swing','mh',i);
 }

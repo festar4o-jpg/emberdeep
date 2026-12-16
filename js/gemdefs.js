@@ -1,0 +1,148 @@
+'use strict';
+// Definitions for weapons, skill gems and support gems: the one place that says what needs what. Tune here.
+//
+// WEAPON_KIND: every weapon type is one kind. NEED: what a skill's `needs` accepts, and the words the game shows.
+const WEAPON_KIND={sword:'melee',axe:'melee',mace:'melee',dagger:'melee',greatsword:'melee',maul:'melee',scimitar:'melee',spear:'melee',flail:'melee',greataxe:'melee',runeblade:'melee',demonblade:'melee',
+  wand:'caster',scepter:'caster',staff:'caster',rod:'caster',thornstaff:'caster',runewand:'caster',spellblade:'caster',demonstaff:'caster',
+  shortbow:'bow',longbow:'bow',crossbow:'bow',recurve:'bow',repeater:'bow',greatbow:'bow'};
+const NEED={any:{kinds:null,t:'Any weapon',ic:''},melee:{kinds:['melee'],t:'Melee weapon',ic:'⚔️'},bow:{kinds:['bow'],t:'Bow',ic:'🏹'},caster:{kinds:['caster'],t:'Wand, scepter or staff',ic:'🪄'}};
+// Every skill gem: key: [class it comes from, its number in that class's SKILLS, needs, tags].
+// To make a skill need a different weapon, change the third value to any / melee / bow / caster.
+// Tags decide which support gems fit. poison, blood and arcane also count as chaos (gemTags).
+const GEM_DEFS={
+  // warden
+  cleave:['warden',0,'melee','attack melee area physical'],
+  leap_slam:['warden',1,'melee','attack melee area movement lightning'],
+  whirlwind:['warden',2,'melee','attack melee area duration blood'],
+  war_cry:['warden',3,'any','spell warcry buff physical'],
+  earthshatter:['warden',4,'melee','attack melee area fire'],
+  rending_strike:['warden',5,'melee','attack melee blood'],
+  charge:['warden',6,'melee','attack melee movement lightning'],
+  blade_fan:['warden',7,'melee','attack projectile blood'],
+  battle_banner:['warden',8,'any','spell buff duration area physical'],
+  seismic_wave:['warden',9,'melee','attack melee area fire'],
+  blood_nova:['warden',10,'melee','attack melee area blood'],
+  hemorrhage:['warden',11,'melee','attack melee area detonate blood'],
+  searing_slash:['warden',12,'melee','attack melee area fire'],
+  molten_hammer:['warden',13,'melee','attack projectile area fire'],
+  eruption:['warden',14,'melee','attack melee area fire'],
+  thunder_spear:['warden',15,'melee','attack projectile lightning'],
+  thunderclap:['warden',16,'melee','attack melee area lightning'],
+  storm_totem:['warden',17,'any','spell totem duration lightning'],
+  rime_cleave:['warden',18,'melee','attack melee area cold'],
+  ice_javelin:['warden',19,'melee','attack projectile cold'],
+  glacier_smash:['warden',20,'melee','attack melee area cold'],
+  permafrost:['warden',21,'any','spell area duration cold'],
+  frostquake:['warden',22,'melee','attack melee area cold'],
+  shield_slam:['warden',23,'melee','attack melee area physical'],
+  bastion:['warden',24,'melee','attack melee area physical'],
+  reaping_arc:['warden',25,'melee','attack melee area blood'],
+  blood_rite:['warden',26,'melee','attack melee area blood'],
+  magma_slam:['warden',27,'melee','attack melee area fire'],
+  ember_banner:['warden',28,'any','spell totem duration fire'],
+  storm_aura:['warden',29,'any','spell area duration lightning'],
+  skybreaker:['warden',30,'melee','attack projectile lightning'],
+  frozen_bastion:['warden',31,'melee','attack melee area cold'],
+  icebreaker:['warden',32,'melee','attack melee area cold'],
+  // arcanist
+  arcane_bolt:['arcanist',0,'any','spell projectile arcane'],
+  fireball:['arcanist',1,'any','spell projectile area fire'],
+  frost_nova:['arcanist',2,'any','spell area cold'],
+  chain_lightning:['arcanist',3,'any','spell lightning'],
+  meteor:['arcanist',4,'any','spell area fire'],
+  ice_shards:['arcanist',5,'any','spell projectile cold'],
+  firewall:['arcanist',6,'any','spell area duration fire'],
+  ice_barrier:['arcanist',7,'any','spell area buff duration cold'],
+  storm_orb:['arcanist',8,'any','spell duration lightning'],
+  black_hole:['arcanist',9,'any','spell area duration arcane'],
+  flame_wave:['arcanist',10,'any','spell area fire'],
+  combustion:['arcanist',11,'any','spell area detonate fire'],
+  glacial_spike:['arcanist',12,'any','spell projectile cold'],
+  blizzard:['arcanist',13,'any','spell area duration cold'],
+  thunderstrike:['arcanist',14,'any','spell area lightning'],
+  storm_step:['arcanist',15,'any','spell area movement lightning'],
+  static_field:['arcanist',16,'any','spell area duration lightning'],
+  venom_dart:['arcanist',17,'any','spell projectile poison'],
+  toxic_cloud:['arcanist',18,'any','spell area duration poison'],
+  plague_hex:['arcanist',19,'any','spell area duration poison'],
+  serpent_swarm:['arcanist',20,'any','spell projectile poison'],
+  rupture:['arcanist',21,'any','spell area detonate poison'],
+  judgement:['arcanist',22,'any','spell area lightning'],
+  tesla_coil:['arcanist',23,'any','spell totem duration lightning'],
+  inferno:['arcanist',24,'any','spell area duration fire'],
+  phoenix_burst:['arcanist',25,'any','spell area fire'],
+  absolute_zero:['arcanist',26,'any','spell area cold'],
+  glacier_prison:['arcanist',27,'any','spell area duration cold'],
+  pestilence:['arcanist',28,'any','spell area duration poison'],
+  rot_bloom:['arcanist',29,'any','spell area detonate poison'],
+  // ranger
+  arrow_shot:['ranger',0,'bow','attack projectile physical'],
+  multishot:['ranger',1,'bow','attack projectile physical'],
+  spike_trap:['ranger',2,'any','attack trap area physical'],
+  call_of_the_wild:['ranger',3,'any','spell minion duration physical'],
+  rain_of_arrows:['ranger',4,'bow','attack area duration physical'],
+  piercing_shot:['ranger',5,'bow','attack projectile physical'],
+  vault:['ranger',6,'any','spell movement area duration physical'],
+  fire_trap:['ranger',7,'any','attack trap area duration fire'],
+  hawk:['ranger',8,'any','spell minion duration physical'],
+  explosive_arrow:['ranger',9,'bow','attack projectile area fire'],
+  flame_arrow:['ranger',10,'bow','attack projectile fire'],
+  cinder_volley:['ranger',11,'bow','attack area fire'],
+  kindled_burst:['ranger',12,'any','spell area detonate fire'],
+  frost_arrow:['ranger',13,'bow','attack projectile cold'],
+  frost_fan:['ranger',14,'bow','attack area cold'],
+  freezing_snare:['ranger',15,'any','attack trap area cold'],
+  hail_storm:['ranger',16,'bow','attack area duration cold'],
+  winter_ward:['ranger',17,'any','spell area cold'],
+  venom_arrow:['ranger',18,'bow','attack projectile poison'],
+  noxious_burst:['ranger',19,'any','spell area poison'],
+  spore_rain:['ranger',20,'bow','attack area duration poison'],
+  viper_fan:['ranger',21,'bow','attack area poison'],
+  toxin_burst:['ranger',22,'any','spell area detonate poison'],
+  lightning_arrow:['ranger',23,'bow','attack projectile lightning'],
+  thunder_volley:['ranger',24,'bow','attack area lightning'],
+  tempest_trap:['ranger',25,'any','attack trap area lightning'],
+  static_rain:['ranger',26,'bow','attack area duration lightning'],
+  shock_nova:['ranger',27,'any','spell area lightning'],
+  spirit_wolves:['ranger',28,'any','spell minion totem duration physical'],
+  rending_pounce:['ranger',29,'any','attack minion area physical'],
+  sniper_shot:['ranger',30,'bow','attack projectile physical'],
+  arrow_barrage:['ranger',31,'bow','attack area physical'],
+  inferno_arrow:['ranger',32,'bow','attack projectile area fire'],
+  rain_of_fire:['ranger',33,'bow','attack area duration fire'],
+  glacial_arrow:['ranger',34,'bow','attack projectile cold'],
+  frozen_field:['ranger',35,'bow','attack area duration cold'],
+  plague_arrow:['ranger',36,'bow','attack projectile area poison'],
+  death_cloud:['ranger',37,'any','spell area duration poison'],
+  thunderbolt:['ranger',38,'bow','attack projectile lightning'],
+  storm_barrage:['ranger',39,'bow','attack area lightning'],
+};
+// Every support gem: the tags a skill must have (need) or must not have (not). What each one does is in support.js.
+const SUPPORT_TAGS={ember:{},frost:{},storm:{},venom:{},leech:{},execute:{},chain:{},haste:{},
+  split:{need:['projectile']},spread:{need:['area']},focus:{need:['area']},echo:{not:['movement','minion','detonate','buff']}};
+// skills that take no support gems at all, and single exceptions to the tags
+const SUPPORT_NONE=['war_cry','battle_banner'],SUPPORT_NEVER={echo:['whirlwind']};
+const GEM_AT={};for(const k in GEM_DEFS){const [cls,id]=GEM_DEFS[k];(GEM_AT[cls]||(GEM_AT[cls]=[]))[id]=k;}
+const gemTags=k=>{const t=GEM_DEFS[k][3].split(' ');return t.some(x=>x==='poison'||x==='blood'||x==='arcane')?t.concat('chaos'):t;};
+// why support s can't go on gem k, in words; '' when it fits
+function supportWhyNot(s,k){if(SUPPORT_NONE.includes(k))return 'This skill takes no support gems';
+  if((SUPPORT_NEVER[s]||[]).includes(k))return 'Not on this skill';
+  const R=SUPPORT_TAGS[s],t=gemTags(k),miss=(R.need||[]).find(x=>!t.includes(x)),bad=(R.not||[]).find(x=>t.includes(x));
+  return miss?`Needs a skill with ${miss}`:bad?`Not for ${bad} skills`:'';}
+const supportFitsGem=(s,k)=>!supportWhyNot(s,k);
+// Skill ids: a hero's own class's skills keep their numbers (0-99); a gem from another class is its number there plus
+// that class's base. Everything that stores or passes a skill id (c.skills, c.bar, c.sm, c.sup, G.sk) uses these.
+const CLS_BASE={warden:100,arcanist:200,ranger:300},CLS_OF=[null,'warden','arcanist','ranger'];
+const skOwner=(c,id)=>id<100?c.cls:CLS_OF[Math.floor(id/100)],skLocal=id=>id%100;
+const skDef=(c,id)=>id==null?null:(SKILLS[skOwner(c,id)]||[])[skLocal(id)]||null;
+const skTree=(c,id)=>TREES[skOwner(c,id)];
+const gemKeyAt=(c,id)=>id==null?null:(GEM_AT[skOwner(c,id)]||[])[skLocal(id)]||null;
+const gemIdOf=(c,k)=>{const D=GEM_DEFS[k];return D[0]===c.cls?D[1]:CLS_BASE[D[0]]+D[1];};
+// The skill id a key has for the hero being played, and whether id is that skill.
+const skId=k=>G.char?gemIdOf(G.char,k):-1;
+const isSk=(id,k)=>id!=null&&id===skId(k);
+// What the hero is holding, as kinds (empty hands are fists: melee), and whether that lets them use skill `id`.
+function heldKinds(e=G.char.equip){const k=[e.mainhand,e.offhand].map(it=>it&&it.slot==='weapon'&&WEAPON_KIND[it.wt]).filter(Boolean);return k.length?k:['melee'];}
+function skillNeed(id){const k=gemKeyAt(G.char,id),N=k&&NEED[GEM_DEFS[k][2]];return N&&N.kinds&&!heldKinds(setEquip(G.char,id)).some(x=>N.kinds.includes(x))?N:null;}
+let reqMsgAt=0;
+function sayNeed(N){const t=Date.now();if(t-reqMsgAt<1200)return;reqMsgAt=t;floatText(G.p.x,G.p.y-G.p.r-24,'Requires: '+N.t,'#ff9a8a',false);}

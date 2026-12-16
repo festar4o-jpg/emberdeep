@@ -23,12 +23,12 @@ const ADD_ELEM={fireAdd:'fire',coldAdd:'cold',lightAdd:'light',poisAdd:'pois'};
 const ADD_BASE={fire:20,cold:25,light:25,pois:25}; // the chance added damage has by itself to Ignite / Chill / Shock / Poison
 const addedPct=s=>(s.fireAdd||0)+(s.coldAdd||0)+(s.lightAdd||0)+(s.poisAdd||0); // % extra damage on direct hits (game.js hitEnemy)
 function applyAilments(e,d,opts){if(e.dead||opts.dot||opts.haz&&!opts.ign||opts.splashed)return;
-  const s=G.stats,el=opts.el||hitElem(),c=G.char,fb=c&&c.cls==='arcanist'&&firstSk(1),roll=ch=>ch>0&&Math.random()*100<ch;
+  const s=G.stats,el=opts.el||hitElem(),c=G.char,fb=c&&firstSk('fireball'),roll=ch=>ch>0&&Math.random()*100<ch;
   const has=x=>el===x||!!(s[x+'Add']>0); // 'fire' | 'cold' | 'light' | 'pois'
-  let ig=has('fire')?(el==='fire'?(c.cls==='arcanist'&&firstSk(4)?AIL_METEOR:AIL_BASE.fire)+(focusOn('fire',1)?25:0):ADD_BASE.fire)+(s.igniteCh||0):0;
-  if(fb&&hasMod('ignite')||opts.ign||c&&c.cls==='ranger'&&G.sk===7&&hasMod('ftSear'))ig=100; /* skillalts.js: Searing Trap */
+  let ig=has('fire')?(el==='fire'?(firstSk('meteor')?AIL_METEOR:AIL_BASE.fire)+(focusOn('fire',1)?25:0):ADD_BASE.fire)+(s.igniteCh||0):0;
+  if(fb&&hasMod('ignite')||opts.ign||c&&firstSk('fire_trap')&&hasMod('ftSear'))ig=100; /* skillalts.js: Searing Trap */
   if(roll(ig))igniteHit(e,d);
-  const stat=c&&c.cls==='arcanist'&&firstSk(3)&&hasMod('static'),conduct=el==='light'&&(e.chillT>0||e.frozen>0)&&comboOn('conductor');
+  const stat=c&&firstSk('chain_lightning')&&hasMod('static'),conduct=el==='light'&&(e.chillT>0||e.frozen>0)&&comboOn('conductor');
   const sh=has('light')?(el==='light'?AIL_BASE.light+(focusOn('light',1)?20:0):ADD_BASE.light)+(s.shockCh||0):0;
   if(stat)shockHit(e,2);else if(conduct)shockHit(e,1);else if(roll(sh))shockHit(e,1);
   if(el==='cold')chillHit(e,opts.chill?0.5:CHILL_SLOW,Math.max(CHILL_DUR,opts.chill||0),!!opts.chill); // Cold Snap (opts.chill): slows only, never builds a freeze

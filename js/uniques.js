@@ -19,35 +19,35 @@ const BONE_WARD=2,BONE_WARD_MAX=10,BONE_WARD_T=5,FURY_HITS=3,FURY_MUL=1.5,FURY_T
 const HOOK_N=2,HOOK_R=200,CRY_ECHO=3,DOOR_MAX=10,DOOR_MULT=0.4,HOOK_KEEP=0.5;
 const UPOW={
   // v1.0.71 (G.sk: the skill a hit comes from, game.js)
-  cleaveBleed:{cls:'warden',t:'Cleave makes every enemy it hits bleed',d:()=>`Bleeds for ${pwHit(0.8/3*(1+0.12*(pwRank(0)-1)))} per second for 3s`},
+  cleaveBleed:{cls:'warden',t:'Cleave makes every enemy it hits bleed',d:()=>`Bleeds for ${pwHit(0.8/3*(1+0.12*(pwRank(skId('cleave'))-1)))} per second for 3s`},
   warcryShield:{cls:'warden',t:'War Cry also raises a barrier that soaks damage for 6s',d:()=>`Absorbs ${pwLife(0.25)} damage (25% of your Life)`},
   leapFire:{cls:'warden',t:'Leap Slam leaves burning ground where you land',d:()=>pwDet(0.35*2,'per second for 3s')},
-  whirlCrit:{cls:'warden',t:'Whirlwind hits always crit',d:()=>`Every spin hit is a crit: ${pwHit((0.5+0.07*(pwRank(2)-1))*(1+(G.stats?G.stats.critd:50)/100))} each`},
+  whirlCrit:{cls:'warden',t:'Whirlwind hits always crit',d:()=>`Every spin hit is a crit: ${pwHit((0.5+0.07*(pwRank(skId('whirlwind'))-1))*(1+(G.stats?G.stats.critd:50)/100))} each`},
   shatterArmor:{cls:'warden',t:'Earthshatter breaks armour: enemies it hits take 25% more damage for 5s',d:()=>'+25% damage taken for 5 seconds'},
   // v1.0.188: second traits for Warden uniques (effects below: bleedHook, doorBlock, doorRelease; cryEcho in skills.js tryCast)
   bleedHook:{cls:'warden',t:`A bleeding enemy that dies passes half its Bleed to up to ${HOOK_N} enemies nearby and hooks them toward where it fell`,d:()=>`Reaches ${HOOK_R/TILE|0} tiles (heavy monsters are dragged half as far, bosses a quarter)`},
   cryEcho:{cls:'warden',t:`War Cry echoes ${CRY_ECHO} seconds later: its damage boost runs longer, with a little more healing and Fury`,d:()=>'Boost lasts at least 4.5s more · heals 8% of your Life · 10 Fury'},
   doorCharge:{cls:'warden',t:`Each block charges the door (up to ${DOOR_MAX}). Your next Leap Slam releases it all in a huge blast`,d:()=>pwDet(DOOR_MULT,`per charge · ${G.p&&G.p.doorN||0}/${DOOR_MAX} charges, ≈${pwHit(DOOR_MULT*DOOR_MAX)} when full`)},
-  boltChain:{cls:'arcanist',t:'Arcane Bolt jumps to a second enemy',d:()=>pwDet(0.6*(0.95+0.12*(pwRank(0)-1)),'to the next enemy within 220')},
-  novaSpikes:{cls:'arcanist',t:'Frost Nova also fires 8 ice shards outward',d:()=>pwDet(0.5+0.05*(pwRank(2)-1),'per shard')},
-  meteorShower:{cls:'arcanist',t:'Meteor calls down 3 smaller meteors around it',d:()=>pwDet(0.4*(3.8+0.45*(pwRank(4)-1)),'each, a moment later')},
-  chainBlast:{cls:'arcanist',t:"Chain Lightning's last jump explodes",d:()=>pwDet(1.5*(1.25+0.15*(pwRank(3)-1)),'in a small area')},
+  boltChain:{cls:'arcanist',t:'Arcane Bolt jumps to a second enemy',d:()=>pwDet(0.6*(0.95+0.12*(pwRank(skId('arcane_bolt'))-1)),'to the next enemy within 220')},
+  novaSpikes:{cls:'arcanist',t:'Frost Nova also fires 8 ice shards outward',d:()=>pwDet(0.5+0.05*(pwRank(skId('frost_nova'))-1),'per shard')},
+  meteorShower:{cls:'arcanist',t:'Meteor calls down 3 smaller meteors around it',d:()=>pwDet(0.4*(3.8+0.45*(pwRank(skId('meteor'))-1)),'each, a moment later')},
+  chainBlast:{cls:'arcanist',t:"Chain Lightning's last jump explodes",d:()=>pwDet(1.5*(1.25+0.15*(pwRank(skId('chain_lightning'))-1)),'in a small area')},
   manaShield:{cls:'arcanist',t:'25% of damage you take is paid with Mana instead',d:()=>`Up to 25% of each hit, while you have ${G.stats?Math.round(G.stats.res*0.1):10}+ Mana`},
   soulHarvest:{cls:null,t:'Each kill gives a Soul (up to 10): +2% damage per Soul; they fade one by one without kills',d:()=>'Up to +20% damage at 10 Souls; one fades each second after 4s without a kill'},
   thornBurst:{cls:null,t:'When you are hit, thorns burst from you (once a second)',d:()=>pwDet(0.6,'to every enemy around you')},
-  arcaneFan:{cls:'arcanist',t:'Arcane Bolt fires two more bolts in a fan',d:()=>pwDet(0.6*(0.95+0.12*(pwRank(0)-1)),'per extra bolt')},
-  shockwave:{cls:'warden',t:'When Cleave hits an enemy, it fires a shockwave forward that passes through enemies',d:()=>pwDet(0.6*(1+0.12*(pwRank(0)-1)),'to every enemy it passes (no hit, no shockwave)')},
+  arcaneFan:{cls:'arcanist',t:'Arcane Bolt fires two more bolts in a fan',d:()=>pwDet(0.6*(0.95+0.12*(pwRank(skId('arcane_bolt'))-1)),'per extra bolt')},
+  shockwave:{cls:'warden',t:'When Cleave hits an enemy, it fires a shockwave forward that passes through enemies',d:()=>pwDet(0.6*(1+0.12*(pwRank(skId('cleave'))-1)),'to every enemy it passes (no hit, no shockwave)')},
   pull:{cls:'warden',t:'Whirlwind pulls nearby enemies in',d:()=>'Pulls from almost 3× Whirlwind\'s reach, 4 times per second (heavy monsters half as far, bosses a quarter)'},
-  bloodleap:{cls:'warden',t:'Leap Slam has no cooldown but costs 8% of your Life instead of Fury',d:()=>`Costs ${pwLife(0.08)} Life per leap now · `+pwDet(1.8+0.22*(pwRank(1)-1),'and stuns')},
+  bloodleap:{cls:'warden',t:'Leap Slam has no cooldown but costs 8% of your Life instead of Fury',d:()=>`Costs ${pwLife(0.08)} Life per leap now · `+pwDet(1.8+0.22*(pwRank(skId('leap_slam'))-1),'and stuns')},
   counter:{cls:'warden',t:'Blocking an attack releases a shockwave around you',d:()=>pwDet(0.9,'to enemies around you')},
-  quake:{cls:'warden',t:'Leap Slam sets off Earthshatter where you land',d:()=>pwDet(3.2+0.4*(pwRank(4)-1),'in a wide area, stuns')},
-  faultline:{cls:'warden',t:'Earthshatter cooldown is halved',d:()=>{const c=SKILLS.warden[4].cd*(1-(G.stats.cdr||0)/100);return `Cooldown ${c.toFixed(1)}s → ${(c/2).toFixed(1)}s · `+pwDet(3.2+0.4*(pwRank(4)-1),'per quake');}},
-  split:{cls:'arcanist',t:'Fireball splits into 3',d:()=>'3 fireballs, each '+pwDet(0.55*(1.7+0.22*(pwRank(1)-1)),'in an area')+' (one normal Fireball: '+pwHit(1.7+0.22*(pwRank(1)-1))+')'},
-  frostward:{cls:'arcanist',t:'Frost Nova casts itself when you are hit (every 4s at most)',d:()=>pwDet(0.8+0.1*(pwRank(2)-1),'to enemies around you, freezes')},
-  endless:{cls:'arcanist',t:'Chain Lightning never stops bouncing while you have over 50% Mana',d:()=>`Up to 30 jumps instead of ${Math.min(8,3+Math.floor((pwRank(3)-1)/2))}, each `+pwDet(1.25+0.15*(pwRank(3)-1),'')},
-  skyfall:{cls:'arcanist',t:'A Meteor falls on a nearby enemy every 8s',d:()=>pwDet(3.8+0.45*(pwRank(4)-1),'on impact')+' · then '+pwDet(2*(0.3+0.04*(pwRank(4)-1)),'per second for 3s')},
-  blast:{cls:'arcanist',t:'Arcane Bolt explodes on impact',d:()=>'The explosion deals '+pwDet(0.95+0.12*(pwRank(0)-1),'to every enemy around the hit')},
-  homing:{cls:'arcanist',t:'Arcane Bolts seek out enemies',d:()=>'Bolts curve toward the nearest enemy (same damage: '+pwDet(0.95+0.12*(pwRank(0)-1),'')+')'},
+  quake:{cls:'warden',t:'Leap Slam sets off Earthshatter where you land',d:()=>pwDet(3.2+0.4*(pwRank(skId('earthshatter'))-1),'in a wide area, stuns')},
+  faultline:{cls:'warden',t:'Earthshatter cooldown is halved',d:()=>{const c=SKILLS.warden[4].cd*(1-(G.stats.cdr||0)/100);return `Cooldown ${c.toFixed(1)}s → ${(c/2).toFixed(1)}s · `+pwDet(3.2+0.4*(pwRank(skId('earthshatter'))-1),'per quake');}},
+  split:{cls:'arcanist',t:'Fireball splits into 3',d:()=>'3 fireballs, each '+pwDet(0.55*(1.7+0.22*(pwRank(skId('fireball'))-1)),'in an area')+' (one normal Fireball: '+pwHit(1.7+0.22*(pwRank(skId('fireball'))-1))+')'},
+  frostward:{cls:'arcanist',t:'Frost Nova casts itself when you are hit (every 4s at most)',d:()=>pwDet(0.8+0.1*(pwRank(skId('frost_nova'))-1),'to enemies around you, freezes')},
+  endless:{cls:'arcanist',t:'Chain Lightning never stops bouncing while you have over 50% Mana',d:()=>`Up to 30 jumps instead of ${Math.min(8,3+Math.floor((pwRank(skId('chain_lightning'))-1)/2))}, each `+pwDet(1.25+0.15*(pwRank(skId('chain_lightning'))-1),'')},
+  skyfall:{cls:'arcanist',t:'A Meteor falls on a nearby enemy every 8s',d:()=>pwDet(3.8+0.45*(pwRank(skId('meteor'))-1),'on impact')+' · then '+pwDet(2*(0.3+0.04*(pwRank(skId('meteor'))-1)),'per second for 3s')},
+  blast:{cls:'arcanist',t:'Arcane Bolt explodes on impact',d:()=>'The explosion deals '+pwDet(0.95+0.12*(pwRank(skId('arcane_bolt'))-1),'to every enemy around the hit')},
+  homing:{cls:'arcanist',t:'Arcane Bolts seek out enemies',d:()=>'Bolts curve toward the nearest enemy (same damage: '+pwDet(0.95+0.12*(pwRank(skId('arcane_bolt'))-1),'')+')'},
   burnAura:{t:'Burning aura: enemies close to you take fire damage',d:()=>pwDet(2*AURA_MULT,'per second to each enemy close to you')},
   lastBreath:{t:'Dropping below 30% Life heals you for 30% and blasts enemies away (every 30s at most)',d:()=>`Heals ${pwLife(0.3)} Life · blast `+pwDet(0.5,'to enemies around you')},
   fireTrail:{t:'You leave a trail of fire that burns enemies',d:()=>pwDet(2*TRAIL_MULT,'per second to enemies in the fire')},
@@ -56,8 +56,8 @@ const UPOW={
   // set bonus powers
   cinderCleave:{cls:'warden',t:'Cleave leaves burning ground',d:()=>pwDet(2*CINDER_MULT,'per second to enemies on it')},
   shatter:{cls:'arcanist',t:'Frozen enemies explode into ice shards when they die',d:()=>'8 shards, each '+pwDet(0.6,'')},
-  stormweave:{cls:'arcanist',t:'Chain Lightning bounces 4 extra times',d:()=>{const n=Math.min(8,3+Math.floor((pwRank(3)-1)/2));return `${n} → ${n+4} enemies, each `+pwDet(1.25+0.15*(pwRank(3)-1),'');}},
-  oathspin:{cls:'warden',t:'Whirlwind lasts twice as long',d:()=>{const t=2+0.1*(pwRank(2)-1);return `${t.toFixed(1)}s → ${(2*t).toFixed(1)}s of spinning, `+pwDet(0.5+0.07*(pwRank(2)-1),'4 times per second');}},
+  stormweave:{cls:'arcanist',t:'Chain Lightning bounces 4 extra times',d:()=>{const n=Math.min(8,3+Math.floor((pwRank(skId('chain_lightning'))-1)/2));return `${n} → ${n+4} enemies, each `+pwDet(1.25+0.15*(pwRank(skId('chain_lightning'))-1),'');}},
+  oathspin:{cls:'warden',t:'Whirlwind lasts twice as long',d:()=>{const t=2+0.1*(pwRank(skId('whirlwind'))-1);return `${t.toFixed(1)}s → ${(2*t).toFixed(1)}s of spinning, `+pwDet(0.5+0.07*(pwRank(skId('whirlwind'))-1),'4 times per second');}},
   veilCrit:{t:'Critical hits heal you for 1% of your Life',d:()=>`${pwLife(0.01)} Life per critical hit (${Math.round(G.stats.crit)}% crit chance)`},
   // Runebind powers (each pairs with a unique: see COMBOS)
   ignite:{t:'Your hits set enemies on fire',d:()=>pwDet(IGNITE_MULT,`per second for ${IGNITE_T}s (a new hit renews the fire)`)},
@@ -78,9 +78,9 @@ const UPOW={
   coldBite:{t:`Your hits Chill enemies (${Math.round(BITE_SLOW*100)}% slower), and Chilled or Frozen enemies take ${Math.round((BITE_MUL-1)*100)}% more damage from you`,d:()=>`Chilled for 2s (${Math.round(BITE_SLOW*100)}% slower) · +${Math.round((BITE_MUL-1)*100)}% damage to them · this Chill never builds a Freeze on its own`},
   emberStrike:{t:`Every ${EMBER_EVERY}th hit erupts in fire around its target`,d:()=>pwDet(EMBER_MULT,`to enemies around the target · ${G.p&&G.p.emberN||0}/${EMBER_EVERY}`)},
   // v1.0.133: the Ranger's (hooks in ranger.js, skills.js Arrow Shot, game.js shoot/projectiles/tryDodge, subclasses.js arrowMul)
-  ricochet:{cls:'ranger',t:"Arrow Shot's arrows ricochet to another enemy nearby",d:()=>pwDet(0.6*(1+0.12*(pwRank(0)-1)),'to the next enemy within 250')},
+  ricochet:{cls:'ranger',t:"Arrow Shot's arrows ricochet to another enemy nearby",d:()=>pwDet(0.6*(1+0.12*(pwRank(skId('arrow_shot'))-1)),'to the next enemy within 250')},
   wolfFang:{cls:'ranger',t:"Your wolf's bites make enemies Bleed, and it has 30% more Life",d:()=>`Bleeds for 80% of each bite over 3s · +30% wolf Life`},
-  rainFollow:{cls:'ranger',t:'Rain of Arrows follows you, and lasts 1s longer',d:()=>`${RAIN_T+1}s of volleys around you, each `+pwDet(0.6+0.07*(pwRank(4)-1),'')},
+  rainFollow:{cls:'ranger',t:'Rain of Arrows follows you, and lasts 1s longer',d:()=>`${RAIN_T+1}s of volleys around you, each `+pwDet(0.6+0.07*(pwRank(skId('rain_of_arrows'))-1),'')},
   trapChain:{cls:'ranger',t:'A trap that springs sets off your other traps within 250',d:()=>`Up to ${TRAP_MAX*2} traps at once with Cluster Traps, all in one go`},
   arrowMark:{cls:'ranger',t:'Your arrows Mark enemies for 2s: Marked enemies take 10% more damage',d:()=>'+10% damage taken for 2s (a Hawk\'s Mark is stronger and wins)'},
   dodgeCaltrops:{cls:'ranger',t:'Your dodge leaves caltrops behind',d:()=>pwDet(0.4,'twice a second for 3s, and 50% slower enemies')},
@@ -350,19 +350,19 @@ function doorRelease(){const p=G.p,n=p.doorN||0;if(!n)return;p.doorN=0;const R=1
 function pullIn(r,step){const p=G.p;for(const e of G.enemies){if(e.dead||e.hidden)continue;const d=dist(e,p);if(d>r||d<p.r+e.r+6)continue;
   const k=e.type==='boss'?0.25:ETYPES[e.type].heavy?0.5:1,m=Math.min(step*k,d-p.r-e.r-6),a=Math.atan2(p.y-e.y,p.x-e.x);moveEnt(e,Math.cos(a)*m,Math.sin(a)*m);}}
 // Bloodleap Greaves: Leap Slam's cost in Life (0 = normal Fury cost).
-const lifeCost=i=>{const bl=G.char.cls==='warden'&&skillId(G.char,i)===1&&hasPw('bloodleap')?Math.round(G.stats.life*0.08):0;if(!hasKs('bloodmagic'))return bl; // passives.js: Blood Magic
+const lifeCost=i=>{const bl=isSk(skillId(G.char,i),'leap_slam')&&hasPw('bloodleap')?Math.round(G.stats.life*0.08):0;if(!hasKs('bloodmagic'))return bl; // passives.js: Blood Magic
   const cost=modCost(i,skillAt(G.char,i).cost);return Math.max(bl,cost>0?Math.max(1,Math.round(cost/Math.max(1,G.stats.res)*G.stats.life)):0);};
 // The Last Door: shockwave on block.
 function counterBlast(){const p=G.p;if(p.counterCd>0)return;p.counterCd=0.6;aoe(p.x,p.y,130,0.9,{kb:90,splashed:true});
   G.fx.push({type:'ring',x:p.x,y:p.y,r0:12,r1:135,t:0,max:0.3,col:'#cfd6dc'});}
 // Worldbreaker: an Earthshatter at a fixed spot (Leap Slam landing).
-function earthshatterAt(x,y){const r=pwRank(4);G.fx.push({type:'tele',x,y,r:165,t:0,max:0.35,col:'#ff7a2a',own:1});
+function earthshatterAt(x,y){const r=pwRank(skId('earthshatter'));G.fx.push({type:'tele',x,y,r:165,t:0,max:0.35,col:'#ff7a2a',own:1});
   G.delayed.push({sk:G.sk,t:0.35,fn:()=>{aoe(x,y,165,3.2+0.4*(r-1),{stun:1.5});G.shake=14;G.hitStop=0.07;fxCracks(x,y,175);G.fx.push({type:'ring',x,y,r0:20,r1:175,t:0,max:0.4,col:'#ff7a2a'});burst(x,y,40,'#c8763a',260);}});}
 // Rimeheart Vestment: a free Frost Nova when you get hit.
-function autoNova(){const p=G.p;if(p.novaCd>0)return;p.novaCd=4;const r=pwRank(2);
+function autoNova(){const p=G.p;if(p.novaCd>0)return;p.novaCd=4;const r=pwRank(skId('frost_nova'));
   aoe(p.x,p.y,150,0.8+0.1*(r-1),{freeze:1.8+0.1*r});G.fx.push({type:'ring',x:p.x,y:p.y,r0:10,r1:155,t:0,max:0.4,col:'#9fe4ff'});burst(p.x,p.y,30,'#bff0ff',240);}
 // Eye of the Falling Sky: a free Meteor.
-function meteorAt(x,y){const r=pwRank(4);G.fx.push({type:'tele',x,y,r:120,t:0,max:0.8,col:'#ff5a1a',own:1,meteor:1});
+function meteorAt(x,y){const r=pwRank(skId('meteor'));G.fx.push({type:'tele',x,y,r:120,t:0,max:0.8,col:'#ff5a1a',own:1,meteor:1});
   G.delayed.push({sk:G.sk,t:0.8,fn:()=>{aoe(x,y,120,3.8+0.45*(r-1),{});G.shake=12;G.hitStop=0.06;fxExplosion(x,y,120);burst(x,y,50,'#ff8a2a',300);G.fx.push({type:'ring',x,y,r0:20,r1:130,t:0,max:0.35,col:'#ffb04a'});
     G.hazards.push({sk:G.sk,x,y,r:110,t:3,tick:0,mult:0.3+0.04*(r-1)});}});}
 // Litany of Ash: turn a bolt toward the nearest enemy.

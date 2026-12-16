@@ -51,14 +51,14 @@ function modTick(p,dt){
 // Leap Slam just landed
 function leapMods(p,L){const x=p.x,y=p.y;
   if(hasMod('aftershock')){G.fx.push({type:'tele',x,y,r:95,t:0,max:1,col:'#ffcc88',own:1});
-    G.delayed.push({sk:1,t:1,fn:()=>{aoe(x,y,95,L.mult*0.6,{stun:0.5});G.shake=Math.max(G.shake,7);fxCracks(x,y,90);burst(x,y,18,'#c8a070',200);
+    G.delayed.push({sk:skId('leap_slam'),t:1,fn:()=>{aoe(x,y,95,L.mult*0.6,{stun:0.5});G.shake=Math.max(G.shake,7);fxCracks(x,y,90);burst(x,y,18,'#c8a070',200);
       G.fx.push({type:'ring',x,y,r0:10,r1:100,t:0,max:0.3,col:'#ffcc88'});playSfx('slam');}});}
   if(hasMod('ironland')){p.ironT=2;floatText(p.x,p.y-p.r-24,'Iron Skin','#cfd6dc',false);G.fx.push({type:'ring',x,y,r0:p.r,r1:p.r+16,t:0,max:0.4,col:'#cfd6dc'});}
 }
 // Whirlwind, every frame while spinning: Dust Devils
 function spinMods(p,dt){if(!hasMod('dustdevil'))return;p.ddT=(p.ddT||0)-dt;if(p.ddT>0)return;p.ddT=0.5;
   const t=nearest(p.x,p.y,320);if(!t)return;const a=Math.atan2(t.y-p.y,t.x-p.x);
-  G.proj.push({sk:2,x:p.x+Math.cos(a)*20,y:p.y+Math.sin(a)*20,vx:Math.cos(a)*380,vy:Math.sin(a)*380,r:11,col:'#d8c8a0',life:0.8,from:'p',mult:p.spinMult*0.8,pierce:99,wave:true});}
+  G.proj.push({sk:skId('whirlwind'),x:p.x+Math.cos(a)*20,y:p.y+Math.sin(a)*20,vx:Math.cos(a)*380,vy:Math.sin(a)*380,r:11,col:'#d8c8a0',life:0.8,from:'p',mult:p.spinMult*0.8,pierce:99,wave:true});}
 // War Cry: Terrify. Ordinary monsters run from you (after War Cry's own short stun); bosses only get that stun.
 function terrify(p){for(const e of G.enemies){if(e.dead||e.hidden||e.type==='boss'||e.zb||dist(e,p)>260)continue;e.fearT=2.6;floatText(e.x,e.y-e.r-14,'Fear','#c080ff',false);}}
 function fleeStep(e,dt){const p=G.p;e.fearT-=dt;e.wind=0;e.tele=null;e.act=null;e.lockA=null;e.dash=0;
@@ -67,15 +67,15 @@ function fleeStep(e,dt){const p=G.p;e.fearT-=dt;e.wind=0;e.tele=null;e.act=null;
 const FISSURE_L=340,FISSURE_W=45;
 function fissure(m){const p=G.p,t=aimPoint(FISSURE_L),a=p.face,x0=p.x,y0=p.y,ca=Math.cos(a),sa=Math.sin(a);
   for(let d=40;d<=FISSURE_L;d+=60)G.fx.push({type:'tele',x:x0+ca*d,y:y0+sa*d,r:FISSURE_W,t:0,max:0.35,col:'#ff7a2a',own:1});
-  G.delayed.push({sk:4,t:0.35,fn:()=>{for(const e of G.enemies){if(e.dead||e.hidden)continue;const dx=e.x-x0,dy=e.y-y0,al=dx*ca+dy*sa,pp=Math.abs(-dx*sa+dy*ca);
+  G.delayed.push({sk:skId('earthshatter'),t:0.35,fn:()=>{for(const e of G.enemies){if(e.dead||e.hidden)continue;const dx=e.x-x0,dy=e.y-y0,al=dx*ca+dy*sa,pp=Math.abs(-dx*sa+dy*ca);
       if(al>=-e.r&&al<=FISSURE_L+e.r&&pp<FISSURE_W+e.r)hitEnemy(e,m*1.25,{stun:1.5});}
     G.shake=14;G.hitStop=0.07;for(let d=50;d<=FISSURE_L;d+=70){fxCracks(x0+ca*d,y0+sa*d,60);burst(x0+ca*d,y0+sa*d,8,'#c8763a',200);}}});}
 // Earthshatter landed (the circle): Tremors and Magma
 function shatterMods(x,y,R,m,r){const p=G.p;
-  if(hasMod('magma'))G.hazards.push({sk:4,x,y,r:R*0.9,t:4,tick:0,mult:0.3+0.03*(r-1)});
-  if(hasMod('tremors'))for(let k=1;k<=3;k++)G.delayed.push({sk:4,t:0.4*k,fn:()=>{const a=rand(0,TAU),d=rand(50,120),qx=p.x+Math.cos(a)*d,qy=p.y+Math.sin(a)*d;
+  if(hasMod('magma'))G.hazards.push({sk:skId('earthshatter'),x,y,r:R*0.9,t:4,tick:0,mult:0.3+0.03*(r-1)});
+  if(hasMod('tremors'))for(let k=1;k<=3;k++)G.delayed.push({sk:skId('earthshatter'),t:0.4*k,fn:()=>{const a=rand(0,TAU),d=rand(50,120),qx=p.x+Math.cos(a)*d,qy=p.y+Math.sin(a)*d;
     G.fx.push({type:'tele',x:qx,y:qy,r:90,t:0,max:0.25,col:'#ff9a4a',own:1});
-    G.delayed.push({sk:4,t:0.25,fn:()=>{aoe(qx,qy,90,m*0.4,{stun:0.5});G.shake=Math.max(G.shake,6);fxCracks(qx,qy,95);burst(qx,qy,14,'#c8763a',200);}});}});
+    G.delayed.push({sk:skId('earthshatter'),t:0.25,fn:()=>{aoe(qx,qy,90,m*0.4,{stun:0.5});G.shake=Math.max(G.shake,6);fxCracks(qx,qy,95);burst(qx,qy,14,'#c8763a',200);}});}});
 }
 
 // ---------- Arcanist ----------
@@ -84,4 +84,4 @@ function boltCharge(){if(!hasMod('overcharge'))return false;const p=G.p;p.ocN=((
 // Fireball: Big Bang / Rapid Fire scale speed, size, blast and damage
 function fireballMod(){return hasMod('bigbang')?{spd:0.7,size:1.4,blast:1.6,mult:1.25}:hasMod('rapid')?{spd:1.4,size:0.85,blast:1,mult:0.8}:{spd:1,size:1,blast:1,mult:1};}
 // a skill's Mana/Fury cost after changes (i: the button)
-function modCost(i,cost){const c=G.char,id=c&&skillId(c,i);if(!c)return cost;if(c.cls==='ranger'){if((id===3||id===8)&&hasPerk('wildCall'))return 0; /* subclasses.js: Wild Call */if(id===4&&hasMod('rnStorm'))cost=60;}cost=supCost(c,id,cost); /* support.js */if(c.cls==='arcanist'&&id===1&&hasMod('rapid'))return cost/2;return cost;} // Rapid Fire, Arrow Storm
+function modCost(i,cost){const c=G.char,id=c&&skillId(c,i);if(!c)return cost;if((isSk(id,'call_of_the_wild')||isSk(id,'hawk'))&&hasPerk('wildCall'))return 0; /* subclasses.js: Wild Call */if(isSk(id,'rain_of_arrows')&&hasMod('rnStorm'))cost=60;cost=supCost(c,id,cost); /* support.js */if(isSk(id,'fireball')&&hasMod('rapid'))return cost/2;return cost;} // Rapid Fire, Arrow Storm

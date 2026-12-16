@@ -1,0 +1,73 @@
+'use strict';
+// The ✨ screen: skill gems (with their buttons, support gems and changes), cutting new gems, and the class bonus tree.
+let gemSel=null,gemSlot=null,gemCut=null,gemFilter='all',arcPrev=null,arcSure=false;
+const elName={phys:'Physical',blood:'Blood',pois:'Poison',arcane:'Arcane',fire:'Fire',cold:'Frost',light:'Lightning'};
+const gemNeedHtml=(c,k,blocked)=>{const N=NEED[GEM_DEFS[k][2]];return `<span class="gemneed${blocked?' no':''}">${N.kinds?N.ic+' Needs: '+N.t:'Works with any weapon'}</span>`;};
+const gemDesc=(c,id,r)=>skDef(c,id).desc(r).split(CLASSES[skOwner(c,id)].res).join(CLASSES[c.cls].res);
+const supPrice=(c,id,g)=>g.price||(skDef(c,id).cost?`${Math.round(g.cost*100-100)}% more ${CLASSES[c.cls].res} cost`:`${Math.round(100-SUP_FREE_MUL*100)}% less damage`);
+function gemListHtml(c){const ids=c.skills.map((v,id)=>v>0?id:-1).filter(id=>id>=0).sort((a,b)=>(c.bar.indexOf(a)+9)%14-(c.bar.indexOf(b)+9)%14);
+  return `<div class="btn wide gemcutbtn${c.uncut?'':' dis'}" data-cut="open">💎 ${c.uncut?`Cut a new gem (${c.uncut})`:'No uncut gems'}</div>`
+    +ids.map(id=>{const s=skDef(c,id),b=c.bar.indexOf(id);return `<div class="gemrow${id===gemSel&&!gemCut?' on':''}" data-gemsel="${id}">${skIcon(s)}<span><b>${s.name}</b><small>Lv ${c.skills[id]} · ${b<0?'not on a button':b?'Button '+(b+1):'Main button'}</small></span></div>`;}).join('');}
+function gemSupHtml(c,id){const key=gemKeyAt(c,id);if(!supOk(c,id))return '<div class="gemsec fdim">This skill takes no support gems.</div>';
+  const n=supSlots(c,id),row=(c.sup&&c.sup[id])||[],cost=skDef(c,id).cost,now=Math.round(supCost(c,id,cost));
+  let h=`<div class="gemsec"><small>Support gems${cost&&now!==cost?` · skill now costs ${now} ${CLASSES[c.cls].res}`:''}</small><div class="gemslots">${SUP_SLOT_LVL.map((l,s)=>{if(s>=n)return `<span class="gemslot lk">🔒<small>Lv ${l}</small></span>`;
+    const g=SUPS[row[s]];return `<span class="gemslot${g?' on':''}${gemSlot===s?' sel':''}" data-slot="${s}">${g?g.ic:'＋'}<small>${g?g.name:'Empty'}</small></span>`;}).join('')}</div>`;
+  if(gemSlot!=null&&gemSlot<n){const own=supOwned(c),fit=[],no=[];
+    for(const k of own){const why=supportWhyNot(k,key)||(row.some((x,m)=>x===k&&m!==gemSlot)?'Already on this skill':'');(why?no:fit).push([k,why]);}
+    h+=`<div class="fdim">${c.supFree?`${c.supOwn.length} of ${Object.keys(SUPS).length} support gems found. More drop from monsters, most from bosses.`:'Your first support gem is free: pick the one you want to keep.'}</div>`;
+    if(row[gemSlot])h+='<div class="suppick" data-sup=""><b>Take the gem out</b></div>';
+    h+=fit.map(([k])=>{const g=SUPS[k];return `<div class="suppick" data-sup="${k}"><b>${g.ic} ${g.name}</b>: ${g.t}. <i>${supPrice(c,id,g)}</i></div>`;}).join('');
+    h+=no.map(([k,why])=>`<div class="suppick no">${SUPS[k].ic} ${SUPS[k].name}: <i>${why}</i></div>`).join('');}
+  return h+'</div>';}
+function gemChangesHtml(c,id){const lvl=c.skills[id],row=c.sm[id]||[];
+  return '<div class="gemsec"><small>Changes: tap to read, tap again to take</small>'+skTree(c,id).ch[skLocal(id)].map((tier,t)=>{const open=lvl>=CH_RANK[t];
+    const chips=tier.map((m,j)=>`<span class="mod${row[t]===m.k?' on':''}${open?'':' lk'}${arcPrev===m.k?' prev':''}" data-ch="${t}:${j}">${m.name}</span>`).join('');
+    const pv=tier.find(m=>m.k===arcPrev),sel=tier.find(m=>m.k===row[t]),show=pv||sel;
+    const act=pv&&pv!==sel?(!open?`Needs gem level ${CH_RANK[t]}`:'Tap again to take it'):'';
+    return `<div class="arctier"><small>${['I','II','III'][t]}${open?'':' 🔒'+CH_RANK[t]}</small><div class="mods">${chips}</div></div>${show?`<div class="modt"><b>${show.name}:</b> ${show.t}${act?` <i>${act}</i>`:''}</div>`:''}`;}).join('')+'</div>';}
+function gemDetailHtml(c,id){const s=skDef(c,id),key=gemKeyAt(c,id),lvl=c.skills[id],r=lvl+(G.stats.skill[id]||0),el=arcElem(id);
+  return `<div class="gemhead">${skIcon(s)}<div><b>${s.name}</b> <span style="color:${ELEM_COL[el]}">${elName[el]}</span> · Level ${lvl}${r>lvl?` <span style="color:#f2d04a">(+${r-lvl})</span>`:''}
+      <div class="gemtags">${gemNeedHtml(c,key,!!skillNeed(id))} ${gemTags(key).map(t=>`<i>${t}</i>`).join('')}</div></div></div>
+    <div class="gemdesc">${gemDesc(c,id,r)}${s.cd>=1?` Cooldown ${s.cd}s.`:''}</div>${gemXpHtml(c,id)}
+    <div class="gemsec"><small>Button</small><div class="gemput">${[0,1,2,3,4].map(b=>{const o=c.bar[b];return `<span class="gemslot${o===id?' on':''}" data-put="${b}">${o==null?'＋':skIcon(skDef(c,o))}<small>${b===0?'Main':b+1}</small></span>`;}).join('')}</div></div>
+    <div class="gemsec"><small>Weapon set: a skill tied to a set swaps to it by itself when you use it</small><div class="gemput">${[[null,'Either'],[0,'Set I'],[1,'Set II']].map(([n,t])=>`<span class="gemslot set${(c.sset&&c.sset[id]!=null?c.sset[id]:null)===n?' on':''}" data-set="${n==null?'':n}">${t}</span>`).join('')}</div></div>
+    ${gemSupHtml(c,id)}${gemChangesHtml(c,id)}`;}
+function gemCutHtml(c){const F=[['all','All'],['melee','⚔️ Melee'],['bow','🏹 Bow'],['any','✨ Any weapon']];
+  const keys=Object.keys(GEM_DEFS).filter(k=>(gemFilter==='all'||GEM_DEFS[k][2]===gemFilter)&&!(c.skills[gemIdOf(c,k)]>0));
+  let h=`<div class="gemfilt">${F.map(([k,n])=>`<span class="mod${gemFilter===k?' on':''}" data-filt="${k}">${n}</span>`).join('')}<span class="mod" data-cut="close">✕ Back</span></div>`;
+  if(GEM_DEFS[gemCut]){const id=gemIdOf(c,gemCut),s=skDef(c,id);
+    h+=`<div class="gemsec"><div class="gemhead">${skIcon(s)}<div><b>${s.name}</b><div class="gemtags">${gemNeedHtml(c,gemCut,!!skillNeed(id))} ${gemTags(gemCut).map(t=>`<i>${t}</i>`).join('')}</div></div></div>
+      <div class="gemdesc">${gemDesc(c,id,1)}${s.cd>=1?` Cooldown ${s.cd}s.`:''}</div><div class="btn wide" data-cut="yes">Cut this gem</div></div>`;}
+  return h+`<div class="gemgrid">${keys.map(k=>{const s=skDef(c,gemIdOf(c,k));return `<span class="gemtile${k===gemCut?' on':''}" data-gemcut="${k}">${skIcon(s)}<small>${s.name}</small></span>`;}).join('')}</div>`;}
+function gemXpHtml(c,id){const l=c.skills[id];if(l>=MAX_RANK)return '<div class="gemxp fdim">Highest level</div>';
+  if(l>=gemCap(c))return `<div class="gemxp fdim">Levels up further from hero level ${l*3}</div>`;
+  if(!c.bar.includes(id))return '<div class="gemxp fdim">Put it on a button and it levels up as you fight</div>';
+  const p=Math.min(100,Math.floor((c.gx&&c.gx[id]||0)/gemXpNeed(l)*100));
+  return `<div class="gemxp"><div class="bar"><i style="width:${p}%"></i></div><small>${p}% to level ${l+1}</small></div>`;}
+function gemViewHtml(c){if(!(c.skills[gemSel]>0))gemSel=c.bar.find(id=>id!=null)??c.skills.findIndex(v=>v>0);
+  return `<div class="gemwrap"><div class="gemlist">${gemListHtml(c)}</div><div class="gemmain">${gemCut?gemCutHtml(c):gemDetailHtml(c,gemSel)}</div></div>`;}
+function classTreeHtml(c){const cost=respecCost(c),spent=arcSpent(c);
+  return `<div class="fdim arctip">Your class bonus. Each point gives ${TREE_PER}% more damage with that element, on every gem you use. Skill points: ${c.skillPts}</div><div class="cols2">${treeBrs(c).map(br=>{const B=treeOf(c).br[br],n=branchPts(c,br);
+    return `<div class="gembr"><div class="gembrtop"><b style="color:${B.col}">${B.name}</b> <span>+${n*TREE_PER}% damage · ${n}/${TREE_MAX}</span><div class="btn sm${arcCanRank(c,br)?'':' dis'}" data-rank="${br}">+</div></div>${br==='core'?'':arcFocusHtml(c,br)}</div>`;}).join('')}</div>`
+    +`<div class="btn wide${spent>0&&c.gold>=cost?'':' dis'}" data-reset="1">${arcSure?'Tap again to reset every skill point':`Reset skill points (${cost?cost+'🪙':'free below level 10'})`}</div>`;}
+function arcFocusHtml(c,br){const n=branchPts(c,br),BR=treeOf(c).br;if(!ARC_FOCUS[br])return '';
+  return `<div class="arcfocus">${ARC_FOCUS[br].map((t,i)=>`<div class="${n>=FOCUS_AT[i]?'on':'fdim'}">${n>=FOCUS_AT[i]?'✔':FOCUS_AT[i]} · ${t}</div>`).join('')}
+    ${ARC_COMBOS.filter(x=>(x.a===br||x.b===br)&&BR[x.a]&&BR[x.b]).map(x=>{const on=comboOn(x.k);return `<div class="${on?'on':'fdim'}">${on?'✔':'✦'} <b>${x.name}</b> (${COMBO_AT} ${BR[x.a].name} + ${COMBO_AT} ${BR[x.b].name}): ${x.t}</div>`;}).join('')}</div>`;}
+function gemBind(c,box){const on=(sel,fn)=>box.querySelectorAll(sel).forEach(b=>b.onclick=()=>fn(b.dataset,b));
+  const done=()=>{saveChar();renderSkills();buildSkillBar();},show=()=>{playSfx('click');renderSkills();};
+  on('[data-gemsel]',d=>{gemSel=+d.gemsel;gemSlot=null;gemCut=null;arcPrev=null;show();});
+  on('[data-put]',d=>{if(arcPlace(c,gemSel,+d.put)){playSfx('click');done();}});
+  on('[data-set]',d=>{setSkillSet(c,gemSel,d.set===''?null:+d.set);playSfx('click');done();});
+  on('[data-slot]',d=>{gemSlot=gemSlot===+d.slot?null:+d.slot;show();});
+  on('[data-sup]',d=>{if(supSet(c,gemSel,gemSlot,d.sup||null)){gemSlot=null;playSfx('click');done();}});
+  on('[data-ch]',d=>{const [t,j]=d.ch.split(':').map(Number),k=skTree(c,gemSel).ch[skLocal(gemSel)][t][j].k;
+    if(arcPrev===k&&arcPick(c,gemSel,t,j)){arcPrev=null;playSfx('click');refreshStats();done();}else{arcPrev=k;renderSkills();}}); // first tap reads, second takes
+  on('[data-cut]',d=>{const a=d.cut;
+    if(a==='open'){if(!c.uncut)return;gemCut='?';}
+    else if(a==='close')gemCut=null;
+    else if(a==='yes'){const k=gemCut;if(cutGem(c,k)){gemSel=gemIdOf(c,k);gemCut=null;gemSlot=null;playSfx('click');done();}return;}
+    show();});
+  on('[data-filt]',d=>{gemFilter=d.filt;show();});
+  on('[data-gemcut]',d=>{gemCut=d.gemcut;show();const m=box.querySelector('.gemmain');if(m)m.scrollTop=0;});
+  on('[data-rank]',d=>{arcSure=false;if(arcRank(c,d.rank)){refreshStats();done();}});
+  on('[data-reset]',()=>{if(!arcSure){if(arcSpent(c)>0&&c.gold>=respecCost(c)){arcSure=true;renderSkills();}return;}arcSure=false;if(arcRespec(c))done();});}

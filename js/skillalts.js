@@ -87,8 +87,8 @@ const ALT_MODS={
      {k:'exCluster',name:'Cluster Bomb',t:'The blast scatters 3 small bombs that explode for 40% damage each'},
      {k:'exPayload',name:'Payload',t:'50% wider blast and 25% more damage, but the cooldown is 3s longer'}]]};
 // A hit from skill id (for uniques and rules made for it)
-const firstSk=id=>G.sk===id;
-const skillAt=(c,b)=>(c.bar&&SKILLS[c.cls][c.bar[b]])||NO_SKILL; // b: the button
+const firstSk=k=>isSk(G.sk,k);
+const skillAt=(c,b)=>(c.bar&&skDef(c,c.bar[b]))||NO_SKILL; // b: the button
 const skName=(cls,id)=>SKILLS[cls][id].name;
 // ---------- Warden: the moving parts ----------
 // Charge (game.js update, instead of walking): fast dash, each enemy touched is hit once.

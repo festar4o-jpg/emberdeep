@@ -39,11 +39,13 @@ function heroArtLook(C2){const eq=C2.equip||{},f=C2.cls==='ranger',P=f?'f_':'m_'
   const g=k('gloves');L.hands=P+(g==='gauntlets'?'plate_gauntlets':g==='bracers'?'chain_gloves':g==='wraps'?(robe?'mage_sleeves':'leather_gloves'):'default_hands');
   const b=k('boots');L.feet=P+(b==='greaves'?'plate_boots':b==='treads'?'chain_boots':b==='striders'?(robe?'mage_boots':'leather_boots'):'cloth_sandals');
   const mw=eq.mainhand&&eq.mainhand.slot==='weapon'?eq.mainhand:null;let xbow=null;
-  if(mw){const w=HA_BASES[mw.base]||HA_WEAPON[mw.wt];if(w==='xbow'){xbow=mw.wt;L.main='f_longbow';}else if(w)L.main=P+w;}
-  const off=eq.offhand;if(off&&off.slot==='shield'&&!f)L.off=P+(HA_SHIELD[off.kind]||'kite_shield');
+  if(mw){const w=HA_BASES[mw.base]||HA_WEAPON[mw.wt];if(w==='xbow'){xbow=mw.wt;L.main='f_longbow';}else if(w)L.main=haLayer(P,w);}
+  const off=eq.offhand;if(off&&off.slot==='shield')L.off=haLayer(P,HA_SHIELD[off.kind]||'kite_shield');
   if(L.main&&!HA_IDX_HAS(L.main))delete L.main; // e.g. a bow on the man: not in the set
   const it={chest:eq.body,legs:eq.body,head:eq.helm,hands:eq.gloves,feet:eq.boots,main:mw,off:L.off?off:null};
   return {sex:f?'f':'m',L,xbow,it,quiver:off&&off.slot==='quiver'?off:null,focus:off&&off.slot==='focus'?off:null};}
+// The man has no bows and the woman no melee weapons, staffs or shields: they borrow each other's layer (same poses).
+const haLayer=(P,n)=>HA_IDX_HAS(P+n)?P+n:(P==='m_'?'f_':'m_')+n;
 const HA_IDX_HAS=n=>!HA.idx||!!HA.idx.layers[n];
 function haImg(n){let im=HA.img[n];if(!im){im=HA.img[n]=new Image();im.decoding='async';im.src=HA_BASE+n+'.webp'+(HA.idx&&HA.idx.layers[n]&&HA.idx.layers[n].v?'?v='+HA.idx.layers[n].v:'');} /* ?v: sw.js keeps each version */return im.complete&&im.naturalWidth?im:null;}
 function haLoadIndex(){if(HA.want)return;HA.want=true;fetch(HA_BASE+'hero.json').then(r=>r.ok?r.json():null).then(j=>{if(j&&j.layers)HA.idx=j;}).catch(()=>{HA.want=false;});}
