@@ -47,9 +47,13 @@ function breakCrystal(f){f.done=true;const e=f.e;e.aggro=true;e.spawnT=0.7;G.ene
 // game.js killEnemy
 function dropEssence(e){if(!e.ess)return;G.loot.push({x:e.x,y:e.y,cur:e.ess,t:0});playSfx('rune');}
 function drawCrystal(f){if(!G.explored[tileIdx(f.x,f.y)])return;const C=CURS[f.e.ess],t=G.time,x=f.x,y=f.y,R=f.e.r*1.5+12,H=R*2.5;
+  // painted: dyed stalagmites behind the monster and in front of its legs; until they load, the drawn shell
+  const art=propDyed(ctx,'stalag3',C.col,x,y+R*0.2,H,false);
   drawEnemy(f.e);
-  ctx.save();ctx.beginPath();ctx.moveTo(x,y+R*0.55-H);ctx.lineTo(x+R,y+R*0.55-H*0.7);ctx.lineTo(x+R,y+R*0.1);ctx.lineTo(x,y+R*0.55);ctx.lineTo(x-R,y+R*0.1);ctx.lineTo(x-R,y+R*0.55-H*0.7);ctx.closePath();
+  ctx.save();if(art){ctx.globalAlpha=0.78;propDyed(ctx,'stalag1',C.col,x-R*0.55,y+R*0.7,H*0.55,false);propDyed(ctx,'stalag4',C.col,x+R*0.6,y+R*0.75,H*0.48,true);
+    ctx.globalCompositeOperation='lighter';ctx.globalAlpha=0.3+0.12*Math.sin(t*2.2);ctx.drawImage(sparkSprite(rgbOf(C.col)),x-R*1.5,y-H*0.95,R*3,H*1.2);ctx.globalCompositeOperation='source-over';}
+  else{ctx.beginPath();ctx.moveTo(x,y+R*0.55-H);ctx.lineTo(x+R,y+R*0.55-H*0.7);ctx.lineTo(x+R,y+R*0.1);ctx.lineTo(x,y+R*0.55);ctx.lineTo(x-R,y+R*0.1);ctx.lineTo(x-R,y+R*0.55-H*0.7);ctx.closePath();
   ctx.fillStyle=C.col;ctx.globalAlpha=0.24+0.08*Math.sin(t*2.2);ctx.fill();ctx.globalAlpha=0.9;ctx.strokeStyle=C.col;ctx.lineWidth=2;ctx.stroke();
-  ctx.globalAlpha=0.35;ctx.strokeStyle='#fff';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(x-R*0.6,y-H*0.55);ctx.lineTo(x-R*0.2,y+R*0.55-H*0.92);ctx.moveTo(x+R*0.55,y-H*0.15);ctx.lineTo(x+R*0.75,y-H*0.4);ctx.stroke();
+  ctx.globalAlpha=0.35;ctx.strokeStyle='#fff';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(x-R*0.6,y-H*0.55);ctx.lineTo(x-R*0.2,y+R*0.55-H*0.92);ctx.moveTo(x+R*0.55,y-H*0.15);ctx.lineTo(x+R*0.75,y-H*0.4);ctx.stroke();}
   ctx.globalAlpha=1;ctx.font='12px Georgia';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#000';
   const s=C.ic+' '+C.name,ty=y+R*0.55-H-8;ctx.strokeText(s,x,ty);ctx.fillStyle=C.col;ctx.fillText(s,x,ty);ctx.restore();}

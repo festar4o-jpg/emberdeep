@@ -14,7 +14,7 @@ const GEM_DEFS={
   cleave:['warden',0,'melee','attack melee area physical'],
   leap_slam:['warden',1,'melee','attack melee area movement lightning'],
   whirlwind:['warden',2,'melee','attack melee area duration blood'],
-  war_cry:['warden',3,'any','spell warcry buff physical'],
+  war_cry:['warden',3,'any','spell warcry buff duration physical'],
   earthshatter:['warden',4,'melee','attack melee area fire'],
   rending_strike:['warden',5,'melee','attack melee blood'],
   charge:['warden',6,'melee','attack melee movement lightning'],
@@ -171,15 +171,17 @@ const gemCanCut=(c,k)=>!GEM_OWN.has(k)||GEM_DEFS[k][0]===c.cls;
 function ownMul(id){const c=G.char;if(!c||id==null)return 1;const k=gemKeyAt(c,id);return k&&GEM_OWN.has(k)&&GEM_DEFS[k][0]===c.cls?1+OWN_PER*(c.skills[id]||0):1;}
 const ownLine=(c,k)=>!GEM_OWN.has(k)?'':`<div class="gemspi">⭐ ${CLASSES[GEM_DEFS[k][0]].name} only${GEM_DEFS[k][0]===c.cls?` · ${Math.round(OWN_PER*100)}% more damage per gem level (now +${Math.round(OWN_PER*100*(c.skills[gemIdOf(c,k)]||1))}%)`:''}</div>`;
 // Every support gem: the tags a skill must have (need) or must not have (not). What each one does is in support.js.
-const SUPPORT_TAGS={ember:{},frost:{},storm:{},venom:{},leech:{},execute:{},chain:{},haste:{},
-  split:{need:['projectile']},spread:{need:['area']},focus:{need:['area']},echo:{not:['movement','minion','detonate','buff']}};
-// skills that take no support gems at all, and single exceptions to the tags
-const SUPPORT_NONE=['war_cry','battle_banner','raise_dead','bone_colossus','skeleton_warband','army_of_the_dead'],SUPPORT_NEVER={echo:['whirlwind']};
+const DMG_SUP={need:['damage']},SUPPORT_TAGS={ember:DMG_SUP,frost:DMG_SUP,storm:DMG_SUP,venom:DMG_SUP,leech:DMG_SUP,execute:DMG_SUP,chain:DMG_SUP,haste:DMG_SUP,
+  split:{need:['projectile']},spread:{need:['area','damage']},focus:{need:['area','damage']},echo:{need:['damage'],not:['movement','minion','detonate','buff']},
+  brutal:{need:['minion']},sturdy:{need:['minion']},swift:{need:['minion']},empower:{need:['buff']},lasting:{need:['duration']}};
+// Every skill has the damage tag except these, which only buff you.
+const NO_DAMAGE=['war_cry','battle_banner'];
+// single exceptions to the tags, where the support would do nothing
+const NO_PET=['spirit_wolves','rending_pounce'],SUPPORT_NEVER={echo:['whirlwind'],brutal:NO_PET,swift:NO_PET,sturdy:NO_PET.concat('hawk'),lasting:['call_of_the_wild','plague_hex','ash_bell']};
 const GEM_AT={};for(const k in GEM_DEFS){const [cls,id]=GEM_DEFS[k];(GEM_AT[cls]||(GEM_AT[cls]=[]))[id]=k;}
-const gemTags=k=>{const t=GEM_DEFS[k][3].split(' ');return t.some(x=>x==='poison'||x==='blood'||x==='arcane')?t.concat('chaos'):t;};
+const gemTags=k=>{const t=GEM_DEFS[k][3].split(' ');if(!NO_DAMAGE.includes(k))t.push('damage');return t.some(x=>x==='poison'||x==='blood'||x==='arcane')?t.concat('chaos'):t;};
 // why support s can't go on gem k, in words; '' when it fits
-function supportWhyNot(s,k){if(SUPPORT_NONE.includes(k))return 'This skill takes no support gems';
-  if((SUPPORT_NEVER[s]||[]).includes(k))return 'Not on this skill';
+function supportWhyNot(s,k){if((SUPPORT_NEVER[s]||[]).includes(k))return 'Not on this skill';
   const R=SUPPORT_TAGS[s],t=gemTags(k),miss=(R.need||[]).find(x=>!t.includes(x)),bad=(R.not||[]).find(x=>t.includes(x));
   return miss?`Needs a skill with ${miss}`:bad?`Not for ${bad} skills`:'';}
 const supportFitsGem=(s,k)=>!supportWhyNot(s,k);

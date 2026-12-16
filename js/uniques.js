@@ -246,7 +246,7 @@ const UNIQUES={
 // (any cycle; never other monsters, the shop or the set/unique guarantee). Each kill: BOSS_UQ_CH for one of them,
 // picked among those your class can use (class uniques only for their class); and BOSS_SET_CH for a set piece.
 const BOSS_LOOT=[0,1,2,3,4].map(a=>Object.keys(UNIQUES).filter(k=>UNIQUES[k].boss===a));
-const BOSS_UQ_CH=0.4,BOSS_SET_CH=0.3;
+const BOSS_UQ_CH=0.4,BOSS_SET_CH=0.15;
 // Powers that do nothing without a class-only skill (gemdefs.js GEM_OWN): nothing built on one drops for a class that
 // can't cut that skill. Powers that cast the skill by themselves (skyfall, quake) work for anyone and are not listed.
 const POW_NEEDS={whirlCrit:'whirlwind',pull:'whirlwind',oathspin:'whirlwind',eyeOfStorm:'whirlwind',riptide:'whirlwind',swornResolve:'whirlwind',
@@ -371,7 +371,7 @@ const setItemsFor=(type,cls,act)=>Object.keys(SET_ITEMS).filter(k=>{const I=SET_
 // The endless depths add 10%. (Item Rarity doesn't change these: they are extra drops, not the rarity of a drop.)
 function bossTrophy(e){const c=G.char,ks=bossLootFor(actIdx(G.depth),c.cls),k=ks.length?pick(ks):null,U=k&&UNIQUES[k],mul=1,plus=PD()>25?0.1:0;
   if(U&&Math.random()<Math.min(1,BOSS_UQ_CH*mul+plus)){const it=genItem(PD()+3,c.cls,0,U.type,3,U.wt,dropAct(PD()),null,k);dropItem(e.x+rand(-40,40),e.y+rand(-40,40),it);toast('Boss trophy!',U.name);}
-  if(Math.random()<Math.min(1,BOSS_SET_CH*mul+plus)){const act=dropAct(PD()),ks=Object.keys(SET_ITEMS).filter(si=>{const S=SETS[SET_ITEMS[si].set];return S.act<=act&&setOk(S,c.cls)&&(!S.cls||S.cls===c.cls||S.cls===kin(c.cls))&&inSetZone(S);});
+  if(Math.random()<Math.min(1,BOSS_SET_CH*mul+plus/2)){const act=dropAct(PD()),ks=Object.keys(SET_ITEMS).filter(si=>{const S=SETS[SET_ITEMS[si].set];return S.act<=act&&setOk(S,c.cls)&&(!S.cls||S.cls===c.cls||S.cls===kin(c.cls))&&inSetZone(S);});
     if(ks.length)dropItem(e.x+rand(-40,40),e.y+rand(-40,40),genItem(PD()+3,c.cls,0,null,0,null,act,pick(ks)));}}
 // v1.0.99 boss unique powers. Hooks: game.js hitEnemy (bossPwHitMul, bossPwAfter), killEnemy (plagueSpread),
 // dmgPlayer (boneWardMul), tryDodge (Tyrant's Stride), bossPwTick (timers, from game.js), calcStats (Locket's poison chance).

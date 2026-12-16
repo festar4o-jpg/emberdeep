@@ -16,11 +16,16 @@ const SUPS={
   echo:{name:'Echo',ic:'🔁',t:'The skill happens a second time',cd:1.5,price:'50% longer cooldown'},
   spread:{name:'Spread',ic:'💫',t:'40% bigger area',cost:1.3,area:1.4},
   focus:{name:'Focus',ic:'🎯',t:'30% more damage',dmg:()=>1.3,area:0.7,price:'30% smaller area'},
-  haste:{name:'Haste',ic:'⏩',t:'25% shorter cooldown',cd:0.75,dmg:()=>0.8,price:'20% less damage'}
+  haste:{name:'Haste',ic:'⏩',t:'25% shorter cooldown',cd:0.75,dmg:()=>0.8,price:'20% less damage'},
+  brutal:{name:'Brutal Minions',ic:'👹',t:'Your minions deal 30% more damage',dmg:()=>1.3,life:0.8,price:'They have 20% less Life'},
+  sturdy:{name:'Sturdy Minions',ic:'🛡️',t:'Your minions have 50% more Life',life:1.5,dmg:()=>0.85,price:'They deal 15% less damage'},
+  swift:{name:'Swift Minions',ic:'💨',t:'Your minions move and attack 25% faster',spd:1.25,dmg:()=>0.85,price:'They deal 15% less damage'},
+  empower:{name:'Empower',ic:'💪',t:'The buff is 25% stronger',buff:1.25,cd:1.25,price:'25% longer cooldown'},
+  lasting:{name:'Lasting',ic:'⏳',t:'The skill lasts 40% longer',dur:1.4,cost:1.25}
 };
 // Which gems fit which skills is decided by tags (gemdefs.js). Slots open with the skill gem's level.
 const SUP_FREE_MUL=0.85,SUP_SLOT_LVL=[1,1,5,10,15];
-const supOk=(c,id)=>c.skills[id]>0&&!SUPPORT_NONE.includes(gemKeyAt(c,id));
+const supOk=(c,id)=>c.skills[id]>0&&!!gemKeyAt(c,id);
 const supFits=(c,id,k)=>supOk(c,id)&&supportFitsGem(k,gemKeyAt(c,id));
 const supSlots=(c,id)=>!supOk(c,id)?0:SUP_SLOT_LVL.filter(l=>c.skills[id]>=l).length;
 // Gems a hero has cut: c.supOwn. Uncut ones waiting: c.uncutSup. They only come from monster drops.
@@ -53,10 +58,21 @@ function supChain(e,mult){const p=G.p,at=p.chainAt||(p.chainAt={}),sk=G.sk;if(G.
   at[sk]=G.time+0.25;G.supJump=true;const hit=new Set([e]);let from=e;
   try{for(let n=0;n<2;n++){const o=nearest(from.x,from.y,220,hit);if(!o)break;hit.add(o);G.fx.push({type:'bolt',pts:[{x:from.x,y:from.y},{x:o.x,y:o.y}],t:0,max:0.18});hitEnemy(o,mult*0.6,{chained:true});from=o;}}
   finally{G.supJump=false;}}
-function supArea(id){const c=G.char;if(id==null||!c||!c.sup)return 1;let m=1;for(const k of supOf(c,id))m*=SUPS[k].area||1;return m;}
+function supMul(id,f){const c=G.char;if(id==null||!c||!c.sup)return 1;let m=1;for(const k of supOf(c,id))m*=SUPS[k][f]||1;return m;}
+const supArea=id=>supMul(id,'area');
 function supCd(c,id){let m=1;for(const k of supOf(c,id))m*=SUPS[k].cd||1;return m;}
+// The skill a pet belongs to, and that skill's minion supports ('life' or 'spd'). Their damage goes through supDmgMul.
+const supPet=(w,f)=>supMul(w.kind==='skel'?w.sk:skId(w.kind==='hawk'?'hawk':'call_of_the_wild'),f);
+// Lasting and Empower, on what the cast just made. Ground hazards get Lasting in game.js, with their Spread.
+function supAfter(id,zones,pets){const p=G.p,d=supMul(id,'dur'),b=supMul(id,'buff');if(d===1&&b===1)return;
+  for(const z of G.skz||[])if(z.sk===id&&!zones.has(z)){z.t*=d;if(z.T)z.T*=d;}
+  for(const q of G.pets||[])if(q.t>0&&(q.kind==='hawk'?isSk(id,'hawk'):q.sk===id&&!pets.has(q)))q.t*=d;
+  if(isSk(id,'whirlwind'))p.spin*=d;
+  if(isSk(id,'war_cry')){p.buffT*=d;p.buffAmt*=b;}
+  if(isSk(id,'battle_banner')&&G.banner){G.banner.t*=d;G.banner.amt*=b;G.banner.regen*=b;}
+  if(isSk(id,'ice_barrier')&&p.barrier>0){p.barrier*=b;p.barrierT*=d;}}
 // One cast of skill id (skills.js tryCast, with G.sk set): Split copies the middle projectile to both sides, Echo casts again.
-function supCast(id,sk,r,again){const c=G.char,g=supOf(c,id),before=G.proj.length;sk.cast(r);
+function supCast(id,sk,r,again){const c=G.char,g=supOf(c,id),before=G.proj.length,zones=new Set(G.skz),pets=new Set(G.pets);sk.cast(r);supAfter(id,zones,pets);
   if(g.includes('split')){const mine=G.proj.slice(before).filter(q=>q.from==='p'&&q.sk===id),q=mine[mine.length>>1];
     if(q)for(const a of [-0.45,0.45]){const s=Math.sin(a),o=Math.cos(a);G.proj.push(Object.assign({},q,{vx:q.vx*o-q.vy*s,vy:q.vx*s+q.vy*o,hits:q.hits&&new Set(q.hits)}));}}
   if(!again&&g.includes('echo'))G.delayed.push({sk:id,t:0.35,fn:()=>{const p=G.p;if(p.dead||!nearest(p.x,p.y,isSk(id,'chain_lightning')?340:600))return; /* no target: some skills would refund their cost */

@@ -42,11 +42,11 @@ function petTick(dt){if(!G.pets||!G.pets.length)return;const p=G.p;
     const dp=Math.hypot(p.x-w.x,p.y-w.y);if(dp>WOLF_FAR||G.inTown&&dp>200){w.x=p.x;w.y=p.y;} // left behind (a new area, a portal): back at your side
     const t=G.inTown?null:nearest(p.x,p.y,WOLF_LEASH);let gx=p.x-Math.cos(p.face+side*0.5)*34,gy=p.y-Math.sin(p.face+side*0.5)*34;
     if(t){const reach=t.r+w.r+6,d=Math.hypot(t.x-w.x,t.y-w.y);gx=t.x;gy=t.y;w.face=Math.atan2(t.y-w.y,t.x-w.x);
-      if(d<=reach){gx=w.x;gy=w.y;if(w.bite<=0){w.bite=WOLF_BITE/(1+(G.stats.aspd||0)/100);const sk=G.sk;G.sk=skId('call_of_the_wild');hitEnemy(t,w.m*petMul(),{weapon:true,kb:20,bleed:hasPw('wolfFang')});G.sk=sk;petKill(t);if(hasPw('wildHunt'))gainRes(3); /* subclasses.js: Pack Leader, Alpha Roar */gainRes(1);if(hasMod('wfBond'))healPlayer(G.stats.life*0.005,true);burst(t.x,t.y,5,'#c8c0b0',100);if(fr(0,1)<0.5)playSfx('bite');}}}
-    const dx=gx-w.x,dy=gy-w.y,dd=Math.hypot(dx,dy);if(dd>8){const st=Math.min(dd,WOLF_SPD*(t?1.15:dp>120?1.3:1)*dt);moveEnt(w,dx/dd*st,dy/dd*st);w.walk+=st;if(!t)w.face=Math.atan2(dy,dx);}
+      if(d<=reach){gx=w.x;gy=w.y;if(w.bite<=0){w.bite=WOLF_BITE/(1+(G.stats.aspd||0)/100)/supPet(w,'spd');const sk=G.sk;G.sk=skId('call_of_the_wild');hitEnemy(t,w.m*petMul(),{weapon:true,kb:20,bleed:hasPw('wolfFang')});G.sk=sk;petKill(t);if(hasPw('wildHunt'))gainRes(3); /* subclasses.js: Pack Leader, Alpha Roar */gainRes(1);if(hasMod('wfBond'))healPlayer(G.stats.life*0.005,true);burst(t.x,t.y,5,'#c8c0b0',100);if(fr(0,1)<0.5)playSfx('bite');}}}
+    const dx=gx-w.x,dy=gy-w.y,dd=Math.hypot(dx,dy);if(dd>8){const st=Math.min(dd,WOLF_SPD*supPet(w,'spd')*(t?1.15:dp>120?1.3:1)*dt);moveEnt(w,dx/dd*st,dy/dd*st);w.walk+=st;if(!t)w.face=Math.atan2(dy,dx);}
     // monsters next to it hit it now and then (every one of their attack times)
     for(const e of G.enemies){if(e.dead||e.hidden||!e.aggro||!(e.dmg>0))continue;if(Math.hypot(e.x-w.x,e.y-w.y)>e.r+w.r+8){continue;}
-      e.wolfT=(e.wolfT||0)-dt;if(e.wolfT<=0){e.wolfT=(ETYPES[e.type].cd||1.4)*1.3;w.hp-=e.dmg*0.6;w.hurt=0.15;if(w.hp<=0)break;}}
+      e.wolfT=(e.wolfT||0)-dt;if(e.wolfT<=0){e.wolfT=(ETYPES[e.type].cd||1.4)*1.3;w.hp-=e.dmg*0.6/supPet(w,'life');w.hurt=0.15;if(w.hp<=0)break;}}
     if(w.hp<=0){burst(w.x,w.y,20,'#8a8070',200);floatText(w.x,w.y-20,'Your wolf falls','#c8b088',false);}}
   G.pets=G.pets.filter(w=>w.hp>0);}
 // The wolf, side-on from above: body, head with ears and snout, a tail, legs that move as it runs; flashes when hit.

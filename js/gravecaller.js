@@ -20,10 +20,10 @@ function skelTick(w,dt){const p=G.p;w.hurt=Math.max(0,w.hurt-dt);w.bite-=dt;
   const dp=Math.hypot(p.x-w.x,p.y-w.y);if(dp>620||G.inTown&&dp>220){w.x=p.x;w.y=p.y;}
   const e=G.inTown?null:nearest(w.x,w.y,SKEL_LEASH);let gx=p.x+Math.cos(w.look.seed)*75,gy=p.y+Math.sin(w.look.seed)*55;
   if(e&&dp<520){const reach=e.r+w.r+10,d=Math.hypot(e.x-w.x,e.y-w.y);gx=e.x;gy=e.y;w.face=Math.atan2(e.y-w.y,e.x-w.x);
-    if(d<=reach){gx=w.x;gy=w.y;if(w.bite<=0){w.bite=w.every;w.look._lunge=G.time; /* monart.js: the sword swing */const was=G.sk;G.sk=w.sk;hitEnemy(e,w.m*petMul()*(p.boneRage>G.time?1.3:1),{kb:15});G.sk=was;if(hasPw('graveCold')&&!e.dead)chillHit(e,0.25,1.5,true);if(w.vamp)healPlayer(G.stats.life*0.004,true);burst(e.x,e.y,5,'#d8d0b8',100);}}}
-  const dx=gx-w.x,dy=gy-w.y,dd=Math.hypot(dx,dy);if(dd>10){const st=Math.min(dd,SKEL_SPD*dt);moveEnt(w,dx/dd*st,dy/dd*st);w.walk+=st;if(!e)w.face=Math.atan2(dy,dx);}
+    if(d<=reach){gx=w.x;gy=w.y;if(w.bite<=0){w.bite=w.every/supPet(w,'spd');w.look._lunge=G.time; /* monart.js: the sword swing */const was=G.sk;G.sk=w.sk;hitEnemy(e,w.m*petMul()*(p.boneRage>G.time?1.3:1),{kb:15});G.sk=was;if(hasPw('graveCold')&&!e.dead)chillHit(e,0.25,1.5,true);if(w.vamp)healPlayer(G.stats.life*0.004,true);burst(e.x,e.y,5,'#d8d0b8',100);}}}
+  const dx=gx-w.x,dy=gy-w.y,dd=Math.hypot(dx,dy);if(dd>10){const st=Math.min(dd,SKEL_SPD*supPet(w,'spd')*dt);moveEnt(w,dx/dd*st,dy/dd*st);w.walk+=st;if(!e)w.face=Math.atan2(dy,dx);}
   for(const q of G.enemies){if(q.dead||q.hidden||!q.aggro||!(q.dmg>0)||Math.hypot(q.x-w.x,q.y-w.y)>q.r+w.r+8)continue;
-    q.skelT=(q.skelT||0)-dt;if(q.skelT<=0){q.skelT=(ETYPES[q.type].cd||1.4)*1.3;w.hp-=q.dmg*0.6;w.hurt=0.15;if(w.hp<=0){skelDie(w);return;}}}}
+    q.skelT=(q.skelT||0)-dt;if(q.skelT<=0){q.skelT=(ETYPES[q.type].cd||1.4)*1.3;w.hp-=q.dmg*0.6/supPet(w,'life');w.hurt=0.15;if(w.hp<=0){skelDie(w);return;}}}}
 function drawSkel(w){const L=w.look;L.x=w.x;L.y=w.y;L.face=w.face;L.hp=Math.max(1,w.hp);L.maxHp=w.maxHp;L.flash=w.hurt>0?0.05:0;L.aggro=true;
   ctx.save();ctx.strokeStyle='#7fe0a0';ctx.lineWidth=2;ctx.globalAlpha=0.75;ctx.beginPath();ctx.ellipse(w.x,w.y+w.r*0.55,w.r*1.25,w.r*0.6,0,0,TAU);ctx.stroke();ctx.restore();
   drawEnemy(L);}

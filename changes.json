@@ -1,6 +1,24 @@
 {
-  "latest": "1.0.246",
+  "latest": "1.0.249",
   "notes": [
+    {
+      "v": "1.0.249",
+      "t": [
+        "Every skill takes support gems now, with five new ones: Brutal, Sturdy and Swift Minions, Empower and Lasting"
+      ]
+    },
+    {
+      "v": "1.0.248",
+      "t": [
+        "Set items drop half as often, from monsters and from bosses"
+      ]
+    },
+    {
+      "v": "1.0.247",
+      "t": [
+        "Essence monsters are trapped in painted crystal, and blood altars are real stone altars"
+      ]
+    },
     {
       "v": "1.0.246",
       "t": [

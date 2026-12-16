@@ -344,7 +344,7 @@ function update(dt){
   p.dotT=(p.dotT||0)-dt;if(p.dotT<=0){p.dotT=0.4;if(p.dotAcc>=1){burnPlayer(p.dotAcc,p.dotCol);p.dotAcc=0;}if(p.pdotAcc>=1){burnPlayer(p.pdotAcc,'#9fe04a',true);p.pdotAcc=0;}}
   // hazards
   const btm=burnTimeMul(); // subclasses.js: Long Burn
-  for(const h of G.hazards){if(!h.supd){h.supd=1;h.r*=supArea(h.sk);}h.t-=dt*btm;h.tick-=dt;if(h.tick<=0){h.tick=0.5;G.sk=h.sk??null;aoe(h.x,h.y,h.r,h.mult,h.quiet?{quiet:true,splashed:true,dot:true,haz:true}:{haz:true,ign:h.ign,el:h.el});G.sk=null;}if(Math.random()<0.5)G.parts.push({x:h.x+rand(-h.r,h.r)*0.8,y:h.y+rand(-h.r,h.r)*0.8,vx:0,vy:-40,life:0.5,max:0.5,col:h.rot?'#9fe04a':h.zap?'#ffe24a':'#ff7a2a',s:3});}
+  for(const h of G.hazards){if(!h.supd){h.supd=1;h.r*=supArea(h.sk);h.t*=supMul(h.sk,'dur');}h.t-=dt*btm;h.tick-=dt;if(h.tick<=0){h.tick=0.5;G.sk=h.sk??null;aoe(h.x,h.y,h.r,h.mult,h.quiet?{quiet:true,splashed:true,dot:true,haz:true}:{haz:true,ign:h.ign,el:h.el});G.sk=null;}if(Math.random()<0.5)G.parts.push({x:h.x+rand(-h.r,h.r)*0.8,y:h.y+rand(-h.r,h.r)*0.8,vx:0,vy:-40,life:0.5,max:0.5,col:h.rot?'#9fe04a':h.zap?'#ffe24a':'#ff7a2a',s:3});}
   G.hazards=G.hazards.filter(h=>h.t>0);
   for(const dl of G.delayed){dl.t-=dt;if(dl.t<=0&&!dl.done){dl.done=true;const was=G.sk;G.sk=dl.sk??null;dl.fn();G.sk=was;}} // a delayed hit keeps its skill
   G.delayed=G.delayed.filter(dl=>!dl.done);

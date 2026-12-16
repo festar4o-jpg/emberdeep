@@ -360,7 +360,7 @@ const RARE_B={quiver:['Quill','Flight','Fletch','Barb'],weapon:['Bite','Edge','S
 let ITEM_ID=Date.now();
 // Uniques roll at u%, set pieces at 0.75*u% (more slots have set pieces, so overall they end up about as rare as
 // uniques); with no unique or set piece for the slot the item becomes a rare.
-function rollRarity(boost){const r=Math.random()*100,u=1.5+boost*2,su=u*1.75,ra=9+boost*6,m=30+boost*5;if(r<u)return 3;if(r<su)return 5;if(r<su+ra)return 2;if(r<su+ra+m)return 1;return 0;}
+function rollRarity(boost){const r=Math.random()*100,u=1.5+boost*2,su=u*1.375,ra=9+boost*6,m=30+boost*5;if(r<u)return 3;if(r<su)return 5;if(r<su+ra)return 2;if(r<su+ra+m)return 1;return 0;}
 const typesFor=cls=>TYPE_KEYS.filter(k=>!TYPES[k].cls||TYPES[k].cls===kin(cls));
 // A stat limited to some classes (AFF cls: one class or a list).
 const affCls=(k,cls)=>!AFF[k].cls||[].concat(AFF[k].cls).includes(kin(cls));
@@ -379,14 +379,14 @@ function pickDropSlot(){let r=Math.random()*DROP_TOT;for(const k of DROP_KEYS){r
 // Item rarity of a monster/boss drop (v1.0.50, Diablo 2 / PoE style; v1.0.99 made named items rarer):
 // boost (champions 1, super uniques and zone bosses 2, act bosses 3) moves odds from white to the better rarities.
 // v1.0.99 (toned down, closer to Diablo 2 / PoE2): white 67%, magic 25%, rare 6%, unique 1%, set 1% (was 50/30/10/5/5)
-const DROP_RAR=[67,25,6,0,0,1],DROP_UQ=1;
+const DROP_RAR=[67,25,6,0,0,0.5],DROP_UQ=1;
 // Item Rarity (rar %, the Wanderer's Fortune set bonus; like Magic Find) multiplies the weights of magic, rare, set and unique
 // against white: +25% makes every better rarity 25% more likely next to white. It never adds drops.
 // v1.0.238: cascading. Each rarity's number is its own % chance, tried best first, and white is whatever is left, so
 // retuning rares or magic never moves the unique rate. W is only what Item Rarity is weighed against.
 function dropRarity(boost=0,rar=0){const b=Math.max(0,boost),m=1+Math.max(0,rar)/100,W=Math.max(5,67-14*b);
   let r=Math.random()*(W+m*(100-W));
-  for(const [k,pc] of [[3,DROP_UQ+2.5*b],[5,DROP_RAR[5]+2.5*b],[2,DROP_RAR[2]+6*b],[1,DROP_RAR[1]+3*b]]){r-=pc*m;if(r<0)return k;}
+  for(const [k,pc] of [[3,DROP_UQ+2.5*b],[5,DROP_RAR[5]+1.25*b],[2,DROP_RAR[2]+6*b],[1,DROP_RAR[1]+3*b]]){r-=pc*m;if(r<0)return k;}
   return 0;}
 // Bad-luck protection: after NAMED_PITY kills without a NEW set piece or unique (one no hero has found yet: sockets.js
 // BOOK), the next item drop is one you haven't found, made for your class when one is left (newNamed). Duplicates
