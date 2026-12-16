@@ -262,7 +262,7 @@ const TRAIL={fire:[['#ffb040',0.7,1],['#2a1a12',0.35,0]],ice:[['#dff4ff',0.5,1]]
 function projTrail(q){const el=q._el!==undefined?q._el:(q._el=elementOf(q.col));const T=el&&TRAIL[el];if(!T)return;
   for(const [col,ch,hot] of T)if(fxRnd()<ch){const a=fr(0,TAU),v=fr(5,30);part(q.x+fr(-q.r,q.r)*0.6,q.y-projLift()/TILT+fr(-q.r,q.r)*0.6,Math.cos(a)*v-q.vx*0.08,Math.sin(a)*v-q.vy*0.08,hot?fr(0.2,0.45):fr(0.5,0.9),col,hot?fr(1.2,2.4):fr(5,9),hot?null:{soft:1});}}
 // Explosion: a short hot flash, a swelling fireball, a bright shock edge and flying embers (and light, see light.js).
-function fxExplosion(x,y,r,col){col=col||'#ff8a2a';playSfx('boom');G.fx.push({type:'boom',x,y,r,t:0,max:0.55,col});
+function fxExplosion(x,y,r,col){col=col||'#ff8a2a';r*=supArea(G.sk);playSfx('boom');G.fx.push({type:'boom',x,y,r,t:0,max:0.55,col});
   for(let k=0;k<22;k++){const a=fr(0,TAU),v=fr(100,320);part(x,y,Math.cos(a)*v,Math.sin(a)*v,fr(0.3,0.7),k%2?col:'#ffe0a0',fr(1.5,3));}fxSpray(x,y,0,Math.PI,18,col,r*4.2);dustPuff(x,y,r*0.5,6,'#3a2a20');}
 // Ground torn open (Earthshatter, Leap Slam): dark cracks glowing from inside, fading out.
 function fxCracks(x,y,r,col){const L=[];for(let k=0;k<9;k++){let a=k/9*TAU+fr(-0.2,0.2),px=0,py=0;const pts=[[0,0]];for(let s=0;s<4;s++){a+=fr(-0.4,0.4);const d=r*fr(0.18,0.3);px+=Math.cos(a)*d;py+=Math.sin(a)*d;pts.push([px,py]);}L.push(pts);}

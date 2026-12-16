@@ -6,7 +6,7 @@ function hitEnemy(e,mult,opts={}){
   if(e.dead||e.hidden||e.spawnT>0||e.introT>0)return;
   if(e.transT>0){if(!opts.quiet&&G.time-(e.immT||-9)>0.4){e.immT=G.time;floatText(e.x,e.y-e.r-6,'Immune',ACTS[e.kind||0].col,false);}return;} /* a boss between phases */
   if(e.shieldT>0){aggroPack(e);if(!opts.quiet&&G.time-(e.immT||-9)>0.4){e.immT=G.time;floatText(e.x,e.y-e.r-6,'Immune','#9ab0ff',false);}return;} // Shielded elite's bubble
-  const r=rollDmg(mult,opts.hand);if(G.stats.bossdmg&&(e.type==='boss'||e.zb))r.d*=1+G.stats.bossdmg/100;if(e.brokenUntil>G.time)r.d*=1.25; /* Quakeplate */if(firstSk(0)&&e.hp<e.maxHp*0.3&&hasMod('execute'))r.d*=1.5; /* skillmods.js: Executioner */const hel=opts.el||hitElem();if(opts.frozenX&&e.frozen>0)r.d*=opts.frozenX;r.d*=arcHitMul(e,hel,opts)*shockMul(e)*perkHitMul(e)*bossPwHitMul(e,opts)*emberHitMul(e)*markMul(e); /* ranger.js: Hawk's Mark */ /* embers.js: Glacier */ /* uniques.js: Tyrant's Stride, Rimebound Seal */ /* ailments.js: Shock; subclasses.js: Blood Scent */ /* +% damage to bosses */if(!opts.dot&&!opts.haz&&!opts.splashed&&addedPct(G.stats)>0)r.d=Math.round(r.d*(1+addedPct(G.stats)/100)); /* ailments.js: elemental damage added by gear */if(e.dr)r.d=Math.max(1,Math.round(r.d*(1-e.dr)));r.d=Math.max(1,Math.round(r.d*(1-(e.arm||0))*(1-((e.res&&RES_OF_EL[hel]&&e.res[RES_OF_EL[hel]])||0)))); /* monsters.js BAL: armour and resistance */r.d=dmgTo(e,r.d,r.crit,opts);e.hp-=r.d;bossGate(e);emberOnHit(e,r.d,opts); /* embers.js: Leech, Storm */ /* bossfight.js: level rule, boss multipliers, hit cap, stagger, phase gates */
+  const r=rollDmg(mult,opts.hand);if(G.stats.bossdmg&&(e.type==='boss'||e.zb))r.d*=1+G.stats.bossdmg/100;if(e.brokenUntil>G.time)r.d*=1.25; /* Quakeplate */if(firstSk(0)&&e.hp<e.maxHp*0.3&&hasMod('execute'))r.d*=1.5; /* skillmods.js: Executioner */const hel=opts.el||hitElem();if(opts.frozenX&&e.frozen>0)r.d*=opts.frozenX;r.d*=arcHitMul(e,hel,opts)*shockMul(e)*perkHitMul(e)*bossPwHitMul(e,opts)*emberHitMul(e)*markMul(e)*supDmgMul(e,opts); /* ranger.js: Hawk's Mark */ /* embers.js: Glacier */ /* uniques.js: Tyrant's Stride, Rimebound Seal */ /* ailments.js: Shock; subclasses.js: Blood Scent */ /* +% damage to bosses */if(!opts.dot&&!opts.haz&&!opts.splashed&&addedPct(G.stats)>0)r.d=Math.round(r.d*(1+addedPct(G.stats)/100)); /* ailments.js: elemental damage added by gear */if(e.dr)r.d=Math.max(1,Math.round(r.d*(1-e.dr)));r.d=Math.max(1,Math.round(r.d*(1-(e.arm||0))*(1-((e.res&&RES_OF_EL[hel]&&e.res[RES_OF_EL[hel]])||0)))); /* monsters.js BAL: armour and resistance */r.d=dmgTo(e,r.d,r.crit,opts);e.hp-=r.d;bossGate(e);emberOnHit(e,r.d,opts); /* embers.js: Leech, Storm */ /* bossfight.js: level rule, boss multipliers, hit cap, stagger, phase gates */
   hitFeel(e,r.d,r.crit,opts); // fx.js: flash, spray, sparks, splat, hit-stop
   if(hasAff(e,'reflect')&&!opts.splashed)reflectHit(e,r.d);if(e.type==='thief')thiefHit(e);e.flash=0.1;e.lastHit=G.time;aggroPack(e);
   const st=G.stats;
@@ -28,7 +28,7 @@ function hitEnemy(e,mult,opts={}){
   bossPwAfter(e,opts); // uniques.js: Rimebound Seal chill, Grasp of the Cinder King
   if(direct(opts))trRun('hit',e,opts,r.crit); // traits.js
   perkHitAfter(e,opts); // subclasses.js: Storm Siphon (before this hit's own shock)
-  arcOnHit(e,mult,hel,opts);applyAilments(e,r.d,opts); // ailments.js: Ignite, Shock, Chill, Poison
+  arcOnHit(e,mult,hel,opts);applyAilments(e,r.d,opts);supHit(e,r.d,opts,mult); // support.js; ailments.js: Ignite, Shock, Chill, Poison
   if(opts.kb&&!ETYPES[e.type].heavy){const a=Math.atan2(e.y-G.p.y,e.x-G.p.x);moveEnt(e,Math.cos(a)*opts.kb*0.3,Math.sin(a)*opts.kb*0.3);}
   if(!opts.quiet)for(let k=0;k<3;k++)G.parts.push({x:e.x,y:e.y,vx:rand(-90,90),vy:rand(-90,90),life:0.3,max:0.3,col:'#8a1a1a',s:3});
   // flail / thornstaff: weapon hits splash onto enemies around the target
@@ -62,7 +62,7 @@ function killEnemy(e){
   if(!e.summoned){trophyKill(e);trRun('kill',e);G.char.namedSince=(G.char.namedSince||0)+1;} // kills since the last set/unique (items.js NAMED_PITY)
   if(e.noLoot||e.summoned)return;
   if(e.type==='thief'){thiefLoot(e);return;}
-  const dk=e.type==='boss'?'boss':e.elite?'elite':'normal';dropStones(e,dk);dropCharms(e,dk);{const kd=e.type==='boss'?'boss':e.zb?'zboss':e.su?'su':dk;dropCurrency(e,kd);sigilDrops(e,kd);} // gems, runes, charms, currency, Sigils (sigils.js)
+  const dk=e.type==='boss'?'boss':e.elite?'elite':'normal';dropStones(e,dk);dropCharms(e,dk);{const kd=e.type==='boss'?'boss':e.zb?'zboss':e.su?'su':dk;dropCurrency(e,kd);sigilDrops(e,kd);dropSupport(kd); /* support.js */} // gems, runes, charms, currency, Sigils (sigils.js)
   const T=ETYPES[e.type];const c=G.char; // Item Rarity (G.stats.rarity) changes what drops, not how often: see rollDrop
   if(Math.random()<GOLD_CH||e.elite)dropGold(e.x,e.y,Math.round(randi(2,6)*PD()*(e.elite?3:1)));
   if(e.type==='boss'&&!e.ab)pasBossKill(e); // passives.js: first kill of each act boss
@@ -145,7 +145,7 @@ function shoot(a,spd,r,col,o){const p=G.p;const ang=Math.atan2(a.y-p.y,a.x-p.x);
 function enemyShoot(e,ang,spd,col,dmg,r,extra){G.proj.push(Object.assign({x:e.x,y:e.y,vx:Math.cos(ang)*spd,vy:Math.sin(ang)*spd,r:r||5,col,life:2.5,from:'e',dmg,src:e},extra));}
 function eShoot(e,ang){e._lunge=G.time; // sprites.js: recoil as the shot leaves
 const S=ETYPES[e.type].shot,n=S.n||1,sl=S.slow||0;for(let k=0;k<n;k++)enemyShoot(e,ang+(k-(n-1)/2)*0.16+rand(-0.05,0.05),S.spd,S.col,e.dmg*(n>1?0.75:1),S.r,sl?{slow:sl}:null);}
-function explodeAt(x,y,rad,mult,boom){const bc=boom&&boom.col||undefined;fxExplosion(x,y,rad,bc);spellImpact(x,y,'#ff9a3a',Math.min(2.6,rad/40)); /* fx.js: the fireball, at body height */aoe(x,y,rad,mult,Object.assign({},boom&&boom.opts));burst(x,y,22,bc||'#ff8a2a',220);G.fx.push({type:'ring',x,y,r0:8,r1:rad,t:0,max:0.25,col:bc||'#ffaa44'});G.shake=Math.max(G.shake,4);}
+function explodeAt(x,y,rad,mult,boom){const bc=boom&&boom.col||undefined;fxExplosion(x,y,rad,bc);spellImpact(x,y,'#ff9a3a',Math.min(2.6,rad/40)); /* fx.js: the fireball, at body height */aoe(x,y,rad,mult,Object.assign({},boom&&boom.opts));burst(x,y,22,bc||'#ff8a2a',220);G.fx.push({type:'ring',x,y,r0:8,r1:rad*supArea(G.sk),t:0,max:0.25,col:bc||'#ffaa44'});G.shake=Math.max(G.shake,4);}
 
 function gainXp(v){
   const c=G.char;v*=1+(G.stats&&G.stats.xp||0)/100; /* charms: Experience */if(c.lvl>=MAX_LVL)return gainParagon(Math.round(shrineXp(v)));c.xp+=Math.round(shrineXp(v));
@@ -336,7 +336,7 @@ function update(dt){
   p.dotT=(p.dotT||0)-dt;if(p.dotT<=0){p.dotT=0.4;if(p.dotAcc>=1){burnPlayer(p.dotAcc,p.dotCol);p.dotAcc=0;}}
   // hazards
   const btm=burnTimeMul(); // subclasses.js: Long Burn
-  for(const h of G.hazards){h.t-=dt*btm;h.tick-=dt;if(h.tick<=0){h.tick=0.5;G.sk=h.sk??null;aoe(h.x,h.y,h.r,h.mult,h.quiet?{quiet:true,splashed:true,dot:true,haz:true}:{haz:true,ign:h.ign,el:h.el});G.sk=null;}if(Math.random()<0.5)G.parts.push({x:h.x+rand(-h.r,h.r)*0.8,y:h.y+rand(-h.r,h.r)*0.8,vx:0,vy:-40,life:0.5,max:0.5,col:h.rot?'#9fe04a':h.zap?'#ffe24a':'#ff7a2a',s:3});}
+  for(const h of G.hazards){if(!h.supd){h.supd=1;h.r*=supArea(h.sk);}h.t-=dt*btm;h.tick-=dt;if(h.tick<=0){h.tick=0.5;G.sk=h.sk??null;aoe(h.x,h.y,h.r,h.mult,h.quiet?{quiet:true,splashed:true,dot:true,haz:true}:{haz:true,ign:h.ign,el:h.el});G.sk=null;}if(Math.random()<0.5)G.parts.push({x:h.x+rand(-h.r,h.r)*0.8,y:h.y+rand(-h.r,h.r)*0.8,vx:0,vy:-40,life:0.5,max:0.5,col:h.rot?'#9fe04a':h.zap?'#ffe24a':'#ff7a2a',s:3});}
   G.hazards=G.hazards.filter(h=>h.t>0);
   for(const dl of G.delayed){dl.t-=dt;if(dl.t<=0&&!dl.done){dl.done=true;const was=G.sk;G.sk=dl.sk??null;dl.fn();G.sk=was;}} // a delayed hit keeps its skill
   G.delayed=G.delayed.filter(dl=>!dl.done);

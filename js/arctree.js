@@ -101,7 +101,7 @@ addTree('arcanist',{br:BRANCHES,elem:ARC_ELEM,conv:ARC_CONV,ch:ARC_CH,basic:[0,5
 
 // ---------- helpers ----------
 const wmul=(a,b,r)=>a+b*(r-1);
-function arcRing(x,y,r,col){G.fx.push({type:'ring',x,y,r0:10,r1:r,t:0,max:0.35,col});}
+function arcRing(x,y,r,col){r*=supArea(G.sk);G.fx.push({type:'ring',x,y,r0:10,r1:r,t:0,max:0.35,col});}
 // (later(t, fn), a delayed hit that keeps its skill: monsters.js)
 // A ticking part of a skill (G.skz, run by skillalts.js skzTick with G.sk set back to the skill)
 function arcZone(t,fn){const z={k:'fn',t,fn,sk:G.sk};G.skz.push(z);return z;}
@@ -148,7 +148,7 @@ SKILLS.arcanist=[
   {name:'Frost Nova',icon:'❄️',cd:6,cost:20,
     desc:r=>`Blast of frost around you: ${pct(wmul(0.8,0.1,r))} damage and freezes enemies for ${Math.min(FREEZE_MAX,(1.8+0.1*r)*(hasMod('deepfreeze')?1.5:1)).toFixed(1)}s (then they can't be frozen again for ${FREEZE_GRACE}s, bosses ${FREEZE_GRACE_BOSS}s). Costs 20 Mana.`,
     cast(r){const p=G.p,R=150*(hasMod('deepfreeze')?1.2:1),aim=hasMod('nvAim'),t=aim?aimPoint(420):p,x=t.x,y=t.y,m=wmul(0.8,0.1,r),o=hasMod('coldsnap')?{chill:3}:{freeze:(1.8+0.1*r)*(hasMod('deepfreeze')?1.5:1)};
-      const burstAt=(mm,opt)=>{for(const e of G.enemies){if(e.dead||e.hidden||Math.hypot(e.x-x,e.y-y)>=R+e.r)continue;hitEnemy(e,mm*(e.frozen>0&&hasMod('nvShatter')?3:1),Object.assign({},opt));}
+      const burstAt=(mm,opt)=>{for(const e of G.enemies){if(e.dead||e.hidden||Math.hypot(e.x-x,e.y-y)>=R*supArea(G.sk)+e.r)continue;hitEnemy(e,mm*(e.frozen>0&&hasMod('nvShatter')?3:1),Object.assign({},opt));}
         arcRing(x,y,R+5,'#9fe4ff');burst(x,y,30,'#bff0ff',240);};
       burstAt(m,o);if(hasMod('nvDouble'))later(0.8,()=>burstAt(m*0.6,o));
       if(hasMod('icearmour')){p.iceArmT=4;G.fx.push({type:'ring',x:p.x,y:p.y,r0:p.r,r1:p.r+16,t:0,max:0.4,col:'#bfe8ff'});}
@@ -219,9 +219,9 @@ SKILLS.arcanist=[
   {name:'Flame Wave',icon:'🌊',cd:2.5,cost:16,sfx:'fireball',
     desc:r=>`A wave of fire sweeps the area in front of you for ${pct(wmul(1.4,0.17,r))} damage. Costs 16 Mana.`,
     cast(r){const p=G.p;aimPoint(200);const a=p.face,ring=hasMod('fwRing'),wide=hasMod('fwWide'),R=(ring?130:180)*(wide?1.3:1),half=ring?Math.PI:wide?0.95:0.65,x=p.x,y=p.y,m=wmul(1.4,0.17,r);
-      const wave=mm=>{for(const e of G.enemies){if(e.dead||e.hidden)continue;if(Math.hypot(e.x-x,e.y-y)>R+e.r||!ring&&angDiff(Math.atan2(e.y-y,e.x-x),a)>half)continue;
+      const wave=mm=>{for(const e of G.enemies){if(e.dead||e.hidden)continue;if(Math.hypot(e.x-x,e.y-y)>R*supArea(G.sk)+e.r||!ring&&angDiff(Math.atan2(e.y-y,e.x-x),a)>half)continue;
           hitEnemy(e,mm*(e.burnT>0&&hasMod('fwKindle')?2:1),hasMod('fwPush')?{kb:140,stun:0.4}:{});}
-        G.fx.push({type:'arc',x,y,a,r:R-12,half,lw:22,dir:1,t:0,max:0.28,col:'#ff8a2a'});for(let k=0;k<24;k++){const b=a+rand(-half,half),d=rand(30,R);burst(x+Math.cos(b)*d,y+Math.sin(b)*d,1,'#ffb04a',90);}};
+        G.fx.push({type:'arc',x,y,a,r:R*supArea(G.sk)-12,half,lw:22,dir:1,t:0,max:0.28,col:'#ff8a2a'});for(let k=0;k<24;k++){const b=a+rand(-half,half),d=rand(30,R);burst(x+Math.cos(b)*d,y+Math.sin(b)*d,1,'#ffb04a',90);}};
       wave(m);if(hasMod('fwEcho'))later(0.4,()=>wave(m*0.6));
       if(hasMod('fwGround'))for(let k=0,n=ring?6:3;k<n;k++){const b=ring?k*TAU/n:a+(k-1)*half*0.7,gx=x+Math.cos(b)*R*0.65,gy=y+Math.sin(b)*R*0.65;if(!blockedAt(gx,gy,10))ground(gx,gy,48,3,wmul(0.22,0.028,r),{});}}},
   // 11
@@ -248,15 +248,15 @@ SKILLS.arcanist=[
     cast(r){const a=aimPoint(420),follow=hasMod('bzFollow'),R=130*(hasMod('bzWide')?1.4:1),m=wmul(0.4,0.05,r),storm=arcElem(13)==='light',col=storm?'#ffe24a':'#bfe8ff';let x=a.x,y=a.y,tick=0.2,hail=0.6;
       arcZone(4+(hasMod('bzLong')?2.5:0),(z,p,dt)=>{if(follow){x=p.x;y=p.y;}tick-=dt;hail-=dt;
         for(let k=0;k<2;k++){const b=rand(0,TAU),d=Math.sqrt(Math.random())*R;part(x+Math.cos(b)*d,y+Math.sin(b)*d-30,fr(-20,20),120,0.3,col,3);}
-        if(tick<=0){tick=0.5;for(const e of G.enemies){if(e.dead||e.hidden||Math.hypot(e.x-x,e.y-y)>=R+e.r)continue;hitEnemy(e,m,{});if(hasMod('bzFreeze')&&!storm&&!e.dead)chillHit(e,0.4,2,false);}
-          G.fx.push({type:'ring',x,y,r0:R-14,r1:R,t:0,max:0.45,col});}
+        if(tick<=0){tick=0.5;for(const e of G.enemies){if(e.dead||e.hidden||Math.hypot(e.x-x,e.y-y)>=R*supArea(G.sk)+e.r)continue;hitEnemy(e,m,{});if(hasMod('bzFreeze')&&!storm&&!e.dead)chillHit(e,0.4,2,false);}
+          G.fx.push({type:'ring',x,y,r0:R*supArea(G.sk)-14,r1:R*supArea(G.sk),t:0,max:0.45,col});}
         if(hasMod('bzHail')&&hail<=0){hail=0.8;const inside=G.enemies.filter(e=>!e.dead&&!e.hidden&&Math.hypot(e.x-x,e.y-y)<R);if(inside.length){const e=pick(inside);fxExplosion(e.x,e.y,45,col);hitEnemy(e,m*3,{});}}});}},
   // 14
   {name:'Thunderstrike',icon:'🌩️',cd:2.2,cost:20,sfx:'chain',
     desc:r=>`A bolt from above strikes your target for ${pct(wmul(2.2,0.28,r))} damage in a small area. Costs 20 Mana.`,
     cast(r){const a=aimPoint(460),R=85*(hasMod('tsWide')?1.5:1),m=wmul(2.2,0.28,r),btn=G.btn,p=G.p;
       const strike=(x,y,mm)=>{G.fx.push({type:'bolt',pts:[{x:x+rand(-20,20),y:y-260},{x,y}],t:0,max:0.25});burst(x,y,16,'#ffe24a',220);arcRing(x,y,R,'#ffe24a');G.shake=Math.max(G.shake,5);
-        for(const e of G.enemies){if(e.dead||e.hidden||Math.hypot(e.x-x,e.y-y)>=R+e.r)continue;hitEnemy(e,mm*(e.shockT>0&&hasMod('tsHunter')?2:1),hasMod('tsStun')?{stun:1}:{});if(e.dead&&hasMod('tsRefund')&&btn!=null)p.cd[btn]=Math.max(0,p.cd[btn]-1);}};
+        for(const e of G.enemies){if(e.dead||e.hidden||Math.hypot(e.x-x,e.y-y)>=R*supArea(G.sk)+e.r)continue;hitEnemy(e,mm*(e.shockT>0&&hasMod('tsHunter')?2:1),hasMod('tsStun')?{stun:1}:{});if(e.dead&&hasMod('tsRefund')&&btn!=null)p.cd[btn]=Math.max(0,p.cd[btn]-1);}};
       const x=a.x,y=a.y;later(0.12,()=>strike(x,y,m));if(hasMod('tsDouble'))later(0.42,()=>strike(x,y,m*0.7));
       if(hasMod('tsStorm'))for(let k=0;k<3;k++){const b=rand(0,TAU),sx=x+Math.cos(b)*110,sy=y+Math.sin(b)*110;later(0.25+k*0.13,()=>strike(sx,sy,m*0.4));}}},
   // 15
@@ -276,7 +276,7 @@ SKILLS.arcanist=[
     desc:r=>`For 6s a charged field around you zaps every enemy inside twice a second for ${pct(wmul(0.3,0.04,r))} damage. Costs 35 Mana.`,
     cast(r){const R=150*(hasMod('sfWide')?1.4:1),T=6+(hasMod('sfLong')?3:0),m=wmul(0.3,0.04,r),fire=arcElem(16)==='fire',col=fire?'#ff8a2a':'#ffe24a';let tick=0;if(hasMod('sfWard'))G.p.fieldWardT=T;
       arcZone(T,(z,p,dt)=>{tick-=dt;if(fr(0,1)<0.7){const b=fr(0,TAU);part(p.x+Math.cos(b)*R*fr(0.5,1),p.y+Math.sin(b)*R*fr(0.5,1),0,0,0.2,col,3);}
-        if(tick<=0){tick=0.5;let n=0;for(const e of G.enemies){if(e.dead||e.hidden||dist(e,p)>=R+e.r)continue;n++;zap(p.x,p.y,e,m);}if(hasMod('sfMana'))gainRes(n);G.fx.push({type:'ring',x:p.x,y:p.y,r0:R-12,r1:R,t:0,max:0.4,col});}
+        if(tick<=0){tick=0.5;let n=0;for(const e of G.enemies){if(e.dead||e.hidden||dist(e,p)>=R*supArea(G.sk)+e.r)continue;n++;zap(p.x,p.y,e,m);}if(hasMod('sfMana'))gainRes(n);G.fx.push({type:'ring',x:p.x,y:p.y,r0:R*supArea(G.sk)-12,r1:R*supArea(G.sk),t:0,max:0.4,col});}
         if(z.t<=0&&hasMod('sfNova')){aoe(p.x,p.y,R+30,m*6,{});arcRing(p.x,p.y,R+30,col);burst(p.x,p.y,30,col,260);G.shake=Math.max(G.shake,8);}});}},
   // 17
   {name:'Venom Dart',icon:'🎯',cd:0.55,cost:5,sfx:'bolt',mult:r=>wmul(0.85,0.11,r),
@@ -295,14 +295,14 @@ SKILLS.arcanist=[
     cast(r){const a=aimPoint(380),shroud=hasMod('tcShroud'),drift=hasMod('tcDrift'),R=110*(hasMod('tcWide')?1.4:1),m=wmul(0.35,0.045,r);let x=a.x,y=a.y,tick=0.2;
       arcZone(5+(hasMod('tcLong')?3:0),(z,p,dt)=>{if(shroud){x=p.x;y=p.y;}else if(drift){const e=nearest(x,y,340,new Set(G.enemies.filter(v=>Math.hypot(v.x-x,v.y-y)<45)));if(e){ /* the next one, not the one under it */const b=Math.atan2(e.y-y,e.x-x),v=Math.min(70*dt,Math.hypot(e.x-x,e.y-y));x+=Math.cos(b)*v;y+=Math.sin(b)*v;}}
         for(let k=0;k<2;k++){const b=rand(0,TAU),d=Math.sqrt(Math.random())*R;part(x+Math.cos(b)*d,y+Math.sin(b)*d,fr(-15,15),fr(-25,-5),0.7,'#8ae05a',4);}
-        tick-=dt;if(tick<=0){tick=0.5;for(const e of G.enemies){if(e.dead||e.hidden||Math.hypot(e.x-x,e.y-y)>=R+e.r)continue;if(hasMod('tcThick')){e.hexSlow=0.35;e.hexSlowT=G.time+0.7;}hitEnemy(e,m,{});}G.fx.push({type:'ring',x,y,r0:R-14,r1:R,t:0,max:0.45,col:'#8ae05a'});}
+        tick-=dt;if(tick<=0){tick=0.5;for(const e of G.enemies){if(e.dead||e.hidden||Math.hypot(e.x-x,e.y-y)>=R*supArea(G.sk)+e.r)continue;if(hasMod('tcThick')){e.hexSlow=0.35;e.hexSlowT=G.time+0.7;}hitEnemy(e,m,{});}G.fx.push({type:'ring',x,y,r0:R*supArea(G.sk)-14,r1:R*supArea(G.sk),t:0,max:0.45,col:'#8ae05a'});}
         if(z.t<=0&&hasMod('tcBoom')){aoe(x,y,R+20,m*5,{});fxExplosion(x,y,R+20,'#8ae05a');G.shake=Math.max(G.shake,7);}});}},
   // 19
   {name:'Plague Hex',icon:'🦠',cd:8,cost:30,sfx:'warcry',
     desc:r=>`Curse an area: ${pct(wmul(0.9,0.11,r))} damage, and for 6s the Hexed take 15% more damage from you. Costs 30 Mana.`,
     cast(r){const a=aimPoint(440),R=120*(hasMod('hxWide')?1.5:1),m=wmul(0.9,0.11,r),o={amp:hasMod('hxDeep')?0.3:0.15,m};
       arcRing(a.x,a.y,R,'#b0e060');burst(a.x,a.y,26,'#8ae05a',200);
-      const got=G.enemies.filter(e=>!e.dead&&!e.hidden&&Math.hypot(e.x-a.x,e.y-a.y)<R+e.r);
+      const got=G.enemies.filter(e=>!e.dead&&!e.hidden&&Math.hypot(e.x-a.x,e.y-a.y)<R*supArea(G.sk)+e.r);
       for(const e of got){hexOn(e,o);if(hasMod('hxSlow')){e.hexSlow=0.3;e.hexSlowT=G.time+6;}floatText(e.x,e.y-e.r-24,'Hexed','#b0e060',false);} // all hexed first, so a death spreads outward
       for(const e of got)hitEnemy(e,m,{});}},
   // 20
@@ -321,7 +321,8 @@ SKILLS.arcanist=[
 ];
 
 // ---------- cooldowns ----------
-function arcCd(id){const c=G.char,sk=SKILLS[c.cls][id];if(!sk)return 1;const s=G.stats,p=G.p,w=c.cls==='warden',rg=c.cls==='ranger',speed=1+((c.cls==='arcanist'?s.cspd:s.aspd)||0)/100,cdr=1-s.cdr/100;
+function arcCd(id){return arcCdBase(id)*supCd(G.char,id);} // support.js: Haste, Echo
+function arcCdBase(id){const c=G.char,sk=SKILLS[c.cls][id];if(!sk)return 1;const s=G.stats,p=G.p,w=c.cls==='warden',rg=c.cls==='ranger',speed=1+((c.cls==='arcanist'?s.cspd:s.aspd)||0)/100,cdr=1-s.cdr/100;
   if(isBasic(c,id)){const mod=w&&id===0&&p?(1+(p.momT>0?0.06*(p.momN||0):0))*(p.buffT>0&&hasMod('battlefury')?1.25:1)*rushMul():1; // skillmods.js: Momentum, Battle Fury; subclasses.js: Kill Rush
     return sk.cd/(s.wspd*speed*mod);}
   if(w){if(id===1&&hasPw('bloodleap'))return 0.35;if(id===1&&hasMod('longleap'))return Math.max(0.5,(sk.cd-1.5)*cdr);if(id===4&&hasPw('faultline'))return sk.cd*0.5*cdr;}
@@ -407,11 +408,12 @@ function arcPlace(c,id,b){if(!c.skills[id])return false;const from=c.bar.indexOf
   return true;}
 const arcSpent=c=>c.skills.reduce((a,v)=>a+v,0)-1+Object.values(c.sm).reduce((a,row)=>a+row.filter(Boolean).length,0);
 const respecCost=c=>c.lvl<10?0:c.lvl*50;
-function arcClear(c){c.skills=Array(SKILLS[c.cls].length).fill(0);c.skills[0]=1;c.sm={};c.bar=[0,null,null,null,null];}
+function arcClear(c){c.skills=Array(SKILLS[c.cls].length).fill(0);c.skills[0]=1;c.sm={};c.sup={};c.bar=[0,null,null,null,null];}
 function arcRespec(c){const cost=respecCost(c);if(c.gold<cost||arcSpent(c)<=0)return false;c.gold-=cost;c.skillPts+=arcSpent(c);arcClear(c);
   if(G.char===c&&G.p){G.p.cd.fill(0);refreshStats();}return true;}
 // Save cleanup (items.js migrateChar, game.js newChar). A hero from before the tree gets every point back.
-function fixTree(c){if(!TREES[c.cls])return;delete c.mods;delete c.amods;delete c.alt;
+function fixTree(c){if(!TREES[c.cls])return;delete c.mods;delete c.amods;delete c.alt;supFix(c); // support.js
+
   if(!Array.isArray(c.bar)||!c.sm){const old=Array.isArray(c.skills)?c.skills:[1];c.skillPts=(c.skillPts||0)+Math.max(0,old.reduce((a,v)=>a+(+v||0),0)-1);arcClear(c);return;}
   const N=SKILLS[c.cls].length,ch=treeOf(c).ch;c.skills=Array.from({length:N},(_,i)=>clamp(Math.floor(+c.skills[i])||0,i?0:1,MAX_RANK));
   const sm={};for(let id=0;id<N;id++){const row=c.sm[id];if(!Array.isArray(row))continue;const r=[0,1,2].map(t=>c.skills[id]>=CH_RANK[t]&&ch[id][t].some(m=>m.k===row[t])?row[t]:null);if(r.some(Boolean))sm[id]=r;}c.sm=sm;
@@ -434,12 +436,12 @@ function arcChangesHtml(c,id){const rank=c.skills[id],row=c.sm[id]||[];
 function arcRowHtml(c,id){const s=SKILLS[c.cls][id],base=c.skills[id],bonus=G.stats.skill[id]||0,r=base?base+bonus:1,lock=arcLock(c,id),el=arcElem(id);
   const places=base?`<div class="arcput"><small>Button:</small>${[0,1,2,3,4].map(b=>`<span class="mod${c.bar[b]===id?' on':''}" data-put="${id}:${b}">${b===0?'Main':b+1}</span>`).join('')}</div>`:'';
   return `<div class="skrow${!base&&lock?' locked':''}"><div class="ic">${skIcon(s)}</div><div class="info"><b>${s.name}</b> <span style="color:${ELEM_COL[el]}">${elName[el]}</span> ${base?`· Rank ${base}${bonus?` <span style="color:#f2d04a">(+${bonus})</span>`:''}`:lock?`· ${lock}`:'· Not learned'}
-    <div>${s.desc(r)}</div>${base&&base<MAX_RANK?`<div class="nx">Next rank: ${s.desc(r+1)}</div>`:''}${s.cd>=1?`<div>Cooldown ${s.cd}s</div>`:''}${base&&hasKs('bloodmagic')&&s.cost>0?`<div style="color:#e04060">Blood Magic: costs Life instead of Mana</div>`:''}${places}${base?arcChangesHtml(c,id):''}</div>
+    <div>${s.desc(r)}</div>${base&&base<MAX_RANK?`<div class="nx">Next rank: ${s.desc(r+1)}</div>`:''}${s.cd>=1?`<div>Cooldown ${s.cd}s</div>`:''}${base&&hasKs('bloodmagic')&&s.cost>0?`<div style="color:#e04060">Blood Magic: costs Life instead of Mana</div>`:''}${places}${supRowHtml(c,id)}${base?arcChangesHtml(c,id):''}</div>
     <div class="btn sm${arcCanRank(c,id)?'':' dis'}" data-rank="${id}">${base?'+':'Learn'}</div></div>`;}
 function arcViewHtml(c,br){const cost=respecCost(c),spent=arcSpent(c);
   return arcBarHtml(c)+'<div class="fdim arctip">Tap a button number under a skill to move it. Its changes (I, II, III) alter how it works: tap once to read, again to take.</div>'+arcFocusHtml(c,br)+`<div class="cols2">${treeOf(c).br[br].ids.map((id,n)=>arcRowHtml(c,id)).join('')}</div>`
     +`<div class="btn wide${spent>0&&c.gold>=cost?'':' dis'}" data-reset="1">${arcSure?'Tap again to reset every skill point':`Reset skill points (${cost?cost+'🪙':'free below level 10'})`}</div>`;}
-function arcBind(c,box){const done=()=>{saveChar();renderSkills();buildSkillBar();};
+function arcBind(c,box){const done=()=>{saveChar();renderSkills();buildSkillBar();};supBind(c,box,done);
   box.querySelectorAll('[data-rank]').forEach(b=>b.onclick=()=>{arcSure=false;if(arcRank(c,+b.dataset.rank)){refreshStats();done();}});
   box.querySelectorAll('[data-put]').forEach(b=>b.onclick=()=>{arcSure=false;const [id,k]=b.dataset.put.split(':').map(Number);if(arcPlace(c,id,k)){playSfx('click');done();}});
   box.querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>{arcSure=false;const [id,t,j]=b.dataset.ch.split(':').map(Number),k=treeOf(c).ch[id][t][j].k;

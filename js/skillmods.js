@@ -84,4 +84,4 @@ function boltCharge(){if(!hasMod('overcharge'))return false;const p=G.p;p.ocN=((
 // Fireball: Big Bang / Rapid Fire scale speed, size, blast and damage
 function fireballMod(){return hasMod('bigbang')?{spd:0.7,size:1.4,blast:1.6,mult:1.25}:hasMod('rapid')?{spd:1.4,size:0.85,blast:1,mult:0.8}:{spd:1,size:1,blast:1,mult:1};}
 // a skill's Mana/Fury cost after changes (i: the button)
-function modCost(i,cost){const c=G.char,id=c&&skillId(c,i);if(!c)return cost;if(c.cls==='ranger'){if((id===3||id===8)&&hasPerk('wildCall'))return 0; /* subclasses.js: Wild Call */if(id===4&&hasMod('rnStorm'))return 60;}if(c.cls==='arcanist'&&id===1&&hasMod('rapid'))return cost/2;return cost;} // Rapid Fire, Arrow Storm
+function modCost(i,cost){const c=G.char,id=c&&skillId(c,i);if(!c)return cost;if(c.cls==='ranger'){if((id===3||id===8)&&hasPerk('wildCall'))return 0; /* subclasses.js: Wild Call */if(id===4&&hasMod('rnStorm'))cost=60;}cost=supCost(c,id,cost); /* support.js */if(c.cls==='arcanist'&&id===1&&hasMod('rapid'))return cost/2;return cost;} // Rapid Fire, Arrow Storm

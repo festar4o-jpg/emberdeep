@@ -47,13 +47,13 @@ const CAST={
       if(boom&&!thru){const q=G.proj[G.proj.length-1];q.boom={col};q.onboom=(x,y)=>onFirst(x,y);}}
     p.face=a0;},
   cone(o,r,on){const p=G.p;aimPoint(o.R+30);const a=p.face,ring=on('ring'),wide=on('wide'),R=o.R*(wide?1.3:1)*(ring?0.85:1),half=ring?Math.PI:o.half*(wide?1.4:1),x=p.x,y=p.y,m=o.mult(r),col=ELEM_COL[arcElem(G.sk)];
-    const swing=mm=>{for(const e of G.enemies){if(e.dead||e.hidden||Math.hypot(e.x-x,e.y-y)>R+e.r||!ring&&angDiff(Math.atan2(e.y-y,e.x-x),a)>half)continue;hitEnemy(e,mm*(on('hunt')&&e.hp<e.maxHp*0.35?1.5:1),Object.assign({weapon:true},on('push')?{kb:140,stun:0.4}:{}));}
-      G.fx.push({type:'arc',x,y,a,r:R-12,half,lw:20,dir:1,t:0,max:0.28,col});for(let k=0;k<18;k++){const b=a+rand(-half,half),d=rand(30,R);burst(x+Math.cos(b)*d,y+Math.sin(b)*d,1,col,90);}};
+    const swing=mm=>{for(const e of G.enemies){if(e.dead||e.hidden||Math.hypot(e.x-x,e.y-y)>R*supArea(G.sk)+e.r||!ring&&angDiff(Math.atan2(e.y-y,e.x-x),a)>half)continue;hitEnemy(e,mm*(on('hunt')&&e.hp<e.maxHp*0.35?1.5:1),Object.assign({weapon:true},on('push')?{kb:140,stun:0.4}:{}));}
+      G.fx.push({type:'arc',x,y,a,r:R*supArea(G.sk)-12,half,lw:20,dir:1,t:0,max:0.28,col});for(let k=0;k<18;k++){const b=a+rand(-half,half),d=rand(30,R);burst(x+Math.cos(b)*d,y+Math.sin(b)*d,1,col,90);}};
     swing(m);if(on('echo'))later(0.4,()=>swing(m*0.6));
     if(on('ground'))for(let k=0,n=ring?6:3;k<n;k++){const b=ring?k*TAU/n:a+(k-1)*half*0.7,gx=x+Math.cos(b)*R*0.65,gy=y+Math.sin(b)*R*0.65;if(!blockedAt(gx,gy,10))patch(gx,gy,3,m*0.15);}},
   strike(o,r,on){const t=aimPoint(440),R=o.R*(on('wide')?1.5:1),m=o.mult(r),col=ELEM_COL[arcElem(G.sk)],btn=G.btn,p=G.p,wait=o.delay||0.25;
-    const hit=(x,y,mm)=>{G.fx.push({type:'ring',x,y,r0:12,r1:R,t:0,max:0.35,col});burst(x,y,22,col,240);G.shake=Math.max(G.shake,6);
-      for(const e of G.enemies){if(e.dead||e.hidden||Math.hypot(e.x-x,e.y-y)>=R+e.r)continue;hitEnemy(e,mm,on('stun')?{stun:1}:o.freeze?{freeze:o.freeze}:{});if(e.dead&&on('refund')&&btn!=null)p.cd[btn]=Math.max(0,p.cd[btn]-1);}};
+    const hit=(x,y,mm)=>{G.fx.push({type:'ring',x,y,r0:12,r1:R*supArea(G.sk),t:0,max:0.35,col});burst(x,y,22,col,240);G.shake=Math.max(G.shake,6);
+      for(const e of G.enemies){if(e.dead||e.hidden||Math.hypot(e.x-x,e.y-y)>=R*supArea(G.sk)+e.r)continue;hitEnemy(e,mm,on('stun')?{stun:1}:o.freeze?{freeze:o.freeze}:{});if(e.dead&&on('refund')&&btn!=null)p.cd[btn]=Math.max(0,p.cd[btn]-1);}};
     const x=t.x,y=t.y;G.fx.push({type:'tele',x,y,r:R,t:0,max:wait,col,own:1});later(wait,()=>{hit(x,y,m);if(on('ground'))patch(x,y,3,m*0.12,R*0.7);});
     if(on('echo'))later(wait+0.35,()=>hit(x,y,m*0.7));if(on('rain'))for(let k=0;k<3;k++){const b=rand(0,TAU),sx=x+Math.cos(b)*110,sy=y+Math.sin(b)*110;later(wait+0.15+k*0.13,()=>hit(sx,sy,m*0.4));}},
   nova(o,r,on){const p=G.p,R=o.R*(on('wide')?1.4:1),x=p.x,y=p.y,m=o.mult(r),col=ELEM_COL[arcElem(G.sk)],st=on('stun')?1:o.stun||0;
@@ -64,7 +64,7 @@ const CAST={
   zone(o,r,on){const a=aimPoint(420),follow=on('follow'),R=o.R*(on('wide')?1.4:1),m=o.mult(r),col=ELEM_COL[arcElem(G.sk)];let x=a.x,y=a.y,tick=0.2,sm=0.7;
     arcZone(o.dur+(on('long')?2.5:0),(z,p,dt)=>{if(follow){x=p.x;y=p.y;}tick-=dt;sm-=dt;
       for(let k=0;k<2;k++){const b=rand(0,TAU),d=Math.sqrt(Math.random())*R;part(x+Math.cos(b)*d,y+Math.sin(b)*d-25,fr(-20,20),90,0.3,col,3);}
-      if(tick<=0){tick=0.5;for(const e of G.enemies){if(e.dead||e.hidden||Math.hypot(e.x-x,e.y-y)>=R+e.r)continue;if(on('slow')||o.slow){e.hexSlow=0.35;e.hexSlowT=G.time+0.7;}hitEnemy(e,m,{});}G.fx.push({type:'ring',x,y,r0:R-14,r1:R,t:0,max:0.45,col});}
+      if(tick<=0){tick=0.5;for(const e of G.enemies){if(e.dead||e.hidden||Math.hypot(e.x-x,e.y-y)>=R*supArea(G.sk)+e.r)continue;if(on('slow')||o.slow){e.hexSlow=0.35;e.hexSlowT=G.time+0.7;}hitEnemy(e,m,{});}G.fx.push({type:'ring',x,y,r0:R*supArea(G.sk)-14,r1:R*supArea(G.sk),t:0,max:0.45,col});}
       if(on('smite')&&sm<=0){sm=0.9;const inside=G.enemies.filter(e=>!e.dead&&!e.hidden&&Math.hypot(e.x-x,e.y-y)<R);if(inside.length){const e=pick(inside);fxExplosion(e.x,e.y,45,col);hitEnemy(e,m*3,{});}}
       if(z.t<=0&&on('end')){aoe(x,y,R+20,m*5,{});fxExplosion(x,y,R+20,col);G.shake=Math.max(G.shake,7);}});},
   totem(o,r,on){const t=aimPoint(260),twin=on('twin'),m=o.mult(r)*(twin?0.65:1),T=o.dur+(on('long')?2.5:0),every=0.5*(on('fast')?0.67:1),orbit=on('orbit');
@@ -79,7 +79,7 @@ function shaped(cls,id,name,icon,shape,o,drop,conv,convs,changes){
   const code=Object.keys(TREE_SHAPES[shape]).filter(k=>k!==drop),list=code.map(k=>{const [n,t]=k==='burst'&&o.boom?['Big Blast','A much wider explosion']:TREE_SHAPES[shape][k];return ARC_C(`${cls[0]}${id}_${k}`,n,t);});
   if(conv)list.push(convCh(convs,cls,id,conv[0],conv[1]));
   changes[id]=[list.slice(0,2),list.slice(2,4),list.slice(4)];
-  SKILLS[cls][id]={name,icon,cd:o.cd,cost:o.cost,sfx:o.sfx,mult:o.mult,desc:r=>o.text(pct(o.mult(r)))+(o.cost?` Costs ${o.cost} ${CLASSES[cls].res}.`:''),
+  SKILLS[cls][id]={shape,name,icon,cd:o.cd,cost:o.cost,sfx:o.sfx,mult:o.mult,desc:r=>o.text(pct(o.mult(r)))+(o.cost?` Costs ${o.cost} ${CLASSES[cls].res}.`:''),
     cast(r){const sid=id;CAST[shape](o,r,c=>hasMod(`${cls[0]}${sid}_${c}`));}};}
 const M=(a,b)=>r=>wmul(a,b,r);
 

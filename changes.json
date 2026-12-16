@@ -1,6 +1,14 @@
 {
-  "latest": "1.0.219",
+  "latest": "1.0.222",
   "notes": [
+    {
+      "v": "1.0.222",
+      "t": [
+        "New: support gems. Open your skills and plug gems into them to change how they work",
+        "12 gems: Ember, Frost, Storm, Venom, Leech, Execute, Chain, Split, Echo, Spread, Focus and Haste",
+        "Your first gem is free. The rest drop from monsters, most often from bosses"
+      ]
+    },
     {
       "v": "1.0.219",
       "t": [

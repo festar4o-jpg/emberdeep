@@ -3,7 +3,7 @@
 // ---------- skills ----------
 function nearest(x,y,maxD,exclude){let best=null,bd=maxD;for(const e of G.enemies){if(e.dead||e.hidden||(exclude&&exclude.has(e)))continue;const d=Math.hypot(e.x-x,e.y-y)-e.r;if(d<bd){bd=d;best=e;}}return best;}
 function aimPoint(range){const p=G.p;const e=nearest(p.x,p.y,range);if(e){p.face=Math.atan2(e.y-p.y,e.x-p.x);return {x:e.x,y:e.y,e};}return {x:p.x+Math.cos(p.face)*range*0.6,y:p.y+Math.sin(p.face)*range*0.6,e:null};}
-function aoe(x,y,r,mult,opts){let n=0;for(const e of G.enemies){if(e.dead||e.hidden)continue;if(Math.hypot(e.x-x,e.y-y)<r+e.r){hitEnemy(e,mult,opts);n++;}}return n;}
+function aoe(x,y,r,mult,opts){if(!opts||!opts.haz)r*=supArea(G.sk);let n=0;for(const e of G.enemies){if(e.dead||e.hidden)continue;if(Math.hypot(e.x-x,e.y-y)<r+e.r){hitEnemy(e,mult,opts);n++;}}return n;}
 function gainRes(v){G.p.res=Math.min(G.stats.res,G.p.res+v);}
 
 // Arcane Bolt look per weapon type: [speed, radius, colour].
@@ -93,6 +93,6 @@ function tryCast(i){
   if(!isBasic(G.char,id)&&hasPw('ouroboros')&&Math.random()<0.3){p.cd[i]=0;floatText(p.x,p.y-p.r-24,'Free!','#ff9a3a',false);
     if(combo('Eye of the Storm'))for(let j=1;j<5;j++)if(j!==i&&p.cd[j]>0)p.cd[j]=Math.max(0,p.cd[j]-1);}
   if(id===3&&hasPw('cryEcho')){const buff=()=>{if(!G.p.dead&&!G.p.buffAmt)G.p.buffAmt=0.3+0.04*(r-1);warEcho();};G.delayed.push({sk:3,t:CRY_ECHO,fn:buff});} /* uniques.js: Warlord's Visage */
-  G.sk=id;G.btn=i;try{sk.cast(r);}finally{G.sk=null;G.btn=null;}if(sk.sfx)playSfx(sk.sfx);else skillSfx(G.char.cls,id);castMark(id);trRun('cast',id,sk,r,!isBasic(G.char,id),full); /* skillalts.js: a second skill's own sound */ // sfx.js; G.sk: hits from this cast count as this skill (+% skill damage)
+  G.sk=id;G.btn=i;try{supCast(id,sk,r);}finally{G.sk=null;G.btn=null;}if(sk.sfx)playSfx(sk.sfx);else skillSfx(G.char.cls,id);castMark(id);trRun('cast',id,sk,r,!isBasic(G.char,id),full); /* skillalts.js: a second skill's own sound */ // sfx.js; G.sk: hits from this cast count as this skill (+% skill damage)
   if(G.char.cls==='arcanist')startAtk(null,'mh',i);else if(G.char.cls==='ranger'){if(!isBasic(G.char,id))startAtk('bow','mh',i);}else if(id===1||id===4||id>=10&&id!==17)startAtk(is2h(G.char.equip.mainhand)?'heavy':'swing','mh',i);
 }
