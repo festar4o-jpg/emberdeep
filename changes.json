@@ -1,6 +1,12 @@
 {
-  "latest": "1.0.269",
+  "latest": "1.0.270",
   "notes": [
+    {
+      "v": "1.0.270",
+      "t": [
+        "The Duskblade deals 30% more damage"
+      ]
+    },
     {
       "v": "1.0.269",
       "t": [

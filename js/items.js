@@ -234,7 +234,7 @@ const CLASSES={
     desc:'Spear fighter. Stabs, leaps out of danger, and throws the spear through a pack to appear where it lands. Uses Focus.'},
   ashenmonk:{name:'Ashen Monk',icon:'🥋',color:'#c8622a',res:'Focus',hp:48,hpL:4,mp:100,mpL:0,regen:10,move:6,evade:5,
     desc:'Staff fighter in light robes. Quick strikes build up embers, and the sixth attack rings out in one huge blast. Uses Focus.'},
-  duskblade:{name:'Duskblade',icon:'🌒',color:'#6a4a9a',res:'Focus',hp:46,hpL:4,mp:100,mpL:0,regen:10,move:7,evade:7,
+  duskblade:{name:'Duskblade',icon:'🌒',color:'#6a4a9a',res:'Focus',dmgMul:1.3,hp:46,hpL:4,mp:100,mpL:0,regen:10,move:7,evade:7,
     desc:'Daggers and traps. After a dodge you are hidden for 2 seconds, and your first hit from the dark is a sure crit. Uses Focus.'}
 };
 
@@ -743,7 +743,7 @@ function calcStats(c,swap,at){
   else if(s.mh){s.dmin=s.mh.dmin;s.dmax=s.mh.dmax;s.wspd=s.mh.spd;}
   emberStats(c,s); // embers.js: worn Ember gems
   pasStats(c,s); // passives.js: the passive tree (Paragon levels give tree points since v1.0.104)
-  s.cdr=Math.min(s.cdr,40);s.block=Math.min(s.block,50);s.bleed=Math.min(s.bleed,75);s.stunCh=Math.min(s.stunCh,50);s.splash=Math.min(s.splash,50);s.levelMul=(1+0.05*(L-1))*(L<=25?HERO_LOW_DMG:L>=40?1:HERO_LOW_DMG+(1-HERO_LOW_DMG)*(L-25)/15); /* v1.0.199: heroes below level 25 hit softer (fades out by 40) */
+  s.cdr=Math.min(s.cdr,40);s.block=Math.min(s.block,50);s.bleed=Math.min(s.bleed,75);s.stunCh=Math.min(s.stunCh,50);s.splash=Math.min(s.splash,50);s.levelMul=(1+0.05*(L-1))*(L<=25?HERO_LOW_DMG:L>=40?1:HERO_LOW_DMG+(1-HERO_LOW_DMG)*(L-25)/15)*(C.dmgMul||1); /* dmgMul: a class's own damage; */ /* v1.0.199: heroes below level 25 hit softer (fades out by 40) */
   s.life*=1+s.lifepct/100;s.evade=Math.min(s.evade,40);for(const k of ['igniteCh','shockCh','poisonCh'])s[k]=Math.min(s[k],AIL_CH_CAP);s.dr=Math.min(s.dr,30); // v1.0.70 stats (caps: evade 40%, less damage 30%)
   if(s.pw.plagueSpread){s.poisAdd+=PLAGUE_ADD;}
   for(const k in ADD_ELEM)s[k]=Math.min(ADD_CAP,s[k]);
