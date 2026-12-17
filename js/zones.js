@@ -254,7 +254,7 @@ const FEAT_DRAW={
     const K=CAPTIVES[ZONES[G.zone].captive]||CAPTIVES.pilgrim;ctx.fillStyle=K.col||'#6a5a48';ctx.beginPath();ctx.arc(f.x,f.y-8,7,0,TAU);ctx.fill();ctx.fillStyle='#d8b890';ctx.beginPath();ctx.arc(f.x,f.y-12,4,0,TAU);ctx.fill();lbl(f,free?K.who+' (free)':K.name,free?'#9fe08a':'#e8c890');}
 };
 function lbl(f,t,col){ctx.font='11px Georgia';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#000';ctx.strokeText(t,f.x,f.y-34);ctx.fillStyle=col;ctx.fillText(t,f.x,f.y-34);}
-function unlockWp(){const c=G.char;if(G.zone&&!hasWp(c,G.zone)){c.wps.push(G.zone);toast('Waypoint unlocked',ZONES[G.zone].name);saveChar();}}
+function unlockWp(){const c=G.char;if(G.zone&&!hasWp(c,G.zone)){c.wps.push(G.zone);toast('Waypoint unlocked',ZONES[G.zone].name);saveChar();altSync();}}
 // ---------- per frame ----------
 function zoneTick(dt){if(!G.zone||G.inTown||!G.p)return;const p=G.p;
   for(const f of G.feats){const d=Math.hypot(f.x-p.x,f.y-p.y);

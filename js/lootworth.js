@@ -15,7 +15,7 @@ Object.assign(UNIQUES,{
   sentinelseye:{name:'Eye of the Long Cold',type:'amulet',cls:null,act:5,boss:'frost',pw:['veilCrit','thornBurst']},
   matrongrasp:{name:"The Matron's Grasp",type:'gloves',cls:null,act:5,boss:'rot',pw:['soulHarvest','potionReset']},
   rotring:{name:'Marshborn Ring',type:'ring',cls:null,act:5,boss:'rot',pw:['thornBurst','ouroboros']},
-  lastlight:{name:'The Last Light',type:'amulet',cls:null,act:5,boss:'sun',strong:1,pw:['coreFlare','ouroboros']}});
+  deadstar:{name:'Heart of the Dead Star',type:'amulet',cls:null,act:5,boss:'sun',strong:1,pw:['coreFlare','ouroboros']}});
 const SIG_BOSSES=[
   {k:'breach',name:'The Breachlord',where:'Map event: Ember Breach',ch:0.25},
   {k:'fog',name:'The Hollow Reflection',where:'Map event: Ash Fog',ch:0.25},

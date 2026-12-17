@@ -21,8 +21,8 @@ function renderWay(){const c=G.char,M=wayMax(),wd=wayD(),S=diffState(c,wd),same=
   h+=trialWayHtml(c);
   for(let a=0;a<5;a++){const first=a*5+1;
     h+=`<div class="wayrow"><div class="wayn" style="color:${ACTS[a].col}">${roman(a+1)} · ${esc(ACTS[a].name)}</div><div class="wayb">`+
-      `<div class="bi i-town btn sm${first<=M?'':' dis'}" data-town="${first}">${esc(TOWNS[a].name)}</div>`;
-    const AZ=actZones(a+1);if(AZ.length){for(const z of AZ.concat(actSides(a+1))){const Z=ZONES[z],boss=Z.layout==='boss',on=boss?M>=Z.depth:(S.wps||[]).includes(z);h+=`<div class="btn sm${on?'':' dis'}${same&&G.zone===z?' here':''}" data-z="${z}">${Z.parent?'↪ ':''}${esc(Z.name)}${boss?' 💀':''}</div>`;}}
+      `<div class="bi i-town btn sm${first<=M||sharedTown(c,wd,first)?'':' dis'}" data-town="${first}">${esc(TOWNS[a].name)}</div>`;
+    const AZ=actZones(a+1);if(AZ.length){for(const z of AZ.concat(actSides(a+1))){const Z=ZONES[z],boss=Z.layout==='boss',on=boss?M>=Z.depth:(S.wps||[]).includes(z)||sharedWps(c,wd).includes(z);h+=`<div class="btn sm${on?'':' dis'}${same&&G.zone===z?' here':''}" data-z="${z}">${Z.parent?'↪ ':''}${esc(Z.name)}${boss?' 💀':''}</div>`;}}
     else for(let s=1;s<=5;s++){const d=first+s-1;h+=`<div class="btn sm${d<=M?'':' dis'}${d===cur?' here':''}" data-d="${d}">${s}${s===5?' 💀':''}</div>`;}
     h+='</div></div>';}
   if(E>25){wayEnd=clamp(wayEnd||E,26,E);const d=wayEnd,sc=Math.max(0,(c.diffDone||0)-1);
@@ -39,7 +39,7 @@ function renderWay(){const c=G.char,M=wayMax(),wd=wayD(),S=diffState(c,wd),same=
   $('wayList').querySelectorAll('[data-town]').forEach(el=>el.onclick=()=>wayGo(+el.dataset.town,true));
   $('wayList').querySelectorAll('[data-e]').forEach(el=>el.onclick=()=>{wayEnd=clamp(wayEnd+ +el.dataset.e,26,E);renderWay();});}
 // Travel. Returns false for a depth this hero hasn't reached.
-function wayGo(d,town){if(!G.char||d<1||(d<=25?d>wayMax():d>endMax()))return false;const wd=wayD();closeWay();playSfx('portal');
+function wayGo(d,town){if(!G.char||d<1||(d<=25?d>wayMax()&&!(town&&sharedTown(G.char,wayD(),d)):d>endMax()))return false;const wd=wayD();closeWay();playSfx('portal');
   const sw=d<=25&&setDiff(G.char,wd); // zones.js: into the chosen difficulty
   if(town){if(sw||!(G.inTown&&actIdx(d)===actIdx(G.depth)&&cycleOf(d)===cycleOf(G.depth)))startTown(d);return true;}
   startDepth(d,d%5===0?wayMode:'all');return true;}

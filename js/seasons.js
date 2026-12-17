@@ -18,4 +18,4 @@ function seasonStats(c,s){const S=seasonOf(c);if(!S)return;const k=S.tw.k;
   else if(k==='swift')s.cdr+=15;else if(k==='fortune')s.rarity=(s.rarity||0)+30;}
 const seasonTaken=()=>{const S=seasonOf(G.char);return !S?1:S.tw.k==='glass'?1.35:S.tw.k==='fortune'?1.15:1;};
 function renderSeasonPick(){const S=seasonNow(),b=$('seasonPick');b.classList.toggle('hidden',!SEASONS_ON);b.classList.toggle('on',pickSeason);b.innerHTML=`<span class="box"></span> 🌱 Season ${S.n}: ${S.tw.name}. ${S.tw.d}. Own stash`;}
-tap('seasonPick',()=>{pickSeason=!pickSeason;renderSeasonPick();});
+tap('seasonPick',()=>{pickSeason=!pickSeason;renderSeasonPick();renderSkipPick();});

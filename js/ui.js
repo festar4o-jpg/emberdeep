@@ -420,9 +420,9 @@ function showTitle(){
 }
 function renderClassPick(){$('classPick').innerHTML=Object.entries(CLASSES).map(([k,C])=>`<div class="cls${k===pickCls?' sel':''}" data-c="${k}"><div class="ic">${pic('cl_'+k)}</div><b>${C.name}</b><p>${C.desc}</p></div>`).join('');
   $('classPick').querySelectorAll('.cls').forEach(el=>el.onclick=()=>{pickCls=el.dataset.c;renderClassPick();});}
-tap('newBtn',()=>{if(SAVES.length>=6)return;pickHc=false;renderHcPick();pickSeason=false;renderSeasonPick();$('titleOv').classList.add('hidden');$('createOv').classList.remove('hidden');$('nameIn').value='';renderClassPick();});
+tap('newBtn',()=>{if(SAVES.length>=6)return;pickHc=false;renderHcPick();pickSeason=false;renderSeasonPick();$('titleOv').classList.add('hidden');$('createOv').classList.remove('hidden');$('nameIn').value='';renderClassPick();pickSkip=1;renderSkipPick();});
 tap('createBack',()=>{$('createOv').classList.add('hidden');showTitle();});
-tap('createGo',()=>{const name=$('nameIn').value.trim()||CLASSES[pickCls].name;$('nameIn').blur();const c=newChar(name.slice(0,14),pickCls);if(pickHc)c.hc=1;if(pickSeason)c.season=seasonNow().id;SAVES.push(c);storeSaves();startGame(c);introStart();}); /* intro.js: the opening, once */
+tap('createGo',()=>{const name=$('nameIn').value.trim()||CLASSES[pickCls].name;$('nameIn').blur();const c=newChar(name.slice(0,14),pickCls);if(pickHc)c.hc=1;if(pickSeason)c.season=seasonNow().id;applySkip(c,Math.min(pickSkip,skipMax(altPool(c)))); /* alts.js */SAVES.push(c);storeSaves();startGame(c);if(c.depth===1)introStart();}); /* intro.js: the opening, once */
 // ---------- compact item compare (v1.0.64) ----------
 // A bag item next to what it would replace: both side by side on one screen, one row per stat (matching stats on the
 // same row), tiers small, the difference in green or red, and a summary of what equipping it does to your character
