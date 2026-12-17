@@ -1,6 +1,13 @@
 {
-  "latest": "1.0.263",
+  "latest": "1.0.264",
   "notes": [
+    {
+      "v": "1.0.264",
+      "t": [
+        "New in Atlas maps: Ash Fog. Touch the mirror and fog spreads in three rings. The deeper you walk in, the tougher the monsters and the better the loot",
+        "Kills in the fog give fog shards, which carry over between maps. With 100, the next mirror holds The Hollow Reflection, a fog boss with a good chance of a unique"
+      ]
+    },
     {
       "v": "1.0.263",
       "t": [
