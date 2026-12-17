@@ -14,26 +14,26 @@ const PAS_BOSS_PTS=2,PAS_ACTS=5;
 // v1.0.107 balance: a full level-50 tree should make a hero clearly stronger, not several times stronger.
 const PAS_SMALL={life:['lifepct',2],armor:['armpct',5],block:['block',1],bleed:['bleed',3],speed:['aspd',1.5],critd:['critd',4],loh:['loh',1],
   spell:['spell',1.5],ignite:['igniteCh',1.5],shock:['shockCh',1.5],poison:['poisonCh',1.5],mana:['res',6],cdr:['cdr',1],crit:['crit',0.4],
-  move:['move',1],res:['ares',2],evade:['evade',0.8],regen:['regen',0.5],pot:['potheal',5],rarity:['rarity',3],gold:['gold',5],dmg:['dmg',1],dr:['dr',0.5]};
-const PAS_CHOICE=[{name:'Might',st:[['lifepct',1.5]]},{name:'Fury',st:[['dmg',1]]},{name:'Haste',st:[['aspd',1]]}];
+  move:['move',1],mreg:['manareg',6],area:['area',2],pen:['pen',1.5],ail:['ailpow',4],es:['espct',5],esdel:['esdel',6],thorns:['thorns',6],fire:['firedmg',2],cold:['colddmg',2],light:['lightdmg',2],pois:['poisdmg',2],phys:['physdmg',2],res:['ares',2],evade:['evade',0.8],regen:['regen',0.5],pot:['potheal',5],rarity:['rarity',3],gold:['gold',5],dr:['dr',0.5]};
+const PAS_CHOICE=[{name:'Might',st:[['lifepct',1.5]]},{name:'Focus',st:[['res',4]]},{name:'Haste',st:[['aspd',1]]}];
 // Notables on the branches off the outer ring, by side (the ring's odd slots, see pasBuild).
 const PAS_NOTABLE={
   warden:[{id:'ironskin',name:'Iron Skin',sm:['armor','life'],st:[['armpct',12],['lifepct',3]]},
     {id:'shieldwall',name:'Shield Wall',sm:['block','armor'],st:[['block',3],['armpct',6]]},
-    {id:'rhythm',name:"Butcher's Rhythm",sm:['bleed','speed'],st:[['aspd',4],['bleed',6]]},
-    {id:'edge',name:"Executioner's Edge",sm:['critd','dmg'],st:[['critd',12],['dmg',3]]},
-    {id:'bloodthirst',name:'Bloodthirst',sm:['loh','life'],st:[['loh',4],['lpk',6],['lifepct',2]]},
-    {id:'hardened',name:'Battle Hardened',sm:['life','dr'],st:[['dr',2],['lifepct',3]]}],
+    {id:'rhythm',name:"Butcher's Rhythm",sm:['bleed','ail'],st:[['aspd',4],['bleed',6]]},
+    {id:'edge',name:"Executioner's Edge",sm:['critd','phys'],st:[['critd',12],['physdmg',6]]},
+    {id:'bloodthirst',name:'Bloodthirst',sm:['loh','thorns'],st:[['loh',4],['lpk',6],['lifepct',2]]},
+    {id:'hardened',name:'Battle Hardened',sm:['pot','dr'],st:[['dr',2],['lifepct',3]]}],
   arcanist:[{id:'torrent',name:'Arcane Torrent',sm:['spell','speed'],st:[['spell',6],['cspd',3]]},
     {id:'pyro',name:'Pyromancy',sm:['ignite','spell'],st:[['igniteCh',5],['spell',3]]},
-    {id:'stormlore',name:'Storm Lore',sm:['shock','crit'],st:[['shockCh',5],['crit',1]]},
+    {id:'stormlore',name:'Storm Lore',sm:['shock','pen'],st:[['shockCh',5],['crit',1]]},
     {id:'well',name:'Deep Well',sm:['mana','cdr'],st:[['res',30],['cdr',3]]},
-    {id:'blight',name:'Blight',sm:['poison','dmg'],st:[['poisonCh',5],['dmg',3]]},
-    {id:'weaver',name:'Spellweaver',sm:['speed','cdr'],st:[['cspd',4],['cdr',2]]}],
+    {id:'blight',name:'Blight',sm:['poison','pois'],st:[['poisonCh',5],['poisdmg',8]]},
+    {id:'weaver',name:'Spellweaver',sm:['area','cdr'],st:[['cspd',4],['cdr',2]]}],
   shared:[{id:'wind',name:'Wind Walker',sm:['move','evade'],st:[['move',4],['evade',3]]},
     {id:'ward',name:'Elemental Ward',sm:['res','regen'],st:[['ares',8]]}],
   ranger:[{id:'deadeye',name:'Deadeye',sm:['crit','critd'],st:[['crit',1.5],['critd',10]]}, // v1.0.132: either side of his start
-    {id:'huntpack',name:'Hunting Pack',sm:['speed','life'],st:[['petdmg',20],['aspd',3]]}],
+    {id:'huntpack',name:'Hunting Pack',sm:['speed','pot'],st:[['petdmg',20],['aspd',3]]}],
   inner:[{id:'hunter',name:'Treasure Hunter',sm:['rarity','gold'],st:[['rarity',12],['gold',20]]},
     {id:'alch',name:'Alchemist',sm:['pot','regen'],st:[['potheal',25],['regen',3]]}]};
 // Keystones at the end of four long branches (v1.0.106). ks: the flag in G.stats.ks; effects in pasFinal and where
@@ -44,32 +44,32 @@ const PAS_KEYS=[{id:'k_bloodmagic',ks:'bloodmagic',name:'Blood Magic',t:'Your sk
   {id:'k_overload',ks:'overload',name:'Elemental Overload',t:'Your chances to Ignite, Shock and Poison are doubled · you never deal critical hits'}];
 // v1.0.132: below the Ranger's start, past Elemental Ward (game.js projectile hits: pointBlankMul)
 const PAS_KEY_RANGER={id:'k_pointblank',ks:'pointblank',name:'Point Blank',t:'Your arrows and other projectiles deal up to 40% more damage up close (within 150) · up to 30% less far away (from 450)'};
-const PAS_CENTER={id:'heart',name:'Heart of Embers',st:[['dmg',4],['lifepct',3]]};
+const PAS_CENTER={id:'heart',name:'Heart of Embers',st:[['lifepct',5],['ares',4]]};
 const PAS_NODES={};let PAS_EDGES=[];
 function pasBuild(){
   const N=PAS_NODES,E=[],add=(id,x,y,t,o)=>N[id]=Object.assign({id,x:Math.round(x),y:Math.round(y),t,adj:[]},o||{}),
     link=(a,b)=>{N[a].adj.push(b);N[b].adj.push(a);E.push([a,b]);},
     at=(r,a)=>[Math.cos(a)*r,-Math.sin(a)*r],small=th=>({st:[PAS_SMALL[th].slice()],th});
   const RO=620,RI=300,NO=28,NI=16,ao=i=>i/NO*TAU,ai=k=>k/NI*TAU;
-  const ringSmall=i=>{const c=Math.cos(ao(i));return c>0.3?(i%4?'spell':'mana'):c<-0.3?(i%4?'life':'armor'):(i%4?'move':'res');};
+  const ringSmall=i=>{const c=Math.cos(ao(i));return c>0.3?(i%8===2?'spell':i%4?'mreg':'mana'):c<-0.3?(i%4?'life':'armor'):(i%4?'mreg':'res');};
   // outer ring: the two starts, choice nodes in the odd slots (where the branches leave), small nodes between
   for(let i=0;i<NO;i++){const [x,y]=at(RO,ao(i)),id='o'+i;
-    if(i===0)add(id,x,y,'start',{cls:'arcanist',name:'Arcanist',st:[['dmg',3]]});
-    else if(i===NO/2)add(id,x,y,'start',{cls:'warden',name:'Warden',st:[['dmg',3]]});
-    else if(i===NO*3/4)add(id,x,y,'start',{cls:'ranger',name:'Ranger',st:[['dmg',3]]}); // v1.0.132 (it was a choice node)
-    else if(i===11)add(id,x,y,'start',{cls:'ashenmonk',name:'Ashen Monk',st:[['dmg',3]]});
-    else if(i===16)add(id,x,y,'start',{cls:'stormlancer',name:'Stormlancer',st:[['dmg',3]]});
-    else if(i===NO/4)add(id,x,y,'start',{cls:'gravecaller',name:'Gravecaller',st:[['dmg',3]]});
+    if(i===0)add(id,x,y,'start',{cls:'arcanist',name:'Arcanist',st:[['lifepct',2]]});
+    else if(i===NO/2)add(id,x,y,'start',{cls:'warden',name:'Warden',st:[['lifepct',2]]});
+    else if(i===NO*3/4)add(id,x,y,'start',{cls:'ranger',name:'Ranger',st:[['lifepct',2]]}); // v1.0.132 (it was a choice node)
+    else if(i===11)add(id,x,y,'start',{cls:'ashenmonk',name:'Ashen Monk',st:[['lifepct',2]]});
+    else if(i===16)add(id,x,y,'start',{cls:'stormlancer',name:'Stormlancer',st:[['lifepct',2]]});
+    else if(i===NO/4)add(id,x,y,'start',{cls:'gravecaller',name:'Gravecaller',st:[['lifepct',2]]});
     else if(i%2)add(id,x,y,'choice',{opts:PAS_CHOICE});else add(id,x,y,'small',small(ringSmall(i)));}
   for(let i=0;i<NO;i++)link('o'+i,'o'+(i+1)%NO);
   // inner ring: choice and small nodes, and the Heart of Embers in the middle (to the four diagonals)
-  const innerTh=['crit','move','res','evade','regen','dr','dmg','crit'];
+  const innerTh=['area','move','res','evade','regen','dr','mana','pen'];
   for(let k=0;k<NI;k++){const [x,y]=at(RI,ai(k));if(k%2)add('i'+k,x,y,'choice',{opts:PAS_CHOICE});else add('i'+k,x,y,'small',small(innerTh[k/2]));}
   for(let k=0;k<NI;k++)link('i'+k,'i'+(k+1)%NI);
   add(PAS_CENTER.id,0,0,'notable',{name:PAS_CENTER.name,st:PAS_CENTER.st});for(const k of [2,6,10,14])link(PAS_CENTER.id,'i'+k);
   // spokes: outer ring to the nearest inner node, two small nodes on the way
   for(const i of [0,4,10,14,18,24]){const k=Math.round(ao(i)/TAU*NI)%NI,[x0,y0]=at(RO,ao(i)),[x1,y1]=at(RI,ai(k));let prev='o'+i;
-    for(let j=1;j<=2;j++){const f=j/3,id=`s${i}_${j}`;add(id,x0+(x1-x0)*f,y0+(y1-y0)*f,'small',small(j===1?ringSmall(i):'dmg'));link(prev,id);prev=id;}link(prev,'i'+k);}
+    for(let j=1;j<=2;j++){const f=j/3,id=`s${i}_${j}`;add(id,x0+(x1-x0)*f,y0+(y1-y0)*f,'small',small(j===1?ringSmall(i):'life'));link(prev,id);prev=id;}link(prev,'i'+k);}
   // branches: three small nodes and a notable outward from each odd outer slot, by side
   const pool={warden:PAS_NOTABLE.warden.slice(),arcanist:PAS_NOTABLE.arcanist.slice(),shared:PAS_NOTABLE.shared.slice()};
   for(let i=1;i<NO;i+=2){const c=Math.cos(ao(i)),side=c>0.3?'arcanist':c<-0.3?'warden':'shared',B=pool[side].shift();if(!B)continue;let prev='o'+i;
@@ -79,13 +79,13 @@ function pasBuild(){
   [[20,PAS_NOTABLE.ranger[0]],[22,PAS_NOTABLE.ranger[1]]].forEach(([i,B])=>{let prev='o'+i;
     [715,800,885].forEach((r,j)=>{const [x,y]=at(r,ao(i)),id=`r${i}_${j}`;add(id,x,y,'small',small(B.sm[j===1?1:0]));link(prev,id);prev=id;});
     const [x,y]=at(985,ao(i));add(B.id,x,y,'notable',{name:B.name,st:B.st,side:'ranger'});link(prev,B.id);});
-  {const K=PAS_KEY_RANGER,a=ao(NO*3/4),[x0,y0]=at(1075,a),[x1,y1]=at(1175,a);add('kr_0',x0,y0,'small',small('dmg'));link('ward','kr_0');
+  {const K=PAS_KEY_RANGER,a=ao(NO*3/4),[x0,y0]=at(1075,a),[x1,y1]=at(1175,a);add('kr_0',x0,y0,'small',small('life'));link('ward','kr_0');
     add(K.id,x1,y1,'key',{name:K.name,desc:K.t,ks:K.ks});link('kr_0',K.id);}
   // keystone branches: outward from the spoke slots on the diagonals
   [4,10,18,24].forEach((i,n)=>{let prev='o'+i;const K=PAS_KEYS[[0,1,2,3][n]];
-    [720,820].forEach((r,j)=>{const [x,y]=at(r,ao(i)),id=`k${i}_${j}`;add(id,x,y,'small',small(j?'dmg':ringSmall(i)));link(prev,id);prev=id;});
+    [720,820].forEach((r,j)=>{const [x,y]=at(r,ao(i)),id=`k${i}_${j}`;add(id,x,y,'small',small(j?'es':ringSmall(i)));link(prev,id);prev=id;});
     const [x,y]=at(940,ao(i));add(K.id,x,y,'key',{name:K.name,desc:K.t,ks:K.ks,soon:K.soon});link(prev,K.id);});
-  {let prev='o14';[720,820].forEach((r,j)=>{const [x,y]=at(r,ao(14)),id=`k14_${j}`;add(id,x,y,'small',small('life'));link(prev,id);prev=id;});
+  {let prev='o14';[720,820].forEach((r,j)=>{const [x,y]=at(r,ao(14)),id=`k14_${j}`;add(id,x,y,'small',small(j?'esdel':'es'));link(prev,id);prev=id;});
     const [x,y]=at(940,ao(14));add('k_hollow',x,y,'key',{name:'Hollow One',desc:'You have half your Life. Your Energy Shield is doubled, and poison can\'t touch you',ks:'hollow'});link(prev,'k_hollow');}
   // inner branches: top and bottom of the inner ring, towards the middle
   [[4,PAS_NOTABLE.inner[0]],[12,PAS_NOTABLE.inner[1]]].forEach(([k,B])=>{let prev='i'+k;const a=ai(k);
@@ -173,8 +173,14 @@ function pasFinal(c,s){const K=s.ks||{};pasRegionKeys(s,K); /* pasregions.js */i
   if(K.overload){for(const k of ['igniteCh','shockCh','poisonCh'])s[k]=Math.min(AIL_CH_CAP,(s[k]||0)*2);s.crit=0;s.noCrit=true;}}
 const hasKs=k=>!!(G.stats&&G.stats.ks&&G.stats.ks[k]);
 // One stat as text, as the hero would get it.
-const PAS_TXT={armpct:'+{v}% Armor',bleed:'+{v}% chance to Bleed',dmg:'+{v}% Damage',petdmg:'+{v}% minion damage'};
+const PAS_TXT={armpct:'+{v}% Armor',bleed:'+{v}% chance to Bleed',dmg:'+{v}% Damage',petdmg:'+{v}% minion damage',firedmg:'+{v}% Fire damage',colddmg:'+{v}% Frost damage',lightdmg:'+{v}% Lightning damage',poisdmg:'+{v}% Poison damage',physdmg:'+{v}% Physical and Blood damage',
+  manareg:'+{v}% Mana / Fury / Focus regeneration',area:'+{v}% area of effect',pen:'Your hits ignore {v}% of enemy resistances',ailpow:'+{v}% stronger Ignite, Poison and Bleed'};
 function pasStatText([k0,v],cls){const k=pasKey(k0,cls),t=PAS_TXT[k]||(AFF[k]&&AFF[k].t)||k;return t.replace('{v}',v);}
+// The tree's damage is by element, like PoE2's (arctree.js arcHitMul). Hits with no element count as physical.
+const PAS_EL={fire:'firedmg',cold:'colddmg',light:'lightdmg',pois:'poisdmg',phys:'physdmg',blood:'physdmg'};
+const pasElMul=el=>1+((G.stats&&G.stats[PAS_EL[el||'phys']])||0)/100;
+const pasAilMul=()=>1+((G.stats&&G.stats.ailpow)||0)/100; // ailments.js
+const pasRes=r=>r>0?Math.max(0,r-((G.stats&&G.stats.pen)||0)/100):r; // game.js hitEnemy: penetration never makes a resistance negative
 // Point Blank (v1.0.132): by how far the projectile flew (shoot() keeps where it started)
 function pointBlankMul(q){if(!hasKs('pointblank')||q.sx==null)return 1;const d=Math.hypot(q.x-q.sx,q.y-q.sy);
   return d<=150?1.4:d>=450?0.7:1.4-0.7*(d-150)/300;}

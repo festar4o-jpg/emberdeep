@@ -6,34 +6,34 @@ PAS_SMALL.pet=['petdmg',5];
 // Per class: direction of its region (degrees), heart, themes [small a, small b, notable a, notable b], keystones
 // [name, power it grants, {more: damage x, life: Life x, move: added}].
 const PAS_REGIONS={
-  arcanist:{deg:0,heart:'Heart of the Arcanum',themes:[['spell','mana','Raw Magic','Bottomless Mind'],['ignite','dmg','Kindled Words','Cinder Script'],['shock','crit','Loose Current','Split Second'],
-      ['cdr','speed','Short Incantations','Quick Tongue'],['poison','spell','Black Ink','Foul Grammar'],['life','res','Scholar\'s Vigour','Warded Skin']],
+  arcanist:{deg:0,heart:'Heart of the Arcanum',themes:[['spell','mreg','Raw Magic','Bottomless Mind'],['ignite','fire','Kindled Words','Cinder Script'],['shock','crit','Loose Current','Split Second'],
+      ['cdr','area','Short Incantations','Wide Words'],['poison','spell','Black Ink','Foul Grammar'],['es','esdel','Scholar\'s Ward','Returning Veil']],
     keys:[['Archmage','ouroboros',{life:0.8}],['Living Battery','manaShield',{life:0.9}]]},
-  gravecaller:{deg:75,heart:'Heart of the Grave',themes:[['pet','life','Heavy Bones','Marrow Feast'],['pet','speed','Restless Dead','Rattling March'],['poison','dmg','Grave Rot','Carrion King'],
-      ['spell','mana','Death Speech','Deep Crypt'],['cdr','pet','Quick Burial','Second Summons'],['dr','regen','Coffin Lid','Undying']],
+  gravecaller:{deg:75,heart:'Heart of the Grave',themes:[['pet','life','Heavy Bones','Marrow Feast'],['pet','ail','Restless Dead','Festering Touch'],['poison','pois','Grave Rot','Carrion King'],
+      ['area','mreg','Death Speech','Deep Crypt'],['cdr','pet','Quick Burial','Second Summons'],['es','regen','Coffin Lid','Undying']],
     keys:[['Endless Legion','graveLegion',{more:0.9}],['Flesh to Bone','uqTwin',{life:0.9}]]},
-  ashenmonk:{deg:128,heart:'Heart of Ash',themes:[['ignite','dmg','Coal Fists','Burning Sutra'],['move','evade','Ash Step','Smoke Form'],['speed','crit','Thousand Hands','Still Eye'],
-      ['life','regen','Iron Breath','Long Fast'],['critd','dmg','Bell Breaker','Final Palm'],['cdr','res','Short Prayer','Calm Water']],
+  ashenmonk:{deg:128,heart:'Heart of Ash',themes:[['ignite','fire','Coal Fists','Burning Sutra'],['move','evade','Ash Step','Smoke Form'],['speed','area','Thousand Hands','Widening Ring'],
+      ['pot','regen','Bitter Tea','Long Fast'],['ail','phys','Bell Breaker','Final Palm'],['mreg','res','Short Prayer','Calm Water']],
     keys:[['Prayer of Ash','uqPrayer',{life:0.85}],['Burning Body','burnAura',{life:0.88}]]},
-  warden:{deg:180,heart:'Heart of the Keep',themes:[['armor','life','Plate Born','Ox Heart'],['block','dr','Tower Guard','Unmoved'],['bleed','dmg','Butcher','Red Harvest'],
-      ['speed','loh','War Rhythm','Blood Price'],['crit','critd','Gap in the Armour','Headsman'],['res','regen','Oathbound','Second Breath']],
+  warden:{deg:180,heart:'Heart of the Keep',themes:[['armor','life','Plate Born','Ox Heart'],['block','dr','Tower Guard','Unmoved'],['bleed','phys','Butcher','Red Harvest'],
+      ['thorns','loh','Iron Thorns','Blood Price'],['area','critd','Wide Swings','Headsman'],['res','regen','Oathbound','Second Breath']],
     keys:[['Colossus','',{life:1.3,more:0.88}],["Berserker's Oath",'bloodrage',{life:0.85}]]},
-  stormlancer:{deg:232,heart:'Heart of the Storm',themes:[['shock','dmg','Live Point','Thunderhead'],['speed','move','Fast Front','Tailwind'],['crit','critd','Lightning Eye','Sky Splitter'],
-      ['life','armor','Storm Mail','Weathered'],['cdr','res','Quick Return','Gathering Charge'],['evade','loh','Between Drops','Feeding Current']],
+  stormlancer:{deg:232,heart:'Heart of the Storm',themes:[['shock','light','Live Point','Thunderhead'],['speed','pen','Fast Front','Through Stone'],['area','critd','Rolling Thunder','Sky Splitter'],
+      ['pot','armor','Storm Draught','Weathered'],['mreg','res','Quick Return','Gathering Charge'],['evade','loh','Between Drops','Feeding Current']],
     keys:[['Lightning Rod','uqCoat',{life:0.9}],['Thunder God','uqBolt',{life:0.85}]]},
-  ranger:{deg:290,heart:'Heart of the Wild',themes:[['crit','critd','Keen Eye','Killing Shot'],['speed','dmg','Quick Draw','Broadheads'],['pet','life','Alpha','Den Mother'],
-      ['poison','dmg','Viper Tips','Slow Death'],['move','evade','Light Boots','Never There'],['cdr','res','Trail Sense','Long Breath']],
+  ranger:{deg:290,heart:'Heart of the Wild',themes:[['crit','critd','Keen Eye','Killing Shot'],['area','phys','Scatter','Broadheads'],['pet','pot','Alpha','Den Mother'],
+      ['ail','pois','Viper Tips','Slow Death'],['move','evade','Light Boots','Never There'],['mreg','pen','Trail Sense','Clean Through']],
     keys:[['Alpha Bond','wildHunt',{more:0.85}],["Sniper's Patience",'uqStill',{move:-15}]]}
 };
 // Between each pair of neighbouring regions: a shared wheel with 5 notables and a road into both regions.
 // [class, class, name of its middle node, four themes [small, notable]].
 const PAS_BETWEEN=[
-  ['arcanist','gravecaller','The Ossuary Library',[['pet','Bound Servants'],['mana','Candle Debt'],['dmg','Forbidden Index'],['life','Dust Lungs']]],
-  ['gravecaller','ashenmonk','The Pyre Yard',[['ignite','Funeral Flame'],['regen','Warm Ashes'],['pet','Cinder Servants'],['dmg','Last Rites']]],
-  ['ashenmonk','warden','The Iron Temple',[['armor','Bronze Skin'],['speed','Hammer Prayer'],['life','Temple Ox'],['evade','Turned Blade']]],
-  ['warden','stormlancer','The Thunder Gate',[['block','Grounded Shield'],['shock','Iron Lightning'],['crit','Opening Bolt'],['dr','Gatekeeper']]],
-  ['stormlancer','ranger','The Open Sky',[['move','Long Stride'],['critd','Falling Star'],['speed','Crosswind'],['evade','Feather Weight']]],
-  ['ranger','arcanist','The Witchwood',[['poison','Nightshade'],['cdr','Old Paths'],['crit','Owl Sight'],['res','Bark Skin']]]
+  ['arcanist','gravecaller','The Ossuary Library',[['pet','Bound Servants'],['mreg','Candle Debt'],['cold','Forbidden Index'],['es','Dust Lungs']]],
+  ['gravecaller','ashenmonk','The Pyre Yard',[['ignite','Funeral Flame'],['pot','Warm Ashes'],['pet','Cinder Servants'],['fire','Last Rites']]],
+  ['ashenmonk','warden','The Iron Temple',[['armor','Bronze Skin'],['thorns','Hammer Prayer'],['life','Temple Ox'],['evade','Turned Blade']]],
+  ['warden','stormlancer','The Thunder Gate',[['block','Grounded Shield'],['shock','Iron Lightning'],['pen','Opening Bolt'],['dr','Gatekeeper']]],
+  ['stormlancer','ranger','The Open Sky',[['area','Long Reach'],['critd','Falling Star'],['speed','Crosswind'],['evade','Feather Weight']]],
+  ['ranger','arcanist','The Witchwood',[['poison','Nightshade'],['mreg','Old Paths'],['ail','Nettle Sting'],['res','Bark Skin']]]
 ];
 const PAS_RKEY={};
 (function(){const N=PAS_NODES,D=Math.PI/180,
@@ -43,7 +43,7 @@ const PAS_RKEY={};
   big=(a,b)=>[[PAS_SMALL[a][0],PAS_SMALL[a][1]*4],[PAS_SMALL[b][0],PAS_SMALL[b][1]*2]];
   for(const cls in PAS_REGIONS){const R=PAS_REGIONS[cls],a0=R.deg*D,cx=Math.cos(a0)*1980,cy=-Math.sin(a0)*1980,
     at=(r,a)=>[cx+Math.cos(a)*r,cy-Math.sin(a)*r],id=s=>`${cls}:${s}`,sp=k=>a0+Math.PI+k*TAU/12;
-    add(id('heart'),cx,cy,'notable',{name:R.heart,st:[['dmg',5],['lifepct',4]],side:cls});
+    add(id('heart'),cx,cy,'notable',{name:R.heart,st:[['lifepct',5],['ares',5]],side:cls});
     for(let k=0;k<12;k++){const T=R.themes[k>>1];
       add(id('hub'+k),...at(210,sp(k)),'small',small(T[k&1]));
       add(id('in'+k),...at(300,sp(k)),'small',small(T[k&1]));
@@ -60,7 +60,7 @@ const PAS_RKEY={};
       const got=pw?((UPOW[pw]||TRAITS[pw]||{}).t||pw):'',txt=[got,fx.life>1?`${Math.round((fx.life-1)*100)}% more maximum Life`:''].filter(Boolean),
         cost=[fx.life<1?`${Math.round((1-fx.life)*100)}% less maximum Life`:'',fx.more?`${Math.round((1-fx.more)*100)}% less damage`:'',fx.move?`${-fx.move}% slower movement`:''].filter(Boolean);
       PAS_RKEY[ks]=Object.assign({pw},fx);
-      add(id('kr'+j),...at(670,sp(k)),'small',small('dmg'));link(id('out'+k),id('kr'+j));
+      add(id('kr'+j),...at(670,sp(k)),'small',small('life'));link(id('out'+k),id('kr'+j));
       add(ks,...at(775,sp(k)),'key',{name,desc:txt.concat(cost).join(' · '),ks});link(id('kr'+j),ks);});
     // the road: from the class's start to the rim node that faces it
     const S=N[pasStart({cls})],E=N[id('out0')],L=Math.hypot(E.x-S.x,E.y-S.y),others=Object.values(N);let prev=S.id,pts=null;
@@ -75,8 +75,8 @@ const PAS_RKEY={};
     let pts=null;for(const r of [1600,1500,1700,1400,1800,2450,2350,2550]){pts=shape(Math.cos(mid)*r,-Math.sin(mid)*r);
       if(pts.every(([x,y])=>others.every(q=>Math.hypot(q.x-x,q.y-y)>=60)))break;}
     for(let i=0;i<16;i++)add(id('r'+i),...pts[i],'small',small(T[i>>2][0]));
-    add(id('mid'),...pts[20],'notable',{name,st:[['dmg',4],['lifepct',4],['ares',4]]});
-    for(let i=0;i<4;i++){const [k,n]=T[i];add(id('n'+i),...pts[16+i],'notable',{name:n,st:big(k,k==='life'?'regen':'life')});link(id('r'+i*4),id('n'+i));link(id('n'+i),id('mid'));}
+    add(id('mid'),...pts[20],'notable',{name,st:[['lifepct',4],['ares',5]]});
+    for(let i=0;i<4;i++){const [k,n]=T[i];add(id('n'+i),...pts[16+i],'notable',{name:n,st:big(k,k==='res'?'regen':'res')});link(id('r'+i*4),id('n'+i));link(id('n'+i),id('mid'));}
     for(let i=0;i<16;i++)link(id('r'+i),id('r'+(i+1)%16));
     for(const [j,cls] of [A,B].entries()){ // a road from the closest ring node to the closest node on that region's rim
       let best=null,bd=1e9;for(let i=0;i<16;i++)for(const q of others)if(q.id.startsWith(cls+':rim')||q.id.startsWith(cls+':out')){const d=Math.hypot(q.x-N[id('r'+i)].x,q.y-N[id('r'+i)].y);if(d<bd){bd=d;best=[N[id('r'+i)],q];}}

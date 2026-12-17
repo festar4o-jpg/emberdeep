@@ -354,7 +354,7 @@ const ARC_COMBOS=[{k:'thermal',name:'Thermal Shock',a:'fire',b:'cold',t:'Fire hi
   {k:'galvanic',name:'Galvanic Blood',a:'light',b:'blood',t:'Lightning and Blood hits deal 20% more to enemies carrying the other effect'}];
 const comboOn=k=>{const C=ARC_COMBOS.find(x=>x.k===k);return !!G.char&&branchPts(G.char,C.a)>=COMBO_AT&&branchPts(G.char,C.b)>=COMBO_AT;};
 // damage multiplier on one enemy for a hit of element el (game.js hitEnemy)
-function arcHitMul(e,el,opts){const p=G.p;let m=treeDmgMul(G.char,el);const bled=e.bleedT>0;
+function arcHitMul(e,el,opts){const p=G.p;let m=treeDmgMul(G.char,el)*pasElMul(el); /* passives.js */const bled=e.bleedT>0;
   const burn=e.burnT>0,cold=e.frozen>0||e.chillT>0,shock=e.shockT>0,pois=!!(e.pois&&e.pois.length);
   if(ARC_FOCUS[el]&&focusOn(el,0))m*=1.12;
   if(pois&&focusOn('pois',2))m*=1.15;if(hexed(e))m*=1+e.hex.amp; // Plague Hex

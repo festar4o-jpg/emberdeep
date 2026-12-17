@@ -34,8 +34,8 @@ function applyAilments(e,d,opts){if(e.dead||opts.dot||opts.haz&&!opts.ign||opts.
   if(el==='cold')chillHit(e,opts.chill?0.5:CHILL_SLOW,Math.max(CHILL_DUR,opts.chill||0),!!opts.chill); // Cold Snap (opts.chill): slows only, never builds a freeze
   else if(has('cold')&&roll(ADD_BASE.cold))chillHit(e,CHILL_SLOW,CHILL_DUR,false);
   if(roll(has('pois')?(el==='pois'?AIL_BASE.pois+(focusOn('pois',1)?25:0):ADD_BASE.pois)+(s.poisonCh||0):0))poisonHit(e,d);}
-function bleedOn(e,d,x){const dps=d*0.8/3*bleedMul()*(x||1);e.bleedDps=e.bleedT>0?Math.max(e.bleedDps,dps):dps;e.bleedT=3;}
-function igniteHit(e,d){const dps=d*IGNITE_DPS*(1-(e.dr||0))*(1+(G.stats&&G.stats.embPyre||0)/100); /* embers.js: Pyre */e.burnDps=e.burnT>0?Math.max(e.burnDps,dps):dps;e.burnT=Math.max(e.burnT||0,IGNITE_DUR);}
+function bleedOn(e,d,x){const dps=d*0.8/3*bleedMul()*pasAilMul()*(x||1);e.bleedDps=e.bleedT>0?Math.max(e.bleedDps,dps):dps;e.bleedT=3;}
+function igniteHit(e,d){const dps=d*IGNITE_DPS*pasAilMul()*(1-(e.dr||0))*(1+(G.stats&&G.stats.embPyre||0)/100); /* embers.js: Pyre */e.burnDps=e.burnT>0?Math.max(e.burnDps,dps):dps;e.burnT=Math.max(e.burnT||0,IGNITE_DUR);}
 function shockHit(e,n){const was=e.shockT>0;e.shockN=Math.min(shockMax(),(was?e.shockN||0:0)+n); /* subclasses.js: High Voltage */e.shockT=SHOCK_DUR;if(!was)floatText(e.x,e.y-e.r-16,'Shocked',AIL_COL.shock,false);}
 // v1.0.182: the only way to freeze an enemy. t is the length on a normal monster; bosses (zone bosses too) get 35%.
 // While it is frozen, and for the grace time after it thaws (freezeImm, ticked in ailTick), nothing freezes it again.
@@ -46,7 +46,7 @@ function freezeEnemy(e,t){if(freezeImmune(e))return false;const b=isBossE(e);e.f
 function chillHit(e,amt,t,noFreeze){e.chillAmt=Math.max(e.chillT>0?e.chillAmt||0:0,amt);e.chillT=Math.max(e.chillT||0,t);if(noFreeze||freezeImmune(e))return;e.chillN=(e.chillN||0)+1;
   if(e.chillN>=freezeAt()){ /* subclasses.js: Quick Freeze */e.chillN=0;if(freezeEnemy(e,1))floatText(e.x,e.y-e.r-16,'Frozen',AIL_COL.chill,false);}}
 function poisonHit(e,d){if(!e.pois)e.pois=[];if(!e.pois.length)floatText(e.x,e.y-e.r-16,'Poisoned',AIL_COL.poison,false);
-  e.pois.push({dps:d*POISON_DPS*poisonMul()*(1-(e.dr||0)),t:POISON_DUR}); /* subclasses.js: Venom Blood */if(e.pois.length>AIL_POISON_MAX)e.pois.shift();}
+  e.pois.push({dps:d*POISON_DPS*poisonMul()*pasAilMul()*(1-(e.dr||0)),t:POISON_DUR}); /* subclasses.js: Venom Blood */if(e.pois.length>AIL_POISON_MAX)e.pois.shift();}
 // per frame for each living enemy; true when the poison killed it
 function ailTick(e,dt){
   if(e.freezeImm>0&&!(e.frozen>0))e.freezeImm-=dt;

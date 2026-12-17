@@ -3,7 +3,7 @@
 // ---------- skills ----------
 function nearest(x,y,maxD,exclude){let best=null,bd=maxD;for(const e of G.enemies){if(e.dead||e.hidden||(exclude&&exclude.has(e)))continue;const d=Math.hypot(e.x-x,e.y-y)-e.r;if(d<bd){bd=d;best=e;}}return best;}
 function aimPoint(range){const p=G.p;const e=nearest(p.x,p.y,range);if(e){p.face=Math.atan2(e.y-p.y,e.x-p.x);return {x:e.x,y:e.y,e};}return {x:p.x+Math.cos(p.face)*range*0.6,y:p.y+Math.sin(p.face)*range*0.6,e:null};}
-function aoe(x,y,r,mult,opts){if(!opts||!opts.haz)r*=supArea(G.sk);let n=0;for(const e of G.enemies){if(e.dead||e.hidden)continue;if(Math.hypot(e.x-x,e.y-y)<r+e.r){hitEnemy(e,mult,opts);n++;}}return n;}
+function aoe(x,y,r,mult,opts){if(!opts||!opts.haz)r*=supArea(G.sk)*(1+(G.stats.area||0)/100);let n=0;for(const e of G.enemies){if(e.dead||e.hidden)continue;if(Math.hypot(e.x-x,e.y-y)<r+e.r){hitEnemy(e,mult,opts);n++;}}return n;}
 function gainRes(v){G.p.res=Math.min(G.stats.res,G.p.res+v);}
 
 // Arcane Bolt look per weapon type: [speed, radius, colour].

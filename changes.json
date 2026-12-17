@@ -1,6 +1,13 @@
 {
-  "latest": "1.0.254",
+  "latest": "1.0.255",
   "notes": [
+    {
+      "v": "1.0.255",
+      "t": [
+        "The passive tree is rebalanced after Path of Exile 2: damage nodes are for one type (Fire, Frost, Lightning, Poison or Physical), and there is less Life, speed and crit",
+        "New passive nodes: resource regeneration, area of effect, ignoring enemy resistances, stronger burns, poisons and bleeds, Energy Shield and thorns"
+      ]
+    },
     {
       "v": "1.0.254",
       "t": [
