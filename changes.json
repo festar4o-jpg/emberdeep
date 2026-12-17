@@ -1,6 +1,13 @@
 {
-  "latest": "1.0.257",
+  "latest": "1.0.258",
   "notes": [
+    {
+      "v": "1.0.258",
+      "t": [
+        "Search when cutting skill gems and support gems: by name, or words like fire and bow",
+        "Tapping a gem to cut opens its details in a popup, and the list stays where you were"
+      ]
+    },
     {
       "v": "1.0.257",
       "t": [

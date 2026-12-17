@@ -320,7 +320,7 @@ function renderGamble(){const c=G.char,pr=gamblePrice(),no=c.gold<pr||c.bag.leng
   $('gambleRow').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>gamble(b.dataset.g));}
 
 // ---------- skills UI ----------
-function toggleSkills(){if(!G.char)return;const o=$('skOv');o.classList.toggle('hidden');if(!o.classList.contains('hidden'))renderSkills();setPause();}
+function toggleSkills(){if(!G.char)return;const o=$('skOv');o.classList.toggle('hidden');if(GEM_DEFS[gemCut])gemCut='?';if(!o.classList.contains('hidden'))renderSkills();setPause();}
 let skTab='gems';
 function renderSkills(){
   const c=G.char;hintDid('skills'); // hints.js: seen
