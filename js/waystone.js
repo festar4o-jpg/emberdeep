@@ -25,6 +25,7 @@ function renderWay(){const c=G.char,M=wayMax(),wd=wayD(),S=diffState(c,wd),same=
     const AZ=actZones(a+1);if(AZ.length){for(const z of AZ.concat(actSides(a+1))){const Z=ZONES[z],boss=Z.layout==='boss',on=boss?M>=Z.depth:(S.wps||[]).includes(z)||sharedWps(c,wd).includes(z);h+=`<div class="btn sm${on?'':' dis'}${same&&G.zone===z?' here':''}" data-z="${z}">${Z.parent?'↪ ':''}${esc(Z.name)}${boss?' 💀':''}</div>`;}}
     else for(let s=1;s<=5;s++){const d=first+s-1;h+=`<div class="btn sm${d<=M?'':' dis'}${d===cur?' here':''}" data-d="${d}">${s}${s===5?' 💀':''}</div>`;}
     h+='</div></div>';}
+  h+=act6Way(c,wd,same); /* act6.js */
   if(E>25){wayEnd=clamp(wayEnd||E,26,E);const d=wayEnd,sc=Math.max(0,(c.diffDone||0)-1);
     h+=`<div class="wayrow"><div class="wayn" style="color:#c79bff">Endless Depths <span class="fdim">(up to ${E-25} · as hard as ${DIFFS[sc].name})</span></div><div class="wayb">`+
       [-5,-1].map(n=>`<div class="btn sm" data-e="${n}">${n}</div>`).join('')+

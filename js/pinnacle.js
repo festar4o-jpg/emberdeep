@@ -86,6 +86,7 @@ function archDown(e){const c=G.char,A=ARCH[e.ab],r=c.mapRun;G.portal.active=true
     const [x,y]=at();G.loot.push({x,y,cur:'star',t:0});const [x2,y2]=at();G.loot.push({x:x2,y:y2,cur:'crucible',t:0});playSfx('chime');
     const cats=CUR_KEYS.filter(q=>CURS[q].cat);for(let i=0;i<2;i++){const [a,b]=at();G.loot.push({x:a,y:b,cur:pick(cats),t:0});}
     const M=c.maps||(c.maps={done:0,best:0});M.sun=(M.sun||0)+1;toast('THE HOLLOW SUN IS EXTINGUISHED',`Victory ${M.sun}: its light is yours`);}
+  if(e.ab==='first')act6Won(e); /* act6.js */
   if(r){r.done=true;if(!A.pinnacle)mapComplete(e);else saveChar();}
   G.shake=Math.max(G.shake,20);saveChar();}
 // The fragment and Hollow Sun rows of the Map Device.

@@ -11,13 +11,14 @@ const maOn=()=>SETTINGS.mons!=='drawn'&&typeof Image!=='undefined'&&typeof fetch
 function maLoadIndex(){if(MA.want)return;MA.want=true;fetch(MA_BASE+'mon.json').then(r=>r.ok?r.json():null).then(j=>{if(j&&j.mons)MA.idx=j;}).catch(()=>{MA.want=false;});}
 // Which painted monster an enemy is, or null: the Act 1 boss, and the monster types that have art (zone bosses and
 // champions of those types too); act bosses by act (boss0 = Act 1). Pinnacle bosses keep their own looks.
-function maKey(e){if(e.art)return MA.idx.mons[e.art]?e.art:null; /* a pet wearing a monster's body */if(e.type==='boss'){const k='boss'+e.kind;return typeof e.kind==='number'&&!e.zb&&!e.ab&&MA.idx.mons[k]?k:null;}return MA.idx.mons[e.type]?e.type:null;} // act bosses: boss0..boss4
+function maKey(e){if(e.art)return MA.idx.mons[e.art]?e.art:null; /* a pet wearing a monster's body */if(e.type==='boss'){const k='boss'+e.kind;return typeof e.kind==='number'&&!e.zb&&!e.ab&&MA.idx.mons[k]?k:null;}const t=ETYPES[e.type]&&ETYPES[e.type].art||e.type;return MA.idx.mons[t]?t:null;} // act bosses: boss0..boss4
 function maSheet(key,s){const n=key+(s?'-'+s:'');let im=MA.img[n];if(!im){im=MA.img[n]=new Image();im.decoding='async';im.src=MA_BASE+n+'.webp'+(MA.idx&&MA.idx.mons[key]&&MA.idx.mons[key].v?'?v='+MA.idx.mons[key].v:'');} /* ?v: sw.js keeps each version */return im.complete&&im.naturalWidth?im:null;}
 // v1.0.207: one frame of a sheet, drawn from its own small copy. Drawing straight from the big sheets made a phone
 // stutter in crowds. The copies least recently drawn are dropped beyond MA_CUT_PX pixels (4 bytes each).
 const MA_CUT=new Map(),MA_CUT_PX=16e6;let maCutPx=0;
-function maDraw(key,fr,x,y,w,h){const k=key+'|'+fr[6]+'|'+fr[0]+'|'+fr[1];let f=MA_CUT.get(k);
-  if(f)MA_CUT.delete(k);else{const c=mkCanvas(fr[2],fr[3]);c.getContext('2d').drawImage(maSheet(key,fr[6]),fr[0],fr[1],fr[2],fr[3],0,0,fr[2],fr[3]);f={c,px:fr[2]*fr[3]};maCutPx+=f.px;}
+let MA_HUE=0; /* act6.js: a recoloured body, baked into the cached copy */
+function maDraw(key,fr,x,y,w,h){const k=key+'|'+MA_HUE+'|'+fr[6]+'|'+fr[0]+'|'+fr[1];let f=MA_CUT.get(k);
+  if(f)MA_CUT.delete(k);else{const c=mkCanvas(fr[2],fr[3]),cx=c.getContext('2d');if(MA_HUE)cx.filter=`hue-rotate(${MA_HUE}deg)`;cx.drawImage(maSheet(key,fr[6]),fr[0],fr[1],fr[2],fr[3],0,0,fr[2],fr[3]);f={c,px:fr[2]*fr[3]};maCutPx+=f.px;}
   MA_CUT.set(k,f); /* newest last */
   while(maCutPx>MA_CUT_PX){const [old,o]=MA_CUT.entries().next().value;MA_CUT.delete(old);maCutPx-=o.px;o.c.width=o.c.height=0;}
   ctx.drawImage(f.c,0,0,fr[2],fr[3],x,y,w,h);}
@@ -82,7 +83,7 @@ function drawMonArt(e,T){const key=maReady(e);if(!key)return false;const M=MA.id
   const [jx,jy,sq]=recoilNow(e),kx=k*(1+sq),ky=k*(1-sq);
   const img=maSheet(key,fr[6]),id=key+'-'+fr[6],x=e.x+jx-fr[4]*kx,y=e.y+jy-fr[5]*ky,w=fr[2]*kx,h=fr[3]*ky;
   if(M.alpha)ctx.globalAlpha*=M.alpha; // ghosts are see-through
-  maDraw(key,fr,x,y,w,h);ctx.globalAlpha=1;
+  MA_HUE=ETYPES[e.type]&&ETYPES[e.type].hue||0;maDraw(key,fr,x,y,w,h);MA_HUE=0;ctx.globalAlpha=1;
   const glow=(col,a)=>{ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=a;const c=artVariant(img,id,fr,'glow',col);ctx.drawImage(c,0,0,c.width,c.height,x,y,w,h);ctx.restore();};
   if(e.flash>0)glow('#fff8f0',Math.min(1,e.flash/0.1)*0.7); // a brief white hit flash
   else if(e.wind>0&&Math.floor(G.time*20)%2===0)glow('#ff4a1e',0.45); // winding up: flickers red

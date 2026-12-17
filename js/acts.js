@@ -623,3 +623,14 @@ Object.assign(ZB_PAINT,{
   zoneProps('a5caldera',[['debris',3,0],['pillar',1.5,0],['bones',2,0],['cage',1,1]],'#3a2c28');
   THEMES.a5slag=zoneTheme(Object.assign({},base,{floor:['earth',{h:16,s:14,l:12,fleck:'rgba(255,120,40,.12)'}],wall:['obsidian',{h:18}],flat:1,grade:[0.27,'#e0bcac'],torch:null,deco:decoOf([[0.015,emberDot],[0.02,spire]])}));
   zoneProps('a5slag',[['debris',4,0],['cage',2,1],['chains',2,0],['crate',1,0]],'#3a2c28');}
+// Act VI (act6.js)
+// ---------- the look: glass, violet root and a pale buried dawn ----------
+{const {dot,glow}=AH;
+  const spark=(col,rgb)=>(x,px,py)=>{const gx=px+rand(10,30),gy=py+rand(10,30);glow(x,gx,gy,14,`rgba(${rgb},.4)`);dot(x,gx,gy,2.2,col);addLight(gx,gy,75,0.45,rgb,0.25,0);};
+  const shard=col=>(x,px,py)=>{x.fillStyle=col;x.beginPath();const cx=px+rand(10,30),cy=py+rand(14,30);x.moveTo(cx,cy-16);x.lineTo(cx+5,cy+3);x.lineTo(cx-5,cy+4);x.fill();};
+  THEMES.a6glass=zoneTheme({floor:['slab',{h:285,s:18,l:14,lv:2,crack:'rgba(225,170,255,.35)'}],wall:['obsidian',{h:285}],detail:'crypt',flat:1,grade:[0.3,'#d8c0f0'],torch:'210,150,255',void:'#0a0412',deco:decoOf([[0.02,spark('#f0d8ff','210,150,255')],[0.035,shard('rgba(216,170,255,.6)')]])});
+  zoneProps('a6glass',[['debris',3,0],['pillar',1.5,0],['bones',2,0]],'#3a2c48');
+  THEMES.a6root=zoneTheme({floor:['earth',{h:175,s:20,l:11,fleck:'rgba(130,255,230,.14)'}],wall:['rock',{h:185,s:22,l:15}],detail:'marsh',flat:1,grade:[0.3,'#b8e0d8'],torch:'110,240,215',void:'#03100e',deco:decoOf([[0.03,spark('#c8fff4','110,240,215')],[0.02,shard('rgba(40,110,100,.8)')]])});
+  zoneProps('a6root',[['debris',3,0],['bones',3,0],['ribs',1.5,0]],'#24403c');
+  THEMES.a6sky=zoneTheme({floor:['slab',{h:40,s:28,l:19,lv:2,inlay:0.14,inlayCol:'rgba(255,225,150,.3)'}],wall:['brick',{h:35,s:20,l:23,trim:'hsl(45,80%,58%)'}],detail:'crypt',grade:[0.26,'#fff0cc'],torch:'255,225,160',void:'#100a02',deco:decoOf([[0.025,spark('#fff6d8','255,225,150')]])});
+  zoneProps('a6sky',[['pillar',2.5,0],['debris',2,0],['bones',1.5,0]],'#4a3c24');}

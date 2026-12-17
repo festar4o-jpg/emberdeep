@@ -170,7 +170,7 @@ function startZone(zid,mode){const Z=ZONES[zid],c=G.char;if(!Z)return;migrateZon
   const p=G.p;p.potions=Math.max(p.potions,potFloor());
   if(!restoreInstance(zid,mode)){ /* portal.js: kept instances; waypoint travel elsewhere throws them away */
     if(mode==='fresh'||mode==='all'||mode==='boss'||mode==='noboss')clearInstances();
-    if(Z.layout==='boss'){genLevel(Z.depth,G.levelMode);G.sidePortal=null;G.zStart={x:p.x,y:p.y};if(Z.pinnacle)sunArena();}else if(Z.trial)genTrial(Z);else genZone(Z,mode);} /* trials.js */ /* pinnacle.js: the crater */
+    if(Z.layout==='boss'){genLevel(Z.depth,G.levelMode);G.sidePortal=null;G.zStart={x:p.x,y:p.y};if(Z.pinnacle)sunArena();if(Z.final)finalArena(Z); /* act6.js */}else if(Z.trial)genTrial(Z);else genZone(Z,mode);} /* trials.js */ /* pinnacle.js: the crater */
   G.cam.x=p.x;G.cam.y=p.y;
   const d0=(Z.act-1)*5+1,newAct=Z.depth===d0&&!Z.parent&&(c.actSeen||0)<d0;if(newAct)c.actSeen=d0;
   saveChar();setPause();if(newAct)showActTitle(d0);else toast(Z.name,Z.sub);}
@@ -267,17 +267,17 @@ function ambush(f){const p=G.p,d=G.depth;toast('Ambush!','');G.shake=Math.max(G.
 // Exits: the main exit (locked until the objective), the side passage, and their button labels.
 function zonePortals(p){const P=G.portal,S=G.sidePortal,Z=ZONES[G.zone];
   const nearM=Math.hypot(p.x-P.x,p.y-P.y)<70&&!p.dead,nearS=S&&Math.hypot(p.x-S.x,p.y-S.y)<70&&!p.dead;G.atSide=!!nearS&&!nearM;
-  let t='';if(nearM)t=P.active?(Z.next?ZONES[Z.next].name:Z.parent?`↩ ${ZONES[Z.parent].name}`:townOf(G.depth+1).name):zoneGoal();
+  let t='';if(nearM)t=P.active?(Z.next?ZONES[Z.next].name:Z.parent?`↩ ${ZONES[Z.parent].name}`:townOf(Z.final?21:G.depth+1).name):zoneGoal();
   else if(nearS)t=`↪ ${ZONES[S.to].name}`;
   const b=$('descBtn');if(b.textContent!==t)b.textContent=t;b.classList.toggle('hidden',!t);b.classList.toggle('dis',nearM&&!P.active);b.classList.toggle('i-lock',nearM&&!P.active);}
 function zoneGoal(){const Z=ZONES[G.zone],S=zst(G.char,G.zone);if(gateOpen(G.zone))return 'Exit open';
-  return Z.gate==='boss'?`Slay ${ZBOSS[Z.boss].name.split(',')[0]}`:Z.gate==='key'?`Find the ${Z.key}`:Z.gate==='seals'?`Light the seals (${S.seals||0}/3)`:Z.gate==='actboss'?`Defeat ${ACTS[Z.act-1].boss.split(',')[0]}`:'';}
+  return Z.gate==='boss'?`Slay ${ZBOSS[Z.boss].name.split(',')[0]}`:Z.gate==='key'?`Find the ${Z.key}`:Z.gate==='seals'?`Light the seals (${S.seals||0}/3)`:Z.gate==='actboss'?`Defeat ${Z.final?ARCH[Z.final].name:ACTS[Z.act-1].boss.split(',')[0]}`:'';}
 function zoneDescend(){const Z=ZONES[G.zone];if(Z&&Z.map){if(G.portal.active)mapLeave();return;} /* sigils.js: home from a map */
   if(G.atSide&&G.sidePortal){saveInstance();return startZone(G.sidePortal.to,'side');}
   if(!G.portal.active)return;
   if(Z.parent)return startZone(Z.parent,'back');
   if(Z.next)return startZone(Z.next);
-  startTown(G.depth+1);}
+  startTown(Z.final?21:G.depth+1);}
 // What a zone boss's death does: the gate, the quest, loot.
 function zoneBossDown(e){const zid=G.zone,Z=ZONES[zid],B=ZBOSS[e.zb],c=G.char;if(zid)zst(c,zid).boss=true;
   if(Z&&Z.gate==='boss'){G.portal.active=true;toast(`${B.name} falls`,'The way on is open');}else toast(`${B.name} falls`,'');

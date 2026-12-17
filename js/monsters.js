@@ -210,7 +210,7 @@ const ETYPES={
 // Elite affixes live in encounters.js (AFFIXES).
 // A pack is filled from the act roster until its budget runs out; budget grows slowly with depth.
 function rollPack(depth,elite){const A=ACTS[actIdx(depth)],st=stageOf(depth),Z=G.zone&&typeof ZONES!=='undefined'&&ZONES[G.zone];depth=powDepth(depth); /* maps.js: difficulty */
-  const ros=(Z&&Z.roster&&Z.act===actIdx(depth)+1?Z.roster:A.roster).filter( /* zones may bring their own monster mix */r=>!r[2]||st>=r[2]||cycleOf(depth)>1),tot=ros.reduce((a,r)=>a+r[1],0);
+  const ros=(Z&&Z.roster&&(Z.act===6||Z.act===actIdx(depth)+1)?Z.roster:A.roster).filter( /* zones may bring their own monster mix */r=>!r[2]||st>=r[2]||cycleOf(depth)>1),tot=ros.reduce((a,r)=>a+r[1],0);
   let budget=Math.min(depth>25?12:9,3.6+depth*0.22)*(elite?0.8:1);const out=[];
   for(let guard=0;budget>0.35&&out.length<12&&guard<40;guard++){let w=Math.random()*tot,t=ros[0][0];for(const r of ros){w-=r[1];if(w<0){t=r[0];break;}}
     if(t==='summoner'&&out.includes(t))continue;
@@ -248,6 +248,7 @@ function makeEnemy(type,x,y,depth,elite,pack,affs){
   const EL=ELEM_OF[type];if(EL){e.elem=EL[0];e.elemS=EL[1];}
   const bh=type==='boss'?0.5:1;e.arm=Math.min(0.75,ak*bh);e.res={};for(const k of RES_KEYS)e.res[k]=Math.min(0.75,rk*bh*(EL&&EL[0]===k?3:0.5)); /* what this monster absorbs: BAL */
   if(typeof mapEnemy==='function')mapEnemy(e); // sigils.js: map modifiers
+  if(type!=='boss')act6Enemy(e);
   if(type==='boss'){e.hp=T.hp*hpM;e.dmg=T.dmg*dM;e.name=A.boss+(cyc>1?' '+roman(cyc):'');e.col=A.bossCol;e.phase=0;e.kind=actIdx(depth);const B=BOSSES[e.kind];if(B.elem){e.elem=B.elem[0];e.elemS=B.elem[1];}e.hp*=B.hp;e.dmg*=B.dmg;e.spd*=B.spd;e.dr=B.dr||0;e.cd=1.5;e.maxHp=e.hp;bossInit(e);if(depth===75){e.maxHp*=HELL_FINAL_HP[G.char&&G.char.cls]||1;e.hp=e.maxHp;}} /* js/bossfight.js: phases, stagger, life x BOSS_HP_K */
   e.maxHp=e.hp;return e;
 }
