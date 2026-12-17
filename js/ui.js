@@ -134,7 +134,7 @@ function respawnHero(){$('deathOv').classList.add('hidden');G.char.deaths=(G.cha
   if(G.zone&&ZONES[G.zone].layout!=='boss')zoneRespawn();else if(G.zone)startZone(G.zone,'respawn');else startDepth(G.depth);}
 tap('respawnBtn',respawnHero);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){releaseInputs();if(G.char&&G.char.hc&&G.p&&G.p.dead)hcDeath(); /* leaving during the fall doesn't save a Hardcore hero */saveChar();if(G.char&&!G.paused&&!(G.p&&G.p.dead))toggleMenu();}});
-function anyPanel(){return ['updOv','treeOv','questOv','invOv','skOv','menuOv','itemOv','deathOv','shopOv','stashOv','smithOv','boxOv','compOv','benchOv','wayOv','smithAsk','pouchOv','bookOv','actOv','winOv'].some(i=>!$(i).classList.contains('hidden'));}
+function anyPanel(){return ['updOv','treeOv','questOv','invOv','skOv','menuOv','itemOv','deathOv','shopOv','stashOv','smithOv','boxOv','compOv','benchOv','evOv','wayOv','smithAsk','pouchOv','bookOv','actOv','winOv'].some(i=>!$(i).classList.contains('hidden'));}
 function setPause(){const panel=anyPanel();G.paused=panel||!G.char;for(let i=0;i<5;i++)held[i]=false;if(panel)G.texts=[];}
 let actTimer=0;
 function showActTitle(d){const A=ACTS[actIdx(d)],cy=cycleOf(d);

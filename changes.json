@@ -1,6 +1,13 @@
 {
-  "latest": "1.0.264",
+  "latest": "1.0.265",
   "notes": [
+    {
+      "v": "1.0.265",
+      "t": [
+        "New in Atlas maps: Blood Rites. A map holds 3 or 4 blood altars, each a short fight under a curse that pays tribute",
+        "When the map boss falls, a blood shop opens by the way out: omens, crafting currency, rares and sometimes a unique, with one paid reroll. Tribute you don't spend is lost when you leave"
+      ]
+    },
     {
       "v": "1.0.264",
       "t": [
