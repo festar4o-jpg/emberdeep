@@ -1,6 +1,12 @@
 {
-  "latest": "1.0.256",
+  "latest": "1.0.257",
   "notes": [
+    {
+      "v": "1.0.257",
+      "t": [
+        "Fixed: the skills screen jumped to the top when you tapped a button, support gem or change. It now stays where you are"
+      ]
+    },
     {
       "v": "1.0.256",
       "t": [

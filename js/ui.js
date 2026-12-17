@@ -335,9 +335,10 @@ function renderSkills(){
     $('pathView').querySelectorAll('[data-sure]').forEach(b=>b.onclick=()=>{pickSub(b.dataset.sure,true);if(c.sub){grantPathGems(c);saveChar();buildSkillBar();}renderSkills();$('skDot').classList.toggle('hidden',!canLearnAny());});
     $('pathView').querySelectorAll('[data-no]').forEach(b=>b.onclick=()=>{subAsk=null;renderSkills();});return;}
   $('skPts').textContent='';
-  const box=$('skList'),old=box.querySelector('.gemlist'),sl=old?old.scrollTop:0;
+  const box=$('skList'),old=box.querySelector('.gemlist'),sl=old?old.scrollTop:0,om=box.querySelector('.gemmain'),sm=om?om.scrollTop:0,view=skTab==='gems'&&gemCut?'cut':'gem';
   box.classList.remove('cols2');box.innerHTML=skTab==='class'?classTreeHtml(c):gemViewHtml(c);gemBind(c,box);
   const now=box.querySelector('.gemlist');if(now)now.scrollTop=sl; // gemui.js
+  const nm=box.querySelector('.gemmain');if(nm){nm.dataset.view=view;if(om&&om.dataset.view===view)nm.scrollTop=sm;}
 }
 tap('skClose',toggleSkills);
 
