@@ -235,12 +235,17 @@ function renderPickInfo(){const c=G.char,p=pickPreview(c);
 let smithSel=null,smithAff=null,smithTab='craft',smithAskFn=null;
 let reshSel=null,reshSure=false; // the Gems tab: 's:<skill id>' or 'p:<support key>', and whether the first tap is done
 function reshapeListHtml(c){const row=(key,ic,name,sub)=>`<div class="gemrow${key===reshSel?' on':''}" data-resh="${key}">${ic}<span><b>${name}</b><small>${sub}</small></span></div>`;
-  return c.skills.map((l,id)=>l>0&&gemKeyAt(c,id)?row('s:'+id,skIcon(skDef(c,id)),skDef(c,id).name,'Skill gem · Lv '+l):'').join('')
+  const L=uncutLvs(c),lvs=[...new Set(L)].sort((a,b)=>a-b);
+  return lvs.map(v=>row('m:'+v,'💎','Uncut gem · Lv '+v,'You have '+L.filter(x=>x===v).length+(v<MAX_RANK?' · 3 merge into one':''))).join('')
+    +c.skills.map((l,id)=>l>0&&gemKeyAt(c,id)?row('s:'+id,skIcon(skDef(c,id)),skDef(c,id).name,'Skill gem · Lv '+l):'').join('')
     +supOwned(c).map(k=>row('p:'+k,SUPS[k].ic,SUPS[k].name,'Support gem')).join('');}
 function reshapeInfoHtml(c){const [t,v]=(reshSel||'').split(/:(.*)/);let name,cost,why,h,note='';
-  if(t==='s'&&c.skills[+v]>0){const id=+v,xp=reshapeXp(c,id),[l,x]=gemLevelFor(1,xp,MAX_RANK);name=skDef(c,id).name+' · Level '+c.skills[id];cost=reshapeCost(c,id);why=reshapeBlock(c,id);
-    h=`<p>Becomes an uncut skill gem that keeps half its XP. The next skill gem you cut from it starts at <b>level ${l}${x?` (${Math.floor(x/gemXpNeed(l)*100)}% to ${l+1})`:''}</b>.</p>`;
-    note='<p class="fdim">If your hero level is too low for that, the XP waits. It comes off its button, its support gems stay yours and its changes reset.</p>';}
+  if(t==='m'&&uncutLvs(c).includes(+v)){const n=uncutLvs(c).filter(x=>x===+v).length,why=+v>=MAX_RANK?'Already the highest level':n<3?`You have ${n}. It takes 3 of the same level`:'';
+    return `<div class="iname">Uncut gem · Level ${v}</div><p>${+v<MAX_RANK?`Merge 3 uncut gems of level ${v} into <b>1 of level ${+v+1}</b>. It's free.`:'This is as high as a gem goes.'}</p>${why?`<p class="fdim">${why}</p>`:''}
+    <div class="btn wide${why?' dis':''}" id="reshGo">${reshSure&&!why?'Tap again to confirm':'Merge'}</div>`;}
+  if(t==='s'&&c.skills[+v]>0){const id=+v;name=skDef(c,id).name+' · Level '+c.skills[id];cost=reshapeCost(c,id);why=reshapeBlock(c,id);
+    h=`<p>Becomes an uncut skill gem of <b>level ${reshapeLv(c,id)}</b>.</p>`;
+    note='<p class="fdim">It comes off its button, its support gems stay yours and its changes reset.</p>';}
   else if(t==='p'&&supOwned(c).includes(v)){name=SUPS[v].name;cost=RESHAPE_SUP_GOLD;why=c.gold<cost?'Not enough gold':'';
     const n=Object.values(c.sup||{}).filter(r=>r.includes(v)).length;
     h=`<p>Becomes an uncut support gem. ${n?`It comes out of ${n} ${n===1?'skill':'skills'}.`:'No skill is using it now.'}</p>`;}
@@ -248,6 +253,9 @@ function reshapeInfoHtml(c){const [t,v]=(reshSel||'').split(/:(.*)/);let name,co
   return `<div class="iname">${name}</div>${h}<p>Cost: <span class="${c.gold>=cost?'':'no'}">${cost}🪙</span></p>${why?`<p class="fdim">${why}</p>`:''}
     <div class="btn wide${why?' dis':''}" id="reshGo">${reshSure&&!why?'Tap again to confirm':'Reshape'}</div>${note}`;}
 function reshapeTap(c){const [t,v]=(reshSel||'').split(/:(.*)/);
+  if(t==='m'){if(+v>=MAX_RANK||uncutLvs(c).filter(x=>x===+v).length<3)return;
+    if(!reshSure){reshSure=true;return renderSmith();}
+    reshSure=false;mergeGems(c,+v);playSfx('craft_ok');toast('Gems merged',`An uncut gem of level ${+v+1}`);saveChar();return renderSmith();}
   if(t==='s'?reshapeBlock(c,+v):!supOwned(c).includes(v)||c.gold<RESHAPE_SUP_GOLD)return;
   if(!reshSure){reshSure=true;return renderSmith();}
   reshSure=false;if(!(t==='s'?reshapeGem(c,+v):reshapeSup(c,v)))return;

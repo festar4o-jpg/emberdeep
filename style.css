@@ -465,7 +465,7 @@ h2::before,h2::after{content:'';display:inline-block;width:28px;height:1px;margi
 .suppick.no{opacity:.45;cursor:default;min-height:0;padding:6px 8px;}.suppick.no i{color:#f88;}
 .gemmain .mods{display:flex;flex-wrap:wrap;gap:6px;}
 .gemmain .mod,.gemfilt .mod{font-size:12px;min-height:38px;box-sizing:border-box;display:flex;align-items:center;padding:6px 10px;border:1px solid var(--edge);border-radius:12px;background:#0008;color:#cbb;cursor:pointer;}
-.gemmain .mod.on{border-color:var(--gold);color:var(--gold);background:#3a2a0a;}
+.gemmain .mod.on,.gemsheet .mod.on{border-color:var(--gold);color:var(--gold);background:#3a2a0a;}
 .gemmain .mod.lk{opacity:.55;}.gemmain .mod.prev{outline:1px dashed #9fe4ff;}
 .gemmain .modt{font-size:12px;margin-top:4px;color:#cdb;}.gemmain .modt b{color:var(--gold);font-weight:normal;}.gemmain .modt i{color:#9fe4ff;}
 .gemfilt{display:flex;flex-wrap:wrap;gap:6px;}

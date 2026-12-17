@@ -153,7 +153,7 @@ const S=ETYPES[e.type].shot,n=S.n||1,sl=S.slow||0;for(let k=0;k<n;k++)enemyShoot
 function explodeAt(x,y,rad,mult,boom){const bc=boom&&boom.col||undefined;fxExplosion(x,y,rad,bc);spellImpact(x,y,'#ff9a3a',Math.min(2.6,rad/40)); /* fx.js: the fireball, at body height */aoe(x,y,rad,mult,Object.assign({},boom&&boom.opts));burst(x,y,22,bc||'#ff8a2a',220);G.fx.push({type:'ring',x,y,r0:8,r1:rad*supArea(G.sk),t:0,max:0.25,col:bc||'#ffaa44'});G.shake=Math.max(G.shake,4);}
 
 function gainXp(v){
-  const c=G.char;v*=1+(G.stats&&G.stats.xp||0)/100; /* charms: Experience */gemXp(c,Math.round(shrineXp(v)));if(c.lvl>=MAX_LVL)return gainParagon(Math.round(shrineXp(v)));c.xp+=Math.round(shrineXp(v));
+  const c=G.char;v*=1+(G.stats&&G.stats.xp||0)/100; /* charms: Experience */if(c.lvl>=MAX_LVL)return gainParagon(Math.round(shrineXp(v)));c.xp+=Math.round(shrineXp(v));
   while(c.lvl<MAX_LVL&&c.xp>=xpNeed(c.lvl)){c.xp-=xpNeed(c.lvl);c.lvl++;c.skillPts++;hcLevelCheck(c);buzz('levelup');playSfx('levelup');refreshStats();G.p.hp=G.stats.life;G.p.res=G.stats.res;
     if(c.lvl===SUB_LVL)hintPath();toast('Level '+c.lvl+'!',c.lvl===SUB_LVL&&!c.sub&&hasPaths(c)?'Choose your path: tap ✨, then Path':'+1 class bonus point (✨), +1 passive point (🌳)',true); /* subclasses.js */
     G.fx.push({type:'ring',x:G.p.x,y:G.p.y,r0:10,r1:120,t:0,max:0.6,col:'#ffd54a'});G.fx.push({type:'pillar',x:G.p.x,y:G.p.y,t:0,max:1.1,col:'#ffd54a',w:60,h:340});screenFlash('#ffd54a',0.25);burst(G.p.x,G.p.y,30,'#ffd54a',200);buildSkillBar();saveChar();}
@@ -188,7 +188,7 @@ function newChar(name,cls){
   if(cls==='ashenmonk'){const b=genItem(1,cls,0,'body');b.kind='robe';b.rarity=0;b.affs=[];b.imp=[];delete b.uq;delete b.si;delete b.tr;b.tier=1;b.base=b.name=BODY.robe.bases[0][0];b.arm=9*BODY.robe.arm;c.equip.body=b;} /* light robes: Energy Shield from the start */
   if(cls==='warden'){const sh=genItem(1,cls,0,'shield');sh.rarity=0;sh.affs=[];delete sh.uq;sh.name=sh.base;c.equip.offhand=sh;}
   fixTree(c); // gems.js
-  giveGem(c,gemIdOf(c,GEM_START[cls]));c.uncut=1; // two gems to start with, and one to choose
+  giveGem(c,gemIdOf(c,GEM_START[cls]));c.uncut=1;c.uncutLv=[1]; // two gems to start with, and one to choose
   return c;
 }
 function startGame(c){G.pets=[];compInit(c); /* companion.js */{const S=seasonOf(c);if(S)setTimeout(()=>toast(`Season ${S.n}: ${S.tw.name}`,S.tw.d),800);} /* seasons.js */{const k=c.hc?'emberdeep_stash_hc':c.season?'emberdeep_stash_'+c.season:'emberdeep_stash'; /* seasons.js: a season is a fresh start */if(k!==STASH_KEY){STASH_KEY=k;loadStash();}} /* hardcore.js: Hardcore heroes have their own stash */ /* ranger.js: a new hero has no wolf yet */

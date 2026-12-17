@@ -1,6 +1,7 @@
 {
-  "latest": "1.0.277",
+  "latest": "1.0.278",
   "notes": [
+    {"v":"1.0.278","t":["Skill gems work a new way: uncut gems drop with a level, higher in later areas and from bosses","Use an uncut gem to cut a new skill, or to level up a skill you already have. Skills no longer level up from XP","At the blacksmith's Gems tab, merge 3 uncut gems of the same level into one a level higher","Skill gems go up to level 20, and drop less often. Your skills keep their levels; uncut gems you had get your area's level","Reshaping a skill gives back an uncut gem one level below it"]},
     {"v":"1.0.277","t":["Fixed: in town the camera could stop following you, the shop, stash and blacksmith buttons didn't appear and loot wasn't picked up"]},
     {"v":"1.0.276","t":["New: Act VI, The Buried Ember. Beat Act 5, then find it at the bottom of any Waystone (Nightmare and Hell have it too)","Three new zones, three new monsters, three zone bosses and a super unique","A final boss, The First Ember, with its own phases, warned attacks, signature uniques and the end of the story"]},
     {"v":"1.0.275","t":["Waypoints are shared: once one of your heroes has found a waypoint, your other heroes can travel to it","New heroes can start in a later act's town, once any of your heroes has beaten the acts before it: at that act's level, with basic gear for their class. Hardcore heroes too, or play it all as usual","Fixed: a Duskblade unique was replaced by one of the new Hollow Sun drops"]},

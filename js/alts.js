@@ -23,7 +23,7 @@ const skipMax=pool=>Math.min(SKIP_LAST,actsBeaten(pool)+1);
 // Makes a new hero one who starts in act n's town: that act's level, plain magic gear, the points of the acts skipped.
 function applySkip(c,n){if(!(n>1))return;const d=(n-1)*5+1,was=G.char;G.char=c;
   Object.assign(c,{coach:0,lvl:(n-1)*10,depth:d,maxDepth:d,town:1,actSeen:n-1,pasBoss:(1<<Math.min(5,n-1))-1,gold:400*n,uncutSup:n-1});
-  c.skillPts=c.lvl-1;c.uncut=(c.uncut||0)+n-1;
+  c.skillPts=c.lvl-1;addUncut(c,gemAreaLvl(areaLvl(d)),n-1);
   const make=(type,wt)=>{let it;for(let k=0;k<80;k++){DROP_R=1;it=genItem(d,c.cls,0,type,0,wt,Math.min(5,n));if(type!=='body'||c.cls!=='ashenmonk'||it.kind==='robe')break;}return it;};
   const w=c.equip.mainhand,o=c.equip.offhand;c.equip.mainhand=make('weapon',w.wt);
   if(o)c.equip.offhand=make(o.slot,o.wt);
