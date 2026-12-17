@@ -39,7 +39,7 @@ function graveKill(e){if(e.summoned)return;const L=G.graves||(G.graves=[]);L.pus
   SKILLS[cls]=[];
   const mods=(id,keys)=>{const L=keys.map(k=>ARC_C(`g${id}_${k}`,SKEL_MODS[k][0],SKEL_MODS[k][1]));ch[id]=[L.slice(0,2),L.slice(2,4),L.slice(4)];};
   const ALL=['tough','hard','fast','vamp','burst','long'],me=k=>skId(k),pre=k=>'g'+GEM_DEFS[k][1],res=` ${CLASSES[cls].res}.`;
-  shaped(cls,0,'Bone Shard','🦴','shot',{cd:0.6,cost:5,sfx:'bolt',spd:720,rad:6,mult:M(0.95,0.12),text:dmg('Fire a shard of bone for # damage.')},'ground',['pois','Rotten Shard'],conv,ch);
+  shaped(cls,0,'Bone Shard','🦴','shot',{cd:0.6,cost:0,sfx:'bolt',spd:720,rad:6,mult:M(0.95,0.12),text:dmg('Fire a shard of bone for # damage.')},'ground',['pois','Rotten Shard'],conv,ch);
   mods(1,ALL);
   SKILLS[cls][1]={name:'Raise Dead',icon:'💀',cd:6,cost:30,sfx:'nova',
     desc:r=>`Raise skeletons that fight for you until they fall: ${2+Math.floor((r-1)/4)} at once, each biting for ${pct(wmul(0.55,0.07,r))} damage. Casting again replaces them with fresh ones. Costs 30${res}`,

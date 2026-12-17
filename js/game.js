@@ -122,7 +122,7 @@ function dmgPlayer(raw,src,el){
   let d=Math.max(1,Math.round(raw*(1-red)*rm*rand(0.9,1.1)));
   d=Math.min(d,Math.max(1,Math.ceil(G.stats.life*ONE_HIT_CAP))); // v1.0.219: no single hit takes more than half of max life (burning and lava are separate)
   if(p.barrier>0){const a=Math.min(p.barrier,d);p.barrier-=a;d-=a;if(!d){floatText(p.x,p.y-p.r-8,'Absorbed','#ffd27a',false);return true;}} // Warlord's Visage
-  if(hasPw('manaShield')&&p.res>0){const m=Math.min(p.res,Math.floor(d*0.25));p.res-=m;d-=m;} // Mantle of Sorrows
+  if(hasPw('manaShield')){const m=Math.min(p.res-Math.ceil(G.stats.res*0.1),Math.floor(d*0.25));if(m>0){p.res-=m;d-=m;}} // Mantle of Sorrows, Living Battery: never the last 10% of your Mana
   if(hasPw('thornBurst')&&G.time-(p.tbT||-9)>=1){p.tbT=G.time;aoe(p.x,p.y,110,0.6,{});G.fx.push({type:'ring',x:p.x,y:p.y,r0:10,r1:115,t:0,max:0.3,col:'#8ac060'});}
   if(E==='pres'&&hasKs('hollow'))d=Math.round(d*(1-sh)); /* Hollow One */
   p.hp-=esTake(p,d,E==='pres'?sh:0);G.killer=src&&src.name||'the dark';p.hurt=0.15;playSfx('hurt');if(E)playerAilHit(E,sh,d); /* ailments.js: burning, chill/freeze, shock, poison on you */if(p.tpCast)portalInterrupt(); /* portal.js: a hit breaks the cast */

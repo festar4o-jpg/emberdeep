@@ -1,6 +1,14 @@
 {
-  "latest": "1.0.255",
+  "latest": "1.0.256",
   "notes": [
+    {
+      "v": "1.0.256",
+      "t": [
+        "Fixed: Mantle of Sorrows and Living Battery could drain all your Mana so you couldn't cast. They now leave the last 10%",
+        "Gravecaller: Bone Shard no longer costs Mana, so there is Mana left to raise the dead",
+        "The last boss in Hell has more Life against Wardens, Rangers, Arcanists and Gravecallers"
+      ]
+    },
     {
       "v": "1.0.255",
       "t": [
