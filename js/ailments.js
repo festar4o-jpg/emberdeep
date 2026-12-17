@@ -42,7 +42,7 @@ function shockHit(e,n){const was=e.shockT>0;e.shockN=Math.min(shockMax(),(was?e.
 const FREEZE_MAX=2.5,FREEZE_BOSS=0.35,FREEZE_GRACE=4,FREEZE_GRACE_BOSS=10;
 const isBossE=e=>e.type==='boss'||!!e.zb;
 const freezeImmune=e=>e.frozen>0||e.freezeImm>0;
-function freezeEnemy(e,t){if(freezeImmune(e))return false;const b=isBossE(e);e.frozen=Math.min(t,FREEZE_MAX)*(b?FREEZE_BOSS:1);e.freezeImm=b?FREEZE_GRACE_BOSS:FREEZE_GRACE;return true;}
+function freezeEnemy(e,t){if(freezeImmune(e)||bigWarn(e))return false;const b=isBossE(e);e.frozen=Math.min(t,FREEZE_MAX)*(b?FREEZE_BOSS:1);e.freezeImm=b?FREEZE_GRACE_BOSS:FREEZE_GRACE;return true;}
 function chillHit(e,amt,t,noFreeze){e.chillAmt=Math.max(e.chillT>0?e.chillAmt||0:0,amt);e.chillT=Math.max(e.chillT||0,t);if(noFreeze||freezeImmune(e))return;e.chillN=(e.chillN||0)+1;
   if(e.chillN>=freezeAt()){ /* subclasses.js: Quick Freeze */e.chillN=0;if(freezeEnemy(e,1))floatText(e.x,e.y-e.r-16,'Frozen',AIL_COL.chill,false);}}
 function poisonHit(e,d){if(!e.pois)e.pois=[];if(!e.pois.length)floatText(e.x,e.y-e.r-16,'Poisoned',AIL_COL.poison,false);

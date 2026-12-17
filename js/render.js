@@ -477,7 +477,7 @@ function drawEnemy(e){
   const hy=e._top??e.y-e.r; // the top of the monster: above a painted one's head
   if(e.stun>0){ctx.fillStyle='#ffd54a';ctx.font='12px sans-serif';ctx.fillText('✦',e.x+Math.cos(G.time*8)*8,hy-6);}
   if(e.hp<e.maxHp&&e.type!=='boss'){const w=e.r*2;ctx.fillStyle='#000a';ctx.fillRect(e.x-w/2,hy-10,w,4);ctx.fillStyle=e.elite?'#6f8fff':'#c22';ctx.fillRect(e.x-w/2,hy-10,w*Math.max(0,e.hp/e.maxHp),4);}
-  drawAilPips(e); // ailments.js
+  drawBuildup(e,hy);drawAilPips(e); // buildup.js, ailments.js
   if(e.shieldT>0){ctx.strokeStyle='#bcd0ff';ctx.fillStyle='rgba(150,180,255,.18)';ctx.lineWidth=2;ctx.globalAlpha=0.7+Math.sin(G.time*10)*0.2;ctx.beginPath();ctx.arc(e.x,e.y,e.r+9,0,TAU);ctx.fill();ctx.stroke();ctx.globalAlpha=1;}
   if(e.type==='boss')drawBossState(e); /* bossfight.js */
   if(e.elite||e.type==='thief'||e.zb||e.type==='nest')drawEliteLabel(e);

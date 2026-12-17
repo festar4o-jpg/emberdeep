@@ -54,7 +54,7 @@ function updateHud(){
     const f=p.cd[i]>0?p.cd[i]/p.cdMax[i]:0;hud(el.children[1],'--p',r2(f));hud(el.children[2],'text',((i>0||p.cdMax[i]>=1.5)&&p.cd[i]>0.05)?p.cd[i].toFixed(p.cd[i]<1?1:0):'');}
   const pb=$('potBtn');hud($('potCnt'),'text',String(p.potions));hud(pb,'.locked',p.potions<=0);hud(pb.querySelector('.cd'),'--p',r2(p.potCd>0?p.potCd:0));
   const b=G.boss&&!G.boss.dead?G.boss:G.zboss&&!G.zboss.dead&&G.zboss.aggro?G.zboss:null,bb=$('bossbar');if(b&&!b.dead&&b.aggro){hud(bb,'.hidden',false);
-    const st=b.transT>0||b.introT>0?'IMMUNE':b.shieldT>0?'SHIELDED':b.staggerT>0?'STAGGERED':b.punishT>0?'EXPOSED':b.enraged?'ENRAGED':''; /* bossfight.js states */
+    const st=b.transT>0||b.introT>0?'IMMUNE':b.shieldT>0?'SHIELDED':b.staggerT>0?'HEAVY STUN':b.punishT>0?'EXPOSED':b.enraged?'ENRAGED':''; /* bossfight.js states */
     hud($('bossName'),'text',b.name+(b.phase!=null?` · Phase ${ROMAN_PH[b.phase]}`:'')+(st?` · ${st}`:''));hud(bb.querySelector('.bar>i'),'width',pc(b.hp/b.maxHp));
     const sg=$('bossStg');hud(sg.firstElementChild,'width',pc(b.staggerT>0?1:Math.min(1,(b.stagger||0)/(b.staggerMax||100))));hud(sg,'.full',b.staggerT>0);}
   else hud(bb,'.hidden',true);

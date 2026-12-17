@@ -179,6 +179,7 @@ function pasFinal(c,s){const K=s.ks||{};pasRegionKeys(s,K); /* pasregions.js */i
 const hasKs=k=>!!(G.stats&&G.stats.ks&&G.stats.ks[k]);
 // One stat as text, as the hero would get it.
 const PAS_TXT={armpct:'+{v}% Armor',bleed:'+{v}% chance to Bleed',dmg:'+{v}% Damage',petdmg:'+{v}% minion damage',firedmg:'+{v}% Fire damage',colddmg:'+{v}% Frost damage',lightdmg:'+{v}% Lightning damage',poisdmg:'+{v}% Poison damage',physdmg:'+{v}% Physical and Blood damage',
+  stunbu:'Your hits fill Heavy Stun bars {v}% faster',elembu:'Your hits fill elemental bars {v}% faster',primedmg:'{v}% more damage to Primed enemies',
   curses:'Enemies can have {v} more of your Curses',curseEff:'Your Curses and Marks are {v}% stronger',heraldDmg:'Your Heralds deal {v}% more damage',
   manareg:'+{v}% Mana / Fury / Focus regeneration',area:'+{v}% area of effect',pen:'Your hits ignore {v}% of enemy resistances',ailpow:'+{v}% stronger Ignite, Poison and Bleed'};
 function pasStatText([k0,v],cls){const k=pasKey(k0,cls),t=PAS_TXT[k]||(AFF[k]&&AFF[k].t)||k;return t.replace('{v}',v);}

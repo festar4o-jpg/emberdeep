@@ -6,8 +6,7 @@
 //               No phase can be skipped.
 //   Big attacks long red/orange telegraphs with a warning horn; they hit for about half your life but can be dodged;
 //               afterwards the boss is EXPOSED for PUNISH_T and takes +50% damage.
-//   Stagger     hits fill a bar (heavy hits more); when full the boss is STAGGERED (stunned) for STAG_T and takes +35%;
-//               each stagger makes the bar 30% longer; it drains when you stop hitting.
+//   Heavy Stun  hits fill a yellow bar; full = stunned for a moment and taking more damage (buildup.js, rares have it too).
 //   Damage cap  a boss loses at most DPS_CAP of its life per second (x1.5 while exposed/staggered; a 1.5-second reserve
 //               lets bursts land, only extreme gear meets it: see extremeGear) and at most HIT_CAP in one hit: great gear speeds a fight up but can't skip it.
 //   Enrage      below ENRAGE_AT in the last phase: faster attacks and movement.
@@ -16,7 +15,7 @@
 //   Matchups    each boss takes more or less damage from each class (BOSSES[k].vs), so each class has bosses it
 //               finds easier and harder; the entrance banner says which.
 // Also here: area levels and the level/gear difference rule (diminishing returns when far overleveled/overgeared).
-const PHASE_AT=[0.7,0.35],TRANS_T=1.3,PUNISH_T=2.5,STAG_T=3,HIT_CAP=0.2,DPS_CAP=0.06,CAP_RESERVE=1.5,ENRAGE_AT=0.15,BOSS_HP_K=2.6;
+const PHASE_AT=[0.7,0.35],TRANS_T=1.3,PUNISH_T=2.5,HIT_CAP=0.2,DPS_CAP=0.06,CAP_RESERVE=1.5,ENRAGE_AT=0.15,BOSS_HP_K=2.6;
 const ROMAN_PH=['I','II','III','IV'];
 const phaseAt=e=>bossDef(e).phaseAt||PHASE_AT; // pinnacle.js bosses have their own thresholds
 function bossInit(e){e.phase=0;e.stagger=0;e.staggerMax=100;e.staggers=0;e.punishes=0;e.homeX=e.x;e.homeY=e.y;e.maxHp*=BOSS_HP_K;e.hp=e.maxHp;}
@@ -43,11 +42,10 @@ function extremeGear(){if(XG_T===G.time)return XG_V;XG_T=G.time;const c=G.char;i
 // Monsters hit harder when you are underleveled for the area: +5% per level beyond 2 under (up to double).
 const underMul=()=>{const c=G.char;if(!c||G.inTown)return 1;return Math.min(2,1+0.05*Math.max(0,areaLvl()-c.lvl-(c.para||0)-2));};
 // ---------- damage into a monster (hitEnemy) ----------
-function dmgTo(e,d,crit,opts){d*=overMul();if(e.type!=='boss')return Math.max(1,Math.round(d));
+function dmgTo(e,d,crit,opts){d*=overMul();if(e.staggerT>0)d*=BU.stunTaken; /* buildup.js: Heavy Stun */if(e.type!=='boss')return Math.max(1,Math.round(d));
   const V=bossDef(e).vs,cm=V&&G.char&&V[G.char.cls];if(cm)d*=cm[0]; /* class matchup: each boss favours one class */
-  const open=e.punishT>0||e.staggerT>0;if(e.punishT>0)d*=1.5;if(e.staggerT>0)d*=1.35;
+  if(e.punishT>0)d*=1.5;
   const raw=d;if(extremeGear())d=Math.min(d,e.maxHp*HIT_CAP,e.budget??e.maxHp*DPS_CAP*CAP_RESERVE); /* the cap only ever meets extreme gear */e.capRaw=(e.capRaw||0)+raw;e.capCut=(e.capCut||0)+raw-d; /* telemetry: how much the cap clips */e.budget=(e.budget??e.maxHp*DPS_CAP*CAP_RESERVE)-d;
-  if(!(e.staggerT>0)&&!(e.transT>0)&&!(e.shieldT>0)){e.stagger+=(opts&&opts.dot?0:4)+90*d/e.maxHp*(crit||(opts&&opts.kb>=95)?1.6:1);if(e.stagger>=e.staggerMax)staggerBoss(e);}
   return Math.max(1,Math.round(d));}
 // After any loss of life (hits, bleeding, burning): hold a boss at its phase threshold and start the transition.
 function bossGate(e){if(e.type!=='boss'||e.dead)return;
@@ -59,12 +57,9 @@ function bossTransition(e){e.phase++;e.transT=TRANS_T;e.hpLock=e.hp;e.busy=0;e.w
   G.fx.push({type:'ring',x:e.x,y:e.y,r0:e.r,r1:240,t:0,max:0.7,col});G.fx.push({type:'ring',x:e.x,y:e.y,r0:e.r,r1:150,t:0,max:0.45,col:'#ffffff'});
   const d=Math.hypot(p.x-e.x,p.y-e.y);if(d<170&&d>0){const k=(170-d)*0.8;moveEnt(p,(p.x-e.x)/d*k,(p.y-e.y)/d*k);}
   G.phaseBanner={text:`Phase ${ROMAN_PH[e.phase]}`,sub:(bossDef(e).phases[e.phase-1]||{}).name||'',t:G.time,col};}
-function staggerBoss(e){e.staggerT=STAG_T;e.stun=Math.max(e.stun||0,STAG_T);e.stagger=0;e.staggerMax*=1.3;e.staggers++;e.busy=0;e.wind=0;e.act=null;e.tele=null;e.dash=0;
-  G.shake=Math.max(G.shake,8);G.hitStop=Math.max(G.hitStop||0,0.08);playSfx('stagger');floatText(e.x,e.y-e.r*1.6,'STAGGERED','#ffd54a',true);
-  G.fx.push({type:'ring',x:e.x,y:e.y,r0:e.r,r1:e.r*2.6,t:0,max:0.35,col:'#ffd54a'});}
 // A big attack: warning horn, the boss rears back for `wind` seconds (cast() draws the telegraphs and schedules the
 // hit), then it is exposed for PUNISH_T.
-function bigAttack(e,wind,cast,act,hitAt){const mv=bossDef(e).moves.find(m=>m.name===e.last);playSfx(mv&&mv.snd?'warn_'+mv.snd:'warn');if(e.last){(e.cue||(e.cue={}))[e.last]=G.time;floatText(e.x,e.y-e.r*2.4,e.last,ACTS[e.kind||0].col,true);} /* the attack's name and its own horn, so players learn to tell them apart */e.wind=wind;e.act=act||(()=>{});const h=hitAt??wind+0.25;e.busy=h+PUNISH_T+0.1;cast();
+function bigAttack(e,wind,cast,act,hitAt){const mv=bossDef(e).moves.find(m=>m.name===e.last);playSfx(mv&&mv.snd?'warn_'+mv.snd:'warn');if(e.last){(e.cue||(e.cue={}))[e.last]=G.time;floatText(e.x,e.y-e.r*2.4,e.last,ACTS[e.kind||0].col,true);} /* the attack's name and its own horn, so players learn to tell them apart */e.wind=wind;e.act=act||(()=>{});const h=hitAt??wind+0.25;e.busy=h+PUNISH_T+0.1;e.bigT=G.time+h;cast();
   bossLater(e,h,()=>{if(e.transT>0)return;e.punishT=PUNISH_T;e.punishes++;floatText(e.x,e.y-e.r*1.6,'EXPOSED','#ffe08a',false);});}
 // Adds that hold up a shield on the boss until they are all dead (tethered to it on screen).
 function shieldAdds(e,type,n,name,hpK){e.shieldBy=true;e.shieldT=9999;e.hpLock=e.hp;
@@ -82,8 +77,9 @@ function bossFrame(e,dt){const B=bossDef(e);
     G.fx.push({type:'ring',x:e.x,y:e.y,r0:e.r,r1:e.r*3,t:0,max:0.4,col:'#bcd0ff'});toast('Shield broken!',e.name+' is vulnerable');e.punishT=PUNISH_T;e.punishes++;}}
   if(e.ab)archTick(e,dt); // pinnacle.js: the Gravity Well's pull
   if(!e.enraged&&e.phase>=phaseAt(e).length&&e.hp<e.maxHp*ENRAGE_AT){e.enraged=true;e.spd*=1.25;toast(`${e.name} is enraged!`,(B.enrage||'').replace(/!$/,''));G.shake=Math.max(G.shake,10);}
-  if(e.arena){const A=e.arena,p=G.p;A.r=Math.max(A.min,A.r-A.rate*dt);if(!p.dead&&Math.hypot(p.x-A.x,p.y-A.y)>A.r){A.tick=(A.tick||0)-dt;if(A.tick<=0){A.tick=0.5;dmgPlayer(e.dmg*0.35,e,null,'Closing arena');}}}
-  const P=e.phase?B.phases[e.phase-1]:B.open;if(P&&P.tick&&e.aggro){e.atkPh=P.name;P.tick(e,dt);e.atkPh=null;} /* phase I has its own small mechanic (BOSSES[k].open) */
+  const held=e.stun>0||e.frozen>0; /* a stun pauses the phase's clock: its mechanic and the closing ring wait */
+  if(e.arena){const A=e.arena,p=G.p;if(!held)A.r=Math.max(A.min,A.r-A.rate*dt);if(!p.dead&&Math.hypot(p.x-A.x,p.y-A.y)>A.r){A.tick=(A.tick||0)-dt;if(A.tick<=0){A.tick=0.5;dmgPlayer(e.dmg*0.35,e,null,'Closing arena');}}}
+  const P=e.phase?B.phases[e.phase-1]:B.open;if(P&&P.tick&&e.aggro&&!held){e.atkPh=P.name;P.tick(e,dt);e.atkPh=null;} /* phase I has its own small mechanic (BOSSES[k].open) */
   return false;}
 // ---------- drawing ----------
 // On the boss: tethers to shield adds, the shield, EXPOSED / STAGGERED / enraged looks, the transition aura.
