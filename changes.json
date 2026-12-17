@@ -1,6 +1,7 @@
 {
-  "latest": "1.0.276",
+  "latest": "1.0.277",
   "notes": [
+    {"v":"1.0.277","t":["Fixed: in town the camera could stop following you, the shop, stash and blacksmith buttons didn't appear and loot wasn't picked up"]},
     {"v":"1.0.276","t":["New: Act VI, The Buried Ember. Beat Act 5, then find it at the bottom of any Waystone (Nightmare and Hell have it too)","Three new zones, three new monsters, three zone bosses and a super unique","A final boss, The First Ember, with its own phases, warned attacks, signature uniques and the end of the story"]},
     {"v":"1.0.275","t":["Waypoints are shared: once one of your heroes has found a waypoint, your other heroes can travel to it","New heroes can start in a later act's town, once any of your heroes has beaten the acts before it: at that act's level, with basic gear for their class. Hardcore heroes too, or play it all as usual","Fixed: a Duskblade unique was replaced by one of the new Hollow Sun drops"]},
     {"v":"1.0.274","t":["New signature uniques: the Breachlord, the Hollow Reflection, the three Citadel guardians and the Hollow Sun each drop their own. The Book's Bosses tab shows who drops what","Salvaging rares and uniques also gives currency shards: 25 shards become a crafting currency","New quick button to salvage uniques and set items, and the stash can salvage the rares or uniques it is showing","Fewer plain white drops on the ground, more rares","Higher map tiers drop extra rares, and long map events pay a bonus"]},

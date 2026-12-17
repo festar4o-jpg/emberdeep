@@ -349,7 +349,7 @@ function update(dt){
   let dot=0;
   let pdot=0;for(const h of G.ehaz){h.t-=dt;if(Math.random()<dt*3)G.parts.push({x:h.x+rand(-h.r,h.r)*0.6,y:h.y+rand(-h.r,h.r)*0.6,vx:0,vy:-25,life:0.6,max:0.6,col:h.kind==='poison'?'#b8ff5a':'#ffa040',s:3});
     if(!p.dead&&!p.leap&&Math.hypot(p.x-h.x,p.y-h.y)<h.r+p.r*0.4){const hd=h.dps*dt*resMul(HAZ_RES[h.kind]);if(h.kind==='poison')pdot+=hd;else{dot+=hd;p.dotKind=h.kind;}p.dotCol=h.kind==='poison'?'#9fe04a':h.kind==='frost'?'#bfe8ff':'#ff9a3a';if(h.kind==='poison')slowPlayer(0.3,0.3);else if(h.kind==='frost')slowPlayer(0.4,0.4);}}
-  G.ehaz=G.ehaz.filter(h=>h.t>0);trialTick(dt);if(G.inTown)return; /* trials.js: a broken trial ends the frame in town */
+  G.ehaz=G.ehaz.filter(h=>h.t>0);const wasTown=G.inTown;trialTick(dt);if(G.inTown&&!wasTown)return; /* trials.js: a trial that breaks now ends the frame in town */
   if(dot>0)p.dotAcc=(p.dotAcc||0)+dot*bossTakenMul()*(1-Math.min(ARMOR_CAP,s.armor/(s.armor+30+10*PD()))*0.5);
   if(pdot>0)p.pdotAcc=(p.pdotAcc||0)+pdot*bossTakenMul()*(1-Math.min(ARMOR_CAP,s.armor/(s.armor+30+10*PD()))*0.5);
   p.dotT=(p.dotT||0)-dt;if(p.dotT<=0){p.dotT=0.4;if(p.dotAcc>=1){burnPlayer(p.dotAcc,p.dotCol,false,p.dotKind==='frost'?'Freezing ground':'Burning ground',p.dotKind==='frost'?'cres':'fres');p.dotAcc=0;}if(p.pdotAcc>=1){burnPlayer(p.pdotAcc,'#9fe04a',true,'Poison cloud','pres');p.pdotAcc=0;}}
