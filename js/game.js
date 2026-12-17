@@ -43,7 +43,7 @@ function demonBlast(e){G.blasting=true;try{aoe(e.x,e.y,80,G.stats.explode/100,{s
   burst(e.x,e.y,16,'#ff3a2a',200);G.fx.push({type:'ring',x:e.x,y:e.y,r0:8,r1:85,t:0,max:0.25,col:'#ff4a2a'});}
 function aggroPack(e){if(e.aggro)return;for(const o of G.enemies)if(o.pack===e.pack)o.aggro=true;e.aggro=true;}
 function killEnemy(e){
-  e.dead=true;if(e.type!=='boss')playSfx(['bone','ice','chitin'].includes(matOf(e))?'shatter':'kill');stainFloor(e);addCorpse(e);/* fx.js: a stain painted into the map */G.char.kills=(G.char.kills||0)+1;burst(e.x,e.y-bodyLift(e),e.type==='boss'?60:14,e.type==='boss'?'#ff5a3a':'#5a1a1a',e.type==='boss'?320:160);deathFx(e); /* fx.js: from the body, and its spirit rises */
+  e.dead=true;if(e.type==='boss'||e.zb)leFill(); /* lastember.js */if(e.type!=='boss')playSfx(['bone','ice','chitin'].includes(matOf(e))?'shatter':'kill');stainFloor(e);addCorpse(e);/* fx.js: a stain painted into the map */G.char.kills=(G.char.kills||0)+1;burst(e.x,e.y-bodyLift(e),e.type==='boss'?60:14,e.type==='boss'?'#ff5a3a':'#5a1a1a',e.type==='boss'?320:160);deathFx(e); /* fx.js: from the body, and its spirit rises */
   const T0=ETYPES[e.type];
   if(T0.cloud)addEHaz(e.x,e.y,70,4,e.dmg*0.55,'poison'); // spore toads burst into a poison cloud
   affixDeath(e);
@@ -247,6 +247,7 @@ function update(dt){
   p.potCd-=dt;p.hurt-=dt;if(p.buffT>0)p.buffT-=dt;modTick(p,dt);playerAilTick(p,dt);esTick(p,dt);perkTick(p,dt);bossPwTick(p,dt); /* skillmods.js, ailments.js, subclasses.js, uniques.js */if(p.barrierT>0){p.barrierT-=dt;if(p.barrierT<=0)p.barrier=0;}if(p.souls>0){p.soulT-=dt;if(p.soulT<=0){p.souls--;p.soulT=1;}}G.bagFullT-=dt;
   if(p.atk){p.atk.t+=dt;if(p.atk.t>=p.atk.dur)p.atk=null;}
   if(p.slowT>0){p.slowT-=dt;if(p.slowT<=0)p.slowAmt=0;}
+  leTick(); // lastember.js
   if(!p.dead){p.hp=Math.min(s.life,p.hp+s.regen*dt);p.res=Math.min(s.res,p.res+C.regen*(1+(s.manareg||0)/100)*dt);}
   heartTick(dt,p.dead?0:p.hp,s.life); // sfx.js: heartbeat at low life
   // movement

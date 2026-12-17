@@ -6,7 +6,7 @@ const RECAP_N=5,RECAP_T=15; // lines shown; seconds before the death a line may 
 function recapTake(p,d,pass,who,atk,el,dot){
   if(trialTake(p,d))return; /* trials.js: Honour instead of Life */
   const es0=p.es||0,life=esTake(p,d,pass),es=es0-(p.es||0),t=G.time,H=p.hits||(p.hits=[]);
-  p.hp-=life;if(es+life<=0)return;
+  p.hp-=life;leTake(p); /* lastember.js */if(es+life<=0)return;
   if(dot){const i=H.findIndex(h=>h.dot&&h.who===who&&t-h.t<1.5);
     if(i>=0){const h=H.splice(i,1)[0];h.t=t;h.es+=es;h.life+=life;H.push(h);return;}}
   H.push({t,who,atk,el:el||'',es,life,dot:!!dot});if(H.length>RECAP_N)H.shift();}

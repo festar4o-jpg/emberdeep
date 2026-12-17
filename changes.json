@@ -1,6 +1,13 @@
 {
-  "latest": "1.0.268",
+  "latest": "1.0.269",
   "notes": [
+    {
+      "v": "1.0.269",
+      "t": [
+        "New: Last Ember. At the Crafting Bench, carve an Ember Rune into a helm, body armour, gloves or boots. That piece gives up 30% of its Armour, Evasion or Energy Shield, and you get an ember worth 8% of your Life",
+        "A hit that would kill you leaves you at 1 Life and burns the ember instead. It glows on your health globe and refills in town and when a boss falls. Taking a rune off is free"
+      ]
+    },
     {
       "v": "1.0.268",
       "t": [

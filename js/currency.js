@@ -163,12 +163,12 @@ function renderBench(){const c=G.char,items=benchItems();if(benchSel&&!items.inc
   if(!it){$('benchInfo').innerHTML='<p class="fdim">Pick an item on the left. Currency is shared by all your heroes.</p>'+splForgeHtml();splForgeBind($('benchInfo'));return;} // ev-breach.js
   let h=tipCard(it,c);
   if(it.om&&CURS[it.om])h+=`<div class="slot" data-omoff="1"><div class="ic">${CURS[it.om].ic}</div><div class="info"><b style="color:${CURS[it.om].col}">${CURS[it.om].name} is waiting</b><div>${esc(CURS[it.om].desc)}</div><div class="fdim">Tap to take it back off</div></div></div>`;
-  h+=desBench(it);
+  h+=desBench(it)+leBench(it);
   const rows=CUR_KEYS.filter(k=>curCount(k)>0).map(k=>{const C=CURS[k],why=curBlock(k,it);
     return `<div class="slot${why?' unk':' cur-ok'}" data-cur="${k}"><div class="ic" style="color:${C.col}">${C.ic}</div><div class="info"><b style="color:${C.col}">${C.name}</b> <span class="fdim">×${curCount(k)}</span><div>${esc(C.desc)}</div>${why?`<div class="fdim">${esc(why)}</div>`:''}${C.bone&&!why&&desEats(it)?'<div style="color:#ff8a7a">⚠ One random stat will be eaten first</div>':''}${omNote(k,it)?`<div style="color:${CURS[it.om].col}">${esc(omNote(k,it))}</div>`:''}</div></div>`;});
   h+=rows.length?rows.join(''):'<p class="fdim">You have no currency.</p>';
   $('benchInfo').innerHTML=h;
-  desBind($('benchInfo'),it);
+  desBind($('benchInfo'),it);leBind($('benchInfo'),it);
   $('benchInfo').querySelectorAll('[data-omoff]').forEach(el=>el.onclick=()=>{omTakeOff(it);saveChar();renderBench();});
   $('benchInfo').querySelectorAll('[data-cur]').forEach(el=>el.onclick=()=>{const k=el.dataset.cur,msg=useCur(k,it);if(!msg)return;
     toast(CURS[k].name,msg);refreshStats();renderInv();saveChar();renderBench();});}

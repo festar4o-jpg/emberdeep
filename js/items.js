@@ -735,6 +735,7 @@ function calcStats(c,swap,at){
   if(swap&&at===undefined)at=bestSlot(c,swap);
   const eq=Object.assign({},c.equip);if(swap&&at)eq[at]=swap;if(is2h(eq.mainhand))eq.offhand=null;
   addItemStats(s,eq,c.cls);
+  const runes=leCut(s,eq,c.cls); // lastember.js
   addSetStats(EQ_SLOTS.map(sl=>eq[sl]).filter(Boolean),s); // set bonuses
   addCharmStats(c,s); // charm pouch
   if(!s.mh&&s.oh){s.mh=s.oh;s.oh=null;} // off-hand weapon with empty main hand acts as the main weapon
@@ -754,7 +755,7 @@ function calcStats(c,swap,at){
   shrineStats(s);
   if(typeof mapStats==='function')mapStats(s); // sigils.js: a map's modifiers on you
   if(typeof seasonStats==='function')seasonStats(c,s); // seasons.js: this hero's season twist
-  s.move=Math.min(s.move,MOVE_CAP);
+  s.move=Math.min(s.move,MOVE_CAP);s.emberMax=Math.round(s.life*LE_SHARE*runes);
   return s;
 }
 // Resistance to one element after the difficulty's penalty (maps.js resPenalty), at most 75%; can go below 0.
@@ -769,7 +770,7 @@ const spdA=(a,cls)=>a.k==='aspd'&&kin(cls)==='arcanist'?Object.assign({},a,{k:'c
 const spdFixed=it=>!!it.rb||typeof isCharm==='function'&&isCharm(it); // whose rolled stats count as fixed
 const spdOf=s=>kin(s.cls)==='arcanist'?(s.cspd||0):(s.aspd||0);
 function power(s){const avg=(s.dmin+s.dmax)/2*s.levelMul;const off=avg*(1+s.dmg/100)*(1+s.crit/100*s.critd/100)*(1+spdOf(s)/100)*(1+(s.bar||[0,1,2,3,4]).reduce((a,id)=>a+(s.skill[id]||0),0)*0.08)*(1+s.cdr/200)*s.wspd*(1+s.spell/100)*(1+s.bleed/100*0.8)*(1+s.stunCh/200)*(1+s.splash/200)*(1+s.pierce*0.1)*(1+s.explode/400)*(1+Object.keys(s.pw).length*0.15)*(1+(s.skd0+s.skd1+s.skd2+s.skd3+s.skd4)/500)*(1+s.bossdmg/400)*(1+addedPct(s)*1.2/100); /* added elemental damage and what it triggers */
-  const def=((s.life+(s.esMax||0))*(1+s.armor/150)/(1-s.block/100)*(1+s.pot*0.04)+s.loh*20+s.regen*10)*(1+RES_KEYS.reduce((a,k)=>a+Math.max(0,Math.min(resCap(s)+resPenalty(),(s[k]||0)+(s.ares||0)))/* worth up to the cap after the penalty */,0)/600);return off*Math.sqrt(def/(1-s.evade/100)/(1-s.dr/100))*(1+s.move/400);}
+  const def=((s.life+(s.esMax||0)+(s.emberMax||0))*(1+s.armor/150)/(1-s.block/100)*(1+s.pot*0.04)+s.loh*20+s.regen*10)*(1+RES_KEYS.reduce((a,k)=>a+Math.max(0,Math.min(resCap(s)+resPenalty(),(s[k]||0)+(s.ares||0)))/* worth up to the cap after the penalty */,0)/600);return off*Math.sqrt(def/(1-s.evade/100)/(1-s.dr/100))*(1+s.move/400);}
 // ---------- loot filter (per character, set in the menu) ----------
 // c.filter = {min, rares, autoSalv}: autoSalv salvages plain white items on pickup (see smith.js).
 // min 0 = off, 'auto' = hide anything more than one tier below the act you're in,

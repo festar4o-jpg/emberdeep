@@ -13,7 +13,7 @@ const esKind=it=>{const k=it.slot==='focus'?'focus':['body','helm','gloves','boo
 // The stats an item's kind adds to its pool (rings have them in TYPES, amulets roll anything).
 const esPool=it=>esKind(it)?ES_KEYS:[];
 // items.js calcStats, after the keystones: s.esMax.
-function esStats(s,eq){let share=0;for(const sl of EQ_SLOTS){const k=eq[sl]&&esKind(eq[sl]);if(k)share+=ES_BASE[k];}
+function esStats(s,eq){let share=0;for(const sl of EQ_SLOTS){const k=eq[sl]&&esKind(eq[sl]);if(k)share+=ES_BASE[k];}share-=s.leShare||0; /* lastember.js: runes that traded Energy Shield away */
   let m=(s.life*share+s.es)*(1+s.espct/100);if(s.ks&&s.ks.hollow){m*=2;s.life*=0.5;}s.esMax=Math.round(m);}
 const esDelay=()=>ES_DELAY/(1+(G.stats.esdel||0)/100);
 // Takes d damage off the shield and returns what is left for Life. pass: the share that goes straight through (poison).
