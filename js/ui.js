@@ -46,6 +46,7 @@ function updateHud(){
   const D=G.depth,where=D>25?`Endless ${D-25} · ${ACTS[actIdx(D)].name}`:`${diffTag()}Act ${actIdx(D)+1} · ${ACTS[actIdx(D)].name} ${stageOf(D)}/5`;
   hud($('depthTxt'),'text',G.zone&&!G.inTown?zoneHud():G.inTown?`${townOf(D).name} · next: ${where}`:`${where} · Lv ${areaLvl(PD())}${D%5===0&&G.levelMode!=='noboss'?' · Boss':''} · ${left} foes`); /* area level (bossfight.js) */
   hud($('buffTxt'),'text',shrineText());
+  {const tr=trialOn(),hb=$('honbar');hud(hb,'.hidden',!tr);if(tr)hud(hb.firstElementChild,'width',pc(tr.hon/tr.honMax));} // trials.js
   {const rr=riftRun(),on=!!(rr&&inRift()&&!rr.guard&&!rr.done),rb=$('riftbar');hud(rb,'.hidden',!on);if(on)hud(rb.firstElementChild,'width',pc(Math.min(1,rr.prog/rr.need)));} // rifts.js
   const sk=[0,1,2,3,4].map(i=>skillAt(c,i)); // skillalts.js
   for(let i=0;i<5;i++){const el=skillEls[i];if(!el)continue;const sid=skillId(c,i),r=sid==null?0:rk(sid),lc=r>0?lifeCost(i):0;hud(el,'.locked',r<=0);const N=r>0?skillNeed(sid):null;hud(el,'.wreq',!!N&&!isBasic(c,sid));hud(el.children[3],'text',N?N.ic:''); /* gemdefs.js: wrong weapon */hud(el,'.nores',r>0&&(lc?p.hp<=lc+1:p.res<modCost(i,sk[i].cost))); /* uniques.js lifeCost: Blood Magic, Bloodleap */
@@ -127,6 +128,7 @@ tap('winGo',()=>{$('winOv').classList.add('hidden');setPause();toast('The portal
 tap('winExit',()=>{$('winOv').classList.add('hidden');setPause();$('quitBtn').click();});
 // Rise again: in a zone, inside the same instance (portal.js); on boss arenas and depth levels, the level is rebuilt.
 function respawnHero(){$('deathOv').classList.add('hidden');G.char.deaths=(G.char.deaths||0)+1;G.char.gold=Math.floor(G.char.gold*0.9);
+  if(G.zone==='map'&&trialRun()&&!G.char.mapRun.done)return trialFail('The trial is over',''); // trials.js
   if(G.zone==='map'&&G.char.mapRun&&G.char.mapRun.rift)riftDeath(); // rifts.js: costs time, no lives
   else if(G.zone==='map'&&G.char.mapRun){const r=G.char.mapRun;r.lives--;if(r.lives<=0&&!r.done){const town=r.town;endMap('fail');G.p.dead=false;G.p.hp=G.stats.life;startTown(town);return;}toast(`${r.lives} ${r.lives===1?'life':'lives'} left in this map`,'');} // sigils.js
   if(G.zone&&ZONES[G.zone].layout!=='boss')zoneRespawn();else if(G.zone)startZone(G.zone,'respawn');else startDepth(G.depth);}

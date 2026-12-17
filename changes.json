@@ -1,6 +1,14 @@
 {
-  "latest": "1.0.260",
+  "latest": "1.0.261",
   "notes": [
+    {
+      "v": "1.0.261",
+      "t": [
+        "Ember Trials: act bosses drop Trial Keys. Use one at a town's Waystone for five rooms of traps and a boss, in four tiers",
+        "In a trial, hits take your Honour instead of your Life. If it runs out the trial is over, but your hero is safe, Hardcore too",
+        "Path points now come half from levels (1 at 20, 28, 36 and 44) and half from trials (1 for each tier you beat). Your heroes keep every point they already had"
+      ]
+    },
     {
       "v": "1.0.260",
       "t": [

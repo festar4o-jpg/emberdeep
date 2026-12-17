@@ -65,7 +65,7 @@ function killEnemy(e){
   const dk=e.type==='boss'?'boss':e.elite?'elite':'normal';dropStones(e,dk);dropCharms(e,dk);{const kd=e.type==='boss'?'boss':e.zb?'zboss':e.su?'su':dk;dropCurrency(e,kd);sigilDrops(e,kd);dropSupport(kd);dropGem(kd);dropJewel(kd);dropEssence(e);omKill(e,kd);dropBone(e,kd);graveKill(e);dropHammer(e,kd); /* support.js, gems.js, jewels.js, essences.js, omens.js */} // gems, runes, charms, currency, Sigils (sigils.js)
   const T=ETYPES[e.type];const c=G.char; // Item Rarity (G.stats.rarity) changes what drops, not how often: see rollDrop
   if(Math.random()<GOLD_CH||e.elite)dropGold(e.x,e.y,Math.round(randi(2,6)*PD()*(e.elite?3:1)));
-  if(e.type==='boss'&&!e.ab)pasBossKill(e); // passives.js: first kill of each act boss
+  if(e.type==='boss'&&!e.ab){pasBossKill(e);trialKeyDrop();} // trials.js // passives.js: first kill of each act boss
   riftKill(e); // rifts.js: the Rift bar
   if(e.type==='boss'&&e.ab)archDown(e); // pinnacle.js: a Citadel guardian or the Hollow Sun
   else if(e.type==='boss'){const L=bossDef(e).loot,n=L.n+Math.max(PD()>25?1:0,lootHere().boss);
@@ -177,7 +177,7 @@ function toast(a,b,big){const t=$('toast');t.classList.toggle('big',!!big);t.inn
 
 // ---------- start / depth ----------
 function newChar(name,cls){
-  const c={coach:1 /* coach.js: first-fight prompts and early loot */,id:'c'+Date.now(),name,cls,lvl:1,xp:0,gold:0,depth:1,maxDepth:1,skills:[1],emb:{own:{},slots:[null,null]},sub:null,pas:{n:[],ch:{}},pasBoss:0,skillPts:0,equip:Object.fromEntries(EQ_SLOTS.map(s=>[s,null])),bag:[],ver:SAVE_VER,actSeen:0,diff:0,diffDone:0,dsave:{}};
+  const c={coach:1 /* coach.js: first-fight prompts and early loot */,id:'c'+Date.now(),name,cls,lvl:1,xp:0,gold:0,depth:1,maxDepth:1,skills:[1],emb:{own:{},slots:[null,null]},sub:null,trials:{fl:0,keys:[0,0,0,0],done:[0,0,0,0]},pas:{n:[],ch:{}},pasBoss:0,skillPts:0,equip:Object.fromEntries(EQ_SLOTS.map(s=>[s,null])),bag:[],ver:SAVE_VER,actSeen:0,diff:0,diffDone:0,dsave:{}};
   const w=genItem(1,cls,0,'weapon',0,cls==='stormlancer'?'spear':cls==='ashenmonk'?'quarterstaff':cls==='warden'?'sword':cls==='ranger'?'shortbow':'wand');w.rarity=0; /* the Gravecaller too */w.affs=[];delete w.uq;w.name=w.base;c.equip.mainhand=w;
   if(cls==='ranger'){const q=genItem(1,cls,0,'quiver');q.rarity=0;q.affs=[];delete q.uq;q.name=q.base;c.equip.offhand=q;} // v1.0.124: a plain quiver
   if(kin(cls)==='arcanist'){const o=genItem(1,cls,0,'focus');o.rarity=0;o.affs=[];delete o.uq;o.kind='orb';o.base=o.name='Orb';o.imp=[{k:'spell',v:10}];c.equip.offhand=o;}
@@ -342,7 +342,7 @@ function update(dt){
   let dot=0;
   let pdot=0;for(const h of G.ehaz){h.t-=dt;if(Math.random()<dt*3)G.parts.push({x:h.x+rand(-h.r,h.r)*0.6,y:h.y+rand(-h.r,h.r)*0.6,vx:0,vy:-25,life:0.6,max:0.6,col:h.kind==='poison'?'#b8ff5a':'#ffa040',s:3});
     if(!p.dead&&!p.leap&&Math.hypot(p.x-h.x,p.y-h.y)<h.r+p.r*0.4){const hd=h.dps*dt*resMul(HAZ_RES[h.kind]);if(h.kind==='poison')pdot+=hd;else{dot+=hd;p.dotKind=h.kind;}p.dotCol=h.kind==='poison'?'#9fe04a':h.kind==='frost'?'#bfe8ff':'#ff9a3a';if(h.kind==='poison')slowPlayer(0.3,0.3);else if(h.kind==='frost')slowPlayer(0.4,0.4);}}
-  G.ehaz=G.ehaz.filter(h=>h.t>0);
+  G.ehaz=G.ehaz.filter(h=>h.t>0);trialTick(dt);if(G.inTown)return; /* trials.js: a broken trial ends the frame in town */
   if(dot>0)p.dotAcc=(p.dotAcc||0)+dot*bossTakenMul()*(1-Math.min(ARMOR_CAP,s.armor/(s.armor+30+10*PD()))*0.5);
   if(pdot>0)p.pdotAcc=(p.pdotAcc||0)+pdot*bossTakenMul()*(1-Math.min(ARMOR_CAP,s.armor/(s.armor+30+10*PD()))*0.5);
   p.dotT=(p.dotT||0)-dt;if(p.dotT<=0){p.dotT=0.4;if(p.dotAcc>=1){burnPlayer(p.dotAcc,p.dotCol,false,p.dotKind==='frost'?'Freezing ground':'Burning ground',p.dotKind==='frost'?'cres':'fres');p.dotAcc=0;}if(p.pdotAcc>=1){burnPlayer(p.pdotAcc,'#9fe04a',true,'Poison cloud','pres');p.pdotAcc=0;}}

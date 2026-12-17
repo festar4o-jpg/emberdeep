@@ -74,13 +74,14 @@ function sigUseCur(k,s){if(curCount(k)<1||sigCurBlock(k,s))return null;let msg='
 // ---------- the open map ----------
 const mapsOpen=c=>!!c&&(c.diffDone||0)>=3;
 const inMap=()=>!!(G.char&&G.char.mapRun&&G.zone==='map'&&!G.inTown);
-const mapPD=r=>r.rift?riftPD(r.rift):75+2*(r.sig.tier+(r.eg&&r.eg.abyss||0)); // rifts.js: Ember Rifts
+const mapPD=r=>r.trial!=null?TRIAL_PD[r.trial]:r.rift?riftPD(r.rift):75+2*(r.sig.tier+(r.eg&&r.eg.abyss||0)); // rifts.js: Ember Rifts
 // The map's modifiers as one table {key: value}.
 function mapModsOf(r){const o={};for(const m of r.sig.mods.concat(r.extra||[]))o[m.k]=Math.max(o[m.k]||0,modV(m));return o;} // corrupted nodes add r.extra
 const MAPM=()=>inMap()?(G.char.mapRun.mm||(G.char.mapRun.mm=mapModsOf(G.char.mapRun))):null;
 // The zone a map is built from: a main or side zone (not an act boss arena), its boss and champions random.
 function mapSource(){const zs=Object.keys(ZONES).filter(z=>!ZONES[z].map&&ZONES[z].layout!=='boss'&&ZONES[z].act);return pick(zs);}
 function regMapZone(r){const Z=ZONES[r.src]||ZONES.a1z1,mm=mapModsOf(r);
+  if(r.trial!=null)return ZONES.map=trialZone(Z,r); // trials.js
   if(r.rift){ZONES.map=Object.assign({},Z,{name:'Ember Rift '+r.rift,sub:`${Z.name} · power like depth ${riftPD(r.rift)}`,map:true,rift:true,parent:null,side:null,next:null,gate:'boss',key:null,captive:null,hoard:0,arch:null,
     boss:r.boss,su:r.su,density:(Z.density||1.2)*1.6,elite:(Z.elite??0.2)*1.3});return ZONES.map;} // rifts.js: packed, the Guardian comes later
   if(r.pinnacle){ZONES.map=Object.assign({},ZONES.a5z5,{name:'The Hollow Sun',sub:'The pinnacle · power like depth 105',map:true,pinnacle:true,parent:null,side:null,next:null});return ZONES.map;}
@@ -102,7 +103,7 @@ function endMap(why){const c=G.char,r=c&&c.mapRun;if(!r)return;if(r.shrine&&G.p&
   if(why==='fail')toast('The map collapses','No lives left: the Sigil is lost');else if(why==='abandon')toast('Your map closed','You travelled away from it');saveChar();return r;}
 function mapLeave(){const c=G.char,town=c.mapRun?c.mapRun.town:25;endMap('done');startTown(town);}
 // Map boss down: the map is complete; Sigils drop (often a tier up), the portal home opens (zones.js zoneBossDown).
-function mapComplete(e){const c=G.char,r=c.mapRun;if(!r||r.done)return;if(r.rift)return riftDone(e); /* rifts.js */r.done=true;const M=c.maps||(c.maps={done:0,best:0});M.done++;M.best=Math.max(M.best,r.sig.tier);
+function mapComplete(e){const c=G.char,r=c.mapRun;if(!r||r.done)return;if(r.trial!=null)return trialDone(e);if(r.rift)return riftDone(e); /* rifts.js */r.done=true;const M=c.maps||(c.maps={done:0,best:0});M.done++;M.best=Math.max(M.best,r.sig.tier);
   const at=(dx=40)=>[e.x+rand(-dx,dx),e.y+rand(-dx,dx)],boss=r.ntype==='boss';
   const eg=r.eg||{},n=1+(Math.random()<0.4?1:0)+(atl(c,'s5')?1:0)+(boss?1:0)+(eg.hunt?1:0);for(let i=0;i<n;i++){const t=r.sig.tier+(Math.random()<0.35+(atl(c,'s2')?0.15:0)+(eg.asc||0)/100?1:Math.random()<0.25?-1:0);dropSigil(...at(),genSigil(t,atl(c,'s3')?(Math.random()<0.2?2:Math.random()<0.6?1:0):undefined));}
   // the Atlas tree's Bosses branch, and Boss nodes
@@ -120,7 +121,7 @@ function mapComplete(e){const c=G.char,r=c.mapRun;if(!r||r.done)return;if(r.rift
 // ---------- Sigil drops ----------
 function dropSigil(x,y,s){if(blockedAt(x,y,4)){x=G.p.x;y=G.p.y;}G.loot.push({x,y,sig:s,t:0});playSfx('rune');}
 // From kills: maps (champions more), Hell act bosses and the endless depths once maps are open.
-function sigilDrops(e,kind){const c=G.char;if(!mapsOpen(c))return;
+function sigilDrops(e,kind){const c=G.char;if(!mapsOpen(c)||inMap()&&trialRun())return;
   if(inMap()&&kind==='su'&&Math.random()<0.04){G.loot.push({x:e.x+rand(-20,20),y:e.y+rand(-20,20),eng:genEng(),t:0});playSfx('chime');}
   if(inMap()){const ch=(kind==='elite'||kind==='su'?0.04:kind==='normal'?0.004:0)*(1+(atl(c,'s1')?0.15:0)+(atl(c,'s4')?0.25:0));if(Math.random()<ch)dropSigil(e.x,e.y,genSigil(c.mapRun.sig.tier));return;}
   if(kind!=='boss'&&kind!=='zboss')return;const hell=(G.depth||1)<=25&&diffHere()===2,endless=(G.depth||1)>25;

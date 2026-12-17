@@ -168,7 +168,7 @@ function startZone(zid,mode){const Z=ZONES[zid],c=G.char;if(!Z)return;migrateZon
   const p=G.p;p.potions=Math.max(p.potions,potFloor());
   if(!restoreInstance(zid,mode)){ /* portal.js: kept instances; waypoint travel elsewhere throws them away */
     if(mode==='fresh'||mode==='all'||mode==='boss'||mode==='noboss')clearInstances();
-    if(Z.layout==='boss'){genLevel(Z.depth,G.levelMode);G.sidePortal=null;G.zStart={x:p.x,y:p.y};if(Z.pinnacle)sunArena();}else genZone(Z,mode);} /* pinnacle.js: the crater */
+    if(Z.layout==='boss'){genLevel(Z.depth,G.levelMode);G.sidePortal=null;G.zStart={x:p.x,y:p.y};if(Z.pinnacle)sunArena();}else if(Z.trial)genTrial(Z);else genZone(Z,mode);} /* trials.js */ /* pinnacle.js: the crater */
   G.cam.x=p.x;G.cam.y=p.y;
   const d0=(Z.act-1)*5+1,newAct=Z.depth===d0&&!Z.parent&&(c.actSeen||0)<d0;if(newAct)c.actSeen=d0;
   saveChar();setPause();if(newAct)showActTitle(d0);else toast(Z.name,Z.sub);}
@@ -278,7 +278,7 @@ function zoneDescend(){const Z=ZONES[G.zone];if(Z&&Z.map){if(G.portal.active)map
 // What a zone boss's death does: the gate, the quest, loot.
 function zoneBossDown(e){const zid=G.zone,Z=ZONES[zid],B=ZBOSS[e.zb],c=G.char;if(zid)zst(c,zid).boss=true;
   if(Z&&Z.gate==='boss'){G.portal.active=true;toast(`${B.name} falls`,'The way on is open');}else toast(`${B.name} falls`,'');
-  if(B.quest)questDone(B.quest);G.shake=Math.max(G.shake,12);if(Z&&Z.map)mapComplete(e); // sigils.js
+  if(B.quest&&!(Z&&Z.trial))questDone(B.quest);G.shake=Math.max(G.shake,12);if(Z&&Z.map)mapComplete(e); // sigils.js
   const d=PD();for(let k=0;k<2+lootHere().zb;k++)dropItem(e.x+rand(-40,40),e.y+rand(-40,40),rollDrop(c,d+2,2,k===0?2:0,{act:dropAct(d)})); // 2 items (Nightmare 3, Hell 4), the first rare or better
   dropGold(e.x,e.y,d*30);dropGold(e.x+20,e.y,d*20);dropStones(e,'boss');saveChar();}
 function superDown(e){const c=G.char,d=PD();for(let k=0,n=Math.random()<0.5?2:1;k<n;k++)dropItem(e.x+rand(-30,30),e.y+rand(-30,30),rollDrop(c,d+1,2,k===0?2:0,{act:dropAct(d)}));for(let k=0;k<3;k++)dropGold(e.x+rand(-20,20),e.y,d*8);}
@@ -318,7 +318,7 @@ function drawElder(){const E=G.elder;if(!E)return;const t=G.time,W=E.who;
 function elderTick(){const p=G.p;G.elderNear=!!(G.inTown&&G.elder&&p&&Math.hypot(p.x-G.elder.x,p.y-G.elder.y)<70);}
 // HUD line: zone name, area level, objective.
 function zoneHud(){const Z=ZONES[G.zone];if(!Z)return null;const left=G.enemies.filter(e=>!e.dead).length;
-  if(Z.map&&G.char.mapRun){const r=G.char.mapRun;if(r.rift)return riftHud(); /* rifts.js */if(r.pinnacle)return `☀ The Hollow Sun · Lv ${areaLvl(PD())} · ${r.done?'Extinguished: take the portal home':'Extinguish it'} · ${'♥'.repeat(Math.max(0,r.lives))}`;return `Map T${r.sig.tier} · ${Z.name.replace(/^Map: /,'')} · Lv ${areaLvl(PD())} · ${r.done?'Complete: take the portal home':zoneGoal()} · ${'♥'.repeat(Math.max(0,r.lives))} · ${left} foes`;} // sigils.js
+  if(Z.map&&G.char.mapRun){const r=G.char.mapRun;if(r.trial!=null)return trialHud();if(r.rift)return riftHud(); /* rifts.js, trials.js */if(r.pinnacle)return `☀ The Hollow Sun · Lv ${areaLvl(PD())} · ${r.done?'Extinguished: take the portal home':'Extinguish it'} · ${'♥'.repeat(Math.max(0,r.lives))}`;return `Map T${r.sig.tier} · ${Z.name.replace(/^Map: /,'')} · Lv ${areaLvl(PD())} · ${r.done?'Complete: take the portal home':zoneGoal()} · ${'♥'.repeat(Math.max(0,r.lives))} · ${left} foes`;} // sigils.js
   return `${diffTag()}Act ${Z.act} · ${Z.name} · Lv ${areaLvl(powDepth(Z.depth))} · ${zoneGoal()} · ${left} foes`;}
 // ---------- minimap ----------
 function minimapZone(s){if(!G.zone||G.inTown)return;const S=G.sidePortal;

@@ -47,7 +47,7 @@ function ascText(P,cls){
   if(P.on)return Object.keys(P.on).map(e=>`${ASC_ON[e]} enemies take ${P.on[e]}% more damage from you`).join(', ');
   return Object.keys(P.st).map(s=>ASC_STAT[s]?ASC_STAT[s].replace('{v}',P.st[s]):pasStatText([s,P.st[s]],cls)).join(', ');}
 const ascAt=(c,id)=>{const B=c&&c.sub&&ASC_BR[c.sub],m=/^([0-2])_([0-3])$/.exec(id);return B&&m?B[+m[1]][+m[2]]:null;};
-const ascEarned=c=>c.sub?ASC_PER*SUB_PERK_LVLS.filter(l=>c.lvl>=l).length:0;
+const ascEarned=c=>c.sub?trialPts(c):0; // trials.js: half from levels, half from Ember Trials
 const ascFree=c=>Math.max(0,ascEarned(c)-(c.asc||[]).length);
 const ascLive=c=>(c.asc||[]).map(id=>ascAt(c,id)).filter(Boolean);
 function fixAsc(c){const out=[],a=Array.isArray(c.asc)?c.asc:[];
@@ -56,7 +56,7 @@ function fixAsc(c){const out=[],a=Array.isArray(c.asc)?c.asc:[];
 const ascPrev=id=>id[2]==='0'?null:id[0]+'_'+(id[2]-1),ascNext=id=>id[0]+'_'+(+id[2]+1);
 function ascWhyNot(c,id){if(!ascAt(c,id))return 'Choose a path first';const a=c.asc||[];if(a.includes(id))return 'Taken';
   if(ascPrev(id)&&!a.includes(ascPrev(id)))return 'Take the node above it first';
-  return ascFree(c)?'':'No path points left. You get 2 at level '+SUB_PERK_LVLS.join(', ');}
+  return ascFree(c)?'':'No path points left. You get 1 at levels '+SUB_PERK_LVLS.join(', ')+' and 1 for each Ember Trial you beat (act bosses drop the keys)';}
 function ascTake(c,id){if(ascWhyNot(c,id))return false;(c.asc||(c.asc=[])).push(id);if(G.char===c){refreshStats();saveChar();}return true;}
 function ascRefundWhyNot(c,id){const a=c.asc||[];if(!a.includes(id))return 'Not taken';if(a.includes(ascNext(id)))return 'Take back the nodes below it first';
   return (c.gold||0)<pasRefundCost(c)?`Needs ${pasRefundCost(c)} gold`:'';}

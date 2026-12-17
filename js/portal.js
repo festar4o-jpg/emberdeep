@@ -70,6 +70,7 @@ function restoreInstance(zid,mode){const I=INST.z[zid];if(!I||!hasInstance(zid))
 // ---------- casting ----------
 function bossFightOn(){const b=G.boss&&!G.boss.dead?G.boss:G.zboss&&!G.zboss.dead?G.zboss:null;return !!(b&&b.aggro&&!G.p.dead);}
 function castPortal(){const p=G.p;if(!G.char||!p||G.paused||p.dead||G.inTown||p.tpCast)return false;
+  if(trialOn()){toast('No portal in a trial','Give up from the menu: Town');return false;} // trials.js
   if(bossFightOn()){toast('No portal now','Not during a boss fight');return false;}
   p.tpCast={t:0};playSfx('tpcast');return true;}
 function portalInterrupt(){const p=G.p;if(p&&p.tpCast){p.tpCast=null;floatText(p.x,p.y-44,'Interrupted','#ff9a6a',false);}}

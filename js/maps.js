@@ -37,9 +37,9 @@ const powDepth=d=>{const c=G.char;if(!c)return d;if(c.mapRun&&G.zone==='map'&&!G
 const PD=()=>powDepth(G.depth||1);
 // Resistance penalty where you are: the difficulty's (Nightmare 20, Hell 50); the endless depths take the highest beaten.
 // The difficulty whose rules apply where you are: the one you play in the story; the highest beaten in the endless depths.
-const diffHere=()=>{const c=G.char;if(!c)return 0;if(c.mapRun&&G.zone==='map'&&!G.inTown)return 2; /* maps play by Hell's rules */return (G.depth||1)<=25?(c.diff||0):Math.max(0,(c.diffDone||0)-1);};
+const diffHere=()=>{const c=G.char;if(!c)return 0;if(c.mapRun&&G.zone==='map'&&!G.inTown)return c.mapRun.trial!=null?Math.min(2,c.mapRun.trial):2; /* trials.js: its tier */ /* maps play by Hell's rules */return (G.depth||1)<=25?(c.diff||0):Math.max(0,(c.diffDone||0)-1);};
 const resPenalty=()=>(DIFFS[diffHere()].res||0)+(typeof mapResPen==='function'?mapResPen():0);
-const lootHere=()=>typeof inMap==='function'&&inMap()?mapLoot():DIFFS[diffHere()].loot; // sigils.js: a map's Item Quantity and Rarity
+const lootHere=()=>typeof inMap==='function'&&inMap()&&G.char.mapRun.trial==null?mapLoot():DIFFS[diffHere()].loot; // sigils.js: a map's Item Quantity and Rarity
 const roman=n=>['I','II','III','IV','V','VI','VII','VIII','IX','X'][n-1]||String(n);
 const depthLabel=d=>d>25?`Endless ${d-25}`:`${actIdx(d)+1}-${stageOf(d)}`;
 // grid: 0 floor, 1 wall, 2 void (chasm / lava lake: blocks walking, not projectiles). terrain: 1 poison, 2 lava, 3 bridge.
