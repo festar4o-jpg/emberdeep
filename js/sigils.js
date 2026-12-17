@@ -147,13 +147,14 @@ let mapSel=null;
 function openMapDevice(){const c=G.char;if(!mapsOpen(c))return;mapSel=null;$('mapOv').classList.remove('hidden');renderMapDevice();setPause();}
 function closeMapDevice(){$('mapOv').classList.add('hidden');setPause();}
 function renderMapDevice(){const c=G.char,r=c.mapRun,M=c.maps||{done:0,best:0};
-  $('mapTabs').innerHTML=[['atlas','Atlas'],['sigils','Sigils'],['eng',`Engravings (${ENGS.length})`],['tree',`Atlas tree${treeFree(c)>0?' ('+treeFree(c)+')':''}`],['rift',pic('rift')+' Rift'],['help','? Help']].map(([k,n])=>`<div class="tab${mapTab===k?' on':''}" data-mt="${k}">${n}</div>`).join('');
+  $('mapTabs').innerHTML=[['atlas','Atlas'],['sigils','Sigils'],['eng',`Engravings (${ENGS.length})`],['tree',`Atlas tree${treeFree(c)>0?' ('+treeFree(c)+')':''}`],['mst','Masters'],['rift',pic('rift')+' Rift'],['help','? Help']].map(([k,n])=>`<div class="tab${mapTab===k?' on':''}" data-mt="${k}">${n}</div>`).join('');
   $('mapTabs').querySelectorAll('[data-mt]').forEach(el=>el.onclick=()=>setMapTab(el.dataset.mt));
   const open=r&&r.lives>0?`<div class="pinfo"><b>Open map:</b> ${esc(ZONES.map?ZONES.map.name:'')} · ${r.rift?'⏱ '+clockTxt(r.t):`Tier ${r.sig.tier} · ${'♥'.repeat(r.lives)}`} ${r.done?'(complete)':''}<div class="fdim">Stat tiers on drops: ${tierOddsText(runQR(c,r).r,mapPD(r))}</div><div class="row"><div class="btn sm" id="mapBack">Return to it</div><div class="btn sm red" id="mapQuit">Abandon</div></div></div>`:'';
   $('mapSub').innerHTML=`${M.done} maps done · best Tier ${M.best||'–'} · ${SIGILS.length}/${SIG_CAP} Sigils (shared by your heroes). Each map: ${mapLives(c)} lives.`;
   if(mapTab==='rift'){$('mapList').innerHTML=open+riftHtml(c);$('mapInfo').innerHTML='';$('mapInfo').style.display='none';riftBind(c); // rifts.js
     if($('mapBack'))$('mapBack').onclick=()=>{closeMapDevice();closeWay();regMapZone(r);startZone('map',hasInstance('map')?'tp':'fresh');};
     if($('mapQuit'))$('mapQuit').onclick=()=>{endMap('abandon');renderMapDevice();};return;}
+  if(mapTab==='mst'){$('mapList').innerHTML=renderMasters();$('mapInfo').innerHTML='';$('mapInfo').style.display='none';masterBind($('mapList'));return;}
   if(mapTab==='help'){$('mapList').innerHTML=MAP_HELP;$('mapInfo').innerHTML='';$('mapInfo').style.display='none';return;}
   if(mapTab==='atlas'||mapTab==='tree'||mapTab==='eng'){$('mapList').innerHTML=open+(mapTab==='atlas'?`<div class="row" style="margin:0 0 6px"><div class="btn sm" id="relicGo">🏺 Relic merchant · ${relics(c)}</div></div>`+sunRow(c)+renderAtlas():mapTab==='eng'?renderEngs():renderTree());$('mapInfo').innerHTML='';$('mapInfo').style.display='none';
     $('mapList').querySelectorAll('[data-n]').forEach(el=>el.onclick=()=>{atlasSel=+el.dataset.n;const sc=$('mapList').querySelector('.atlasview'),st=sc?sc.scrollLeft:0,tp=sc?sc.scrollTop:0;renderMapDevice();const s2=$('mapList').querySelector('.atlasview');if(s2){s2.scrollLeft=st;s2.scrollTop=tp;}});
@@ -237,6 +238,51 @@ const treeFree=c=>atlasOf(c).pts-treeSpent(c);
 // A passive needs the one before it in its branch.
 function treeCan(c,id){const i=ATLAS_TREE.findIndex(x=>x.id===id),n=ATLAS_TREE[i];if(!n||atl(c,id)||treeFree(c)<1)return false;const prev=ATLAS_TREE[i-1];return !prev||prev.br!==n.br||atl(c,prev.id);}
 function treeTake(c,id){if(!treeCan(c,id))return false;atlasOf(c).tree[id]=1;saveChar();return true;}
+// ---------- Atlas Masters (v1.0.267) ----------
+// One Master per map event (events.js), each with 12 nodes of its own; 4 can be active at a time. A Master's slots open
+// as its event is finished (atlasOf(c).ev, counted by evFinish). Picks: atlasOf(c).mst = {event: [node ids]}. The
+// effects live in the ev-*.js files, which ask masterOn(id). A node id's first letter says whose it is.
+const MASTER_AT=[1,5,15,30],MASTER_OF={b:'breach',f:'fog',r:'rites',d:'relics'};
+const MASTERS={
+  breach:{name:'Breach Master',ic:'🔥',col:'#ff9a4a',nodes:[
+    ['b_fast','Brittle Seal','The bar needs 25% fewer kills'],['b_wide','Wide Wound','The crack grows 25% wider'],['b_start','Old Crack','A Breach opens with its bar a quarter full'],
+    ['b_dense','Floodgate','Monsters pour out 30% faster'],['b_more','Teeming','6 more monsters can be out at once'],['b_elite','Vanguard','Twice as many champion packs climb out'],
+    ['b_weak','Cooling Embers','Breach monsters deal 15% less damage'],['b_drip','Shedding','Kills drop splinters twice as often'],['b_hoard','Hoarder','The Breachlord gives 30% more splinters'],
+    ['b_loot','Lord’s Jewels','The Breachlord drops one more item'],['b_cur','Molten Purse','The Breachlord drops crafting currency like an act boss'],['b_titan','Titan','The Breachlord has 55% more Life and gives 40% more splinters']]},
+  fog:{name:'Fog Master',ic:'🌫️',col:'#cfc8e8',nodes:[
+    ['f_ring','Deeper Still','The fog has a fourth ring, the hardest and richest'],['f_long','Lingering','The fog lasts 40% longer'],['f_fast','Gale','The fog spreads twice as fast'],
+    ['f_crowd','Crowded Mist','5 more monsters can be out at once'],['f_elite','Shapes in the Mist','+10% champion packs in the fog'],['f_calm','Numbing','Fog monsters deal 15% less damage'],
+    ['f_shard','Shard Seeker','50% more fog shards'],['f_gift','First Breath','Touching a mirror gives 15 fog shards'],['f_loot','Silver Lining','Items drop 50% more often in the fog'],
+    ['f_cur','Gilded Haze','Crafting currency drops twice as often in the fog'],['f_uniq','True Reflection','The fog boss drops a unique 80% of the time instead of 60%'],['f_twin','Shattered Twin','The fog boss has 40% more Life and drops 2 more items']]},
+  rites:{name:'Rites Master',ic:'🩸',col:'#ff7080',nodes:[
+    ['r_more','One More Altar','One more blood altar in the map'],['r_pay','Rich Blood','30% more tribute'],['r_start','Down Payment','You start the map with 100 tribute'],
+    ['r_weak','Thin Blood','Rite monsters deal 15% less damage'],['r_heal','Second Pulse','Winning a rite heals you to full'],['r_loot','Offering Bowl','Winning a rite drops a rare item'],
+    ['r_omen','Red Whispers','Winning a rite has a 25% chance to give an omen'],['r_cheap','Haggler','Blood shop prices are 20% lower'],['r_cur','Bulk Buyer','Crafting currency in the shop comes 5 at a time instead of 3'],
+    ['r_uniq','Relic of Saints','The shop’s last offer is a unique twice as often'],['r_reroll','Second Look','The shop can be rerolled twice'],['r_free','Old Friend','Rerolling the shop costs nothing']]},
+  relics:{name:'Dig Master',ic:'🏺',col:'#e8c070',nodes:[
+    ['d_more','Full Satchel','+2 explosives'],['d_link','Long Fuse','Explosives can be 30% further apart'],['d_wide','Black Powder','The line opens mounds 35% further away'],
+    ['d_sites','Surveyor','2 more mounds to dig'],['d_crowd','Deep Graves','A second pack climbs out of every mound'],['d_elite','Guarded','Mounds hold champions far more often'],
+    ['d_weak','Stunned','Dig monsters deal 15% less damage'],['d_champ','Grave Lords','Champions drop twice the relics'],['d_pay','Curator','Clearing the dig gives 30% more relics'],
+    ['d_loot','Grave Goods','Dig monsters sometimes drop a rare item'],['d_cur','Coin in the Soil','Every opened mound drops crafting currency'],['d_cheap','Regular Customer','The relic merchant’s prices are 20% lower']]}
+};
+const masterDone=(c,k)=>(atlasOf(c).ev||{})[k]||0;
+const masterSlots=(c,k)=>MASTER_AT.filter(n=>masterDone(c,k)>=n).length;
+function masterPicks(c,k){const A=atlasOf(c),M=A.mst||(A.mst={});return M[k]=(Array.isArray(M[k])?M[k]:[]).filter(id=>MASTERS[k].nodes.some(n=>n[0]===id)).slice(0,masterSlots(c,k));}
+function masterOn(id){const c=G.char,k=MASTER_OF[id[0]],M=c&&c.atlas&&c.atlas.mst,L=M&&M[k];return !!L&&L.includes(id);}
+const masterLocked=c=>!!(c.mapRun&&c.mapRun.lives>0&&c.mapRun.node!=null);
+// Takes or drops a node. Returns why it can't, or ''.
+function masterToggle(c,id){const k=MASTER_OF[id[0]];if(!MASTERS[k]||!MASTERS[k].nodes.some(n=>n[0]===id))return 'No such node';
+  if(masterLocked(c))return 'Finish or abandon your open map first';
+  const L=masterPicks(c,k),i=L.indexOf(id);if(i>=0)L.splice(i,1);
+  else{const n=masterSlots(c,k);if(L.length>=n)return n<MASTER_AT.length?`Next slot after ${MASTER_AT[n]} finished (${masterDone(c,k)} so far)`:'All 4 are in use: tap one to free it';L.push(id);}
+  saveChar();return '';}
+let masterTab='breach';
+function renderMasters(){const c=G.char,M=MASTERS[masterTab],L=masterPicks(c,masterTab),n=masterSlots(c,masterTab),done=masterDone(c,masterTab);
+  return `<div class="row" style="margin:0 0 6px">${Object.keys(MASTERS).map(k=>`<div class="btn sm${k===masterTab?' on':''}" data-mk="${k}">${MASTERS[k].ic} ${MASTERS[k].name.replace(' Master','')} ${masterPicks(c,k).length}/${masterSlots(c,k)}</div>`).join('')}</div>`+
+    `<p class="sub"><b style="color:${M.col}">${M.name}</b> · ${L.length}/${n} chosen · ${done} finished${n<MASTER_AT.length?` · next slot at ${MASTER_AT[n]}`:''}${masterLocked(c)?'<br>You have a map open: finish or abandon it to change these':''}</p>`+
+    `<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">${M.nodes.map(([id,name,t])=>`<div class="btn sm${L.includes(id)?' on':L.length<n&&!masterLocked(c)?'':' dis'}" data-mn="${id}" style="min-height:48px">${L.includes(id)?'✓ ':''}${esc(name)}<small style="display:block;font-size:10px;opacity:.8">${esc(t)}</small></div>`).join('')}</div>`;}
+function masterBind(box){box.querySelectorAll('[data-mk]').forEach(el=>el.onclick=()=>{masterTab=el.dataset.mk;renderMapDevice();});
+  box.querySelectorAll('[data-mn]').forEach(el=>el.onclick=()=>{const why=masterToggle(G.char,el.dataset.mn);if(why)toast('Atlas Masters',why);renderMapDevice();});}
 // Map lives with the tree.
 const mapLives=c=>SIG_LIVES+(atl(c,'d2')?1:0)+(atl(c,'d5')?1:0);
 // A run's Item Quantity / Rarity: the Sigil's tier and modifiers (the tree's Danger branch on the modifiers), extra
@@ -259,7 +305,7 @@ const MAP_HELP=`<div class="pinfo maphelp">
 <p>• <b>Atlas points</b> (special nodes, and every 4 new plain nodes) buy passives in the Atlas tree.</p>
 <p>• <b>Beacons ▲:</b> clear one, then put in an Engraving (map bosses drop them) to boost every map within 2 steps for a while.</p>
 <p>• <b>Citadels ♜</b> hold three guardians. Each drops a Fragment; with all three, open the crater of <b>The Hollow Sun</b>. They drop chase uniques found nowhere else.</p>
-<p>• <b>Events:</b> every Atlas map holds an event, sometimes two. 🔥 <b>Ember Breach</b>: open the crack, kill inside it until its boss comes. Its splinters craft rings, amulets and belts at the Crafting Bench. 🌫️ <b>Ash Fog</b>: touch the mirror and walk into the fog, deeper is harder and pays more. 100 fog shards bring its boss. 🩸 <b>Blood Rites</b>: win the fights at the altars for tribute, and spend it in the shop that opens when the map boss falls. 🏺 <b>Buried Relics</b>: lay a line of explosives over the mounds and detonate. Spend the relics at the relic merchant on the Atlas tab.</p>
+<p>• <b>Events:</b> every Atlas map holds an event, sometimes two. 🔥 <b>Ember Breach</b>: open the crack, kill inside it until its boss comes. Its splinters craft rings, amulets and belts at the Crafting Bench. 🌫️ <b>Ash Fog</b>: touch the mirror and walk into the fog, deeper is harder and pays more. 100 fog shards bring its boss. 🩸 <b>Blood Rites</b>: win the fights at the altars for tribute, and spend it in the shop that opens when the map boss falls. 🏺 <b>Buried Relics</b>: lay a line of explosives over the mounds and detonate. Spend the relics at the relic merchant on the Atlas tab. Finishing an event opens slots in its <b>Master</b> (the Masters tab), which change how that event plays.</p>
 <p>• The Endless Depths stay open as always.</p></div>`;
 function setMapTab(t){mapTab=t;renderMapDevice();}
 function renderAtlas(){const c=G.char,A=atlasOf(c),g=atlasGraph(A.seed),N=g.nodes,vis=N.filter(n=>nodeOpen(c,n.id));

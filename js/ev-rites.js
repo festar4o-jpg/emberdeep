@@ -11,6 +11,8 @@ const RITE_CURSES={
 const riteAlive=f=>G.enemies.some(e=>!e.dead&&e.evk==='rites'&&e.rite===f.id);
 function ritePaid(f){const r=G.char.mapRun,S=r.ev.rites;f.state='done';S.n=(S.n||0)+1;
   const v=Math.round(RITE_PAY*RITE_CURSES[f.curse].pay*(masterOn('r_pay')?1.3:1));r.tribute=(r.tribute||0)+v;
+  if(masterOn('r_heal'))G.p.hp=G.stats.life;
+  if(masterOn('r_omen')&&Math.random()<0.25)G.loot.push({x:f.x,y:f.y+40,cur:'om_'+pick(Object.keys(OMENS)),t:0});
   floatText(f.x,f.y-50,`+${v} tribute`,'#ff7080',false);burst(f.x,f.y,40,'#e03040',240);playSfx('unique');
   if(masterOn('r_loot'))dropItem(f.x,f.y+40,rollDrop(G.char,PD()+2,2,2,{act:dropAct(PD())}));
   if(S.n>=S.total)evFinish('rites');else saveChar();
@@ -23,11 +25,12 @@ function riteOffers(){const c=G.char,d=PD(),k=masterOn('r_cheap')?0.8:1,oms=shuf
 function riteBuy(i){const c=G.char,r=c.mapRun,o=r&&r.shop&&r.shop[i];if(!o||o.sold||(r.tribute||0)<o.price)return false;
   if(o.t==='item'){if(c.bag.length>=30){toast('Bag is full','Salvage items in 🎒');return false;}c.bag.push(o.it);noteSetPiece(o.it);}else curAdd(o.k,o.n);
   o.sold=true;r.tribute-=o.price;playSfx('unique');saveChar();return true;}
-function riteReroll(){const r=G.char.mapRun;if(!r||!r.shop||r.rerolls>=(masterOn('r_reroll')?2:1)||(r.tribute||0)<RITE_REROLL)return false;
-  r.tribute-=RITE_REROLL;r.rerolls=(r.rerolls||0)+1;r.shop=riteOffers();playSfx('chime');saveChar();return true;}
+const riteRerollCost=()=>masterOn('r_free')?0:RITE_REROLL;
+function riteReroll(){const r=G.char.mapRun;if(!r||!r.shop||r.rerolls>=(masterOn('r_reroll')?2:1)||(r.tribute||0)<riteRerollCost())return false;
+  r.tribute-=riteRerollCost();r.rerolls=(r.rerolls||0)+1;r.shop=riteOffers();playSfx('chime');saveChar();return true;}
 EVENTS.rites={name:'Blood Rites',ic:'🩸',col:'#e03040',
   // altars still to do: a map that is built again doesn't bring the paid ones back
-  count(){const S=G.char.mapRun.ev.rites;if(!S.total)S.total=randi(...RITE_N)+(masterOn('r_more')?1:0);return S.total-(S.n||0);},
+  count(){const S=G.char.mapRun.ev.rites;if(!S.total){S.total=randi(...RITE_N)+(masterOn('r_more')?1:0);if(masterOn('r_start')){const r=G.char.mapRun;r.tribute=(r.tribute||0)+100;}}return S.total-(S.n||0);},
   make:(q,part)=>part==='shop'?{state:'shop',r:30}:{state:'idle',id:part,curse:pick(Object.keys(RITE_CURSES)),sure:false},
   label:f=>f.state==='shop'?`Blood shop · ${G.char.mapRun&&G.char.mapRun.tribute||0} tribute`:f.sure?'Tap again to begin':'Blood altar',
   use(f){if(f.state==='shop'){evShop('rites');return;}
@@ -55,7 +58,7 @@ const EV_SHOPS={rites:{title:'🩸 Blood shop',
   sub:()=>`${G.char.mapRun.tribute||0} tribute · what you don't spend is lost when you leave the map`,
   offers(){const r=G.char.mapRun;if(!r.shop){r.shop=riteOffers();r.rerolls=0;saveChar();}return r.shop;},
   price:o=>`${o.price} tribute`,can:o=>!o.sold&&(G.char.mapRun.tribute||0)>=o.price,buy:riteBuy,
-  extra(){const r=G.char.mapRun;return r.rerolls>=(masterOn('r_reroll')?2:1)?'':`<div class="btn sm${(r.tribute||0)<RITE_REROLL?' dis':''}" id="evReroll">New offers · ${RITE_REROLL} tribute</div>`;}}};
+  extra(){const r=G.char.mapRun;return r.rerolls>=(masterOn('r_reroll')?2:1)?'':`<div class="btn sm${(r.tribute||0)<riteRerollCost()?' dis':''}" id="evReroll">New offers · ${riteRerollCost()} tribute</div>`;}}};
 function evShop(kind){shopKind=kind;shopSel=0;$('evOv').classList.remove('hidden');renderEvShop();setPause();}
 function closeEvShop(){$('evOv').classList.add('hidden');shopKind=null;setPause();}
 function evOfferName(o){if(o.t==='item')return {ic:'◈',col:itCol(o.it),name:o.it.name,desc:''};if(o.t==='cur'){const C=CURS[o.k];return {ic:C.ic,col:C.col,name:C.name+(o.n>1?` ×${o.n}`:''),desc:C.desc};}return o;}

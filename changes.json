@@ -1,6 +1,13 @@
 {
-  "latest": "1.0.266",
+  "latest": "1.0.267",
   "notes": [
+    {
+      "v": "1.0.267",
+      "t": [
+        "Atlas Masters: a new Masters tab on the Map Device. Each map event has a Master with 12 nodes that change how it plays, like a fourth fog ring, an extra blood altar or 2 more explosives",
+        "Pick 4 per Master. Slots open as you finish that event: 1, 5, 15 and 30 times. Swapping is free whenever you have no map open"
+      ]
+    },
     {
       "v": "1.0.266",
       "t": [

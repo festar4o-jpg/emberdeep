@@ -22,7 +22,9 @@ function digBlow(){const f=digPlacing();if(!f)return false;const hit=digHits(f);
   f.state='blown';
   f.pts.forEach((q,i)=>later(i*0.15,()=>{burst(q.x,q.y,26,'#ffb040',260);G.fx.push({type:'ring',x:q.x,y:q.y,r0:10,r1:110,t:0,max:0.4,col:'#ff8a2a'});playSfx('slam');G.shake=Math.max(G.shake,10);}));
   for(const s of hit){s.open=true;burst(s.x,s.y,34,'#c8a060',240);
-    evPack('relics',s.x,s.y,10,110,Math.random()<(masterOn('d_elite')?0.6:0.35));}
+    const L=evPack('relics',s.x,s.y,10,110,Math.random()<(masterOn('d_elite')?0.6:0.35));if(masterOn('d_crowd'))L.push(...evPack('relics',s.x,s.y,10,130,false));
+    if(masterOn('d_weak'))for(const e of L)e.dmg*=0.85;
+    if(masterOn('d_cur'))dropCurrency(s,'su');}
   toast(hit.length===1?'A dig site blows open':`${hit.length} dig sites blow open`,'Something is climbing out');return true;}
 function digTap(sx,sy){const f=digPlacing();if(!f||G.paused||G.p.dead||inJoyZone(sx))return false;
   digAdd(f,(sx-CW/2)/Z+G.cam.x,(sy-CH/2)/(Z*TILT)+G.cam.y);return true;}

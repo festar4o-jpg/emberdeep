@@ -9,12 +9,12 @@ function brSplinters(x,y,n){curAdd('splinter',n);floatText(x,y-30,`+${n} Ember S
 EVENTS.breach={name:'Ember Breach',ic:'🔥',col:'#ff6a1a',
   make:()=>({state:'idle',bar:0,t:0}),
   label:f=>'Open the Ember Breach',
-  use(f){f.done=true;f.state='open';f.t=0;playSfx('shrine');playSfx('warn',0.3);burst(f.x,f.y,50,'#ff6a1a',280);G.shake=Math.max(G.shake,10);
+  use(f){f.done=true;f.state='open';f.t=0;if(masterOn('b_start'))f.bar=Math.round(brNeed()*0.25);playSfx('shrine');playSfx('warn',0.3);burst(f.x,f.y,50,'#ff6a1a',280);G.shake=Math.max(G.shake,10);
     toast('The Breach opens','Kill monsters inside the crack to widen it');},
   tick(f,dt){if(f.state!=='open'||Math.hypot(G.p.x-f.x,G.p.y-f.y)>brR(f)+450)return;
-    f.t-=dt;if(f.t>0)return;f.t=BR_EVERY;
-    if(G.enemies.filter(e=>!e.dead&&e.evk==='breach').length>=BR_CAP)return;
-    evPack('breach',f.x,f.y,60,brR(f)-20,Math.random()<(masterOn('b_elite')?0.25:0.12));},
+    f.t-=dt;if(f.t>0)return;f.t=BR_EVERY*(masterOn('b_dense')?0.7:1);
+    if(G.enemies.filter(e=>!e.dead&&e.evk==='breach').length>=BR_CAP+(masterOn('b_more')?6:0))return;
+    for(const e of evPack('breach',f.x,f.y,60,brR(f)-20,Math.random()<(masterOn('b_elite')?0.25:0.12)))if(masterOn('b_weak'))e.dmg*=0.85;},
   kill(f,e){if(f.state!=='open'||Math.hypot(e.x-f.x,e.y-f.y)>brR(f)+40)return;
     f.bar+=e.elite?4:1;if(Math.random()<SPL_KILL*(masterOn('b_drip')?2:1))brSplinters(e.x,e.y,1);
     if(f.bar>=brNeed()){f.state='boss';evBoss('breach',f.x,f.y,'The Breachlord',masterOn('b_titan')?34:22);}},
@@ -23,6 +23,7 @@ EVENTS.breach={name:'Ember Breach',ic:'🔥',col:'#ff6a1a',
   bossDown(f,e){if(f)f.state='closed';if(!evFinish('breach'))return;
     brSplinters(e.x,e.y,Math.round(randi(...SPL_BOSS)*(masterOn('b_hoard')?1.3:1)*(masterOn('b_titan')?1.4:1)));
     const c=G.char,d=PD();for(let k=0,n=2+(masterOn('b_loot')?1:0);k<n;k++)dropItem(e.x+rand(-50,50),e.y+rand(-50,50),rollDrop(c,d+2,3,k?1:2,{act:dropAct(d)}));
+    if(masterOn('b_cur'))dropCurrency(e,'boss');
     toast('The Breach closes','Spend your splinters at the Crafting Bench');playSfx('levelup');},
   hud:f=>f.state==='open'?`🔥 Breach ${Math.min(f.bar,brNeed())}/${brNeed()}`:f.state==='boss'?'🔥 The Breachlord':'',
   floor(f,onScreen){const R=f.state==='idle'?70:f.state==='closed'?BR_R1*0.5:brR(f);if(!onScreen(f.x,f.y,R))return;const t=G.time,live=f.state==='open'||f.state==='boss';

@@ -5,7 +5,6 @@
 // c.mapRun.ev, so a map that is built again (the app closed without a portal) never pays twice.
 // Hooks (marked "events.js" there): zones.js, portal.js, encounters.js, game.js, sigils.js, render.js.
 const EVENTS={},EV_TWO=0.25;
-const masterOn=id=>false;
 const evRun=()=>{const r=G.char&&G.char.mapRun;return r&&r.node!=null&&r.trial==null&&!r.rift&&!r.pinnacle?r:null;};
 const evOn=()=>G.zone==='map'&&!G.inTown?evRun():null;
 function evAttach(f){const E=EVENTS[f.ev];Object.defineProperty(f,'label',{configurable:true,enumerable:true,get:()=>E.label(f),set(){}});
