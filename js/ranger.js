@@ -3,9 +3,9 @@
 const TRAP_ARM=0.5,TRAP_LIFE=15,TRAP_MAX=3,TRAP_R=120,TRAP_TRIG=46,RAIN_R=150,RAIN_T=2,RAIN_HITS=6;
 // Spike Trap: thrown to a spot; armed after TRAP_ARM s, it springs when an enemy steps close: a burst that Stuns.
 // v1.0.128 modifiers (skillmods.js): Cluster Traps (3 at once, up to 6), Hair Trigger (armed at once, springs from 50% further), Lacerating Trap (Bleed).
-const trapMax=()=>hasMod('trCluster')?TRAP_MAX*2:TRAP_MAX;
+const trapMax=()=>(hasMod('trCluster')?TRAP_MAX*2:TRAP_MAX)+(hasPerk('moreTraps')?2:0)+(hasPw('duskTraps')?2:0);
 function placeTrap(x,y,m,stun,sk,fire){ /* fire: Fire Trap's burning-ground damage (v1.0.129) */hintRanger('trap');const own=G.skz.filter(z=>z.k==='trap'&&z.t>0);if(own.length>=trapMax())own[0].t=0; // the oldest one goes
-  const qf=!!fire&&hasMod('ftQuick'),hair=hasMod('trHair')||qf;if(qf){m*=0.75;fire*=0.75;} /* Quick Fuse */
+  const qf=!!fire&&hasMod('ftQuick'),hair=hasMod('trHair')||qf||hasPerk('quickTraps');if(hasPerk('bigTraps'))m*=1.4;if(qf){m*=0.75;fire*=0.75;} /* Quick Fuse */
   G.skz.push({k:'trap',x,y,t:TRAP_LIFE,wild:!!fire&&hasMod('ftWild'),arm:hair?0:TRAP_ARM,trig:TRAP_TRIG*(hair?1.5:1),bleed:!fire&&hasMod('trBarb'),fire:fire||0,m,stun,sk,fx:0});G.fx.push({type:'ring',x,y,r0:6,r1:24,t:0,max:0.3,col:'#c8b088'});}
 // Rain of Arrows: RAIN_HITS volleys over RAIN_T s on a circle. v1.0.128: Arrow Storm (twice as long), Pinning Rain (slows), Downpour (smaller, harder).
 function rainAt(x,y,m,sk){const fol=hasPw('rainFollow'),T=RAIN_T*(hasMod('rnStorm')?2:1)+(fol?1:0),dn=hasMod('rnDown'),R=RAIN_R*(dn?0.7:1); /* uniques.js: Quiver of Endless Rain */
@@ -15,8 +15,8 @@ const RZ={
     const e=z.force?z:G.enemies.find(e=>!e.dead&&!e.hidden&&Math.hypot(e.x-z.x,e.y-z.y)<(z.trig||TRAP_TRIG)+e.r); /* force: set off by another (Snaretooth Grips) */
     if(e&&hasPw('trapChain'))for(const o of G.skz)if(o!==z&&o.k==='trap'&&o.t>0&&!o.force&&Math.hypot(o.x-z.x,o.y-z.y)<250){o.arm=0;o.force=true;}
     if(e&&hasPw('snarePull'))pullTo(z.x,z.y,TRAP_R+40,70); /* traits.js: Snaretooth Grips */
-    if(e&&z.fire){z.t=0;aoe(z.x,z.y,TRAP_R,z.m,{kb:30});G.hazards.push({sk:z.sk,x:z.x,y:z.y,r:FTRAP_R*(z.wild?1.5:1),t:z.wild?6:FTRAP_T,tick:0.25,mult:z.fire}); /* Wildfire */fxExplosion(z.x,z.y,TRAP_R,'#ff8a2a');G.shake=Math.max(G.shake,7);playSfx('boom');return;}
-    if(e){z.t=0;aoe(z.x,z.y,TRAP_R,z.m,{stun:z.stun,kb:60,bleed:z.bleed});fxCracks(z.x,z.y,TRAP_R*0.8);burst(z.x,z.y,26,'#d8d0c0',260);G.fx.push({type:'ring',x:z.x,y:z.y,r0:10,r1:TRAP_R,t:0,max:0.35,col:'#e8dcc4'});
+    if(e&&z.fire){z.t=0;aoe(z.x,z.y,TRAP_R,z.m,{kb:30,trap:true});G.hazards.push({sk:z.sk,x:z.x,y:z.y,r:FTRAP_R*(z.wild?1.5:1),t:z.wild?6:FTRAP_T,tick:0.25,mult:z.fire}); /* Wildfire */fxExplosion(z.x,z.y,TRAP_R,'#ff8a2a');G.shake=Math.max(G.shake,7);playSfx('boom');return;}
+    if(e){z.t=0;aoe(z.x,z.y,TRAP_R,z.m,{stun:z.stun,kb:60,bleed:z.bleed,trap:true});fxCracks(z.x,z.y,TRAP_R*0.8);burst(z.x,z.y,26,'#d8d0c0',260);G.fx.push({type:'ring',x:z.x,y:z.y,r0:10,r1:TRAP_R,t:0,max:0.35,col:'#e8dcc4'});
       G.shake=Math.max(G.shake,7);playSfx('snap');}},
   rain(z,p,dt){const R=z.R||RAIN_R;if(z.follow){z.x=p.x;z.y=p.y;}z.tick-=dt;if(fr(0,1)<0.9)part(z.x+fr(-R,R)*0.8,z.y+fr(-R,R)*0.8-40,0,260,0.16,'#e8dcc4',2);
     if(z.pin)for(const e of G.enemies)if(!e.dead&&!e.hidden&&Math.hypot(e.x-z.x,e.y-z.y)<R+e.r)chillHit(e,0.4,0.3,true); // Pinning Rain

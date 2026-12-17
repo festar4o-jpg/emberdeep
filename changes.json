@@ -1,6 +1,14 @@
 {
-  "latest": "1.0.267",
+  "latest": "1.0.268",
   "notes": [
+    {
+      "v": "1.0.268",
+      "t": [
+        "New class: the Duskblade, with daggers and traps. After a dodge you are hidden for 2 seconds: monsters lose you, and your first hit is a sure crit. Traps going off don't give you away",
+        "Ten skills of its own, among them Jaw Trap, Shadow Step, Flash Trap and Night of Knives. At level 20 it becomes a Nightknife (longer stealth, kills that hide you again) or a Snaremaster (more and harder traps)",
+        "Also new for it: six uniques, the set The Quiet House, and its own part of the passive tree"
+      ]
+    },
     {
       "v": "1.0.267",
       "t": [

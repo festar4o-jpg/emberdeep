@@ -23,7 +23,11 @@ const PAS_REGIONS={
     keys:[['Lightning Rod','uqCoat',{life:0.9}],['Thunder God','uqBolt',{life:0.85}]]},
   ranger:{deg:290,heart:'Heart of the Wild',themes:[['crit','critd','Keen Eye','Killing Shot'],['area','phys','Scatter','Broadheads'],['pet','pot','Alpha','Den Mother'],
       ['ail','pois','Viper Tips','Slow Death'],['move','evade','Light Boots','Never There'],['mreg','pen','Trail Sense','Clean Through']],
-    keys:[['Alpha Bond','wildHunt',{more:0.85}],["Sniper's Patience",'uqStill',{move:-15}]]}
+    keys:[['Alpha Bond','wildHunt',{more:0.85}],["Sniper's Patience",'uqStill',{move:-15}]]},
+  // v1.0.268. late: built after the shared wheels, farther out, so nothing that was already on the tree moves.
+  duskblade:{deg:325,dist:3050,late:1,heart:'Heart of Dusk',themes:[['crit','critd','Open Throat','Last Sight'],['move','evade','Soft Soles','Not There'],['poison','pois','Nightshade Oil','Slow Cup'],
+      ['bleed','phys','Red Silk','Short Blade'],['area','cdr','Wide Snares','Quick Hands'],['speed','loh','Two Knives','Taking Blade']]
+    ,keys:[['The Long Dark','duskLong',{life:0.88}],['Tripwire','duskTraps',{more:0.9}]]}
 };
 // Between each pair of neighbouring regions: a shared wheel with 5 notables and a road into both regions.
 // [class, class, name of its middle node, four themes [small, notable]].
@@ -41,7 +45,7 @@ const PAS_RKEY={};
   link=(a,b)=>{N[a].adj.push(b);N[b].adj.push(a);PAS_EDGES.push([a,b]);},
   small=th=>({st:[PAS_SMALL[th].slice()],th}),
   big=(a,b)=>[[PAS_SMALL[a][0],PAS_SMALL[a][1]*4],[PAS_SMALL[b][0],PAS_SMALL[b][1]*2]];
-  for(const cls in PAS_REGIONS){const R=PAS_REGIONS[cls],a0=R.deg*D,cx=Math.cos(a0)*1980,cy=-Math.sin(a0)*1980,
+  const region=cls=>{const R=PAS_REGIONS[cls],a0=R.deg*D,cx=Math.cos(a0)*(R.dist||1980),cy=-Math.sin(a0)*(R.dist||1980),
     at=(r,a)=>[cx+Math.cos(a)*r,cy-Math.sin(a)*r],id=s=>`${cls}:${s}`,sp=k=>a0+Math.PI+k*TAU/12;
     add(id('heart'),cx,cy,'notable',{name:R.heart,st:[['lifepct',5],['ares',5]],side:cls});
     for(let k=0;k<12;k++){const T=R.themes[k>>1];
@@ -68,7 +72,8 @@ const PAS_RKEY={};
     for(const b of [0,1,-1,2,-2,3,-3,4,-4,5,-5,6,-6]){pts=[1,2,3,4,5,6,7].map(j=>{const f=j/8,o=Math.sin(f*Math.PI)*b*55;return [S.x+(E.x-S.x)*f-(E.y-S.y)/L*o,S.y+(E.y-S.y)*f+(E.x-S.x)/L*o];});
       if(pts.every(([x,y])=>others.every(q=>Math.hypot(q.x-x,q.y-y)>=40)))break;}
     pts.forEach(([x,y],j)=>{const n=id('road'+(j+1));add(n,x,y,'small',small(R.themes[0][j&1]));link(prev,n);prev=n;});
-    link(prev,E.id);}
+    link(prev,E.id);};
+  for(const cls in PAS_REGIONS)if(!PAS_REGIONS[cls].late)region(cls);
   for(const [A,B,name,T] of PAS_BETWEEN){const id=s=>`${A}+${B}:${s}`,a=PAS_REGIONS[A].deg,b=PAS_REGIONS[B].deg,mid=(a+((b-a+360)%360)/2)*D,others=Object.values(N);
     const shape=(cx,cy)=>{const L=[];for(let i=0;i<16;i++)L.push([cx+Math.cos(i*TAU/16)*195,cy-Math.sin(i*TAU/16)*195]);
       for(let i=0;i<4;i++)L.push([cx+Math.cos(i*TAU/4)*105,cy-Math.sin(i*TAU/4)*105]);L.push([cx,cy]);return L;};
@@ -84,6 +89,7 @@ const PAS_RKEY={};
       for(const bow of [0,1,-1,2,-2,3,-3,4,-4,5,-5,6,-6]){way=Array.from({length:n},(_,m)=>{const f=(m+1)/(n+1),o=Math.sin(f*Math.PI)*bow*50;return [S.x+(E.x-S.x)*f-(E.y-S.y)/bd*o,S.y+(E.y-S.y)*f+(E.x-S.x)/bd*o];});
         if(way.every(([x,y])=>now.every(q=>Math.hypot(q.x-x,q.y-y)>=38)))break;}
       let prev=S.id;way.forEach(([x,y],m)=>{const k=id(`road${j}_${m}`);add(k,x,y,'small',small(T[(m+j)%4][0]));link(prev,k);prev=k;});link(prev,E.id);}}
+  for(const cls in PAS_REGIONS)if(PAS_REGIONS[cls].late)region(cls);
 })();
 // passives.js pasFinal: what a region keystone does
 function pasRegionKeys(s,K){for(const k in K){const F=PAS_RKEY[k];if(!F)continue;

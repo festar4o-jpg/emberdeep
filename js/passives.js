@@ -59,6 +59,7 @@ function pasBuild(){
     else if(i===NO*3/4)add(id,x,y,'start',{cls:'ranger',name:'Ranger',st:[['lifepct',2]]}); // v1.0.132 (it was a choice node)
     else if(i===11)add(id,x,y,'start',{cls:'ashenmonk',name:'Ashen Monk',st:[['lifepct',2]]});
     else if(i===16)add(id,x,y,'start',{cls:'stormlancer',name:'Stormlancer',st:[['lifepct',2]]});
+    else if(i===24)add(id,x,y,'start',{cls:'duskblade',name:'Duskblade',st:[['lifepct',2]]}); // v1.0.268 (it was a small node)
     else if(i===NO/4)add(id,x,y,'start',{cls:'gravecaller',name:'Gravecaller',st:[['lifepct',2]]});
     else if(i%2)add(id,x,y,'choice',{opts:PAS_CHOICE});else add(id,x,y,'small',small(ringSmall(i)));}
   for(let i=0;i<NO;i++)link('o'+i,'o'+(i+1)%NO);
@@ -100,7 +101,7 @@ function pasBuild(){
     add(`cx${i}_1`,...at(450,ao(i)),'notable',{name,st});link(`cx${i}_0`,`cx${i}_1`);});
   PAS_EDGES=E;}
 pasBuild();
-const pasStart=c=>c.cls==='arcanist'?'o0':c.cls==='ranger'?'o21':c.cls==='gravecaller'?'o7':c.cls==='stormlancer'?'o16':c.cls==='ashenmonk'?'o11':'o'+14; // the Ranger: the bottom (his own start node since v1.0.132)
+const pasStart=c=>c.cls==='arcanist'?'o0':c.cls==='ranger'?'o21':c.cls==='gravecaller'?'o7':c.cls==='stormlancer'?'o16':c.cls==='ashenmonk'?'o11':c.cls==='duskblade'?'o24':'o'+14; // the Ranger: the bottom (his own start node since v1.0.132)
 // ---------- points ----------
 const bossBits=c=>{let n=0;for(let k=0;k<PAS_ACTS;k++)if((c.pasBoss||0)&1<<k)n++;return n;};
 const pasEarned=c=>Math.max(0,(c.lvl||1)-1)+PAS_BOSS_PTS*bossBits(c)+(c.para||0);

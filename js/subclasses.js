@@ -16,6 +16,14 @@ const SUBCLASSES={
      perks:[{k:'lightAsAsh',t:'+8% Evade and +6% Movement Speed',st:{evade:8,move:6}},{k:'smokeSteps',t:'Flicker Step strikes 3 more enemies and recharges 30% faster'},
        {k:'calmBody',t:'+10% Life and 8% less damage taken',st:{lifepct:10,dr:8}},{k:'smokeRush',t:'After Palm Strike or Flicker Step you deal 25% more damage for 3s'}]}
   ],
+  duskblade:[
+    {k:'nightknife',name:'Nightknife',icon:'🌒',col:'#9b6dff',t:'The knife in the dark: longer stealth, and kills that hide you again. Special skills: Heartpiercer, Eclipse.',
+     perks:[{k:'longShadow',t:'You stay hidden 1s longer'},{k:'ghostStep',t:'After your stealth crit you deal 25% more damage for 3s'},
+       {k:'coldBlood',t:'+8% crit chance and +30% critical damage',st:{crit:8,critd:30}},{k:'vanish',t:'If your stealth crit kills, you are hidden again'}]},
+    {k:'snaremaster',name:'Snaremaster',icon:'🪤',col:'#d0a050',t:'The patient one: more traps, harder traps, and nothing left standing when they shut. Special skills: Powder Keg, Razor Field.',
+     perks:[{k:'moreTraps',t:'You can have 2 more traps down at once'},{k:'bigTraps',t:'Your traps deal 40% more damage'},
+       {k:'snareHide',t:'+10% Life and 8% less damage taken',st:{lifepct:10,dr:8}},{k:'quickTraps',t:'Your traps are armed the moment they land'}]}
+  ],
   stormlancer:[
     {k:'skypiercer',name:'Skypiercer',icon:'🎯',col:'#9fd8ff',t:'The throw: farther, more often, and deadly the moment you land. Special skills: Javelin Fan, Thunderfall.',
      perks:[{k:'longThrow',t:'Lightning Throw flies 40% farther and its landing blast is 40% wider'},{k:'quickThrow',t:'Lightning Throw recharges 35% faster'},
@@ -148,5 +156,5 @@ function arrowMul(q,e){if(!q.arrow)return 1;let m=1;if(hasPw('setSilent')&&e.hp>
   return m;}
 
 // +% damage from data perks for a hit of element el on enemy e (arctree.js arcHitMul)
-function perkDataMul(c,e,el){let m=G.p&&G.p.arriveT>G.time&&(hasPerk('arrival')||hasPerk('smokeRush'))?1.25:1;for(const P of livePerks(c)){if(P.el&&P.el[el])m*=1+P.el[el]/100;const o=P.on;if(!o)continue;
+function perkDataMul(c,e,el){let m=G.p&&G.p.arriveT>G.time&&(hasPerk('arrival')||hasPerk('smokeRush')||hasPerk('ghostStep'))?1.25:1;for(const P of livePerks(c)){if(P.el&&P.el[el])m*=1+P.el[el]/100;const o=P.on;if(!o)continue;
   if(o.burn&&e.burnT>0)m*=1+o.burn/100;if(o.cold&&(e.frozen>0||e.chillT>0))m*=1+o.cold/100;if(o.shock&&e.shockT>0)m*=1+o.shock/100;if(o.pois&&e.pois&&e.pois.length)m*=1+o.pois/100;}return m;}

@@ -523,8 +523,9 @@ body.lefty #swapBtn{right:auto;left:calc(var(--arc) + 82px + env(safe-area-inset
 /* five classes; the Stormlancer's portrait and path pictures, borrowed and recoloured */
 .classes{grid-template-columns:repeat(5,minmax(0,1fr));}.cls p{font-size:11px;}
 @media (max-width:640px){.classes{grid-template-columns:repeat(2,minmax(0,1fr));}}
+/* seven classes (v1.0.268): four by two */
 /* six classes: three by two; the Ashen Monk's portrait and path pictures, borrowed and recoloured */
-.classes{grid-template-columns:repeat(3,minmax(0,1fr));}
+.classes{grid-template-columns:repeat(4,minmax(0,1fr));}
 @media (max-width:640px){.classes{grid-template-columns:repeat(2,minmax(0,1fr));}}
 #treeFind{pointer-events:auto;width:min(190px,26vw);min-height:40px;box-sizing:border-box;background:#1a120ce8;color:inherit;border:1px solid var(--edge);border-radius:8px;padding:6px 10px;font-size:16px;}
 #treeHits{position:absolute;right:calc(10px + env(safe-area-inset-right));top:calc(56px + env(safe-area-inset-top));width:min(300px,calc(100vw - 32px));max-height:55vh;overflow:auto;background:#1a120ce8;border:1px solid var(--edge);border-radius:8px;font-size:13px;}

@@ -17,7 +17,8 @@ const HERO_LOOK={
   ranger:{skin:'#b08862',hair:'#352616',torso:'#384024',chest:'#46502c',trim:'#6a5234',legs:'#3a3024',boots:'#261b10',sleeve:'#424626',w:10.5,d:6,waist:8,head:'hood',hood:'#2f3a20',quiver:1},
   gravecaller:{skin:'#b9b3a0',hair:'#101410',torso:'#1d2a24',chest:'#24372d',trim:'#7fae8e',legs:'#161e1a',boots:'#0d110e',sleeve:'#1d2a24',w:9.5,d:5.5,waist:7,robe:1,head:'cowl',hood:'#101914'},
   stormlancer:{skin:'#b58c68',hair:'#1c2230',torso:'#2c3a52',chest:'#384a68',trim:'#8fb4e0',legs:'#2a2a30',boots:'#1a1512',sleeve:'#33425c',w:11,d:6,waist:8,head:'bare'},
-  ashenmonk:{skin:'#b98a66',hair:'#3a2a20',torso:'#b8a890',chest:'#cbbca2',trim:'#c8622a',legs:'#9c8c76',boots:'#3a2a1c',sleeve:'#b8a890',w:10,d:5.5,waist:7,robe:1,head:'bare'}};
+  ashenmonk:{skin:'#b98a66',hair:'#3a2a20',torso:'#b8a890',chest:'#cbbca2',trim:'#c8622a',legs:'#9c8c76',boots:'#3a2a1c',sleeve:'#b8a890',w:10,d:5.5,waist:7,robe:1,head:'bare'},
+  duskblade:{skin:'#c09878',hair:'#14101c',torso:'#2a2236',chest:'#382c4a',trim:'#9b6dff',legs:'#211c2a',boots:'#121014',sleeve:'#2e263c',w:10,d:5.5,waist:7,head:'hood'}};
 // A point of the hero's floor frame (facing ang) on screen, relative to the feet: [x, y].
 function heroProj(ang,lx,ly,h){const c=Math.cos(ang),s=Math.sin(ang);return [lx*c-ly*s,(lx*s+ly*c)*TILT-h];}
 // How far a point of the floor frame lies toward the camera (bigger = nearer, drawn later).
@@ -106,7 +107,7 @@ function drawHero25(){const p=G.p,C2=G.char,L=HERO_LOOK[C2.cls]||HERO_LOOK.warde
   const push=(A?S*4:0)-(p.hurt>0?p.hurt*10:0),ox=c*push,oy=s*push*TILT; // lean into a blow, rock back when hit
   const breath=f<0&&!A?Math.sin(G.time*2.2)*0.6:0;
   const fx=p.x+ox,fy=p.y+oy-z; // the feet this frame
-  const alpha=p.dead?0.4:p.dodge?0.55:1;
+  const alpha=p.dead?0.4:p.hideT>0?0.4:p.dodge?0.55:1;
   if(p.dead){if(drawHeroArt(p,C2,W,A,u,spin,ang,fx,fy,1))return;ctx.save();ctx.globalAlpha=0.45;ctx.translate(fx,fy);ctx.rotate(c>=0?-1.45:1.45);ctx.drawImage(body,-HERO_HALF,-HERO_HALF-HERO_FOOT,HERO_HALF*2,HERO_HALF*2);ctx.restore();return;} // fallen over
   // rings at the feet: slowed, buffed
   if(p.slowT>0||p.buffT>0){ctx.save();ctx.translate(p.x,p.y);ctx.scale(1,TILT);

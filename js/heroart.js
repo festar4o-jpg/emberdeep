@@ -26,8 +26,9 @@ const HA_BODY={robe:['mage_vest','mage_skirt'],leather:['leather_chest','leather
 // The three newer classes share the man's layers, so each dyes them: [colour, how much, multiplied by]. It wins over the act colour.
 const HA_DYE={gravecaller:{chest:['#5f8f3c',.6,'#4d5648'],legs:['#5f8f3c',.6,'#434b40'],head:['#5f8f3c',.6,'#4d5648']},
   ashenmonk:{chest:['#ff6a14',.85,'#ffb27a'],legs:['#ff6a14',.85,'#ff9c5c']},
+  duskblade:{chest:['#6a3fc0',.8,'#6d5c8c'],legs:['#6a3fc0',.8,'#5a4c78'],head:['#6a3fc0',.8,'#6d5c8c']},
   stormlancer:{chest:['#2f7dff',.75,'#a9c8ff'],legs:['#2f7dff',.75,'#8fb2f0']}};
-const HA_HEAD={warden:'head_short',arcanist:'head_bald',ranger:'head_long',gravecaller:'mage_hood',ashenmonk:'head_bald'};
+const HA_HEAD={warden:'head_short',arcanist:'head_bald',ranger:'head_long',gravecaller:'mage_hood',ashenmonk:'head_bald',duskblade:'leather_hood'};
 // Weapon type -> layer (some bases get their own look). 'xbow': drawn over the longbow's poses.
 const HA_WEAPON={sword:'longsword',runeblade:'longsword',demonblade:'longsword',scimitar:'shortsword',spellblade:'shortsword',dagger:'dagger',
   axe:'hand_axe',greataxe:'battle_axe',mace:'mace',flail:'reinforced_club',maul:'maul',greatsword:'greatsword',spear:'spear',quarterstaff:'quarterstaff',rapier:'shortsword',katana:'katana',scythe:'scythe',halberd:'halberd',executioner:'greatsword',titanblade:'greatsword',reaper:'scythe',skullwand:'wand',crystalstaff:'staff',voidstaff:'greatstaff',hornbow:'shortbow',warbow:'greatbow',dragonbow:'greatbow',
@@ -38,7 +39,7 @@ const HA_SHIELD={tower:'shield',kite:'kite_shield',buckler:'buckler'};
 const haOn=()=>SETTINGS.hero!=='drawn'&&typeof Image!=='undefined'&&typeof fetch==='function';
 // The layers for a hero's class and gear: {sex, L:{feet,legs,hands,chest,head,main,off}, xbow}.
 function heroArtLook(C2){const eq=C2.equip||{},f=C2.cls==='ranger',P=f?'f_':'m_',L={};const k=s=>eq[s]&&eq[s].kind;
-  const robe=k('body')==='robe',[ch,lg]=HA_BODY[k('body')]||(C2.cls==='gravecaller'||C2.cls==='ashenmonk'?HA_BODY.robe:C2.cls==='stormlancer'?['chain_cuirass','leather_pants']:['cloth_shirt','cloth_pants']);L.chest=P+ch;L.legs=P+lg;
+  const robe=k('body')==='robe',[ch,lg]=HA_BODY[k('body')]||(C2.cls==='gravecaller'||C2.cls==='ashenmonk'?HA_BODY.robe:C2.cls==='stormlancer'?['chain_cuirass','leather_pants']:C2.cls==='duskblade'?HA_BODY.leather:['cloth_shirt','cloth_pants']);L.chest=P+ch;L.legs=P+lg;
   const h=k('helm');L.head=P+(h==='greathelm'?'plate_helm':h==='hood'?(kin(C2.cls)==='arcanist'?'mage_hood':'leather_hood'):HA_HEAD[C2.cls]||'head_short');
   const g=k('gloves');L.hands=P+(g==='gauntlets'?'plate_gauntlets':g==='bracers'?'chain_gloves':g==='wraps'?(robe?'mage_sleeves':'leather_gloves'):'default_hands');
   const b=k('boots');L.feet=P+(b==='greaves'?'plate_boots':b==='treads'?'chain_boots':b==='striders'?(robe?'mage_boots':'leather_boots'):'cloth_sandals');

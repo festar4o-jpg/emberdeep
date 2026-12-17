@@ -450,7 +450,7 @@ function itemRows(it,cls){const R={},add=(key,label,v,t,k)=>{const r=R[key]||(R[
 // Bleed / Ignite / Poison it adds over time (ailments.js). Shock and area hits are left out.
 // Effective Life: how much raw damage you can take before dying in this area: Life through armour (as on the sheet),
 // block, evasion and less damage taken; against an element, also through that resistance.
-const SKILL1_MULT={warden:r=>1+0.12*(r-1),arcanist:r=>0.95+0.12*(r-1),ranger:r=>1+0.12*(r-1),gravecaller:r=>0.95+0.12*(r-1),stormlancer:r=>1+0.12*(r-1),ashenmonk:r=>1+0.12*(r-1)}; // = SKILLS[cls][0].desc (skills.js)
+const SKILL1_MULT={warden:r=>1+0.12*(r-1),arcanist:r=>0.95+0.12*(r-1),ranger:r=>1+0.12*(r-1),gravecaller:r=>0.95+0.12*(r-1),stormlancer:r=>1+0.12*(r-1),ashenmonk:r=>1+0.12*(r-1),duskblade:r=>1+0.12*(r-1)}; // = SKILLS[cls][0].desc (skills.js)
 function sheetDps(c,s){const on=skillId(c,0),bid=on!=null&&isBasic(c,on)?on:0,sk=skDef(c,bid),r=Math.max(1,(c.skills[bid]||1)+(s.skill[bid]||0));
   const hit=(s.dmin+s.dmax)/2*s.levelMul*(1+s.dmg/100)*(1+s.spell/100)*(sk.mult?sk.mult(r):SKILL1_MULT[c.cls](r))*(1+(s['skd'+bid]||0)/100)*(s.more||1)*(1+addedPct(s)/100); // passives.js: Glass Cannon
   const crit=1+Math.min(100,s.crit)/100*s.critd/100,aps=(s.wspd||1)*(1+(kin(c.cls)==='arcanist'?(s.cspd||0):s.aspd)/100)/sk.cd;

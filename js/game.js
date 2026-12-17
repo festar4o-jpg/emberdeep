@@ -1,12 +1,12 @@
 'use strict';
 // Combat, effects, starting characters/depths/town, and the per-frame update.
 // ---------- combat ----------
-function rollDmg(mult,hand){const s=G.stats;const h=hand==='oh'&&s.oh?s.oh:hand==='mh'&&s.mh?s.mh:null;let d=(h?rand(h.dmin,h.dmax):rand(s.dmin,s.dmax))*s.levelMul*(1+s.dmg/100)*(1+s.spell/100)*mult;if(G.p.buffT>0)d*=1+G.p.buffAmt;d*=1+compAura('might'); /* companion.js: the Dune Guard's aura */if(G.p.bannerOn)d*=1+G.p.bannerOn; /* skillalts.js: Battle Banner */if(hasPw('bloodrage')&&(G.p.hp<s.life*0.5||G.p.rageT>0))d*=1.25;if(G.p.wrathT>0)d*=1.3;if(G.p.pyreT>0&&G.p.pyreN)d*=1+0.03*G.p.pyreN;if(G.sk!=null){const v=s['skd'+G.sk];if(v)d*=1+v/100;}if(G.p.souls&&hasPw('soulHarvest'))d*=1+0.02*G.p.souls; /* +% damage with this skill (G.sk: the skill this hit comes from) */if(s.more)d*=s.more; /* passives.js: Glass Cannon */const crit=!s.noCrit&&(Math.random()*100<s.crit+compAura('aim')||firstSk('whirlwind')&&hasPw('whirlCrit')||G.forceCrit); /* Elemental Overload: never */if(crit)d*=1+s.critd/100;return {d:Math.max(1,Math.round(d)),crit};}
+function rollDmg(mult,hand){const s=G.stats;const h=hand==='oh'&&s.oh?s.oh:hand==='mh'&&s.mh?s.mh:null;let d=(h?rand(h.dmin,h.dmax):rand(s.dmin,s.dmax))*s.levelMul*(1+s.dmg/100)*(1+s.spell/100)*mult;if(G.p.buffT>0)d*=1+G.p.buffAmt;d*=1+compAura('might'); /* companion.js: the Dune Guard's aura */if(G.p.bannerOn)d*=1+G.p.bannerOn; /* skillalts.js: Battle Banner */if(hasPw('bloodrage')&&(G.p.hp<s.life*0.5||G.p.rageT>0))d*=1.25;if(G.p.wrathT>0)d*=1.3;if(G.p.pyreT>0&&G.p.pyreN)d*=1+0.03*G.p.pyreN;if(G.sk!=null){const v=s['skd'+G.sk];if(v)d*=1+v/100;}if(G.p.souls&&hasPw('soulHarvest'))d*=1+0.02*G.p.souls; /* +% damage with this skill (G.sk: the skill this hit comes from) */if(s.more)d*=s.more; /* passives.js: Glass Cannon */const crit=G.sureCrit||!s.noCrit&&(Math.random()*100<s.crit+compAura('aim')||firstSk('whirlwind')&&hasPw('whirlCrit')||G.forceCrit); /* Elemental Overload: never */if(crit)d*=1+s.critd/100;return {d:Math.max(1,Math.round(d)),crit};}
 function hitEnemy(e,mult,opts={}){
   if(e.dead||e.hidden||e.spawnT>0||e.introT>0)return;
   if(e.transT>0){if(!opts.quiet&&G.time-(e.immT||-9)>0.4){e.immT=G.time;floatText(e.x,e.y-e.r-6,'Immune',ACTS[e.kind||0].col,false);}return;} /* a boss between phases */
   if(e.shieldT>0){aggroPack(e);if(!opts.quiet&&G.time-(e.immT||-9)>0.4){e.immT=G.time;floatText(e.x,e.y-e.r-6,'Immune','#9ab0ff',false);}return;} // Shielded elite's bubble
-  const r=rollDmg(mult,opts.hand);if(G.stats.bossdmg&&(e.type==='boss'||e.zb))r.d*=1+G.stats.bossdmg/100;if(e.brokenUntil>G.time)r.d*=1.25; /* Quakeplate */if(firstSk('cleave')&&e.hp<e.maxHp*0.3&&hasMod('execute'))r.d*=1.5; /* skillmods.js: Executioner */r.d*=omDealt()*ownMul(G.sk);const hel=opts.el||hitElem();if(opts.frozenX&&e.frozen>0)r.d*=opts.frozenX;r.d*=arcHitMul(e,hel,opts)*shockMul(e)*perkHitMul(e)*bossPwHitMul(e,opts)*emberHitMul(e)*markMul(e)*cxMul(e)*supDmgMul(e,opts); /* ranger.js: Hawk's Mark */ /* embers.js: Glacier */ /* uniques.js: Tyrant's Stride, Rimebound Seal */ /* ailments.js: Shock; subclasses.js: Blood Scent */ /* +% damage to bosses */if(!opts.dot&&!opts.haz&&!opts.splashed&&addedPct(G.stats)>0)r.d=Math.round(r.d*(1+addedPct(G.stats)/100)); /* ailments.js: elemental damage added by gear */if(e.dr)r.d=Math.max(1,Math.round(r.d*(1-e.dr)));r.d=Math.max(1,Math.round(r.d*(1-(e.arm||0))*(1-cxRes(e,hel)) /* curses.js: Exposure */)); /* monsters.js BAL: armour and resistance */r.d=dmgTo(e,r.d,r.crit,opts);e.hp-=r.d;bossGate(e);emberOnHit(e,r.d,opts); /* embers.js: Leech, Storm */ /* bossfight.js: level rule, boss multipliers, hit cap, stagger, phase gates */
+  G.sureCrit=duskSneak(e,opts);const r=rollDmg(mult,opts.hand);G.sureCrit=false;if(G.stats.bossdmg&&(e.type==='boss'||e.zb))r.d*=1+G.stats.bossdmg/100;if(e.brokenUntil>G.time)r.d*=1.25; /* Quakeplate */if(firstSk('cleave')&&e.hp<e.maxHp*0.3&&hasMod('execute'))r.d*=1.5; /* skillmods.js: Executioner */r.d*=omDealt()*ownMul(G.sk);const hel=opts.el||hitElem();if(opts.frozenX&&e.frozen>0)r.d*=opts.frozenX;r.d*=arcHitMul(e,hel,opts)*shockMul(e)*perkHitMul(e)*bossPwHitMul(e,opts)*emberHitMul(e)*markMul(e)*cxMul(e)*supDmgMul(e,opts); /* ranger.js: Hawk's Mark */ /* embers.js: Glacier */ /* uniques.js: Tyrant's Stride, Rimebound Seal */ /* ailments.js: Shock; subclasses.js: Blood Scent */ /* +% damage to bosses */if(!opts.dot&&!opts.haz&&!opts.splashed&&addedPct(G.stats)>0)r.d=Math.round(r.d*(1+addedPct(G.stats)/100)); /* ailments.js: elemental damage added by gear */if(e.dr)r.d=Math.max(1,Math.round(r.d*(1-e.dr)));r.d=Math.max(1,Math.round(r.d*(1-(e.arm||0))*(1-cxRes(e,hel)) /* curses.js: Exposure */)); /* monsters.js BAL: armour and resistance */r.d=dmgTo(e,r.d,r.crit,opts);e.hp-=r.d;bossGate(e);emberOnHit(e,r.d,opts); /* embers.js: Leech, Storm */ /* bossfight.js: level rule, boss multipliers, hit cap, stagger, phase gates */
   hitFeel(e,r.d,r.crit,opts); // fx.js: flash, spray, sparks, splat, hit-stop
   if(hasAff(e,'reflect')&&!opts.splashed)reflectHit(e,r.d);if(e.type==='thief')thiefHit(e);e.flash=0.1;e.lastHit=G.time;aggroPack(e);
   const st=G.stats;
@@ -107,7 +107,7 @@ function tryDodge(){const p=G.p;if(hasKs('unwavering'))return false; /* passives
   if(G.char&&kin(G.char.cls)==='arcanist'){ /* the Arcanist's dodge is a Blink: an instant hop along open floor, untouchable for a moment */
     const x0=p.x,y0=p.y;for(let d=8;d<=BLINK_DIST;d+=8){const x=x0+Math.cos(a)*d,y=y0+Math.sin(a)*d;if(blockedAt(x,y,p.r))break;p.x=x;p.y=y;}
     p.dodge={t:0,dur:0.14,a,blink:true};p.face=a;burst(x0,y0,14,'#c48bff',160);burst(p.x,p.y,14,'#c48bff',160);G.fx.push({type:'ring',x:p.x,y:p.y,r0:6,r1:40,t:0,max:0.2,col:'#c48bff'});return true;}
-  p.dodge={t:0,dur:DODGE_DUR,a};burst(p.x,p.y+p.r*0.5,10,'#c8b090',120);if(hasPw('dodgeCaltrops'))G.skz.push({k:'caltrop',x:p.x,y:p.y,t:3,tick:0,m:0.4,sk:null}); /* uniques.js: Galeforce Treads */trRun('dodge'); /* traits.js */return true;}
+  p.dodge={t:0,dur:DODGE_DUR,a};burst(p.x,p.y+p.r*0.5,10,'#c8b090',120);if(hasPw('dodgeCaltrops'))G.skz.push({k:'caltrop',x:p.x,y:p.y,t:3,tick:0,m:0.4,sk:null}); /* uniques.js: Galeforce Treads */trRun('dodge'); /* traits.js */duskHide(DODGE_DUR);return true;}
 const BLINK_DIST=175;
 // el: the hit's element (a resistance key) when not the attacker's own (src.elem, src.elemS share of the hit).
 function dmgPlayer(raw,src,el,atk){
@@ -181,9 +181,10 @@ function toast(a,b,big){const t=$('toast');t.classList.toggle('big',!!big);t.inn
 // ---------- start / depth ----------
 function newChar(name,cls){
   const c={coach:1 /* coach.js: first-fight prompts and early loot */,id:'c'+Date.now(),name,cls,lvl:1,xp:0,gold:0,depth:1,maxDepth:1,skills:[1],emb:{own:{},slots:[null,null]},sub:null,trials:{fl:0,keys:[0,0,0,0],done:[0,0,0,0]},pas:{n:[],ch:{}},pasBoss:0,skillPts:0,equip:Object.fromEntries(EQ_SLOTS.map(s=>[s,null])),bag:[],ver:SAVE_VER,actSeen:0,diff:0,diffDone:0,dsave:{}};
-  const w=genItem(1,cls,0,'weapon',0,cls==='stormlancer'?'spear':cls==='ashenmonk'?'quarterstaff':cls==='warden'?'sword':cls==='ranger'?'shortbow':'wand');w.rarity=0; /* the Gravecaller too */w.affs=[];delete w.uq;w.name=w.base;c.equip.mainhand=w;
+  const w=genItem(1,cls,0,'weapon',0,cls==='stormlancer'?'spear':cls==='ashenmonk'?'quarterstaff':cls==='duskblade'?'dagger':cls==='warden'?'sword':cls==='ranger'?'shortbow':'wand');w.rarity=0; /* the Gravecaller too */w.affs=[];delete w.uq;w.name=w.base;c.equip.mainhand=w;
   if(cls==='ranger'){const q=genItem(1,cls,0,'quiver');q.rarity=0;q.affs=[];delete q.uq;q.name=q.base;c.equip.offhand=q;} // v1.0.124: a plain quiver
   if(kin(cls)==='arcanist'){const o=genItem(1,cls,0,'focus');o.rarity=0;o.affs=[];delete o.uq;o.kind='orb';o.base=o.name='Orb';o.imp=[{k:'spell',v:10}];c.equip.offhand=o;}
+  if(cls==='duskblade'){const o=genItem(1,cls,0,'weapon',0,'dagger');o.rarity=0;o.affs=[];delete o.uq;delete o.si;delete o.tr;o.name=o.base;c.equip.offhand=o;} /* a dagger in each hand */
   if(cls==='ashenmonk'){const b=genItem(1,cls,0,'body');b.kind='robe';b.rarity=0;b.affs=[];b.imp=[];delete b.uq;delete b.si;delete b.tr;b.tier=1;b.base=b.name=BODY.robe.bases[0][0];b.arm=9*BODY.robe.arm;c.equip.body=b;} /* light robes: Energy Shield from the start */
   if(cls==='warden'){const sh=genItem(1,cls,0,'shield');sh.rarity=0;sh.affs=[];delete sh.uq;sh.name=sh.base;c.equip.offhand=sh;}
   fixTree(c); // gems.js
@@ -249,7 +250,7 @@ function update(dt){
   if(!p.dead){p.hp=Math.min(s.life,p.hp+s.regen*dt);p.res=Math.min(s.res,p.res+C.regen*(1+(s.manareg||0)/100)*dt);}
   heartTick(dt,p.dead?0:p.hp,s.life); // sfx.js: heartbeat at low life
   // movement
-  const [mx,my]=moveInput(),ml=Math.hypot(mx,my);if(p.dodgeCd>0)p.dodgeCd-=dt;
+  const [mx,my]=moveInput(),ml=Math.hypot(mx,my);if(p.dodgeCd>0)p.dodgeCd-=dt;if(p.hideT>0)p.hideT=p.dead||G.inTown?0:p.hideT-dt;
   if(p.dead||p.dodge||p.charge||p.leap){p.pace=1;p.gx=p.gy=0;} // after these: full speed if still steering, no glide if not
   if(p.dead){}
   else if(playerFrozen()){} // ailments.js: frozen in place
@@ -301,7 +302,7 @@ function update(dt){
     if(e.stun>0){e.stun-=dt;continue;}if(e.frozen>0){e.frozen-=dt;continue;}
     if(e.fearT>0){fleeStep(e,dt);continue;} // skillmods.js: Terrify
     let d=dist(e,p);
-    if(!e.aggro&&d<(T.ai==='turret'?400:360))aggroPack(e);
+    if(!e.aggro&&!(p.hideT>0)&&d<(T.ai==='turret'?400:360))aggroPack(e);
     if(!e.aggro||p.dead)continue;
     e.tgt=petTarget(e);if(e.tgt){G.p=petProxy(e.tgt);d=dist(e,G.p);} /* minions draw the monster: until the next one, G.p is the minion */
     if(e.affs&&e.affs.length)affixTick(e,d,dt);
@@ -313,6 +314,7 @@ function update(dt){
       else if(act==='charge'){e.dash=0.5;e.dashHit=false;e.dvx=Math.cos(e.chargeA)*560;e.dvy=Math.sin(e.chargeA)*560;}
       else if(act==='slam'){if(d<120+G.p.r)dmgPlayer(e.dmg*1.3,e,null,'Slam');G.shake=10;G.fx.push({type:'ring',x:e.x,y:e.y,r0:10,r1:125,t:0,max:0.3,col:'#ff4a3a'});}
       else if(d<e.r+G.p.r+T.range+14)dmgPlayer(e.dmg,e,null,'Melee');}continue;}
+    if(G.p===p&&p.hideT>0)continue; /* duskblade.js: it has lost you (what it already started still lands) */
     const slow=(G.terrain[tileIdx(e.x,e.y)]===T_POISON?0.6:1)*chillMul(e); // ailments.js
     if(!e.stepped)e.pace=0;e.stepped=false; // a monster that stood still gets going over PACE_MON seconds
     const step=(ang,mul)=>{e.stepped=true;e.pace=Math.min(1,(e.pace||0)+dt/PACE_MON);const v=e.spd*mul*slow*(0.35+0.65*e.pace)*dt;moveEnt(e,Math.cos(ang)*v,Math.sin(ang)*v);};

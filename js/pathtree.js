@@ -26,6 +26,8 @@ const ASC_PATHS={
   rotlord:['pois','pois','poisonCh',['Bursting Plague','setPlague'],['Rot Cloud','rotBurst'],['Harvest','graveHarvest']],
   skypiercer:['light','shock','shockCh',['Third Throw','ascThird'],['Lightning Field','ascField'],['Three Spears','setSkyborn']],
   tempestknight:['light','shock','shockCh',['Forked Static','lanceFork'],['Needle Spark','needleSpark'],['Living Storm','setLiving']],
+  nightknife:['','','',['Long Night','duskLong'],['Second Silence','duskKill'],['The Quiet House','setQuiet']],
+  snaremaster:['','','',["Tinker's Hands",'duskTraps'],['Nightskin','duskWard'],['Snare Pull','snarePull']],
   stillflame:['fire','burn','igniteCh',['Short Fuse','monkMind'],['Burning Knot','monkKnot'],['Last Bell','setLastBell']],
   smokewalker:['fire','burn','igniteCh',['Light Feet','monkFeet'],['Coal Walk','coalWalk'],['Shadow Steps','setSteps']]
 };

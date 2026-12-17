@@ -2,7 +2,7 @@
 // wheel) to zoom, tap a node to see it in the box at the bottom, then Take it there (choice nodes: tap one of the
 // three bonuses). Tapping a selected node that can be taken takes it. Drawn only when something changes.
 // Rules and data: passives.js. treeTapAt(x, y) is the tap (screen pixels), also used by the tests.
-const TV_MAX=2750; // how far the view pans: past the class regions (pasregions.js)
+const TV_MAX=3400; // how far the view pans: past the class regions (pasregions.js)
 const WS_COL=['#e0483c','#3fbf5a'];
 const TV={mode:null /* null: shared tree, 0 or 1: a weapon set */,x:0,y:0,z:0.5,sel:null,ptrs:new Map(),moved:0,pinch:null,dirty:true,raf:0,w:0,h:0,dpr:1};
 const TREE_COL={lifepct:'#e0505a',armpct:'#b0a090',block:'#c8b088',bleed:'#c02838',aspd:'#e8c060',cspd:'#8fb8ff',critd:'#ff8a3a',crit:'#ffd060',loh:'#e04070',
@@ -34,7 +34,7 @@ function treeRebuild(){const b=$('treeRe');if(!rebuildSure){rebuildSure=true;b.t
   if(pasRebuild(G.char)){playSfx('gold');toast('Your points are back','Build the tree again however you like');}TV.sel=null;treeReBtn();treeInfo();treeDraw();treeDot();}
 function treeReBtn(){rebuildSure=false;const b=$('treeRe');b.textContent='Free rebuild';b.classList.toggle('hidden',!(G.char.pas&&G.char.pas.re));}
 function treeMode(k){TV.mode=k;if(TV.hits)treeFind($('treeFind').value);treeTabs();treeInfo();treeDraw();}
-function treeFit(){TV.z=Math.min(TV.w,TV.h)/5600;TV.x=TV.y=0;treeDraw();}
+function treeFit(){TV.z=Math.min(TV.w,TV.h)/6700;TV.x=TV.y=0;treeDraw();}
 function treeSize(){const cv=$('treeCv'),r=cv.getBoundingClientRect();TV.w=+r.width>0?+r.width:window.innerWidth;TV.h=+r.height>0?+r.height:window.innerHeight;
   TV.dpr=Math.min(2,window.devicePixelRatio||1);cv.width=Math.round(TV.w*TV.dpr);cv.height=Math.round(TV.h*TV.dpr);TV.dirty=true;}
 const toScr=(x,y)=>[(x-TV.x)*TV.z+TV.w/2,(y-TV.y)*TV.z+TV.h/2];
@@ -59,7 +59,7 @@ function treePaint(){if(!treeOpen()||!G.char)return;const c=G.char,cv=$('treeCv'
     x.lineWidth=Math.max(1,(N.t==='key'||N.t==='notable'?3:2)*TV.z);x.strokeStyle=has?'#ffe3a0':can?'#d9a441':N.t==='key'?'#7a3a5a':'#4a3a2a';x.stroke();
     const st=N.st&&N.st[0];if(st&&!has&&N.t!=='start'){x.beginPath();x.arc(sx,sy,r*0.45,0,TAU);x.fillStyle=TREE_COL[pasKey(st[0],c.cls)]||'#9c8b72';x.fill();}
     if(N.t==='jewel'){x.beginPath();x.arc(sx,sy,r*0.55,0,TAU);x.fillStyle=J?jewelDef(J).col:'#000a';x.fill();}
-    if(N.t==='start'){x.fillStyle=has?'#2a1a08':'#9c8b72';x.font=`${Math.round(r*1.1)}px serif`;x.fillText(N.cls==='warden'?'⚔':N.cls==='ranger'?'➶':N.cls==='gravecaller'?'☠':N.cls==='stormlancer'?'ϟ':N.cls==='ashenmonk'?'◉':'✦',sx,sy+1);}
+    if(N.t==='start'){x.fillStyle=has?'#2a1a08':'#9c8b72';x.font=`${Math.round(r*1.1)}px serif`;x.fillText(N.cls==='warden'?'⚔':N.cls==='ranger'?'➶':N.cls==='gravecaller'?'☠':N.cls==='stormlancer'?'ϟ':N.cls==='ashenmonk'?'◉':N.cls==='duskblade'?'☾':'✦',sx,sy+1);}
     if(TV.sel===id){x.beginPath();x.arc(sx,sy,r+5,0,TAU);x.strokeStyle='#fff';x.lineWidth=2;x.stroke();}
     if(names&&(N.t==='notable'||N.t==='key'||N.t==='start')){x.font=`${Math.round(Math.max(10,12*TV.z))}px Georgia,serif`;x.fillStyle=N.t==='key'?'#e0a0c0':has?'#ffe3a0':'#c8b088';
       x.fillText(N.name,sx,sy+r+Math.max(9,11*TV.z));}}

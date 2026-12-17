@@ -219,7 +219,7 @@ const POT_MAX=10;
 
 
 // The class whose gear and casting a class shares (weapons, off hands, Cast Speed, Spell Damage, uniques).
-const kin=cls=>cls==='gravecaller'?'arcanist':cls==='stormlancer'||cls==='ashenmonk'?'warden':cls;
+const kin=cls=>cls==='gravecaller'?'arcanist':cls==='stormlancer'||cls==='ashenmonk'||cls==='duskblade'?'warden':cls;
 const CLASSES={
   warden:{name:'Warden',icon:'🪓',color:'#b8683a',res:'Fury',hp:60,hpL:5,mp:100,mpL:0,regen:3,
     desc:'Armored brawler. Cleaves, leaps and whirls through crowds. Builds Fury by hitting.'},
@@ -233,7 +233,9 @@ const CLASSES={
   stormlancer:{name:'Stormlancer',icon:'⚡',color:'#4a78b8',res:'Focus',hp:52,hpL:4,mp:100,mpL:0,regen:10,move:5,
     desc:'Spear fighter. Stabs, leaps out of danger, and throws the spear through a pack to appear where it lands. Uses Focus.'},
   ashenmonk:{name:'Ashen Monk',icon:'🥋',color:'#c8622a',res:'Focus',hp:48,hpL:4,mp:100,mpL:0,regen:10,move:6,evade:5,
-    desc:'Staff fighter in light robes. Quick strikes build up embers, and the sixth attack rings out in one huge blast. Uses Focus.'}
+    desc:'Staff fighter in light robes. Quick strikes build up embers, and the sixth attack rings out in one huge blast. Uses Focus.'},
+  duskblade:{name:'Duskblade',icon:'🌒',color:'#6a4a9a',res:'Focus',hp:46,hpL:4,mp:100,mpL:0,regen:10,move:7,evade:7,
+    desc:'Daggers and traps. After a dodge you are hidden for 2 seconds, and your first hit from the dark is a sure crit. Uses Focus.'}
 };
 
 // One resistance roll at affix level l (see the resistances in AFF).
@@ -313,7 +315,7 @@ const RES_NAME={fres:'Fire',cres:'Cold',lres:'Lightning',pres:'Poison'},RES_COL=
 const AFF_KEYS=Object.keys(AFF).filter(k=>!AFF[k].meta&&!AFF[k].charm); // gear (charm stats stay on charms)
 // v1.0.184: "+to skill" and "+% skill damage" roll over every skill of the item's class (before: ids 0-4 only).
 // SKILL_N = skills per class; NO_DMG = skills that hit nothing, so they never roll "+% damage".
-const SKILL_N={warden:23,arcanist:22,ranger:28,gravecaller:10,stormlancer:10,ashenmonk:10},NO_DMG={ashenmonk:[],warden:[3,8],arcanist:[],ranger:[],gravecaller:[1,7,8,9],stormlancer:[]};
+const SKILL_N={duskblade:10,warden:23,arcanist:22,ranger:28,gravecaller:10,stormlancer:10,ashenmonk:10},NO_DMG={duskblade:[2],ashenmonk:[],warden:[3,8],arcanist:[],ranger:[],gravecaller:[1,7,8,9],stormlancer:[]};
 const rndSkill=cls=>randi(0,(SKILL_N[cls]||5)-1);
 const rndSkd=cls=>{let i;do i=rndSkill(cls);while((NO_DMG[cls]||[]).includes(i));return 'skd'+i;};
 // skd5 and up: copies of skd0, added after AFF_KEYS so open pools don't get extra skill entries
@@ -370,7 +372,7 @@ function pickType(cls){const ks=typesFor(cls);let r=Math.random()*ks.reduce((a,k
 // Drop slots and their % weights. 'offhand' is a shield (Warden) or an orb/tome focus (Arcanist).
 const DROP_W={weapon:20,body:14,helm:10,gloves:10,boots:10,belt:10,offhand:10,ring:10,amulet:6};
 const DROP_KEYS=Object.keys(DROP_W),DROP_TOT=DROP_KEYS.reduce((a,k)=>a+DROP_W[k],0);
-const OFF_TYPE={warden:'shield',arcanist:'focus',ranger:'quiver',gravecaller:'focus',stormlancer:'shield',ashenmonk:'shield'};
+const OFF_TYPE={warden:'shield',arcanist:'focus',ranger:'quiver',gravecaller:'focus',stormlancer:'shield',ashenmonk:'shield',duskblade:'shield'};
 const otherCls=cls=>Object.keys(CLASSES).filter(k=>kin(k)===k&&k!==kin(cls)); // weapons and off-hands for the other classes (stash finds)
 const OWN_CLASS_CHANCE=0.6; // weapons and off-hands: 60% for your class, 20% for each of the others (v1.0.196: was 80%; mercenaries and other heroes need them)
 const PITY=15;              // a slot missing from the last 15 drops is guaranteed next
@@ -478,7 +480,7 @@ function genItem(ilvl,cls,boost=0,forceType,minRarity=0,forceWt,tier,forceSet,fo
   const rm=rarity===3?1.3:rarity===5?1.2:1;
   let bl=ilvl;
   if(TIERED.has(slot)){
-    if(slot==='weapon')it.wt=forceWt||((cls==='stormlancer'||cls==='ashenmonk')&&Math.random()<0.5?(cls==='ashenmonk'?'quarterstaff':'spear'):0)||pick(Object.keys(WEAPONS).filter(k=>WEAPONS[k].cls===kin(cls)&&(WEAPONS[k].diff||0)<=diffHere()&&WEAPONS[k].act<=(tier||tierOfLvl(ilvl))));
+    if(slot==='weapon')it.wt=forceWt||((cls==='stormlancer'||cls==='ashenmonk'||cls==='duskblade')&&Math.random()<0.5?(cls==='ashenmonk'?'quarterstaff':cls==='duskblade'?'dagger':'spear'):0)||pick(Object.keys(WEAPONS).filter(k=>WEAPONS[k].cls===kin(cls)&&(WEAPONS[k].diff||0)<=diffHere()&&WEAPONS[k].act<=(tier||tierOfLvl(ilvl))));
     // a weapon type can't come in a tier older than the act that introduces it
     const t=clamp(Math.round(tier||tierOfLvl(ilvl)),slot==='weapon'?WEAPONS[it.wt].act:1,5);
     it.tier=t;bl=baseLvl(t,ilvl);
@@ -726,7 +728,7 @@ function addItemStats(s,eq,cls){
 }
 function calcStats(c,swap,at){
   const C=CLASSES[c.cls],L=c.lvl;
-  const s={life:C.hp+C.hpL*(L-1),res:C.mp+C.mpL*(L-1),dmg:0,armor:0,crit:5,critd:50,aspd:0,cspd:0,cdr:0,move:0,loh:0,regen:0.5+L*0.1,block:0,pot:c.potUp||0,spell:0,spirit:0,es:0,espct:0,esdel:0,bleed:0,poisonCh:0,shockCh:0,igniteCh:0,fireAdd:0,coldAdd:0,lightAdd:0,poisAdd:0,stunCh:0,stunDur:0,pw:{},gold:0,rarity:0,skd0:0,skd1:0,skd2:0,skd3:0,skd4:0,bossdmg:0,lifepct:0,thorns:0,evade:0,dr:0,xp:0,lpk:0,potheal:0,maxres:0,fres:0,cres:0,lres:0,pres:0,ares:0,splash:0,pierce:0,explode:0,dmin:3,dmax:5,wspd:1,mh:null,oh:null,skill:Array(640).fill(0),bar:c.bar}; // by skill id, other classes' gems included (gemdefs.js)
+  const s={life:C.hp+C.hpL*(L-1),res:C.mp+C.mpL*(L-1),dmg:0,armor:0,crit:5,critd:50,aspd:0,cspd:0,cdr:0,move:0,loh:0,regen:0.5+L*0.1,block:0,pot:c.potUp||0,spell:0,spirit:0,es:0,espct:0,esdel:0,bleed:0,poisonCh:0,shockCh:0,igniteCh:0,fireAdd:0,coldAdd:0,lightAdd:0,poisAdd:0,stunCh:0,stunDur:0,pw:{},gold:0,rarity:0,skd0:0,skd1:0,skd2:0,skd3:0,skd4:0,bossdmg:0,lifepct:0,thorns:0,evade:0,dr:0,xp:0,lpk:0,potheal:0,maxres:0,fres:0,cres:0,lres:0,pres:0,ares:0,splash:0,pierce:0,explode:0,dmin:3,dmax:5,wspd:1,mh:null,oh:null,skill:Array(840).fill(0),bar:c.bar}; // by skill id, other classes' gems included (gemdefs.js)
   for(let i=5;i<SKILLS[c.cls].length;i++)s['skd'+i]=0;
   s.cls=c.cls; // power() and set bonuses: which speed stat counts
   s.evade+=C.evade||0;s.move+=C.move||0; // v1.0.124: the Ranger's built-in evasion and speed

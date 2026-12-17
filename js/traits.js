@@ -101,9 +101,17 @@ const TRAITS={
   setLiving:{set:'livingstorm',cls:'stormlancer',t:'Your Static lightning always crits, and strikes a second time',d:'The second strike comes 0.25s later'},
   setLastBell:{set:'lastbell',cls:'ashenmonk',t:'Your ember blast goes off twice',d:'0.6s later, same damage'},
   setSteps:{set:'steps',cls:'ashenmonk',t:'Flicker Step leaves a shadow of you that keeps fighting for 4s',n:0.6},
+  setQuiet:{set:'quiethouse',cls:'duskblade',t:'Stealth gives you three sure crits instead of one',d:'You stay hidden until the third, or until it runs out'},
   setSilent:{set:'silent',cls:'ranger',t:'Your first arrow into an unhurt enemy deals double damage',d:'Against enemies at full Life'},
   setGambler:{set:'gambler',t:'A critical hit sometimes knocks gold or an item out of the enemy',d:'15% on a crit, every 3s at most',hit:(e,o,crit)=>{if(!crit||!trReady('setGambler',3)||Math.random()>=0.15)return false;dropGold(e.x,e.y,PD()*12);if(Math.random()<0.2)dropItem(e.x,e.y,rollDrop(G.char,PD(),1,0,{act:dropAct(PD())}));return true;}},
   setFirstKing:{set:'firstking',t:'Below half Life, you deal 40% more damage and take 20% less',d:'+40% damage, 20% less taken',mul:()=>G.p.hp<G.stats.life*0.5?1.4:1,taken:()=>G.p.hp<G.stats.life*0.5?0.8:1},
+  // ---------- Duskblade (v1.0.268) ----------
+  quietCut:{u:'secondsilence',cls:'duskblade',t:'Every 8th hit jumps a knife to a nearby enemy',n:0.5,hit:e=>trNth('quietCut',8)&&trZap(e,0.5,'#9b6dff')},
+  faceless:{u:'unseenface',cls:'duskblade',t:'Being hit wraps you in a barrier (every 10s at most)',d:'Barrier of 6% of your Life',hurt:()=>trReady('faceless',10)&&trShield(0.06)},
+  oilFingers:{u:'tinkerfingers',cls:'duskblade',t:'Casting Jaw Trap gives back some Focus',d:'12 Focus',cast:id=>isSk(id,'jaw_trap')&&trRes(12)},
+  widowDue:{u:'widowkiss',cls:'duskblade',t:'Every 8th kill heals you',d:'2% of your Life',kill:()=>trNth('widowDue',8)&&trHeal(0.02)},
+  skinShed:{u:'nightskin',cls:'duskblade',t:'Your dodge cuts everything around you (every 4s at most)',n:0.6,dodge:()=>trReady('skinShed',4)&&trBlast(G.p.x,G.p.y,100,0.6,'#9b6dff')},
+  lastLook:{u:'lastlight',cls:'duskblade',t:'Every 10th kill takes 0.5s off your cooldowns',d:'0.5s off each',kill:()=>trNth('lastLook',10)&&(trCdCut(0.5),true)},
   // ---------- Ashen Monk (v1.0.237) ----------
   matins:{u:'morningbell',cls:'ashenmonk',t:'Every 8th hit bursts fire around the enemy',n:0.5,hit:e=>trNth('matins',8)&&trBlast(e.x,e.y,90,0.5,'#ff8a2a')},
   coalWalk:{u:'ashfeet',cls:'ashenmonk',t:'Your dodge leaves burning coals behind (every 4s at most)',n:0.1,dodge:()=>trReady('coalWalk',4)&&trPatch(G.p.x,G.p.y,60,2,0.1)},

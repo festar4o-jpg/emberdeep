@@ -308,7 +308,7 @@ function drawPlayer(){
   const p=G.p,C=CLASSES[G.char.cls];let z=0;if(p.leap){z=Math.sin(Math.min(1,p.leap.t/p.leap.dur)*Math.PI)*40;}
   const aura=setAuraOn();
   softShadow(p.x,p.y+p.r*0.55,p.r*1.5*(1-z/120),p.r*0.75*(1-z/120),1-z/80);
-  if(p.dead){ctx.globalAlpha=0.4;}else if(p.dodge)ctx.globalAlpha=0.55; // see-through while dodging (untouchable)
+  if(p.dead){ctx.globalAlpha=0.4;}else if(p.dodge||p.hideT>0)ctx.globalAlpha=p.hideT>0?0.4:0.55; // see-through while dodging (untouchable)
   if(p.spin>0){ctx.strokeStyle='#ffe0b0';ctx.lineWidth=4;for(let k=0;k<3;k++){const a=G.time*18+k*TAU/3;ctx.globalAlpha=0.7;ctx.beginPath();ctx.arc(p.x,p.y,82,a,a+0.9);ctx.stroke();}ctx.globalAlpha=1;}
   if(hasPw('burnAura')&&!G.inTown&&!p.dead){const g=ctx.createRadialGradient(p.x,p.y,10,p.x,p.y,AURA_R);g.addColorStop(0,'#ff6a1a00');g.addColorStop(0.7,`rgba(255,110,30,${0.10+0.05*Math.sin(G.time*6)})`);g.addColorStop(1,'#ff6a1a00');ctx.fillStyle=g;ctx.beginPath();ctx.arc(p.x,p.y,AURA_R,0,TAU);ctx.fill();}
   if(aura){ctx.globalCompositeOperation='lighter';const r=p.r*2.6,A=0.55+0.2*Math.sin(G.time*3);ctx.globalAlpha=A;ctx.drawImage(falloff(auraCols()[0]),p.x-r,p.y-z-r,r*2,r*2);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';} // rim light in the set's colour
@@ -324,9 +324,9 @@ function drawPlayer(){
   const moved=Math.abs((p._ap||0)-(p._ap1??-1))>1e-6;p._ap1=p._ap||0;
   const HS=heroSprite(C2.cls,p.r,heroF),hb=!moved&&!A&&!spin?1+0.02*Math.sin(G.time*2.2):1;
   ctx.restore();ctx.save(); // leave the ring overlays' frame
-  litBlit(HS,bx,by,ang,p.dead?0.4:p.dodge?0.55:null,hb*(p.dead?0.92:1));
+  litBlit(HS,bx,by,ang,p.dead?0.4:p.hideT>0?0.4:p.dodge?0.55:null,hb*(p.dead?0.92:1));
   ctx.translate(bx,by);ctx.rotate(ang); // local frame: +x = facing, +y = main-hand side
-  if(p.dead)ctx.globalAlpha=0.4;else if(p.dodge)ctx.globalAlpha=0.55;
+  if(p.dead)ctx.globalAlpha=0.4;else if(p.dodge||p.hideT>0)ctx.globalAlpha=p.hideT>0?0.4:0.55;
   heroHands(0,C2,W,mw,off,A,u,S,spin,{});
   ctx.restore();ctx.globalAlpha=1;
   if(aura)drawSetAuraMotes(p,z);

@@ -161,6 +161,21 @@ const GEM_DEFS={
   pyre_circle:['ashenmonk',11,'any','spell area fire'],
   smoke_screen:['ashenmonk',12,'any','spell area duration poison'],
   cinder_fan:['ashenmonk',13,'melee','attack melee area fire'],
+  // duskblade
+  twin_cut:['duskblade',0,'melee','attack melee area physical'],
+  jaw_trap:['duskblade',1,'any','attack area duration physical'],
+  shadow_step:['duskblade',2,'any','spell movement duration physical'],
+  knife_fan:['duskblade',3,'any','attack area physical'],
+  venom_edge:['duskblade',4,'melee','attack melee area poison'],
+  smoke_bomb:['duskblade',5,'any','spell area duration poison'],
+  flash_trap:['duskblade',6,'any','attack area duration physical'],
+  throat_cut:['duskblade',7,'melee','attack melee area physical'],
+  blade_snare:['duskblade',8,'any','spell area duration physical'],
+  night_of_knives:['duskblade',9,'any','attack area duration physical'],
+  heartpiercer:['duskblade',10,'any','spell area physical'],
+  eclipse:['duskblade',11,'any','spell area physical'],
+  powder_keg:['duskblade',12,'any','spell area fire'],
+  razor_field:['duskblade',13,'any','spell area duration physical'],
   // curses, marks and heralds (curses.js): any class
   frailty:['hex',0,'any','spell area duration curse hex'],
   lethargy:['hex',1,'any','spell area duration curse hex'],
@@ -176,7 +191,8 @@ const GEM_DEFS={
 const OWN_PER=0.03,GEM_OWN=new Set(['whirlwind','earthshatter','seismic_wave','meteor','black_hole','chain_lightning','call_of_the_wild','rain_of_arrows','explosive_arrow',
   'raise_dead','corpse_explosion','bone_colossus','skeleton_warband','army_of_the_dead',
   'lightning_throw','static_vault','storm_call','tempest',
-  'palm_strike','flicker_step','ash_bell','thousand_palms']);
+  'palm_strike','flicker_step','ash_bell','thousand_palms',
+  'jaw_trap','shadow_step','flash_trap','night_of_knives']);
 const gemCanCut=(c,k)=>!GEM_OWN.has(k)||GEM_DEFS[k][0]===c.cls;
 function ownMul(id){const c=G.char;if(!c||id==null)return 1;const k=gemKeyAt(c,id);return k&&GEM_OWN.has(k)&&GEM_DEFS[k][0]===c.cls?1+OWN_PER*(c.skills[id]||0):1;}
 const ownLine=(c,k)=>!GEM_OWN.has(k)?'':`<div class="gemspi">⭐ ${CLASSES[GEM_DEFS[k][0]].name} only${GEM_DEFS[k][0]===c.cls?` · ${Math.round(OWN_PER*100)}% more damage per gem level (now +${Math.round(OWN_PER*100*(c.skills[gemIdOf(c,k)]||1))}%)`:''}</div>`;
@@ -198,7 +214,7 @@ function supportWhyNot(s,k){if((SUPPORT_NEVER[s]||[]).includes(k))return 'Not on
 const supportFitsGem=(s,k)=>!supportWhyNot(s,k);
 // Skill ids: a hero's own class's skills keep their numbers (0-99); a gem from another class is its number there plus
 // that class's base. Everything that stores or passes a skill id (c.skills, c.bar, c.sm, c.sup, G.sk) uses these.
-const CLS_BASE={warden:100,arcanist:200,ranger:300,gravecaller:400,stormlancer:500,ashenmonk:600,hex:700},CLS_OF=[null,'warden','arcanist','ranger','gravecaller','stormlancer','ashenmonk','hex'];
+const CLS_BASE={warden:100,arcanist:200,ranger:300,gravecaller:400,stormlancer:500,ashenmonk:600,hex:700,duskblade:800},CLS_OF=[null,'warden','arcanist','ranger','gravecaller','stormlancer','ashenmonk','hex','duskblade'];
 const skOwner=(c,id)=>id<100?c.cls:CLS_OF[Math.floor(id/100)],skLocal=id=>id%100;
 const skDef=(c,id)=>id==null?null:(SKILLS[skOwner(c,id)]||[])[skLocal(id)]||null;
 const skTree=(c,id)=>TREES[skOwner(c,id)];
