@@ -232,18 +232,43 @@ function renderPickInfo(){const c=G.char,p=pickPreview(c);
 
 // ---------- UI ----------
 let smithSel=null,smithAff=null,smithTab='craft',smithAskFn=null;
-function openSmith(){if(!G.char||G.paused||!G.inTown)return;salvMode='one';salvPick.clear();smithSel=null;smithAff=null;smithTab='craft';smithAskFn=null;$('smithOv').classList.remove('hidden');$('smithAsk').classList.add('hidden');renderSmith();setPause();}
+let reshSel=null,reshSure=false; // the Gems tab: 's:<skill id>' or 'p:<support key>', and whether the first tap is done
+function reshapeListHtml(c){const row=(key,ic,name,sub)=>`<div class="gemrow${key===reshSel?' on':''}" data-resh="${key}">${ic}<span><b>${name}</b><small>${sub}</small></span></div>`;
+  return c.skills.map((l,id)=>l>0&&gemKeyAt(c,id)?row('s:'+id,skIcon(skDef(c,id)),skDef(c,id).name,'Skill gem · Lv '+l):'').join('')
+    +supOwned(c).map(k=>row('p:'+k,SUPS[k].ic,SUPS[k].name,'Support gem')).join('');}
+function reshapeInfoHtml(c){const [t,v]=(reshSel||'').split(/:(.*)/);let name,cost,why,h,note='';
+  if(t==='s'&&c.skills[+v]>0){const id=+v,xp=reshapeXp(c,id),[l,x]=gemLevelFor(1,xp,MAX_RANK);name=skDef(c,id).name+' · Level '+c.skills[id];cost=reshapeCost(c,id);why=reshapeBlock(c,id);
+    h=`<p>Becomes an uncut skill gem that keeps half its XP. The next skill gem you cut from it starts at <b>level ${l}${x?` (${Math.floor(x/gemXpNeed(l)*100)}% to ${l+1})`:''}</b>.</p>`;
+    note='<p class="fdim">If your hero level is too low for that, the XP waits. It comes off its button, its support gems stay yours and its changes reset.</p>';}
+  else if(t==='p'&&supOwned(c).includes(v)){name=SUPS[v].name;cost=RESHAPE_SUP_GOLD;why=c.gold<cost?'Not enough gold':'';
+    const n=Object.values(c.sup||{}).filter(r=>r.includes(v)).length;
+    h=`<p>Becomes an uncut support gem. ${n?`It comes out of ${n} ${n===1?'skill':'skills'}.`:'No skill is using it now.'}</p>`;}
+  else return '<p class="fdim">Pick a gem to turn it back into an uncut gem, so you can cut something else from it.</p>';
+  return `<div class="iname">${name}</div>${h}<p>Cost: <span class="${c.gold>=cost?'':'no'}">${cost}🪙</span></p>${why?`<p class="fdim">${why}</p>`:''}
+    <div class="btn wide${why?' dis':''}" id="reshGo">${reshSure&&!why?'Tap again to confirm':'Reshape'}</div>${note}`;}
+function reshapeTap(c){const [t,v]=(reshSel||'').split(/:(.*)/);
+  if(t==='s'?reshapeBlock(c,+v):!supOwned(c).includes(v)||c.gold<RESHAPE_SUP_GOLD)return;
+  if(!reshSure){reshSure=true;return renderSmith();}
+  reshSure=false;if(!(t==='s'?reshapeGem(c,+v):reshapeSup(c,v)))return;
+  reshSel=null;playSfx('craft_ok');toast('Gem reshaped','Open ✨ to cut it again');$('skDot').classList.remove('hidden');saveChar();buildSkillBar();renderSmith();}
+function renderReshape(c){$('smithGrid').innerHTML=reshapeListHtml(c);
+  $('smithGrid').querySelectorAll('[data-resh]').forEach(el=>el.onclick=()=>{reshSel=el.dataset.resh;reshSure=false;playSfx('click');renderSmith();});
+  $('smithInfo').innerHTML=reshapeInfoHtml(c);
+  const b=$('reshGo');if(b)b.onclick=()=>reshapeTap(c);}
+function openSmith(){if(!G.char||G.paused||!G.inTown)return;reshSel=null;reshSure=false;salvMode='one';salvPick.clear();smithSel=null;smithAff=null;smithTab='craft';smithAskFn=null;$('smithOv').classList.remove('hidden');$('smithAsk').classList.add('hidden');renderSmith();setPause();}
 function closeSmith(){$('smithOv').classList.add('hidden');$('smithAsk').classList.add('hidden');smithAskFn=null;setPause();}
-function setSmithTab(t){smithTab=t;salvPick.clear();smithSel=null;smithAff=null;renderSmith();}
+function setSmithTab(t){smithTab=t;reshSel=null;reshSure=false;salvPick.clear();smithSel=null;smithAff=null;renderSmith();}
 function smithItems(){const c=G.char;return smithTab==='salvage'?c.bag.slice():EQ_SLOTS.map(s=>c.equip[s]).concat(c.w2?[c.w2.mainhand,c.w2.offhand]:[]).filter(Boolean).concat(c.bag.filter(it=>it.slot!=='charm'));}
 function costHtml(cost){const c=G.char,m=matsOf(c);return `<span class="${c.gold>=cost.gold?'':'no'}">${cost.gold}🪙</span>`+MAT_KEYS.filter(k=>cost[k]).map(k=>` <span class="${m[k]>=cost[k]?'':'no'}">${cost[k]}${MATS[k].ic}</span>`).join('');}
 const matLine=(gold,m)=>`+${gold}🪙`+MAT_KEYS.filter(k=>m[k]).map(k=>` &nbsp;+${m[k]} ${MATS[k].ic} ${MATS[k].name}`).join('');
 const MAT_HELP=`🔩 Iron Scrap (white), ✨ Arcane Dust (blue), 💠 Rare Crystal (yellow), 🔶 Primal Shard (unique and Runebind). Items from later acts give more: up to x3 in Act 5.`;
 function renderSmith(){
   const c=G.char,m=matsOf(c),items=smithItems();
-  $('smithTabs').innerHTML=[['craft',pic('smith')+' Craft'],['salvage',pic('update')+' Salvage']].map(([k,n])=>`<div class="tab${k===smithTab?' on':''}" data-t="${k}">${n}</div>`).join('');
+  $('smithTabs').innerHTML=[['craft',pic('smith')+' Craft'],['salvage',pic('update')+' Salvage'],['gems','💎 Gems']].map(([k,n])=>`<div class="tab${k===smithTab?' on':''}" data-t="${k}">${n}</div>`).join('');
   $('smithTabs').querySelectorAll('[data-t]').forEach(el=>el.onclick=()=>setSmithTab(el.dataset.t));
   $('smithMats').innerHTML=`🪙 <b style="color:var(--gold);font-weight:normal">${c.gold}</b> &nbsp; `+MAT_KEYS.map(k=>`<span title="${MATS[k].name}">${MATS[k].ic} ${m[k]}</span>`).join(' &nbsp; ');
+  $('smithGrid').classList.toggle('reshgrid',smithTab==='gems');
+  if(smithTab==='gems'){$('smithBulk').classList.add('hidden');return renderReshape(c);}
   if(smithSel&&!items.includes(smithSel)){smithSel=null;smithAff=null;}
   const multi=smithTab==='salvage'&&salvMode!=='one';if(multi)pickedItems(c);
   $('smithGrid').innerHTML=items.length?items.map(it=>cellHtml(it).replace('class="cell','class="cell'+(it===smithSel&&!multi?' sel':'')+(multi&&salvPick.has(it)?' pick':''))).join(''):'<p class="fdim" style="grid-column:1/-1">Your bag is empty.</p>';

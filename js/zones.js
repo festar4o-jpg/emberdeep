@@ -93,7 +93,7 @@ const ZB_MOVES={
   chill(e){e.busy=0.7;ring(e,16,190,'#bfe8ff',e.dmg*0.6,6,rand(0,TAU),0,{slow:0.4});}
 };
 AI.zboss=(e,T,d,toP,step,chase,cdm)=>{const B=ZBOSS[e.zb];if(e.busy>0)return;
-  if(e.cd<=0&&d<520){const mv=e.moves||B.moves,m=mv[e.mv=((e.mv||0)+1)%mv.length];ZB_MOVES[m](e);e.cd=2.6*cdm;return;}
+  if(e.cd<=0&&d<520){const mv=e.moves||B.moves,m=mv[e.mv=((e.mv||0)+1)%mv.length];e.atk=zbName(m);ZB_MOVES[m](e);e.cd=2.6*cdm;return;}
   if(B.ranged&&d<180){step(toP+Math.PI,0.7);return;}
   if(d>e.r+G.p.r+24)chase();else if(!(e.swing>0)){e.wind=0.5;e.act=null;e.swing=1;bossLater(e,1.2,()=>{e.swing=0;});}};
 AI.nest=(e,T,d,toP,step,chase,cdm,dt)=>{e.face+=0.01;e.spawnCd=(e.spawnCd??2)-(dt||0.033);if(d<520&&e.spawnCd<=0&&G.enemies.filter(o=>!o.dead&&o.master===e).length<5){e.spawnCd=4.5;

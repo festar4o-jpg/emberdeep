@@ -1,6 +1,20 @@
 {
-  "latest": "1.0.258",
+  "latest": "1.0.260",
   "notes": [
+    {
+      "v": "1.0.260",
+      "t": [
+        "Gem reshaping: the Blacksmith has a Gems tab that turns a skill or support gem back into an uncut gem, for gold",
+        "A reshaped skill gem keeps half its XP, and the next skill gem you cut from it starts with that XP"
+      ]
+    },
+    {
+      "v": "1.0.259",
+      "t": [
+        "Death recap: when you fall, see the last 5 hits you took (who, which attack, what damage, how much hit your Energy Shield and your Life), the killing blow, and a tip",
+        "Hardcore heroes keep their recap in the Hall of the Fallen"
+      ]
+    },
     {
       "v": "1.0.258",
       "t": [

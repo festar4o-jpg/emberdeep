@@ -50,7 +50,7 @@ function affixTick(e,d,dt){const L=affLv(),T=e.affT||(e.affT={});if(!HINT.seen.e
 }
 // Reflects Damage: part of each hit comes back (capped per hit, sent at most 4 times a second).
 function reflectHit(e,dealt){const L=affLv();e.reflAcc=(e.reflAcc||0)+Math.min(dealt*(0.08+0.02*L),e.dmg*0.6);
-  if(G.time-(e.reflLast||-9)<0.25||e.reflAcc<1)return;e.reflLast=G.time;const v=e.reflAcc;e.reflAcc=0;burnPlayer(v,'#ff5ad0');
+  if(G.time-(e.reflLast||-9)<0.25||e.reflAcc<1)return;e.reflLast=G.time;const v=e.reflAcc;e.reflAcc=0;burnPlayer(v,'#ff5ad0',false,'Reflected damage');
   G.fx.push({type:'ring',x:e.x,y:e.y,r0:e.r,r1:e.r+12,t:0,max:0.2,col:'#ff5ad0'});}
 function affixDeath(e){if(hasAff(e,'explodes')){if(G.time-(G.boomT||-9)<1&&(G.boomN=(G.boomN||0)+1)>2)return;if(G.time-(G.boomT||-9)>=1){G.boomT=G.time;G.boomN=1;} /* v1.0.212: at most 2 blasts a second, so a dying pack can't stack them */const L=affLv();affStrike(e.x,e.y,80+L*5,1,e.dmg*(1.1+0.1*L),'#ff6a3a',null,'fres');}}
 // Waller: a short line of stone rises just behind the player (away from the elite), then crumbles.

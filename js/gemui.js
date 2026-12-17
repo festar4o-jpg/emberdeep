@@ -51,6 +51,7 @@ function gemCutHtml(c){const F=[['all','All'],['melee','⚔️ Melee'],['bow','�
 function gemPopHtml(c){const id=gemIdOf(c,gemCut),s=skDef(c,id);
   return `<div class="gempop"><div class="gemsheet" role="dialog" aria-label="${s.name}"><div class="gemhead">${skIcon(s)}<div><b>${s.name}</b><div class="gemtags">${gemNeedHtml(c,gemCut,!!skillNeed(id))} ${gemTags(gemCut).map(t=>`<i>${t}</i>`).join('')}</div></div></div>
     ${ownLine(c,gemCut)}<div class="gemdesc">${gemDesc(c,id,1)}${s.cd>=1?` Cooldown ${s.cd}s.`:''}</div>
+    ${c.uncutXp&&c.uncutXp.length?`<div class="gemdesc" style="color:#f2d04a">Holds XP from a reshaped gem: it starts at level ${gemLevelFor(1,c.uncutXp[0],gemCap(c))[0]}</div>`:''}
     <div class="gempopbtns"><div class="btn" data-cut="yes">Cut this gem</div><div class="btn" data-cut="back">Close</div></div></div></div>`;}
 function gemXpHtml(c,id){const l=c.skills[id];if(l>=MAX_RANK)return '<div class="gemxp fdim">Highest level</div>';
   if(l>=gemCap(c))return `<div class="gemxp fdim">Levels up further from hero level ${l*3}</div>`;

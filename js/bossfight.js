@@ -82,8 +82,8 @@ function bossFrame(e,dt){const B=bossDef(e);
     G.fx.push({type:'ring',x:e.x,y:e.y,r0:e.r,r1:e.r*3,t:0,max:0.4,col:'#bcd0ff'});toast('Shield broken!',e.name+' is vulnerable');e.punishT=PUNISH_T;e.punishes++;}}
   if(e.ab)archTick(e,dt); // pinnacle.js: the Gravity Well's pull
   if(!e.enraged&&e.phase>=phaseAt(e).length&&e.hp<e.maxHp*ENRAGE_AT){e.enraged=true;e.spd*=1.25;toast(`${e.name} is enraged!`,(B.enrage||'').replace(/!$/,''));G.shake=Math.max(G.shake,10);}
-  if(e.arena){const A=e.arena,p=G.p;A.r=Math.max(A.min,A.r-A.rate*dt);if(!p.dead&&Math.hypot(p.x-A.x,p.y-A.y)>A.r){A.tick=(A.tick||0)-dt;if(A.tick<=0){A.tick=0.5;dmgPlayer(e.dmg*0.35,e);}}}
-  const P=e.phase?B.phases[e.phase-1]:B.open;if(P&&P.tick&&e.aggro)P.tick(e,dt); /* phase I has its own small mechanic (BOSSES[k].open) */
+  if(e.arena){const A=e.arena,p=G.p;A.r=Math.max(A.min,A.r-A.rate*dt);if(!p.dead&&Math.hypot(p.x-A.x,p.y-A.y)>A.r){A.tick=(A.tick||0)-dt;if(A.tick<=0){A.tick=0.5;dmgPlayer(e.dmg*0.35,e,null,'Closing arena');}}}
+  const P=e.phase?B.phases[e.phase-1]:B.open;if(P&&P.tick&&e.aggro){e.atkPh=P.name;P.tick(e,dt);e.atkPh=null;} /* phase I has its own small mechanic (BOSSES[k].open) */
   return false;}
 // ---------- drawing ----------
 // On the boss: tethers to shield adds, the shield, EXPOSED / STAGGERED / enraged looks, the transition aura.

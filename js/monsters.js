@@ -3,14 +3,14 @@
 // ---------- monster behaviours ----------
 // ---------- bosses: each act's boss has its own move set and a second phase below 50% life ----------
 const later=(t,fn)=>G.delayed.push({t,fn,sk:G.sk});
-const bossLater=(e,t,fn)=>later(t,()=>{if(!e.dead)fn();});
+const bossLater=(e,t,fn)=>{const ph=e.atkPh;later(t,()=>{if(e.dead)return;e.atkPh=ph;try{fn();}finally{e.atkPh=null;}});}; /* atkPh: a phase's name, for the death recap */
 // Telegraphed ground circle: fills up, then hits whoever is inside.
-function groundStrike(e,x,y,r,delay,dmg,col,after){G.fx.push({type:'tele',x,y,r,t:0,max:delay,col});
-  later(delay,()=>{if(e.dead)return;const p=G.p;if(Math.hypot(p.x-x,p.y-y)<r+p.r*0.5)dmgPlayer(dmg,e);G.fx.push({type:'ring',x,y,r0:r*0.3,r1:r,t:0,max:0.25,col});burst(x,y,12,col,170);if(after)after();});}
+function groundStrike(e,x,y,r,delay,dmg,col,after){const atk=e.atkPh||e.last||e.atk||'Ground blast';G.fx.push({type:'tele',x,y,r,t:0,max:delay,col});
+  later(delay,()=>{if(e.dead)return;const p=G.p;if(Math.hypot(p.x-x,p.y-y)<r+p.r*0.5)dmgPlayer(dmg,e,null,atk);G.fx.push({type:'ring',x,y,r0:r*0.3,r1:r,t:0,max:0.25,col});burst(x,y,12,col,170);if(after)after();});}
 // Telegraphed line from (x,y) along ang: fills up, then hits and chills.
-function lineStrike(e,x,y,ang,len,w,delay,dmg,col){G.fx.push({type:'tline',x,y,a:ang,len,w,t:0,max:delay,col});
+function lineStrike(e,x,y,ang,len,w,delay,dmg,col){const atk=e.atkPh||e.last||e.atk||'Line blast';G.fx.push({type:'tline',x,y,a:ang,len,w,t:0,max:delay,col});
   later(delay,()=>{if(e.dead)return;const p=G.p,dx=p.x-x,dy=p.y-y,al=dx*Math.cos(ang)+dy*Math.sin(ang),pe=Math.abs(-dx*Math.sin(ang)+dy*Math.cos(ang));
-    if(al>-p.r&&al<len+p.r&&pe<w/2+p.r*0.6&&dmgPlayer(dmg,e))slowPlayer(0.4,1.2);G.fx.push({type:'lflash',x,y,a:ang,len,w,t:0,max:0.22,col});G.shake=Math.max(G.shake,4);});}
+    if(al>-p.r&&al<len+p.r&&pe<w/2+p.r*0.6&&dmgPlayer(dmg,e,null,atk))slowPlayer(0.4,1.2);G.fx.push({type:'lflash',x,y,a:ang,len,w,t:0,max:0.22,col});G.shake=Math.max(G.shake,4);});}
 function ring(e,n,spd,col,dmg,r,off,gap,extra){for(let k=0;k<n;k++){if(gap&&k<gap)continue;enemyShoot(e,off+k/n*TAU,spd,col,dmg,r,extra);}}
 function bossSummon(e,type,n,cap){const k=Math.min(n,cap-G.enemies.filter(o=>!o.dead&&o.master===e).length);
   for(let i=0;i<k;i++){const a=rand(0,TAU);let x=e.x+Math.cos(a)*(e.r+30),y=e.y+Math.sin(a)*(e.r+30);if(blockedAt(x,y,18)){x=e.x;y=e.y;}
@@ -134,7 +134,7 @@ const AI={
   burrow(e,T,d,toP,step,chase,cdm,dt){e.stateT-=dt;
     if(e.under){chase();if(Math.random()<dt*10)G.parts.push({x:e.x+rand(-12,12),y:e.y+rand(-6,6),vx:rand(-30,30),vy:-rand(20,50),life:0.4,max:0.4,col:'#a8875a',s:3});
       if(d<55||e.stateT<=0&&d<200){e.wind=0.7;e.tele={r:75,col:'#d8a860'};e.act=()=>{e.under=false;e.hidden=false;e.stateT=rand(2.4,3.2);G.shake=Math.max(G.shake,7);burst(e.x,e.y,24,'#b89058',220);
-        if(dist(e,G.p)<75+G.p.r)dmgPlayer(e.dmg*1.4,e);};}
+        if(dist(e,G.p)<75+G.p.r)dmgPlayer(e.dmg*1.4,e,null,'Burrow');};}
       return;}
     if(e.stateT<=0){e.under=true;e.hidden=true;e.stateT=rand(2.5,4);burst(e.x,e.y,16,'#a8875a',160);return;}
     if(d<=e.r+G.p.r+T.range+6){if(e.cd<=0){e.wind=0.4;e.cd=T.cd*cdm;}}else step(toP,0.35);},
@@ -144,11 +144,11 @@ const AI={
     e.hopCd=(e.hopCd||0)-dt;if(e.hopCd<=0){const a=d<TILE*1.6?toP:(flowDir(e)??toP),sp=e.spd*2.8;e.hvx=Math.cos(a)*sp;e.hvy=Math.sin(a)*sp;e.hopT=0.32;e.hopCd=rand(0.45,0.85);}},
   // vine lasher: rooted; lashes the ground up close, thorn volleys at range
   turret(e,T,d,toP,step,chase,cdm){if(e.cd>0)return;
-    if(d<85+G.p.r){e.wind=0.45;e.tele={r:90,col:'#9fd060'};e.act=()=>{if(dist(e,G.p)<90+G.p.r)dmgPlayer(e.dmg*1.3,e);G.fx.push({type:'ring',x:e.x,y:e.y,r0:10,r1:90,t:0,max:0.25,col:'#9fd060'});};e.cd=T.cd*cdm;}
+    if(d<85+G.p.r){e.wind=0.45;e.tele={r:90,col:'#9fd060'};e.act=()=>{if(dist(e,G.p)<90+G.p.r)dmgPlayer(e.dmg*1.3,e,null,'Lash');G.fx.push({type:'ring',x:e.x,y:e.y,r0:10,r1:90,t:0,max:0.25,col:'#9fd060'});};e.cd=T.cd*cdm;}
     else if(d<T.range){eShoot(e,toP);e.cd=T.cd*cdm*rand(0.85,1.15);}},
   // ice golem: slow, armored, telegraphed ground slam that chills
   golem(e,T,d,toP,step,chase,cdm){if(d>e.r+G.p.r+T.range+20)chase();
-    else if(e.cd<=0){e.wind=0.75;e.tele={r:95,col:'#bfe8ff'};e.act=()=>{if(dist(e,G.p)<95+G.p.r&&dmgPlayer(e.dmg,e))slowPlayer(0.3,1);G.shake=Math.max(G.shake,8);
+    else if(e.cd<=0){e.wind=0.75;e.tele={r:95,col:'#bfe8ff'};e.act=()=>{if(dist(e,G.p)<95+G.p.r&&dmgPlayer(e.dmg,e,null,'Slam'))slowPlayer(0.3,1);G.shake=Math.max(G.shake,8);
       G.fx.push({type:'ring',x:e.x,y:e.y,r0:10,r1:95,t:0,max:0.3,col:'#bfe8ff'});burst(e.x,e.y,16,'#dff4ff',180);};e.cd=T.cd*cdm;}},
   // summoner: hangs back and calls imps (max 5 alive per summoner)
   summon(e,T,d,toP,step,chase,cdm){if(d>340)chase();else if(d<220)step(toP+Math.PI,0.8);else step(toP+Math.PI/2*e.dir,0.3);

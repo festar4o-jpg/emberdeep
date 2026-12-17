@@ -108,7 +108,7 @@ function tryDodge(){const p=G.p;if(hasKs('unwavering'))return false; /* passives
   p.dodge={t:0,dur:DODGE_DUR,a};burst(p.x,p.y+p.r*0.5,10,'#c8b090',120);if(hasPw('dodgeCaltrops'))G.skz.push({k:'caltrop',x:p.x,y:p.y,t:3,tick:0,m:0.4,sk:null}); /* uniques.js: Galeforce Treads */trRun('dodge'); /* traits.js */return true;}
 const BLINK_DIST=175;
 // el: the hit's element (a resistance key) when not the attacker's own (src.elem, src.elemS share of the hit).
-function dmgPlayer(raw,src,el){
+function dmgPlayer(raw,src,el,atk){
   const p=G.p;if(p.pet){petHurt(p.pet,raw);return false;}
   if(p.dead||p.leap||p.dodge)return false;raw*=underMul()*bossTakenMul()*seasonTaken()*omTaken(); /* seasons.js */
   if(G.stats.evade>0&&Math.random()*100<G.stats.evade){floatText(p.x,p.y-p.r-8,'Evade','#a8e0c0',false);return false;} // v1.0.70: evasion
@@ -125,7 +125,7 @@ function dmgPlayer(raw,src,el){
   if(hasPw('manaShield')){const m=Math.min(p.res-Math.ceil(G.stats.res*0.1),Math.floor(d*0.25));if(m>0){p.res-=m;d-=m;}} // Mantle of Sorrows, Living Battery: never the last 10% of your Mana
   if(hasPw('thornBurst')&&G.time-(p.tbT||-9)>=1){p.tbT=G.time;aoe(p.x,p.y,110,0.6,{});G.fx.push({type:'ring',x:p.x,y:p.y,r0:10,r1:115,t:0,max:0.3,col:'#8ac060'});}
   if(E==='pres'&&hasKs('hollow'))d=Math.round(d*(1-sh)); /* Hollow One */
-  p.hp-=esTake(p,d,E==='pres'?sh:0);G.killer=src&&src.name||'the dark';p.hurt=0.15;playSfx('hurt');if(E)playerAilHit(E,sh,d); /* ailments.js: burning, chill/freeze, shock, poison on you */if(p.tpCast)portalInterrupt(); /* portal.js: a hit breaks the cast */
+  G.killer=src&&src.name||(src?'the dark':'Elite ability');recapTake(p,d,E==='pres'?sh:0,G.killer,atk||src&&(src.atkPh||src.last||src.atk)||(E?RES_NAME[E]+' blast':'Attack'),sh>=0.5?E:'');p.hurt=0.15;playSfx('hurt');if(E)playerAilHit(E,sh,d); /* ailments.js: burning, chill/freeze, shock, poison on you */if(p.tpCast)portalInterrupt(); /* portal.js: a hit breaks the cast */
   floatText(p.x,p.y-p.r-8,d,E&&sh>=0.5?RES_COL[E]:'#ff5a5a',false);
   {const L=G.stats.life,big=src&&(src.type==='boss'||src.zb);if(d>=L*0.2||(big&&d>=L*0.08))buzz('heavy');else if(d>=L*0.08)buzz('hurt');} // vibration (sfx.js)
   if(src&&!src.dead&&hasAff(src,'vampiric')){src.hp=Math.min(src.maxHp,src.hp+d*2);floatText(src.x,src.y-src.r-8,'+'+Math.round(d*2),'#e04060',false);}
@@ -133,10 +133,10 @@ function dmgPlayer(raw,src,el){
   if(hasPw('frostward'))autoNova();if(hasPw('rimeSkin'))rimeSkin(src);if(hasPw('lastBreath'))lastBreath();trRun('hurt',src,d); /* traits.js */
   checkDeath(p);return true;
 }
-function checkDeath(p){if(p.hp<=0&&!p.dead){p.hp=0;p.dead=true;playSfx('death');setTimeout(()=>{if(G.p!==p||!p.dead)return;if(G.char&&G.char.hc){hcDeath();return;} /* hardcore.js: one life */G.paused=true;$('deathOv').classList.remove('hidden');},DEATH_WAIT);}}
+function checkDeath(p){if(p.hp<=0&&!p.dead){p.hp=0;p.dead=true;p.recap=recapMake(p);playSfx('death');setTimeout(()=>{if(G.p!==p||!p.dead)return;if(G.char&&G.char.hc){hcDeath();return;} /* hardcore.js: one life */G.paused=true;$('deathRecap').innerHTML=recapHtml(p.recap);$('deathOv').classList.remove('hidden');},DEATH_WAIT);}}
 const ONE_HIT_CAP=0.5,DEATH_WAIT=1500; // ms: the hero's fall plays out before the death screen
 // Lava ignores armor and block.
-function burnPlayer(v,col,poison){const p=G.p;if(p.dead||poison&&hasKs('hollow'))return;const d=Math.max(1,Math.round(v));p.hp-=esTake(p,d,poison?1:0);G.killer='fire and ruin';p.hurt=Math.max(p.hurt,0.12);floatText(p.x+rand(-6,6),p.y-p.r-8,d,col||'#ff9a3a',false);checkDeath(p);}
+function burnPlayer(v,col,poison,who,el){const p=G.p;if(p.dead||poison&&hasKs('hollow'))return;const d=Math.max(1,Math.round(v));G.killer=who||'fire and ruin';recapTake(p,d,poison?1:0,G.killer,'over time',el,true);p.hurt=Math.max(p.hurt,0.12);floatText(p.x+rand(-6,6),p.y-p.r-8,d,col||'#ff9a3a',false);checkDeath(p);}
 function slowPlayer(amt,t){const p=G.p;if(p.pet||hasKs('unwavering'))return; /* passives.js */p.slowAmt=Math.max(p.slowT>0?p.slowAmt:0,amt);p.slowT=Math.max(p.slowT||0,t);}
 // Enemy ground hazards (poison clouds, fire patches) damage the player over time.
 // A hazard's damage taken through its element's resistance.
@@ -144,7 +144,7 @@ const HAZ_RES={fire:'fres',frost:'cres',poison:'pres'},resMul=k=>k?1-resOf(G.sta
 function addEHaz(x,y,r,t,dps,kind){if(G.ehaz.length>70)G.ehaz.shift();G.ehaz.push({x,y,r,t,max:t,dps,kind});}
 function healPlayer(v,silent){const p=G.p;if(p.dead)return;const before=p.hp;p.hp=Math.min(G.stats.life,p.hp+v);if(!silent&&p.hp-before>=1)floatText(p.x,p.y-p.r-20,'+'+Math.round(p.hp-before),'#5f5',false);}
 function shoot(a,spd,r,col,o){const p=G.p;const ang=Math.atan2(a.y-p.y,a.x-p.x);p.face=ang;castFlash(p.x+Math.cos(ang)*18,p.y+Math.sin(ang)*18,col,o.arrow?8:12); /* fx.js */G.proj.push({sk:G.sk,x:p.x+Math.cos(ang)*18,y:p.y+Math.sin(ang)*18,vx:Math.cos(ang)*spd,vy:Math.sin(ang)*spd,r,col,life:1.4,from:'p',mult:o.mult,explode:o.explode,onhit:o.onhit,weapon:o.weapon,pierce:o.pierce||0,home:o.home||o.arrow&&hasPw('heartseek'),arrow:o.arrow,bleed:o.bleed,sx:p.x,sy:p.y});} // uniques.js: Heartseeker // arrow: drawn as an arrow (fx.js)
-function enemyShoot(e,ang,spd,col,dmg,r,extra){G.proj.push(Object.assign({x:e.x,y:e.y,vx:Math.cos(ang)*spd,vy:Math.sin(ang)*spd,r:r||5,col,life:2.5,from:'e',dmg,src:e},extra));}
+function enemyShoot(e,ang,spd,col,dmg,r,extra){G.proj.push(Object.assign({x:e.x,y:e.y,vx:Math.cos(ang)*spd,vy:Math.sin(ang)*spd,r:r||5,col,life:2.5,from:'e',dmg,src:e,atk:e.atkPh||e.last||e.atk||'Shot'},extra));}
 function eShoot(e,ang){e._lunge=G.time; // sprites.js: recoil as the shot leaves
 const S=ETYPES[e.type].shot,n=S.n||1,sl=S.slow||0;for(let k=0;k<n;k++)enemyShoot(e,ang+(k-(n-1)/2)*0.16+rand(-0.05,0.05),S.spd,S.col,e.dmg*(n>1?0.75:1),S.r,sl?{slow:sl}:null);}
 function explodeAt(x,y,rad,mult,boom){const bc=boom&&boom.col||undefined;fxExplosion(x,y,rad,bc);spellImpact(x,y,'#ff9a3a',Math.min(2.6,rad/40)); /* fx.js: the fireball, at body height */aoe(x,y,rad,mult,Object.assign({},boom&&boom.opts));burst(x,y,22,bc||'#ff8a2a',220);G.fx.push({type:'ring',x,y,r0:8,r1:rad*supArea(G.sk),t:0,max:0.25,col:bc||'#ffaa44'});G.shake=Math.max(G.shake,4);}
@@ -260,7 +260,7 @@ function update(dt){
   else if(ml>0.08){p.pace=Math.min(1,(p.pace||0)+dt/PACE_UP);const spd=165*(1+s.move/100)*(p.spin>0?1.3:1)*(G.terrain[tileIdx(p.x,p.y)]===T_POISON?0.55:1)*(p.slowT>0?1-p.slowAmt:1)*(0.5+0.5*p.pace);p.gx=mx*spd;p.gy=my*spd;moveEnt(p,p.gx*dt,p.gy*dt);if(p.spin<=0)p.face=Math.atan2(my,mx);}
   else if(p.pace>0){p.pace=Math.max(0,p.pace-dt/PACE_DOWN);moveEnt(p,(p.gx||0)*p.pace*dt,(p.gy||0)*p.pace*dt);} // a very short slide to a stop
   if(!G.inTown&&!p.dead&&!p.leap){const t=G.terrain[tileIdx(p.x,p.y)];
-    if(t===T_LAVA){p.burnT=(p.burnT||0)-dt;if(p.burnT<=0){p.burnT=0.4;burnPlayer(s.life*0.04*resMul('fres'));burst(p.x,p.y,5,'#ff8a2a',90);}}else p.burnT=0;
+    if(t===T_LAVA){p.burnT=(p.burnT||0)-dt;if(p.burnT<=0){p.burnT=0.4;burnPlayer(s.life*0.04*resMul('fres'),null,false,'Lava','fres');burst(p.x,p.y,5,'#ff8a2a',90);}}else p.burnT=0;
     if(t===T_POISON&&Math.random()<dt*8)G.parts.push({x:p.x+rand(-12,12),y:p.y+rand(-6,10),vx:0,vy:-30,life:0.5,max:0.5,col:'#9fe04a',s:3});}
   if(!G.inTown&&Math.random()<0.5){const i=Math.floor(p.x/TILE)+randi(-9,9),j=Math.floor(p.y/TILE)+randi(-7,7);
     if(i>=0&&j>=0&&i<MW&&j<MH){const k=j*MW+i,t=G.terrain[k],lava=t===T_LAVA||G.grid[k]===2&&ACTS[actIdx(G.depth)].gen==='ember';
@@ -304,12 +304,12 @@ function update(dt){
     if(e.affs&&e.affs.length)affixTick(e,d,dt);
     if(e.busy>0)e.busy-=dt;else e.cd-=dt; // bosses don't count down to the next move mid-pattern
     const toP=Math.atan2(G.p.y-e.y,G.p.x-e.x);e.face=e.wind>0&&e.lockA!=null?e.lockA:toP; /* big attacks keep their aim */
-    if(e.dash>0){e.dash-=dt;moveEnt(e,e.dvx*dt,e.dvy*dt);if(!e.dashHit&&dist(e,G.p)<e.r+G.p.r+6){e.dashHit=true;dmgPlayer(e.dashDmg||e.dmg*1.5,e);G.shake=8;}continue;}
+    if(e.dash>0){e.dash-=dt;moveEnt(e,e.dvx*dt,e.dvy*dt);if(!e.dashHit&&dist(e,G.p)<e.r+G.p.r+6){e.dashHit=true;dmgPlayer(e.dashDmg||e.dmg*1.5,e,null,e.last||'Charge');G.shake=8;}continue;}
     if(e.wind>0){e.wind-=dt;if(e.wind<=0){const act=e.act;e.act=null;e.tele=null;e.lockA=null;
       if(typeof act==='function')act();
       else if(act==='charge'){e.dash=0.5;e.dashHit=false;e.dvx=Math.cos(e.chargeA)*560;e.dvy=Math.sin(e.chargeA)*560;}
-      else if(act==='slam'){if(d<120+G.p.r)dmgPlayer(e.dmg*1.3,e);G.shake=10;G.fx.push({type:'ring',x:e.x,y:e.y,r0:10,r1:125,t:0,max:0.3,col:'#ff4a3a'});}
-      else if(d<e.r+G.p.r+T.range+14)dmgPlayer(e.dmg,e);}continue;}
+      else if(act==='slam'){if(d<120+G.p.r)dmgPlayer(e.dmg*1.3,e,null,'Slam');G.shake=10;G.fx.push({type:'ring',x:e.x,y:e.y,r0:10,r1:125,t:0,max:0.3,col:'#ff4a3a'});}
+      else if(d<e.r+G.p.r+T.range+14)dmgPlayer(e.dmg,e,null,'Melee');}continue;}
     const slow=(G.terrain[tileIdx(e.x,e.y)]===T_POISON?0.6:1)*chillMul(e); // ailments.js
     if(!e.stepped)e.pace=0;e.stepped=false; // a monster that stood still gets going over PACE_MON seconds
     const step=(ang,mul)=>{e.stepped=true;e.pace=Math.min(1,(e.pace||0)+dt/PACE_MON);const v=e.spd*mul*slow*(0.35+0.65*e.pace)*dt;moveEnt(e,Math.cos(ang)*v,Math.sin(ang)*v);};
@@ -335,17 +335,17 @@ function update(dt){
       if(!hit&&q.life<=0&&q.explode){explodeAt(q.x,q.y,q.explode,q.mult,q.boom);if(q.onboom)q.onboom(q.x,q.y);}G.sk=null;}
     else if(q.from==='m'){for(const e of G.enemies){if(e.dead||e.hidden||Math.hypot(e.x-q.x,e.y-q.y)>=e.r+q.r)continue;q.life=0;compHit(e,q.dmg,q.crit,q.el);break;}} /* companion.js */
     else if(compBlocks(q)||petBlocks(q)){q.life=0;}
-    else if(!p.dead&&Math.hypot(p.x-q.x,p.y-q.y)<p.r+q.r){q.life=0;if(dmgPlayer(q.dmg,q.src)&&q.slow)slowPlayer(q.slow,1.6);if(q.r>=7)burst(q.x,q.y,8,q.col,120);}
+    else if(!p.dead&&Math.hypot(p.x-q.x,p.y-q.y)<p.r+q.r){q.life=0;if(dmgPlayer(q.dmg,q.src,null,q.atk)&&q.slow)slowPlayer(q.slow,1.6);if(q.r>=7)burst(q.x,q.y,8,q.col,120);}
   }
   G.proj=G.proj.filter(q=>q.life>0);
   // enemy ground hazards: poison clouds slow and hurt, fire patches burn (armor halves it)
   let dot=0;
   let pdot=0;for(const h of G.ehaz){h.t-=dt;if(Math.random()<dt*3)G.parts.push({x:h.x+rand(-h.r,h.r)*0.6,y:h.y+rand(-h.r,h.r)*0.6,vx:0,vy:-25,life:0.6,max:0.6,col:h.kind==='poison'?'#b8ff5a':'#ffa040',s:3});
-    if(!p.dead&&!p.leap&&Math.hypot(p.x-h.x,p.y-h.y)<h.r+p.r*0.4){const hd=h.dps*dt*resMul(HAZ_RES[h.kind]);if(h.kind==='poison')pdot+=hd;else dot+=hd;p.dotCol=h.kind==='poison'?'#9fe04a':h.kind==='frost'?'#bfe8ff':'#ff9a3a';if(h.kind==='poison')slowPlayer(0.3,0.3);else if(h.kind==='frost')slowPlayer(0.4,0.4);}}
+    if(!p.dead&&!p.leap&&Math.hypot(p.x-h.x,p.y-h.y)<h.r+p.r*0.4){const hd=h.dps*dt*resMul(HAZ_RES[h.kind]);if(h.kind==='poison')pdot+=hd;else{dot+=hd;p.dotKind=h.kind;}p.dotCol=h.kind==='poison'?'#9fe04a':h.kind==='frost'?'#bfe8ff':'#ff9a3a';if(h.kind==='poison')slowPlayer(0.3,0.3);else if(h.kind==='frost')slowPlayer(0.4,0.4);}}
   G.ehaz=G.ehaz.filter(h=>h.t>0);
   if(dot>0)p.dotAcc=(p.dotAcc||0)+dot*bossTakenMul()*(1-Math.min(ARMOR_CAP,s.armor/(s.armor+30+10*PD()))*0.5);
   if(pdot>0)p.pdotAcc=(p.pdotAcc||0)+pdot*bossTakenMul()*(1-Math.min(ARMOR_CAP,s.armor/(s.armor+30+10*PD()))*0.5);
-  p.dotT=(p.dotT||0)-dt;if(p.dotT<=0){p.dotT=0.4;if(p.dotAcc>=1){burnPlayer(p.dotAcc,p.dotCol);p.dotAcc=0;}if(p.pdotAcc>=1){burnPlayer(p.pdotAcc,'#9fe04a',true);p.pdotAcc=0;}}
+  p.dotT=(p.dotT||0)-dt;if(p.dotT<=0){p.dotT=0.4;if(p.dotAcc>=1){burnPlayer(p.dotAcc,p.dotCol,false,p.dotKind==='frost'?'Freezing ground':'Burning ground',p.dotKind==='frost'?'cres':'fres');p.dotAcc=0;}if(p.pdotAcc>=1){burnPlayer(p.pdotAcc,'#9fe04a',true,'Poison cloud','pres');p.pdotAcc=0;}}
   // hazards
   const btm=burnTimeMul(); // subclasses.js: Long Burn
   for(const h of G.hazards){if(!h.supd){h.supd=1;h.r*=supArea(h.sk);h.t*=supMul(h.sk,'dur');}h.t-=dt*btm;h.tick-=dt;if(h.tick<=0){h.tick=0.5;G.sk=h.sk??null;aoe(h.x,h.y,h.r,h.mult,h.quiet?{quiet:true,splashed:true,dot:true,haz:true}:{haz:true,ign:h.ign,el:h.el});G.sk=null;}if(Math.random()<0.5)G.parts.push({x:h.x+rand(-h.r,h.r)*0.8,y:h.y+rand(-h.r,h.r)*0.8,vx:0,vy:-40,life:0.5,max:0.5,col:h.rot?'#9fe04a':h.zap?'#ffe24a':'#ff7a2a',s:3});}

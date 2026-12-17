@@ -99,7 +99,7 @@ function playerAilTick(p,dt){const A=p.ail;if(!A||p.dead)return;
   let dps=0,pd=0;if(A.burnT>0){A.burnT-=dt;dps+=A.burnDps;if(Math.random()<dt*8)G.parts.push({x:p.x+rand(-p.r,p.r)*0.6,y:p.y-rand(0,p.r),vx:rand(-10,10),vy:rand(-70,-30),life:0.45,max:0.45,col:AIL_COL.burn,s:3});}
   if(A.pois.length){for(const q of A.pois){q.t-=dt;if(q.t>0)pd+=q.dps;}if(hasKs('hollow'))pd=0;dps+=pd;A.pois=A.pois.filter(q=>q.t>0);if(Math.random()<dt*6)G.parts.push({x:p.x+rand(-p.r,p.r)*0.6,y:p.y-rand(0,p.r)*0.5,vx:0,vy:-25,life:0.5,max:0.5,col:AIL_COL.poison,s:3});}
   if(A.shockT>0&&Math.random()<dt*5)G.parts.push({x:p.x+rand(-p.r,p.r),y:p.y+rand(-p.r,p.r)*0.6,vx:rand(-40,40),vy:rand(-40,40),life:0.15,max:0.15,col:AIL_COL.shock,s:2});
-  if(dps>0){const b=dps*dt;p.hp-=esTake(p,b,pd/dps);A.acc+=b;A.accT-=dt;if(A.accT<=0&&A.acc>=1){A.accT=0.6;floatText(p.x+rand(-6,6),p.y-p.r-8,Math.round(A.acc),A.pois.length&&!(A.burnT>0)?AIL_COL.poison:AIL_COL.burn,false);A.acc=0;}checkDeath(p);}}
+  if(dps>0){const b=dps*dt;if(dps>pd)recapTake(p,(dps-pd)*dt,0,'Burning','over time','fres',true);if(pd>0)recapTake(p,pd*dt,1,'Poison','over time','pres',true);A.acc+=b;A.accT-=dt;if(A.accT<=0&&A.acc>=1){A.accT=0.6;floatText(p.x+rand(-6,6),p.y-p.r-8,Math.round(A.acc),A.pois.length&&!(A.burnT>0)?AIL_COL.poison:AIL_COL.burn,false);A.acc=0;}checkDeath(p);}}
 // the badges next to the life bar: icon + seconds left; only touches the page when something changed
 let ailHudKey='';
 function ailHudTick(){const p=G.p,el=typeof $==='function'?$('ailHud'):null;if(!el||!p)return;const A=p.ail,on=[];

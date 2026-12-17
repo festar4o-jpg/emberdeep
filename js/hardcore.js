@@ -10,13 +10,13 @@ function loadHc(){try{const a=JSON.parse(localStorage.getItem(FALLEN_KEY));if(Ar
 const storeHc=()=>{storeSafe(FALLEN_KEY,JSON.stringify(FALLEN));storeSafe(SKIN_KEY,JSON.stringify(HCSKIN));};
 // The hero dies for good.
 function hcDeath(){const c=G.char;if(!c||c.fallen)return;c.fallen=1; // saveChar skips a fallen hero
-  FALLEN.unshift({name:c.name,cls:c.cls,lvl:c.lvl,para:c.para||0,depth:c.depth,best:c.endMax||c.maxDepth,diff:c.diff||0,kills:c.kills||0,by:G.killer||'the dark',at:Date.now(),
+  FALLEN.unshift({name:c.name,cls:c.cls,lvl:c.lvl,para:c.para||0,depth:c.depth,best:c.endMax||c.maxDepth,diff:c.diff||0,kills:c.kills||0,by:G.killer||'the dark',recap:G.p&&G.p.recap||null,at:Date.now(),
     gear:EQ_SLOTS.map(s=>c.equip[s]).filter(Boolean).map(it=>it.name)});FALLEN.length=Math.min(FALLEN.length,FALLEN_MAX);
   let i=SAVES.indexOf(c);if(i<0)i=SAVES.findIndex(x=>x.id===c.id);if(i>=0)SAVES.splice(i,1);storeSaves();storeHc();
   G.paused=true;showHall(true);}
 // The Hall of the Fallen. fresh = a hero has just died: its card is shown first, with the news.
 function hallHtml(fresh){const row=(f,i)=>`<div class="slot"><div class="ic">${CLASSES[f.cls]?pic('cl_'+f.cls):'☠'}</div><div class="info"><b>${esc(f.name)}</b><div>Level ${f.lvl}${f.para?' (Paragon '+f.para+')':''} · ${DIFFS[f.diff]?DIFFS[f.diff].name+' · ':''}depth ${f.depth} (best ${f.best}) · ${f.kills} slain</div>
-    <div class="fdim">Killed by ${esc(f.by)} · ${new Date(f.at).toLocaleDateString()}</div>${f.gear&&f.gear.length?`<div class="fdim">Wore: ${f.gear.slice(0,10).map(esc).join(', ')}</div>`:''}</div></div>`;
+    <div class="fdim">Killed by ${esc(f.by)} · ${new Date(f.at).toLocaleDateString()}</div>${f.gear&&f.gear.length?`<div class="fdim">Wore: ${f.gear.slice(0,10).map(esc).join(', ')}</div>`:''}${recapHtml(f.recap)?`<details${fresh&&!i?' open':''}><summary>What killed them</summary>${recapHtml(f.recap)}</details>`:''}</div></div>`;
   return (fresh&&FALLEN[0]?`<p class="sub" style="color:#d33">${esc(FALLEN[0].name)} has fallen, for good.</p>`:'')+(FALLEN.length?FALLEN.map(row).join(''):'<p class="sub">Nobody has fallen yet.</p>');}
 function showHall(fresh){$('hallTitle').textContent=fresh?'You Have Fallen':'Hall of the Fallen';$('hallBody').innerHTML=hallHtml(fresh);$('hallOv').classList.remove('hidden');$('titleOv').classList.add('hidden');$('hud').classList.add('hidden');}
 tap('hallBack',()=>{$('hallOv').classList.add('hidden');if(G.char&&G.char.fallen){G.char=null;G.p=null;G.mapCv=null;}showTitle();});
