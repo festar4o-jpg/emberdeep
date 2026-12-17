@@ -28,7 +28,7 @@ function gemSupHtml(c,id){const key=gemKeyAt(c,id);if(!supOk(c,id))return '<div 
     h+=no.map(([k,why])=>`<div class="suppick no" ${q(k)}>${SUPS[k].ic} ${SUPS[k].name}: <i>${why}</i></div>`).join('');
     if(c.uncutSup)h+=Object.keys(SUPS).filter(k=>!own.includes(k)).map(k=>{const g=SUPS[k],why=supportWhyNot(k,key);return `<div class="suppick${supPrev===k?' on':''}" ${q(k)} data-supcut="${k}">💎 <b>${g.ic} ${g.name}</b>: ${g.t}.${why?` <i>${why}</i>`:''} <i>${supPrev===k?'Tap again to cut it. This uses up the uncut gem':'Tap to cut'}</i></div>`;}).join('');}
   return h+'</div>';}
-function gemChangesHtml(c,id){const lvl=c.skills[id],row=c.sm[id]||[];
+function gemChangesHtml(c,id){const lvl=c.skills[id],row=c.sm[id]||[];if(!skTree(c,id).ch[skLocal(id)].length)return '';
   return '<div class="gemsec"><small>Changes: tap to read, tap again to take</small>'+skTree(c,id).ch[skLocal(id)].map((tier,t)=>{const open=lvl>=CH_RANK[t];
     const chips=tier.map((m,j)=>`<span class="mod${row[t]===m.k?' on':''}${open?'':' lk'}${arcPrev===m.k?' prev':''}" data-ch="${t}:${j}">${m.name}</span>`).join('');
     const pv=tier.find(m=>m.k===arcPrev),sel=tier.find(m=>m.k===row[t]),show=pv||sel;
@@ -45,8 +45,8 @@ function gemDetailHtml(c,id){const s=skDef(c,id),key=gemKeyAt(c,id),lvl=c.skills
     ${spiritDef(c,id)?gemSpiritHtml(c,id):`<div class="gemsec"><small>Button</small><div class="gemput">${[0,1,2,3,4].map(b=>{const o=c.bar[b];return `<span class="gemslot${o===id?' on':''}" data-put="${b}">${o==null?'＋':skIcon(skDef(c,o))}<small>${b===0?'Main':b+1}</small></span>`;}).join('')}</div></div>
     <div class="gemsec"><small>Weapon set: a skill tied to a set swaps to it by itself when you use it</small><div class="gemput">${[[null,'Either'],[0,'Set I'],[1,'Set II']].map(([n,t])=>`<span class="gemslot set${(c.sset&&c.sset[id]!=null?c.sset[id]:null)===n?' on':''}" data-set="${n==null?'':n}">${t}</span>`).join('')}</div></div>`}
     ${gemSupHtml(c,id)}${gemChangesHtml(c,id)}`;}
-function gemCutHtml(c){const F=[['all','All'],['melee','⚔️ Melee'],['bow','🏹 Bow'],['any','✨ Any weapon']];
-  const keys=Object.keys(GEM_DEFS).filter(k=>(gemFilter==='all'||GEM_DEFS[k][2]===gemFilter)&&gemCanCut(c,k)&&!(c.skills[gemIdOf(c,k)]>0));
+function gemCutHtml(c){const F=[['all','All'],['melee','⚔️ Melee'],['bow','🏹 Bow'],['any','✨ Any weapon'],['hex','🕯️ Curses & heralds']];
+  const keys=Object.keys(GEM_DEFS).filter(k=>(gemFilter==='all'||(gemFilter==='hex'?GEM_DEFS[k][0]:GEM_DEFS[k][2])===gemFilter)&&gemCanCut(c,k)&&!(c.skills[gemIdOf(c,k)]>0));
   return `<div class="gemfilt">${gemFindHtml('gem')}${F.map(([k,n])=>`<span class="mod${gemFilter===k?' on':''}" data-filt="${k}">${n}</span>`).join('')}<span class="mod" data-cut="close">✕ Back</span></div><div class="fdim gemnone hidden" data-none="gem">No gems match</div><div class="gemgrid">${keys.map(k=>{const id=gemIdOf(c,k),s=skDef(c,id);return `<span class="gemtile${k===gemCut?' on':''}" data-q="gem" data-text="${gemQ(s.name,gemTags(k).join(' '),GEM_DEFS[k][2],elName[arcElem(id)],gemDesc(c,id,1))}" data-gemcut="${k}">${skIcon(s)}<small>${s.name}</small></span>`;}).join('')}</div>`;}
 function gemPopHtml(c){const id=gemIdOf(c,gemCut),s=skDef(c,id);
   return `<div class="gempop"><div class="gemsheet" role="dialog" aria-label="${s.name}"><div class="gemhead">${skIcon(s)}<div><b>${s.name}</b><div class="gemtags">${gemNeedHtml(c,gemCut,!!skillNeed(id))} ${gemTags(gemCut).map(t=>`<i>${t}</i>`).join('')}</div></div></div>

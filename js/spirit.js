@@ -26,7 +26,7 @@ function spiritTick(dt){const c=G.char,p=G.p;if(!c||!p)return;
   const on=spiritActive(c);
   for(const id of SPI.on)if(!on.includes(id)){spiritStop(c,id);delete SPI.wait[id];}
   SPI.on=on;if(p.dead||G.inTown)return;
-  for(const id of on){const k=gemKeyAt(c,id),D=spiritDef(c,id);let up;
+  for(const id of on){const k=gemKeyAt(c,id),D=spiritDef(c,id);let up;if(D.herald)continue; /* curses.js: they act on kills */
     if(k==='battle_banner'){up=G.banner&&G.banner.t>0.5;if(up){G.banner.x=p.x;G.banner.y=p.y;}}
     else if(k==='hawk'){const h=(G.pets||[]).find(q=>q.kind==='hawk');up=!!h;if(h)h.t=HAWK_T;}
     else if(k==='call_of_the_wild')up=(G.pets||[]).some(q=>q.kind==='wolf');

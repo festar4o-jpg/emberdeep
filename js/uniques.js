@@ -18,6 +18,7 @@ const BONE_WARD=2,BONE_WARD_MAX=10,BONE_WARD_T=5,FURY_HITS=3,FURY_MUL=1.5,FURY_T
   BITE_SLOW=0.3,BITE_MUL=1.2,EMBER_EVERY=4,EMBER_MULT=0.8,EMBER_R=70;
 const HOOK_N=2,HOOK_R=200,CRY_ECHO=3,DOOR_MAX=10,DOOR_MULT=0.4,HOOK_KEEP=0.5;
 const UPOW={
+  twinCurse:{t:'Enemies can have 1 more of your Curses',d:()=>'2 Curses at once, more with the passive tree'},
   monkBell:{cls:'ashenmonk',t:'Ash Bell tolls 2 more times',d:()=>'Each toll wider than the last'},
   monkFeet:{cls:'ashenmonk',t:'If Flicker Step kills an enemy, it is ready again at once',d:()=>'It still costs Focus'},
   monkMind:{cls:'ashenmonk',t:'Your ember blast needs one attack fewer',d:()=>'Every 5th attack instead of every 6th'},
@@ -120,6 +121,7 @@ function pwSource(k){for(const u in UNIQUES)if(UNIQUES[u].pw.includes(k))return 
   if(typeof RUNEBINDS!=='undefined')for(const r in RUNEBINDS)if((RUNEBINDS[r].pw||[]).includes(k))return RUNEBINDS[r].name+' (rune word)';
   for(const s in SETS)if(SETS[s].full.some(f=>f.pw===k))return SETS[s].name+' (full set)';return '?';}
 const UNIQUES={
+  secondword:{name:'The Second Word',type:'amulet',cls:null,act:2,pw:['twinCurse']}, // v1.0.262
   // v1.0.241: 28 more. pw is filled in by traits.js (main power first, then the second trait). diff: 1 Nightmare and up, 2 Hell.
   widowlantern:{name:"Widow's Lantern",type:'amulet',cls:"gravecaller",act:3,pw:[]},
   bonewhisper:{name:"Bonewhisper",type:'weapon',wt:'skullwand',cls:"gravecaller",act:2,pw:[]},

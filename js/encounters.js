@@ -13,6 +13,7 @@ const AFFIXES={
   storm:{name:'Storm-Charged',col:'#ffe24a',act:2},
   frozen:{name:'Frozen Pulse',col:'#bfe8ff',act:3},
   venom:{name:'Venomous',col:'#8ae05a',act:3},
+  corrupt:{name:'Corrupting',col:'#c0203a',act:2}, // curses.js: its hits give you Corrupted Blood
   summoner:{name:'Summoner',col:'#b070ff',act:3},
   reflect:{name:'Reflects Damage',col:'#ff5ad0',act:4}
 };

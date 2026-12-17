@@ -94,6 +94,10 @@ function pasBuild(){
   // jewel sockets (jewels.js): inward from the outer ring on each side, one by the Ranger, one by the Heart
   [12,16,2,26,22].forEach((i,n)=>{const [x,y]=at(505,ao(i));add('j'+n,x,y,'jewel',{name:'Jewel socket'});link('o'+i,'j'+n);});
   add('j5',115,0,'jewel',{name:'Jewel socket'});link(PAS_CENTER.id,'j5');
+  // v1.0.262 (curses.js): three short branches inward from the outer ring
+  [[6,['curseEff',5],'Whispering Hex',[['curseEff',15]]],[8,['curseEff',5],'Doubled Malediction',[['curses',1]]],[20,['heraldDmg',8],"Herald's Call",[['heraldDmg',25]]]].forEach(([i,sm,name,st])=>{
+    add(`cx${i}_0`,...at(535,ao(i)),'small',{st:[sm]});link('o'+i,`cx${i}_0`);
+    add(`cx${i}_1`,...at(450,ao(i)),'notable',{name,st});link(`cx${i}_0`,`cx${i}_1`);});
   PAS_EDGES=E;}
 pasBuild();
 const pasStart=c=>c.cls==='arcanist'?'o0':c.cls==='ranger'?'o21':c.cls==='gravecaller'?'o7':c.cls==='stormlancer'?'o16':c.cls==='ashenmonk'?'o11':'o'+14; // the Ranger: the bottom (his own start node since v1.0.132)
@@ -174,6 +178,7 @@ function pasFinal(c,s){const K=s.ks||{};pasRegionKeys(s,K); /* pasregions.js */i
 const hasKs=k=>!!(G.stats&&G.stats.ks&&G.stats.ks[k]);
 // One stat as text, as the hero would get it.
 const PAS_TXT={armpct:'+{v}% Armor',bleed:'+{v}% chance to Bleed',dmg:'+{v}% Damage',petdmg:'+{v}% minion damage',firedmg:'+{v}% Fire damage',colddmg:'+{v}% Frost damage',lightdmg:'+{v}% Lightning damage',poisdmg:'+{v}% Poison damage',physdmg:'+{v}% Physical and Blood damage',
+  curses:'Enemies can have {v} more of your Curses',curseEff:'Your Curses and Marks are {v}% stronger',heraldDmg:'Your Heralds deal {v}% more damage',
   manareg:'+{v}% Mana / Fury / Focus regeneration',area:'+{v}% area of effect',pen:'Your hits ignore {v}% of enemy resistances',ailpow:'+{v}% stronger Ignite, Poison and Bleed'};
 function pasStatText([k0,v],cls){const k=pasKey(k0,cls),t=PAS_TXT[k]||(AFF[k]&&AFF[k].t)||k;return t.replace('{v}',v);}
 // The tree's damage is by element, like PoE2's (arctree.js arcHitMul). Hits with no element count as physical.

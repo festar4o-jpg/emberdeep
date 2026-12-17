@@ -21,7 +21,11 @@ const SUPS={
   sturdy:{name:'Sturdy Minions',ic:'🛡️',t:'Your minions have 50% more Life',life:1.5,dmg:()=>0.85,price:'They deal 15% less damage'},
   swift:{name:'Swift Minions',ic:'💨',t:'Your minions move and attack 25% faster',spd:1.25,dmg:()=>0.85,price:'They deal 15% less damage'},
   empower:{name:'Empower',ic:'💪',t:'The buff is 25% stronger',buff:1.25,cd:1.25,price:'25% longer cooldown'},
-  lasting:{name:'Lasting',ic:'⏳',t:'The skill lasts 40% longer',dur:1.4,cost:1.25}
+  lasting:{name:'Lasting',ic:'⏳',t:'The skill lasts 40% longer',dur:1.4,cost:1.25},
+  // curses.js
+  potent:{name:'Potent',ic:'🕯️',t:'The Curse or Mark is 25% stronger',hex:1.25,cost:1.3},
+  exposing:{name:'Exposing',ic:'🎭',t:'Elemental hits give 15% Exposure for 4s: the enemy resists that element less',dmg:()=>0.85,price:'15% less damage',hit:(e,d,mult,opts)=>exposeOn(e,opts.el||hitElem(),0.15,4)},
+  corrupting:{name:'Corrupting',ic:'🫀',t:'Hits have a 25% chance to give a stack of Corrupted Blood',dmg:()=>0.9,price:'10% less damage',hit:(e,d)=>{if(Math.random()<0.25)cbOn(e,d*0.12);}}
 };
 // Which gems fit which skills is decided by tags (gemdefs.js). Slots open with the skill gem's level.
 const SUP_FREE_MUL=0.85,SUP_SLOT_LVL=[1,1,5,10,15];

@@ -57,12 +57,12 @@ function ailTick(e,dt){
     if(Math.random()<dt*6)G.parts.push({x:e.x+rand(-e.r,e.r)*0.6,y:e.y-rand(0,e.r)*0.5,vx:0,vy:-25,life:0.5,max:0.5,col:AIL_COL.poison,s:3});
     if(e.poisTick<=0&&e.poisAcc>=1){e.poisTick=0.6;floatText(e.x+rand(-6,6),e.y-e.r-6,Math.round(e.poisAcc),AIL_COL.poison,false);e.poisAcc=0;}
     if(e.hp<=0)return true;}
-  return false;}
+  return cbTick(e,dt);} // curses.js: Corrupted Blood
 // enemy movement multiplier from Chill
-function chillMul(e){return (e.chillT>0?1-(e.chillAmt||0):1)*(e.hexSlowT>G.time?1-e.hexSlow:1);} // hexSlow: arctree.js Choking Gas, Withering
+function chillMul(e){return cxMoveMul(e)*(e.chillT>0?1-(e.chillAmt||0):1)*(e.hexSlowT>G.time?1-e.hexSlow:1);} // hexSlow: arctree.js Choking Gas, Withering
 // small coloured dots over an enemy for each ailment on it (shock: one dot per stack)
 function drawAilPips(e){const on=[];if(e.bleedT>0)on.push(AIL_COL.bleed);if(e.burnT>0)on.push(AIL_COL.burn);if(e.pois&&e.pois.length)on.push(AIL_COL.poison);
-  if(e.chillT>0)on.push(AIL_COL.chill);if(e.shockT>0)for(let k=0;k<(e.shockN||1);k++)on.push(AIL_COL.shock);if(!on.length)return;
+  if(e.chillT>0)on.push(AIL_COL.chill);if(e.cb&&e.cb.length)on.push('#900020');for(const q of cxList(e))on.push(CX_COL[q.k]);if(e.mk&&e.mk.t>G.time)on.push('#ffd36b');if(e.shockT>0)for(let k=0;k<(e.shockN||1);k++)on.push(AIL_COL.shock);if(!on.length)return;
   const y=e.y-e.r-(e.type==='boss'?22:16),x0=e.x-(on.length-1)*3.5;
   for(let k=0;k<on.length;k++){ctx.fillStyle='#000c';ctx.beginPath();ctx.arc(x0+k*7,y,3.4,0,TAU);ctx.fill();ctx.fillStyle=on[k];ctx.beginPath();ctx.arc(x0+k*7,y,2.4,0,TAU);ctx.fill();}}
 
@@ -75,7 +75,7 @@ function drawAilPips(e){const on=[];if(e.bleedT>0)on.push(AIL_COL.bleed);if(e.bu
 // The matching resistance lowers both the chance (x (1 - res)) and the duration (75% res: half as long); negative
 // resistance (Nightmare / Hell penalty) raises the chance. Potions don't cure them: they run out.
 const PAIL_CH={fres:30,cres:50,lres:30,pres:40},PAIL_KIND={fres:'burn',cres:'chill',lres:'shock',pres:'poison'};
-const PAIL_ICON={burn:'🔥',chill:'❄️',frozen:'🧊',shock:'⚡',poison:'☠️'};
+const PAIL_ICON={cb:'🫀',burn:'🔥',chill:'❄️',frozen:'🧊',shock:'⚡',poison:'☠️'};
 const PFREEZE_HIT=0.12,PFREEZE_MAX=0.5,PFREEZE_IMM=3,PSHOCK_MUL=1.15,PPOISON_MAX=10;
 function pAil(p){return p.ail||(p.ail={burnT:0,burnDps:0,shockT:0,pois:[],frozenT:0,freezeImm:0,acc:0,accT:0});}
 function clearPlayerAils(p){p.ail=null;}
@@ -95,6 +95,7 @@ function playerAilHit(E,sh,d){const p=G.p;if(p.dead||!PAIL_KIND[E]||!(d>0))retur
   else{if(!A.pois.length)floatText(p.x,p.y-p.r-30,'Poisoned',AIL_COL.poison,false);A.pois.push({dps:d*0.1,t:3*dur});if(A.pois.length>PPOISON_MAX)A.pois.shift();}}
 // per frame: damage over time and timers
 function playerAilTick(p,dt){const A=p.ail;if(!A||p.dead)return;
+  cbPlayerTick(p,dt); // curses.js
   if(A.frozenT>0)A.frozenT-=dt;if(A.freezeImm>0)A.freezeImm-=dt;if(A.shockT>0)A.shockT-=dt;
   let dps=0,pd=0;if(A.burnT>0){A.burnT-=dt;dps+=A.burnDps;if(Math.random()<dt*8)G.parts.push({x:p.x+rand(-p.r,p.r)*0.6,y:p.y-rand(0,p.r),vx:rand(-10,10),vy:rand(-70,-30),life:0.45,max:0.45,col:AIL_COL.burn,s:3});}
   if(A.pois.length){for(const q of A.pois){q.t-=dt;if(q.t>0)pd+=q.dps;}if(hasKs('hollow'))pd=0;dps+=pd;A.pois=A.pois.filter(q=>q.t>0);if(Math.random()<dt*6)G.parts.push({x:p.x+rand(-p.r,p.r)*0.6,y:p.y-rand(0,p.r)*0.5,vx:0,vy:-25,life:0.5,max:0.5,col:AIL_COL.poison,s:3});}
@@ -104,6 +105,6 @@ function playerAilTick(p,dt){const A=p.ail;if(!A||p.dead)return;
 let ailHudKey='';
 function ailHudTick(){const p=G.p,el=typeof $==='function'?$('ailHud'):null;if(!el||!p)return;const A=p.ail,on=[];
   if(A&&A.frozenT>0)on.push(['frozen',A.frozenT]);if(A&&A.burnT>0)on.push(['burn',A.burnT]);if(p.slowT>0)on.push(['chill',p.slowT]);
-  if(A&&A.shockT>0)on.push(['shock',A.shockT]);if(A&&A.pois.length)on.push(['poison',Math.max(...A.pois.map(q=>q.t)),A.pois.length]);
+  if(A&&A.cb)on.push(['cb',A.cb.t,A.cb.n]);if(A&&A.shockT>0)on.push(['shock',A.shockT]);if(A&&A.pois.length)on.push(['poison',Math.max(...A.pois.map(q=>q.t)),A.pois.length]);
   const key=on.map(([k,t,n])=>k+Math.ceil(t)+(n||'')).join(',');if(key===ailHudKey)return;ailHudKey=key;
   el.innerHTML=on.map(([k,t,n])=>`<span class="ail ail-${k}">${PAIL_ICON[k]}<b>${Math.ceil(t)}</b>${n>1?`<i>×${n}</i>`:''}</span>`).join('');}

@@ -161,6 +161,16 @@ const GEM_DEFS={
   pyre_circle:['ashenmonk',11,'any','spell area fire'],
   smoke_screen:['ashenmonk',12,'any','spell area duration poison'],
   cinder_fan:['ashenmonk',13,'melee','attack melee area fire'],
+  // curses, marks and heralds (curses.js): any class
+  frailty:['hex',0,'any','spell area duration curse hex'],
+  lethargy:['hex',1,'any','spell area duration curse hex'],
+  flammability:['hex',2,'any','spell area duration curse hex fire'],
+  explosive_mark:['hex',3,'any','spell area duration mark hex fire'],
+  leeching_mark:['hex',4,'any','spell duration mark hex blood'],
+  storm_mark:['hex',5,'any','spell duration mark hex lightning'],
+  herald_of_ash:['hex',6,'any','spell area herald fire'],
+  herald_of_ice:['hex',7,'any','spell area herald cold'],
+  herald_of_blood:['hex',8,'any','spell area herald hex blood'],
 };
 // Class-only gems: no other class can cut them, and for their own class they deal OWN_PER more damage per gem level.
 const OWN_PER=0.03,GEM_OWN=new Set(['whirlwind','earthshatter','seismic_wave','meteor','black_hole','chain_lightning','call_of_the_wild','rain_of_arrows','explosive_arrow',
@@ -172,12 +182,13 @@ function ownMul(id){const c=G.char;if(!c||id==null)return 1;const k=gemKeyAt(c,i
 const ownLine=(c,k)=>!GEM_OWN.has(k)?'':`<div class="gemspi">⭐ ${CLASSES[GEM_DEFS[k][0]].name} only${GEM_DEFS[k][0]===c.cls?` · ${Math.round(OWN_PER*100)}% more damage per gem level (now +${Math.round(OWN_PER*100*(c.skills[gemIdOf(c,k)]||1))}%)`:''}</div>`;
 // Every support gem: the tags a skill must have (need) or must not have (not). What each one does is in support.js.
 const DMG_SUP={need:['damage']},SUPPORT_TAGS={ember:DMG_SUP,frost:DMG_SUP,storm:DMG_SUP,venom:DMG_SUP,leech:DMG_SUP,execute:DMG_SUP,chain:DMG_SUP,haste:DMG_SUP,
-  split:{need:['projectile']},spread:{need:['area','damage']},focus:{need:['area','damage']},echo:{need:['damage'],not:['movement','minion','detonate','buff']},
+  split:{need:['projectile']},spread:{need:['area','damage']},focus:{need:['area','damage']},echo:{need:['damage'],not:['movement','minion','detonate','buff','mark','herald']},
+  potent:{need:['hex']},exposing:DMG_SUP,corrupting:DMG_SUP,
   brutal:{need:['minion']},sturdy:{need:['minion']},swift:{need:['minion']},empower:{need:['buff']},lasting:{need:['duration']}};
 // Every skill has the damage tag except these, which only buff you.
-const NO_DAMAGE=['war_cry','battle_banner'];
+const NO_DAMAGE=['war_cry','battle_banner','frailty','lethargy','flammability','leeching_mark'];
 // single exceptions to the tags, where the support would do nothing
-const NO_PET=['spirit_wolves','rending_pounce'],SUPPORT_NEVER={echo:['whirlwind'],brutal:NO_PET,swift:NO_PET,sturdy:NO_PET.concat('hawk'),lasting:['call_of_the_wild','plague_hex','ash_bell']};
+const NO_PET=['spirit_wolves','rending_pounce'],SUPPORT_NEVER={echo:['whirlwind'],brutal:NO_PET,swift:NO_PET,sturdy:NO_PET.concat('hawk'),lasting:['call_of_the_wild','plague_hex','ash_bell'],haste:['herald_of_ash','herald_of_ice','herald_of_blood'],spread:['explosive_mark','herald_of_ash','herald_of_ice','herald_of_blood'],focus:['explosive_mark','herald_of_ash','herald_of_ice','herald_of_blood'],chain:['herald_of_blood'],ember:['herald_of_blood'],frost:['herald_of_blood'],storm:['herald_of_blood'],venom:['herald_of_blood'],leech:['herald_of_blood'],execute:['herald_of_blood'],exposing:['herald_of_blood'],corrupting:['herald_of_blood']};
 const GEM_AT={};for(const k in GEM_DEFS){const [cls,id]=GEM_DEFS[k];(GEM_AT[cls]||(GEM_AT[cls]=[]))[id]=k;}
 const gemTags=k=>{const t=GEM_DEFS[k][3].split(' ');if(!NO_DAMAGE.includes(k))t.push('damage');return t.some(x=>x==='poison'||x==='blood'||x==='arcane')?t.concat('chaos'):t;};
 // why support s can't go on gem k, in words; '' when it fits
@@ -187,7 +198,7 @@ function supportWhyNot(s,k){if((SUPPORT_NEVER[s]||[]).includes(k))return 'Not on
 const supportFitsGem=(s,k)=>!supportWhyNot(s,k);
 // Skill ids: a hero's own class's skills keep their numbers (0-99); a gem from another class is its number there plus
 // that class's base. Everything that stores or passes a skill id (c.skills, c.bar, c.sm, c.sup, G.sk) uses these.
-const CLS_BASE={warden:100,arcanist:200,ranger:300,gravecaller:400,stormlancer:500,ashenmonk:600},CLS_OF=[null,'warden','arcanist','ranger','gravecaller','stormlancer','ashenmonk'];
+const CLS_BASE={warden:100,arcanist:200,ranger:300,gravecaller:400,stormlancer:500,ashenmonk:600,hex:700},CLS_OF=[null,'warden','arcanist','ranger','gravecaller','stormlancer','ashenmonk','hex'];
 const skOwner=(c,id)=>id<100?c.cls:CLS_OF[Math.floor(id/100)],skLocal=id=>id%100;
 const skDef=(c,id)=>id==null?null:(SKILLS[skOwner(c,id)]||[])[skLocal(id)]||null;
 const skTree=(c,id)=>TREES[skOwner(c,id)];
@@ -210,4 +221,7 @@ const SPIRIT_SKILLS={
   ice_barrier:{cost:40,t:'The barrier stays until it breaks, then comes back by itself after 8s.',wait:8},
   call_of_the_wild:{cost:50,t:'When your wolf falls, a new one comes by itself after 6s. It replaces your hawk.',wait:6,not:'hawk'},
   bone_colossus:{cost:50,t:'A giant skeleton walks with you. If it falls, it rises again after 8s.',wait:8},
-  skeleton_warband:{cost:40,t:'Three skeletons walk with you. When all three have fallen, they rise again after 6s.',wait:6}};
+  skeleton_warband:{cost:40,t:'Three skeletons walk with you. When all three have fallen, they rise again after 6s.',wait:6},
+  herald_of_ash:{cost:30,t:'Goes off by itself when you kill an enemy.',herald:1},
+  herald_of_ice:{cost:30,t:'Goes off by itself when you kill an enemy.',herald:1},
+  herald_of_blood:{cost:30,t:'Goes off by itself when you kill an enemy.',herald:1}};

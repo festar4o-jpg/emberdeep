@@ -1,6 +1,14 @@
 {
-  "latest": "1.0.261",
+  "latest": "1.0.262",
   "notes": [
+    {
+      "v": "1.0.262",
+      "t": [
+        "Curses, Marks and Heralds: 9 new skill gems any class can cut. Curses weaken a group (half as strong on bosses), Marks go off when the marked enemy dies, Heralds use Spirit and go off on every kill",
+        "Exposure lowers an enemy's resistance to an element. Corrupted Blood is a bleed that stacks, and elites with Corrupting put it on you: drink a potion to clear it",
+        "Three new support gems (Potent, Exposing, Corrupting), new passive nodes, and a new unique amulet, The Second Word, that lets enemies carry one more of your Curses"
+      ]
+    },
     {
       "v": "1.0.261",
       "t": [
