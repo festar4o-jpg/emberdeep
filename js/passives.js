@@ -129,7 +129,7 @@ function fixPassives(c){
     for(let k=0;k<PAS_ACTS;k++)if(all||(c.maxDepth||1)>5*(k+1))b|=1<<k;c.pasBoss=b;}
   return c.pas;}
 // An act boss dies (game.js killEnemy): the first kill of each act's boss gives PAS_BOSS_PTS points.
-function pasBossKill(e){const c=G.char;if(!c||e.ab||!(e.kind>=0&&e.kind<PAS_ACTS))return;const bit=1<<e.kind;
+function pasBossKill(e){const c=G.char;if(!c||e.ab||!(e.kind>=0&&e.kind<PAS_ACTS))return;recipeLearn(Object.keys(RECIPES).find(k=>RECIPES[k].boss===e.kind));const bit=1<<e.kind;
   if((c.pasBoss||0)&bit)return;c.pasBoss=(c.pasBoss||0)|bit;
   toast(`+${PAS_BOSS_PTS} passive points, +${SPIRIT_PER_BOSS} Spirit`,`First kill of ${e.name||'the act boss'} · ${pasFree(c)} to spend`);}
 // ---------- taking nodes ----------

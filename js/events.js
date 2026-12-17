@@ -20,7 +20,7 @@ function evPlace(take){const r=evRun();if(!r)return;
   for(const k in r.ev){const E=EVENTS[k];if(!E||r.ev[k].done)continue;
     for(let i=0,n=E.count?E.count():1;i<n;i++){const q=take();if(!q)break;G.feats.push(evFeat(k,q,i));}}}
 function evFinish(k){const c=G.char,r=c.mapRun;if(r&&r.ev&&r.ev[k]){if(r.ev[k].done)return false;r.ev[k].done=true;}
-  const A=atlasOf(c),n=A.ev||(A.ev={});n[k]=(n[k]||0)+1;saveChar();return true;}
+  const A=atlasOf(c),n=A.ev||(A.ev={});n[k]=(n[k]||0)+1;recipeSync();saveChar();return true;}
 function evTick(dt){digUI();const r=evOn();if(!r||!G.p||G.p.dead)return;
   for(const k in r.ev||{}){const E=EVENTS[k];if(E&&E.mapTick)E.mapTick(r);}
   for(const f of G.feats)if(f.kind==='ev'){const E=EVENTS[f.ev];if(E.tick)E.tick(f,dt);}

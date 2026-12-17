@@ -35,7 +35,7 @@ function salvageMats(it){const mul=salvageMul(it)*(it.anc?2:1); // items.js: Anc
   if(it.slot==='charm')return it.size==='grand'?{dust:Math.round(2*mul),essence:Math.round(mul)}:{dust:Math.round(mul)};
   const k=RARITY_MAT[it.rarity];return k?{[k]:Math.round(RARITY_MAT_N[it.rarity]*mul)}:{};}
 // Auto-salvage on pickup (loot filter option): plain white items only; socketed whites are Runebind bases and are kept.
-const autoSalvages=(c,it)=>!!(c.filter&&c.filter.autoSalv)&&it.rarity===0&&it.slot!=='charm'&&!it.sockets&&!it.lock;
+const autoSalvages=(c,it)=>!!(c.filter&&c.filter.autoSalv)&&it.rarity===0&&!it.bq&&it.slot!=='charm'&&!it.sockets&&!it.lock;
 function autoSalvage(c,it){const gold=salvageValue(it);c.gold+=gold;return {gold,mats:grantSalvage(c,it)};}
 function grantSalvage(c,it){const g=salvageMats(it),m=matsOf(c);for(const k in g)m[k]+=g[k];return g;}
 function addMats(a,b){for(const k in b)a[k]=(a[k]||0)+b[k];return a;}
@@ -95,7 +95,7 @@ const IMP_SLOPE={life:3.5,res:0.8,regen:0.35};
 // The base one tier up, without changing the item: {tier, base, dmin, dmax, arm, imp}. Current rolls (and Superior's +15%)
 // carry over as a ratio of the base formula, so a well-rolled base stays well rolled.
 function upgradedBase(it){const t=it.tier,t2=t+1,b1=baseLvl(t,it.ilvl),b2=baseLvl(t2,it.ilvl),o={tier:t2};
-  const plain=String(it.base||'').replace(/^Superior /,''),sameIdx=(lists)=>{const i=Math.max(0,lists[t-1].indexOf(plain));return lists[t2-1][Math.min(i,lists[t2-1].length-1)];};
+  const plain=String(it.base||'').replace(/^(Superior |Honed |Exquisite )+/,''),sameIdx=(lists)=>{const i=Math.max(0,lists[t-1].indexOf(plain));return lists[t2-1][Math.min(i,lists[t2-1].length-1)];};
   let base;
   if(it.slot==='weapon'){const W=WEAPONS[it.wt];base=W.bases[t2-W.act];const r=(5+b2*2.4)/(5+b1*2.4);o.dmin=it.dmin*r;o.dmax=it.dmax*r;}
   else if(it.slot==='body'){base=sameIdx(BODY[it.kind].bases);o.arm=it.arm*(6+b2*3)/(6+b1*3);}
@@ -108,7 +108,7 @@ function upgradedBase(it){const t=it.tier,t2=t+1,b1=baseLvl(t,it.ilvl),b2=baseLv
     else if(it.slot==='focus'&&a.k==='spell')a.v+=Math.round(Math.min(10,b2*0.3)-Math.min(10,b1*0.3));
     else if(IMP_SLOPE[a.k])a.v=AFF[a.k].dec?+(a.v+IMP_SLOPE[a.k]*d).toFixed(1):Math.round(a.v+IMP_SLOPE[a.k]*d*(it.slot==='belt'?0.7:1));
     return a;});
-  o.base=(it.sup&&it.rarity===0?'Superior ':'')+base;return o;}
+  o.base=(it.sup&&it.rarity===0?'Superior ':'')+(it.bq?BASE_Q[it.bq].name+' ':'')+base;return o;}
 function applyUpgradedBase(it){const o=upgradedBase(it);Object.assign(it,o);if(it.rarity===0)it.name=it.base;if(it.rarity===3||it.rarity===5)it.tierUp=true;}
 // Base stat lines before → after, for the confirmation popup.
 function upbasePreview(it){const o=upgradedBase(it),rows=[['Base',`${esc(it.base)} (Tier ${TIER_NAME[it.tier-1]})`,`${esc(o.base)} (Tier ${TIER_NAME[o.tier-1]})`]];

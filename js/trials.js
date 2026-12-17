@@ -52,7 +52,7 @@ let trialQuit=0;
 function trialLeave(){if(!trialOn())return false;
   if(Date.now()-trialQuit>4000){trialQuit=Date.now();setPause();toast('Give up the trial?','The key is spent. Tap Town again to leave');}else{trialQuit=0;trialFail('Trial abandoned','');}return true;}
 function trialDone(e){const c=G.char,r=c.mapRun;if(r.done)return;r.done=true;G.portal.active=true;
-  const T=trialsOf(c),first=!T.done[r.trial],was=trialPts(c);T.done[r.trial]=1;
+  const T=trialsOf(c),first=!T.done[r.trial],was=trialPts(c);T.done[r.trial]=1;recipeSync();
   const d=PD(),at=()=>[e.x+rand(-50,50),e.y+rand(-50,50)],act=dropAct(d);
   for(let i=0,n=first?3:2;i<n;i++)dropItem(...at(),rollDrop(c,d+2,3,first&&i===0?3:2,{act,top:true}));
   dropGold(e.x,e.y,d*(first?120:60));

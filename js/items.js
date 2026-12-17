@@ -349,7 +349,7 @@ const KINDS={
 };
 const KIND_DEFAULT={shield:'kite',helm:'greathelm',gloves:'bracers',boots:'treads',belt:'girdle'};
 // The kind of an old item: the kind whose names include its base, else the slot's middle kind.
-function kindOfBase(slot,base){const b=String(base||'').replace(/^(Superior |Mythic )+/,''),K=KINDS[slot];for(const k in K)if(K[k].bases.includes(b))return k;return KIND_DEFAULT[slot];}
+function kindOfBase(slot,base){const b=String(base||'').replace(/^(Superior |Mythic |Honed |Exquisite )+/,''),K=KINDS[slot];for(const k in K)if(K[k].bases.includes(b))return k;return KIND_DEFAULT[slot];}
 // Mythic bases (v1.0.69): only from maps of Tier 5 and up (6% + 1% per tier above 5 of tiered drops). Tier V with 25%
 // stronger base damage or armor and one extra Mythic implicit for its slot. Shown as "Tier V Mythic".
 const MYTH_IMP={quiver:[['aspd',8],['critd',12],['evade',4]],weapon:[['critd',15],['aspd',8],['dmg',12]],shield:[['block',5],['ares',8]],focus:[['spell',12],['cdr',5]],helm:[['maxres',1],['life',60]],
@@ -497,6 +497,7 @@ function genItem(ilvl,cls,boost=0,forceType,minRarity=0,forceWt,tier,forceSet,fo
   // Mythic (maps of Tier 5+): stronger base, one more implicit
   if(MYTH_NEXT&&TIERED.has(slot)&&!U&&!SI&&it.tier===5){it.myth=true;if(it.dmin){it.dmin*=1.25;it.dmax*=1.25;}if(it.arm)it.arm*=1.25;const [k,v]=pick(MYTH_IMP[slot]);it.imp=(it.imp||[]).concat([{k,v,myth:1}]);}
   MYTH_NEXT=false;
+  if(!U&&!SI)rollBaseQ(it); /* recipes.js: Honed and Exquisite bases */ilvl=it.ilvl;
   let n=[0,randi(1,2),rarity===2?rareStats(ilvl):0,4][rarity];if(slot==='ring'||slot==='amulet')n=Math.max(1,n);
   const pool=(TYPES[slot].pool?TYPES[slot].pool.concat(esPool(it)):AFF_KEYS).filter(k=>affCls(k,cls)&&(!AFF[k].myth||it.myth)); // myth stats: Mythic bases only
   const keys=SI?SET_ITEMS[SI].affs.map(k=>spdKey(k,cls)):U?pool.slice().sort(()=>Math.random()-0.5).slice(0,n):pickAffKeys(pool,n,rarity<=1?1:MAX_PRE,rarity<=1?1:MAX_SUF); // magic 1+1, rare up to 3+3
@@ -778,7 +779,7 @@ function power(s){const avg=(s.dmin+s.dmax)/2*s.levelMul;const off=avg*(1+s.dmg/
 // Hidden items stay on the ground but aren't drawn and aren't picked up.
 const filterMin=c=>{const f=c&&c.filter;if(!f||!f.min)return 0;return f.min==='auto'?dropAct(PD())-1:f.min;};
 function lootHidden(it){const c=G.char;if(!it||!it.tier||!c||it.sockets||fzOf(it))return false; /* socketed bases (Runebind material) and fractured items always show */
-  if(it.rarity===0&&!it.myth&&diffHere()===2&&!(c.filter&&c.filter.hellWhites===false))return true; // v1.0.74: plain whites hidden in Hell and maps (Mythic bases always show)
+  if(it.rarity===0&&!it.myth&&!it.bq&&diffHere()===2&&!(c.filter&&c.filter.hellWhites===false))return true; // v1.0.74: plain whites hidden in Hell and maps (Mythic bases always show)
   const min=filterMin(c);if(!min||it.tier>=min)return false;
   return !(c.filter.rares!==false&&it.rarity>=2);}
 // ---------- ground loot comparison (labels and the tooltip for the nearest item) ----------

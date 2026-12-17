@@ -74,7 +74,7 @@ function curBlockBase(k,it){if(!it||it.slot==='charm'||it.rb)return 'Not on char
   const mx=maxSockets(it);if(!mx)return 'This item type cannot hold sockets';
   if(k==='awl')return (it.sockets||0)<mx?null:`Already has ${mx} sockets`;
   if(k==='spindle')return it.socketed&&it.socketed.length?'Unsocket its stones first':mx>1||!it.sockets?null:'Holds only one socket';}
-function curBlock(k,it){if(it&&it.corrupt)return 'Corrupted: it can\'t be changed';if(k==='corrupt')return !it||it.slot==='charm'||it.rb?'Not on charms or Runebinds':null;
+function curBlock(k,it){if(k==='memory')return it&&it.corrupt?'Corrupted: it can\'t be changed':memBlock(it); /* recipes.js */if(it&&it.corrupt)return 'Corrupted: it can\'t be changed';if(k==='corrupt')return !it||it.slot==='charm'||it.rb?'Not on charms or Runebinds':null;
   if(k==='awl'||k==='spindle'||k==='whet')return curBlockBase(k,it);
   if(CURS[k]&&CURS[k].om)return omBlock(k,it);
   if(CURS[k]&&CURS[k].bone)return boneBlock(k,it);
@@ -96,11 +96,13 @@ function curBlock(k,it){if(it&&it.corrupt)return 'Corrupted: it can\'t be change
   if(k==='star')return it.rarity<1?'Only magic and rare items':tieredAffs(it).some(a=>a.t>bestTierFor(it))?null:'Every stat is already at its best tier';
   return 'Unknown';}
 // Applies currency k to the item (pays one). Returns a short text of what happened, or null.
-function useCur(k,it){if(curCount(k)<1||curBlock(k,it))return null;let msg='';const cat=it.cat,om=omOn(k,it)&&(k!=='shard'||omTwo(it));
+function useCur(k,it){if(curCount(k)<1||curBlock(k,it))return null;let msg='';
+  if(k==='memory'){msg=memUse(it);CUR[k]--;if(!CUR[k])delete CUR[k];storeCur();playSfx('chime');return msg;}
+  const before=memOf(it),cat=it.cat,om=omOn(k,it)&&(k!=='shard'||omTwo(it));
   if(CURS[k].om){it.om=k;CUR[k]--;if(!CUR[k])delete CUR[k];storeCur();playSfx('chime');return 'Waiting: it works with the next '+OMENS[CURS[k].om].orb+' on this item';}
   if(CURS[k].cat){it.cat=k;CUR[k]--;if(!CUR[k])delete CUR[k];storeCur();playSfx('chime');return 'Ready: the next Spark, Crown, Shard or Cinder on this item uses it';}
   if(k==='corrupt'){msg=corruptItem(it,om);delete it.om;CUR[k]--;if(!CUR[k])delete CUR[k];storeCur();playSfx(/nothing happened/.test(msg)?'craft_fail':'phase');return msg;}
-  if(k==='splinter')return splUse(it);
+  if(k==='splinter'){msg=splUse(it);if(msg)memSet(it,before);return msg;}
   if(CURS[k].ess)msg=essUse(k,it);
   else if(CURS[k].bone)msg=boneUse(k,it);
   else if(k==='hammer')msg=hammerUse(it,om);
@@ -120,7 +122,7 @@ function useCur(k,it){if(curCount(k)<1||curBlock(k,it))return null;let msg='';co
   else if(k==='star'){const best=bestTierFor(it),a=om?omStar(it):pick(tieredAffs(it).filter(x=>x.t>best));a.t--;a.v=reTier(it,a);msg=`${affText(a,1,it.cls)} rose to T${a.t}`;}
   if(om){msg+=` · ${CURS[it.om].name} used`;delete it.om;}
   if(CRAFTS_ADD.has(k)&&cat){delete it.cat;msg+=` · ${CURS[cat].name} used`;} // a catalyst lasts one craft
-  if(!['awl','spindle','whet','crucible'].includes(k)){delete it.addOpts;if(isCharm(it))it.name=charmName(it);else restat(it);}CUR[k]--;if(!CUR[k])delete CUR[k];storeCur();
+  if(!['awl','spindle','whet','crucible'].includes(k)){delete it.addOpts;if(isCharm(it))it.name=charmName(it);else restat(it);}memSet(it,before);CUR[k]--;if(!CUR[k])delete CUR[k];storeCur();
   if(k==='star')playSfx('unique');else craftSfx();return msg;}
 // ---------- drops ----------
 // Chance per kill (normal, champion pack member, champion, zone boss, act boss: those always drop some), x DIFFS loot.cur.
@@ -152,22 +154,24 @@ tap('curBtn',()=>openCurrency(null));
 // Left: every item you can craft (worn, charm pouch, bag); right: the chosen item's card and the currencies for it.
 let benchSel=null;
 function benchItems(){const c=G.char;return EQ_SLOTS.map(s=>c.equip[s]).concat(c.w2?[c.w2.mainhand,c.w2.offhand]:[]).filter(Boolean).concat(charmsOf(c),c.bag).filter(it=>!it.rb);}
-function openBench(){if(!G.char||G.paused||!G.inTown)return;benchSel=null;$('benchOv').classList.remove('hidden');renderBench();setPause();}
+function openBench(){if(!G.char||G.paused||!G.inTown)return;benchSel=null;recipeSync();$('benchOv').classList.remove('hidden');renderBench();setPause();}
 function closeBench(){$('benchOv').classList.add('hidden');benchSel=null;setPause();}
 function renderBench(){const c=G.char,items=benchItems();if(benchSel&&!items.includes(benchSel))benchSel=null;
   const have=CUR_KEYS.filter(k=>curCount(k)>0);
   $('benchCur').innerHTML=have.length?have.map(k=>`<span title="${CURS[k].name}" style="color:${CURS[k].col}">${CURS[k].ic} ${curCount(k)}</span>`).join(' &nbsp; '):'<span class="fdim">No currency yet: it drops from monsters, more in harder places.</span>';
-  $('benchGrid').innerHTML=items.length?items.map(it=>cellHtml(it).replace('class="cell','class="cell'+(it===benchSel?' sel':''))).join(''):'<p class="fdim" style="grid-column:1/-1">Nothing to craft.</p>';
+  $('benchGrid').innerHTML=items.length?items.map(it=>{let h=cellHtml(it).replace('class="cell','class="cell'+(it===benchSel?' sel':''));const w=baseWorth(it);return w&&w.keep?h.replace(/^(<div[^>]*)>/,'$1 style="box-shadow:inset 0 0 0 2px #f2d04a">'):h;}).join(''):'<p class="fdim" style="grid-column:1/-1">Nothing to craft.</p>';
   [...$('benchGrid').children].forEach((el,i)=>{if(items[i])el.onclick=()=>{benchSel=items[i];renderBench();};});
   const it=benchSel;
-  if(!it){$('benchInfo').innerHTML='<p class="fdim">Pick an item on the left. Currency is shared by all your heroes.</p>'+splForgeHtml();splForgeBind($('benchInfo'));return;} // ev-breach.js
+  if(!it){$('benchInfo').innerHTML='<p class="fdim">Pick an item on the left. Currency is shared by all your heroes.</p>'+splForgeHtml()+recipeHtml(null);splForgeBind($('benchInfo'));return;} // ev-breach.js
   let h=tipCard(it,c);
+  {const w=baseWorth(it);if(w)h+=`<p style="color:${w.keep?'#f2d04a':'#9c8b72'}">${w.text}</p>`;}
   if(it.om&&CURS[it.om])h+=`<div class="slot" data-omoff="1"><div class="ic">${CURS[it.om].ic}</div><div class="info"><b style="color:${CURS[it.om].col}">${CURS[it.om].name} is waiting</b><div>${esc(CURS[it.om].desc)}</div><div class="fdim">Tap to take it back off</div></div></div>`;
   h+=desBench(it)+leBench(it);
   const rows=CUR_KEYS.filter(k=>curCount(k)>0).map(k=>{const C=CURS[k],why=curBlock(k,it);
     return `<div class="slot${why?' unk':' cur-ok'}" data-cur="${k}"><div class="ic" style="color:${C.col}">${C.ic}</div><div class="info"><b style="color:${C.col}">${C.name}</b> <span class="fdim">×${curCount(k)}</span><div>${esc(C.desc)}</div>${why?`<div class="fdim">${esc(why)}</div>`:''}${C.bone&&!why&&desEats(it)?'<div style="color:#ff8a7a">⚠ One random stat will be eaten first</div>':''}${omNote(k,it)?`<div style="color:${CURS[it.om].col}">${esc(omNote(k,it))}</div>`:''}</div></div>`;});
+  h+=recipeHtml(it)+'<h4 style="margin:14px 0 6px;color:#c890ff">✦ Currency</h4>';
   h+=rows.length?rows.join(''):'<p class="fdim">You have no currency.</p>';
-  $('benchInfo').innerHTML=h;
+  $('benchInfo').innerHTML=h;recipeBind($('benchInfo'),it);
   desBind($('benchInfo'),it);leBind($('benchInfo'),it);
   $('benchInfo').querySelectorAll('[data-omoff]').forEach(el=>el.onclick=()=>{omTakeOff(it);saveChar();renderBench();});
   $('benchInfo').querySelectorAll('[data-cur]').forEach(el=>el.onclick=()=>{const k=el.dataset.cur,msg=useCur(k,it);if(!msg)return;
