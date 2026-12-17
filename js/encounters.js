@@ -37,21 +37,25 @@ function affixTick(e,d,dt){const L=affLv(),T=e.affT||(e.affT={});if(!HINT.seen.e
   for(const k of e.affs){
     if(k==='shielded'){if(!(e.shieldT>0)&&ready(k,7-L*0.4)){e.shieldT=1.8+L*0.25;G.fx.push({type:'ring',x:e.x,y:e.y,r0:e.r,r1:e.r+16,t:0,max:0.3,col:'#9ab0ff'});}}
     else if(k==='teleporter'){if(ready(k,6-L*0.5)){if(d>200||d<70){if(blinkNear(e))e.cd=Math.max(e.cd,0.5);}else T[k]=0.4;}}
-    else if(k==='frozen'){if(d<420&&ready(k,5.5-L*0.4)){const p=G.p;affStrike(p.x+rand(-25,25),p.y+rand(-25,25),70+L*4,1.2,e.dmg*0.7,'#bfe8ff',()=>slowPlayer(0.3+L*0.05,1.5),'cres');}}
+    else if(k==='frozen'){if(d<420&&ready(k,5.5-L*0.4)){atkCue(e,AFFIXES[k].name);const p=G.p;affStrike(p.x+rand(-25,25),p.y+rand(-25,25),70+L*4,1.2,e.dmg*0.7,'#bfe8ff',()=>slowPlayer(0.3+L*0.05,1.5),'cres');}}
     else if(k==='summoner'){if(ready(k,9-L*0.6)){const t=minionType(),n=(t==='scarab'?3:2)+(L>=3?1:0);bossSummon(e,t,n,n+2);}}
     else if(k==='molten'){T.molten=(T.molten||0)-dt;if(T.molten<=0){T.molten=0.4;addEHaz(e.x,e.y,26,2.5+L*0.2,e.dmg*0.35,'fire');}}
+    else if(k==='reflect'){const R=e.ref||(e.ref={s:'off',t:rand(1,REF_T.off)});R.t-=dt;if(R.t<=0){R.s={off:'warn',warn:'on',on:'off'}[R.s];R.t=REF_T[R.s];if(R.s==='warn')atkCue(e,AFFIXES[k].name,'warn_reflect');}}
     else if(k==='waller'){if(d<260&&ready(k,8-L*0.5))raiseWall(e,L);}
     // v1.0.85 (ailments.js does the rest): Storm-Charged calls three lightning strikes around you, one after another (they
     // can Shock you); Venomous hits are 60% poison (they can Poison you) and it spits a poison cloud where you stand.
-    else if(k==='storm'){if(d<420&&ready(k,6-L*0.4)){const p=G.p,a0=rand(0,TAU);for(let j=0;j<3;j++){const a=a0+j*TAU/3,x=p.x+Math.cos(a)*(j?45:0),y=p.y+Math.sin(a)*(j?45:0);
+    else if(k==='storm'){if(d<420&&ready(k,6-L*0.4)){atkCue(e,AFFIXES[k].name);const p=G.p,a0=rand(0,TAU);for(let j=0;j<3;j++){const a=a0+j*TAU/3,x=p.x+Math.cos(a)*(j?45:0),y=p.y+Math.sin(a)*(j?45:0);
       later(j*0.3,()=>affStrike(x,y,48+L*3,0.8,e.dmg*0.45,'#ffe24a',null,'lres'));}}}
     else if(k==='venom'){if(!e.elem){e.elem='pres';e.elemS=0.6;}if(d<380&&ready(k,6.5-L*0.4)){const p=G.p,x=p.x,y=p.y,r=55+L*3;
       G.fx.push({type:'tele',x,y,r,t:0,max:0.9,col:'#8ae05a'});later(0.9,()=>{addEHaz(x,y,r,3+L*0.3,e.dmg*0.3,'poison');burst(x,y,16,'#8ae05a',160);});}}
   }
 }
-// Reflects Damage: part of each hit comes back (capped per hit, sent at most 4 times a second).
-function reflectHit(e,dealt){const L=affLv();e.reflAcc=(e.reflAcc||0)+Math.min(dealt*(0.08+0.02*L),e.dmg*0.6);
-  if(G.time-(e.reflLast||-9)<0.25||e.reflAcc<1)return;e.reflLast=G.time;const v=e.reflAcc;e.reflAcc=0;burnPlayer(v,'#ff5ad0',false,'Reflected damage');
+// Reflects Damage: on in spells, after a warning (REF_T: seconds off, warning, on). While it is on, part of each hit comes back
+// (capped per hit, sent at most 4 times a second, and never more than ONE_HIT_CAP of your Life in one second).
+const REF_T={off:3.5,warn:1,on:3};
+function reflectHit(e,dealt){if(!e.ref||e.ref.s!=='on'){e.reflAcc=0;return;}const L=affLv();e.reflAcc=(e.reflAcc||0)+Math.min(dealt*(0.08+0.02*L),e.dmg*0.6);
+  if(G.time-(e.reflLast||-9)<0.25||e.reflAcc<1)return;e.reflLast=G.time;const p=G.p;if(!(Math.abs(G.time-(p.refT??-9))<1)){p.refT=G.time;p.refV=0;}
+  const v=Math.min(e.reflAcc,G.stats.life*ONE_HIT_CAP-p.refV);e.reflAcc=0;if(v<1)return;p.refV+=v;burnPlayer(v,'#ff5ad0',false,'Reflected damage');
   G.fx.push({type:'ring',x:e.x,y:e.y,r0:e.r,r1:e.r+12,t:0,max:0.2,col:'#ff5ad0'});}
 function affixDeath(e){if(hasAff(e,'explodes')){if(G.time-(G.boomT||-9)<1&&(G.boomN=(G.boomN||0)+1)>2)return;if(G.time-(G.boomT||-9)>=1){G.boomT=G.time;G.boomN=1;} /* v1.0.212: at most 2 blasts a second, so a dying pack can't stack them */const L=affLv();affStrike(e.x,e.y,80+L*5,1,e.dmg*(1.1+0.1*L),'#ff6a3a',null,'fres');}}
 // Waller: a short line of stone rises just behind the player (away from the elite), then crumbles.

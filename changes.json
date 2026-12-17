@@ -1,6 +1,7 @@
 {
-  "latest": "1.0.270",
+  "latest": "1.0.271",
   "notes": [
+    {"v":"1.0.271","t":["Heavy enemies and zone bosses show the arc of their swing on the ground: step out of it","Bosses that spray bullets wind up first, with a ring or a cone, the name of the attack and a sound","Spore Toads hiss inside a green circle before their poison cloud appears","Reflects Damage elites warn you first, then reflect for a few seconds at a time (pink ring), and take at most half your Life in a second","Rimeheart: only one of the Glacial Lances can hit you"]},
     {
       "v": "1.0.270",
       "t": [

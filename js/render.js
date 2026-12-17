@@ -64,7 +64,8 @@ function render(){
     ctx.globalAlpha=0.35*a;ctx.fillStyle=poi?'#c8ff70':fr?'#e6f6ff':'#ffc040';ctx.beginPath();ctx.arc(h.x,h.y,h.r*0.55,0,TAU);ctx.fill();}
   ctx.globalAlpha=1;
   drawArena();for(const f of G.fx)if(f.type==='cata')drawCata(f,f.t/f.max);else if(f.type==='nova')drawNova(f,f.t/f.max);else if(f.type==='eclipse')drawEclipse(f,f.t/f.max); /* bossfight.js: shrinking arenas, Cataclysm's safe wedge */
-  for(const e of G.enemies)if(!e.dead&&e.wind>0&&e.tele){ctx.strokeStyle=e.tele.col;ctx.globalAlpha=0.75;ctx.lineWidth=2;ctx.beginPath();ctx.arc(e.x,e.y,e.tele.r,0,TAU);ctx.stroke();ctx.globalAlpha=0.15;ctx.fillStyle=e.tele.col;ctx.fill();ctx.globalAlpha=1;}
+  for(const e of G.enemies)if(!e.dead&&e.wind>0&&e.tele){ctx.strokeStyle=e.tele.col;ctx.globalAlpha=0.75;ctx.lineWidth=2;ctx.beginPath();const H=e.tele.half;if(H){ctx.moveTo(e.x,e.y);ctx.arc(e.x,e.y,e.tele.r,e.tele.a-H,e.tele.a+H);ctx.closePath();}else ctx.arc(e.x,e.y,e.tele.r,0,TAU);ctx.stroke();ctx.globalAlpha=H?0.28:0.15;ctx.fillStyle=e.tele.col;ctx.fill();ctx.globalAlpha=1;}
+  for(const e of G.enemies)if(!e.dead&&e.ref&&e.ref.s!=='off'){const on=e.ref.s==='on';ctx.strokeStyle='#ff5ad0';ctx.lineWidth=on?3:2;ctx.globalAlpha=on?0.9:0.35+0.45*Math.abs(Math.sin(G.time*9));ctx.setLineDash(on?[]:[6,6]);ctx.beginPath();ctx.arc(e.x,e.y,e.r+14,0,TAU);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;} /* Reflects Damage: dashed while it warns, solid while it is on */
   // loot
   ctx.textAlign='center';LABELS.length=0;
   // loot, figures and (angled camera) wall rows, drawn back to front by the y of their foot

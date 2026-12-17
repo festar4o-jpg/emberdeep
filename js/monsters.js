@@ -4,13 +4,25 @@
 // ---------- bosses: each act's boss has its own move set and a second phase below 50% life ----------
 const later=(t,fn)=>G.delayed.push({t,fn,sk:G.sk});
 const bossLater=(e,t,fn)=>{const ph=e.atkPh;later(t,()=>{if(e.dead)return;e.atkPh=ph;try{fn();}finally{e.atkPh=null;}});}; /* atkPh: a phase's name, for the death recap */
+// v1.0.271: an enemy attack announces itself: its name over the attacker and a sound, at most once a second per name.
+function atkCue(e,name,snd){const C=e.cue||(e.cue={});if(!name||Math.abs(G.time-(C[name]??-9))<1||dist(e,G.p)>600)return;
+  C[name]=G.time;playSfx(snd||'warn_small');floatText(e.x,e.y-e.r*2.2,name,'#ff9a6a',true);}
+// A volley: the attacker winds up inside a ring (or, with half, a cone aimed at you), then fire() lets the bullets go.
+function volleyWind(e,name,fire,half){atkCue(e,name);const a=Math.atan2(G.p.y-e.y,G.p.x-e.x);if(half)e.lockA=e.coneA=a;
+  e.wind=0.7;e.busy=0.75;e.tele=half?{r:260,a,half,col:'#ff8a5a'}:{r:e.r+80,col:'#ff8a5a'};e.act=fire;}
+// A heavy swing: the arc it will hit is drawn on the ground and keeps its aim, so stepping out of it is enough.
+function heavySwing(e,T){const a=Math.atan2(G.p.y-e.y,G.p.x-e.x),R=e.r+G.p.r+T.range+14,half=1.05;
+  e.wind=0.6;e.lockA=a;e.tele={r:R,a,half,col:'#ff6a3a'};playSfx('grunt');
+  e.act=()=>{const p=G.p;if(dist(e,p)<R&&Math.abs(angDiff(Math.atan2(p.y-e.y,p.x-e.x),a))<half)dmgPlayer(e.dmg,e,null,'Melee');};}
+// A Spore Toad's death: it hisses inside a green circle before the cloud comes.
+function toadCloud(e){const x=e.x,y=e.y,dps=e.dmg*0.55;playSfx('hiss');G.fx.push({type:'tele',own:1,x,y,r:70,t:0,max:0.8,col:'#9fe04a'}) /* own: drawn in its own colour, green */;later(0.8,()=>addEHaz(x,y,70,4,dps,'poison'));}
 // Telegraphed ground circle: fills up, then hits whoever is inside.
-function groundStrike(e,x,y,r,delay,dmg,col,after){const atk=e.atkPh||e.last||e.atk||'Ground blast';G.fx.push({type:'tele',x,y,r,t:0,max:delay,col});
+function groundStrike(e,x,y,r,delay,dmg,col,after){const atk=e.atkPh||e.last||e.atk||'Ground blast';if(e.type==='boss')atkCue(e,atk);G.fx.push({type:'tele',x,y,r,t:0,max:delay,col});
   later(delay,()=>{if(e.dead)return;const p=G.p;if(Math.hypot(p.x-x,p.y-y)<r+p.r*0.5)dmgPlayer(dmg,e,null,atk);G.fx.push({type:'ring',x,y,r0:r*0.3,r1:r,t:0,max:0.25,col});burst(x,y,12,col,170);if(after)after();});}
 // Telegraphed line from (x,y) along ang: fills up, then hits and chills.
-function lineStrike(e,x,y,ang,len,w,delay,dmg,col){const atk=e.atkPh||e.last||e.atk||'Line blast';G.fx.push({type:'tline',x,y,a:ang,len,w,t:0,max:delay,col});
+function lineStrike(e,x,y,ang,len,w,delay,dmg,col,once){const atk=e.atkPh||e.last||e.atk||'Line blast';if(e.type==='boss')atkCue(e,atk);G.fx.push({type:'tline',x,y,a:ang,len,w,t:0,max:delay,col});
   later(delay,()=>{if(e.dead)return;const p=G.p,dx=p.x-x,dy=p.y-y,al=dx*Math.cos(ang)+dy*Math.sin(ang),pe=Math.abs(-dx*Math.sin(ang)+dy*Math.cos(ang));
-    if(al>-p.r&&al<len+p.r&&pe<w/2+p.r*0.6&&dmgPlayer(dmg,e,null,atk))slowPlayer(0.4,1.2);G.fx.push({type:'lflash',x,y,a:ang,len,w,t:0,max:0.22,col});G.shake=Math.max(G.shake,4);});}
+    if(al>-p.r&&al<len+p.r&&pe<w/2+p.r*0.6&&!(once&&once.hit)){if(once)once.hit=1; /* once: lines from one cast that can hit you only once between them */if(dmgPlayer(dmg,e,null,atk))slowPlayer(0.4,1.2);}G.fx.push({type:'lflash',x,y,a:ang,len,w,t:0,max:0.22,col});G.shake=Math.max(G.shake,4);});}
 function ring(e,n,spd,col,dmg,r,off,gap,extra){for(let k=0;k<n;k++){if(gap&&k<gap)continue;enemyShoot(e,off+k/n*TAU,spd,col,dmg,r,extra);}}
 function bossSummon(e,type,n,cap){const k=Math.min(n,cap-G.enemies.filter(o=>!o.dead&&o.master===e).length);
   for(let i=0;i<k;i++){const a=rand(0,TAU);let x=e.x+Math.cos(a)*(e.r+30),y=e.y+Math.sin(a)*(e.r+30);if(blockedAt(x,y,18)){x=e.x;y=e.y;}
@@ -33,7 +45,8 @@ const BOSSES=[
     {name:'Grave Cleave',snd:'line',w:3,cd:1.4,big:1,fn(e){const a=Math.atan2(G.p.y-e.y,G.p.x-e.x);e.lockA=a;bigAttack(e,1.5,()=>lineStrike(e,e.x-Math.cos(a)*20,e.y-Math.sin(a)*20,a,250,150,1.5,BIG(e)*1.1,'#ff6a3a'));}},
     {name:'Bone Spiral',w:3,cd:1.2,fn(e){const arms=e.phase?2:1,off=rand(0,TAU);e.busy=2.1;for(let i=0;i<24;i++)bossLater(e,i*0.08,()=>{for(let a=0;a<arms;a++)enemyShoot(e,off+i*0.33+a*Math.PI,210,'#e8e0c0',e.dmg*0.5,6);});}},
     {name:'Raise Dead',w:2,cd:2,fn(e){e.wind=0.8;e.tele={r:e.r+30,col:'#9ab0d8'};e.act=()=>{bossSummon(e,'grunt',e.phase?4:3,6);if(e.phase)bossSummon(e,'archer',1,7);};}},
-    {name:'Grave Hands',w:3,cd:1.6,fn(e){const n=e.phase?7:5;e.busy=0.5;for(let i=0;i<n;i++)bossLater(e,i*0.15,()=>{const [x,y]=i===0?[G.p.x,G.p.y]:near(110);groundStrike(e,x,y,58,0.9,e.dmg*0.9,'#9ab0d8');});}}]},
+    {name:'Grave Hands',w:3,cd:1.6,fn(e){const n=e.phase?7:5;e.busy=0.5;const at=[];for(let i=0;i<n;i++)bossLater(e,i*0.15,()=>{let q=i?null:[G.p.x,G.p.y];for(let k=0;k<60&&!q;k++){const c=near(320);if(at.every(o=>Math.hypot(o[0]-c[0],o[1]-c[1])>=116+G.p.r))q=c;}
+        if(!q)return;at.push(q);groundStrike(e,q[0],q[1],58,0.9,e.dmg*0.9,'#9ab0d8');}); /* apart, so they can't stack on one spot */}}]},
   { // Act 2: The Ash Tyrant, a fast brute of chained charges and falling ash
     elem:['lres',0.5],hp:1.45,dmg:1.05,pace:0.95,spd:1.2,enrage:'whips up the sandstorm!',
     vs:{warden:[1.3,'Steel finds the cracks in his ash-hardened hide'],arcanist:[0.75,'Keep your distance: his charges are deadly up close'],ranger:[1.1,'Keep moving: your arrows find him between charges']},
@@ -74,7 +87,7 @@ const BOSSES=[
       {name:'Ice Ward',enter(e){shieldAdds(e,'frostwraith',3,'Rime Warden',2.2);},tick(e,dt){e.snowT=(e.snowT??2)-dt;if(e.snowT<=0){e.snowT=2.6;for(let i=0;i<3;i++)bossLater(e,i*0.2,()=>{const [x,y]=near(220);groundStrike(e,x,y,45,0.8,e.dmg*0.8,'#dff4ff',()=>slowPlayer(0.3,0.8));});}}},
       {name:'Shattering Floor',tick(e,dt){e.shT=(e.shT??1)-dt;if(e.shT<=0){e.shT=e.enraged?1.1:1.6;const [x,y]=Math.random()<0.5?[G.p.x,G.p.y]:near(220);groundStrike(e,x,y,72,1.2,e.dmg*0.9,'#bfe8ff',()=>addEHaz(x,y,72,8,e.dmg*0.35,'frost'));}}}],
     moves:[
-    {name:'Glacial Lances',snd:'line',w:3,cd:1.3,big:1,fn(e){const n=e.phase?5:3,a=Math.atan2(G.p.y-e.y,G.p.x-e.x);bigAttack(e,1.25,()=>{for(let k=0;k<n;k++)lineStrike(e,e.x,e.y,a+(k-(n-1)/2)*0.34,560,50,1.25,BIG(e)*0.8,'#bfe8ff');});}},
+    {name:'Glacial Lances',snd:'line',w:3,cd:1.3,big:1,fn(e){const n=e.phase?5:3,a=Math.atan2(G.p.y-e.y,G.p.x-e.x);bigAttack(e,1.25,()=>{const once={};for(let k=0;k<n;k++)lineStrike(e,e.x,e.y,a+(k-(n-1)/2)*0.34,560,50,1.25,BIG(e)*0.8,'#bfe8ff',once);});}},
     {name:'Avalanche',snd:'slam',w:2,cd:1.4,big:1,fn(e){const x=G.p.x,y=G.p.y;bigAttack(e,1.4,()=>groundStrike(e,x,y,125,1.4,BIG(e),'#dff4ff',()=>{fxCracks(x,y,125,'#bfe8ff');slowPlayer(0.4,1.2);}));}},
     {name:'Frost Ring',w:2,cd:1.2,fn(e){const off=rand(0,TAU);ring(e,24,200,'#bfe8ff',e.dmg*0.5,6,off,0,{slow:0.4});if(e.phase)bossLater(e,0.4,()=>ring(e,24,200,'#bfe8ff',e.dmg*0.5,6,off+TAU/48,0,{slow:0.4}));e.busy=0.6;}},
     {name:'Shardlings',w:2,cd:1.6,fn(e){e.wind=0.8;e.tele={r:e.r+30,col:'#8fd0f8'};e.act=()=>bossSummon(e,'shardling',e.phase?4:3,6);}}]},
@@ -98,6 +111,7 @@ const BOSSES=[
         G.fx.push({type:'ring',x:e.x,y:e.y,r0:115,r1:700,t:0,max:0.6,col:'#ffcc66'});});});}},
     {name:'Flame Wave',w:3,cd:1.3,fn(e){const off=rand(0,TAU);ring(e,30,190,'#ff8a2a',e.dmg*0.42,8,off,6);if(e.phase)bossLater(e,0.6,()=>ring(e,30,190,'#ff8a2a',e.dmg*0.42,8,off+Math.PI,6));e.busy=0.7;}}]}
 ];
+for(const B of BOSSES)for(const m of B.moves)if(['Bone Spiral','Spore Nova','Frost Ring'].includes(m.name)){const f=m.fn;m.fn=e=>volleyWind(e,m.name,()=>f(e));}
 // Rotating fire jets (n directions) from the Cinder King.
 function cinderJets(e,dt,n){e.jetT=(e.jetT||0)-dt;if(e.jetT<=0){e.jetT=0.34;e.jetA=(e.jetA||0)+0.2*(e.jetDir||1);for(let k=0;k<n;k++)enemyShoot(e,e.jetA+k*TAU/n,220,'#ffb040',e.dmg*0.18,6);}}
 function blinkNear(e){const p=G.p;for(let k=0;k<20;k++){const a=rand(0,TAU),r=rand(110,160),x=p.x+Math.cos(a)*r,y=p.y+Math.sin(a)*r,ti=tileIdx(x,y);
@@ -115,7 +129,7 @@ function blinkAway(e){const p=G.p;for(let k=0;k<20;k++){const a=rand(0,TAU),r=ra
   if(x<TILE||y<TILE||x>(MW-1)*TILE||y>(MH-1)*TILE||blockedAt(x,y,e.r+2)||G.terrain[ti]!==0||!(G.flow[ti]>=0))continue;
   burst(e.x,e.y,14,'#e8c890',150);G.fx.push({type:'ring',x:e.x,y:e.y,r0:4,r1:30,t:0,max:0.25,col:'#f0c878'});e.x=x;e.y=y;burst(x,y,14,'#e8c890',150);return true;}return false;}
 const AI={
-  melee(e,T,d,toP,step,chase,cdm){if(d>e.r+G.p.r+T.range)chase();else if(e.cd<=0){e.wind=T.heavy?0.45:0.35;e.cd=T.cd*cdm;}},
+  melee(e,T,d,toP,step,chase,cdm){if(d>e.r+G.p.r+T.range)chase();else if(e.cd<=0){if(T.heavy)heavySwing(e,T);else e.wind=0.35;e.cd=T.cd*cdm;}},
   // scarabs: fast, weaving approach in swarms, quick nips
   swarm(e,T,d,toP,step,chase,cdm){if(d>e.r+G.p.r+T.range){step((d<TILE*1.6?toP:(flowDir(e)??toP))+Math.sin(G.time*9+e.seed)*0.7,1);}else if(e.cd<=0){e.wind=0.18;e.cd=T.cd*cdm;}},
   ranged(e,T,d,toP,step,chase,cdm){if(d>240)chase();else if(d<140)step(toP+Math.PI,0.8);if(d<T.range&&e.cd<=0){eShoot(e,toP);e.cd=T.cd*cdm*rand(0.8,1.2);}},
@@ -133,22 +147,22 @@ const AI={
   // sandworm: tunnels unseen, erupts under you, bites a while, burrows again
   burrow(e,T,d,toP,step,chase,cdm,dt){e.stateT-=dt;
     if(e.under){chase();if(Math.random()<dt*10)G.parts.push({x:e.x+rand(-12,12),y:e.y+rand(-6,6),vx:rand(-30,30),vy:-rand(20,50),life:0.4,max:0.4,col:'#a8875a',s:3});
-      if(d<55||e.stateT<=0&&d<200){e.wind=0.7;e.tele={r:75,col:'#d8a860'};e.act=()=>{e.under=false;e.hidden=false;e.stateT=rand(2.4,3.2);G.shake=Math.max(G.shake,7);burst(e.x,e.y,24,'#b89058',220);
+      if(d<55||e.stateT<=0&&d<200){e.wind=0.7;atkCue(e,'Burrow','rumble');e.tele={r:75,col:'#d8a860'};e.act=()=>{e.under=false;e.hidden=false;e.stateT=rand(2.4,3.2);G.shake=Math.max(G.shake,7);burst(e.x,e.y,24,'#b89058',220);
         if(dist(e,G.p)<75+G.p.r)dmgPlayer(e.dmg*1.4,e,null,'Burrow');};}
       return;}
     if(e.stateT<=0){e.under=true;e.hidden=true;e.stateT=rand(2.5,4);burst(e.x,e.y,16,'#a8875a',160);return;}
-    if(d<=e.r+G.p.r+T.range+6){if(e.cd<=0){e.wind=0.4;e.cd=T.cd*cdm;}}else step(toP,0.35);},
+    if(d<=e.r+G.p.r+T.range+6){if(e.cd<=0){heavySwing(e,T);e.cd=T.cd*cdm;}}else step(toP,0.35);},
   // spore toad: approaches in hops
   hop(e,T,d,toP,step,chase,cdm,dt){if(e.hopT>0){e.hopT-=dt;moveEnt(e,e.hvx*dt,e.hvy*dt);return;}
     if(d<=e.r+G.p.r+T.range){if(e.cd<=0){e.wind=0.3;e.cd=T.cd*cdm;}return;}
     e.hopCd=(e.hopCd||0)-dt;if(e.hopCd<=0){const a=d<TILE*1.6?toP:(flowDir(e)??toP),sp=e.spd*2.8;e.hvx=Math.cos(a)*sp;e.hvy=Math.sin(a)*sp;e.hopT=0.32;e.hopCd=rand(0.45,0.85);}},
   // vine lasher: rooted; lashes the ground up close, thorn volleys at range
   turret(e,T,d,toP,step,chase,cdm){if(e.cd>0)return;
-    if(d<85+G.p.r){e.wind=0.45;e.tele={r:90,col:'#9fd060'};e.act=()=>{if(dist(e,G.p)<90+G.p.r)dmgPlayer(e.dmg*1.3,e,null,'Lash');G.fx.push({type:'ring',x:e.x,y:e.y,r0:10,r1:90,t:0,max:0.25,col:'#9fd060'});};e.cd=T.cd*cdm;}
+    if(d<85+G.p.r){e.wind=0.75;e.tele={r:90,col:'#9fd060'};e.act=()=>{if(dist(e,G.p)<90+G.p.r)dmgPlayer(e.dmg*1.3,e,null,'Lash');G.fx.push({type:'ring',x:e.x,y:e.y,r0:10,r1:90,t:0,max:0.25,col:'#9fd060'});};e.cd=T.cd*cdm;}
     else if(d<T.range){eShoot(e,toP);e.cd=T.cd*cdm*rand(0.85,1.15);}},
   // ice golem: slow, armored, telegraphed ground slam that chills
   golem(e,T,d,toP,step,chase,cdm){if(d>e.r+G.p.r+T.range+20)chase();
-    else if(e.cd<=0){e.wind=0.75;e.tele={r:95,col:'#bfe8ff'};e.act=()=>{if(dist(e,G.p)<95+G.p.r&&dmgPlayer(e.dmg,e,null,'Slam'))slowPlayer(0.3,1);G.shake=Math.max(G.shake,8);
+    else if(e.cd<=0){e.wind=0.75;atkCue(e,'Slam');e.tele={r:95,col:'#bfe8ff'};e.act=()=>{if(dist(e,G.p)<95+G.p.r&&dmgPlayer(e.dmg,e,null,'Slam'))slowPlayer(0.3,1);G.shake=Math.max(G.shake,8);
       G.fx.push({type:'ring',x:e.x,y:e.y,r0:10,r1:95,t:0,max:0.3,col:'#bfe8ff'});burst(e.x,e.y,16,'#dff4ff',180);};e.cd=T.cd*cdm;}},
   // summoner: hangs back and calls imps (max 5 alive per summoner)
   summon(e,T,d,toP,step,chase,cdm){if(d>340)chase();else if(d<220)step(toP+Math.PI,0.8);else step(toP+Math.PI/2*e.dir,0.3);

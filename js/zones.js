@@ -92,10 +92,12 @@ const ZB_MOVES={
   lanterns(e){e.busy=1;ring(e,10,140,'#ffcc66',e.dmg*0.7,8,rand(0,TAU));bossLater(e,0.5,()=>ring(e,10,140,'#ffcc66',e.dmg*0.7,8,rand(0,TAU)));},
   chill(e){e.busy=0.7;ring(e,16,190,'#bfe8ff',e.dmg*0.6,6,rand(0,TAU),0,{slow:0.4});}
 };
+// Moves whose bullets leave from the boss itself: they wind up first (monsters.js volleyWind).
+const ZB_VOLLEY=new Set(['sandspray','feathers','chill','tide','spiral','lanterns','hex','bellows','sentinels','lavatrail']);
 AI.zboss=(e,T,d,toP,step,chase,cdm)=>{const B=ZBOSS[e.zb];if(e.busy>0)return;
-  if(e.cd<=0&&d<520){const mv=e.moves||B.moves,m=mv[e.mv=((e.mv||0)+1)%mv.length];e.atk=zbName(m);ZB_MOVES[m](e);e.cd=2.6*cdm;return;}
+  if(e.cd<=0&&d<520){const mv=e.moves||B.moves,m=mv[e.mv=((e.mv||0)+1)%mv.length];e.atk=zbName(m);if(ZB_VOLLEY.has(m))volleyWind(e,e.atk,()=>ZB_MOVES[m](e),m==='sandspray'&&0.5);else{atkCue(e,e.atk);ZB_MOVES[m](e);}e.cd=2.6*cdm;return;}
   if(B.ranged&&d<180){step(toP+Math.PI,0.7);return;}
-  if(d>e.r+G.p.r+24)chase();else if(!(e.swing>0)){e.wind=0.5;e.act=null;e.swing=1;bossLater(e,1.2,()=>{e.swing=0;});}};
+  if(d>e.r+G.p.r+24)chase();else if(!(e.swing>0)){heavySwing(e,T);e.swing=1;bossLater(e,1.2,()=>{e.swing=0;});}};
 AI.nest=(e,T,d,toP,step,chase,cdm,dt)=>{e.face+=0.01;e.spawnCd=(e.spawnCd??2)-(dt||0.033);if(d<520&&e.spawnCd<=0&&G.enemies.filter(o=>!o.dead&&o.master===e).length<5){e.spawnCd=4.5;
   const types=ACTS[actIdx(G.depth)].roster.map(r=>r[0]);const m=makeEnemy(types[0],e.x+rand(-30,30),e.y+rand(-30,30),G.depth,false,e.pack,null);m.aggro=true;m.master=e;m.spawnT=0.4;G.enemies.push(m);burst(m.x,m.y,10,'#6a5a3a',120);}};
 // ---------- layouts ----------

@@ -163,7 +163,7 @@ const aimAt=e=>Math.atan2(G.p.y-e.y,G.p.x-e.x);
 Object.assign(ZB_MOVES,{
   // sinks into the sand and bursts up under you
   erupt(e){const p=G.p,x=p.x,y=p.y;e.busy=1.5;burst(e.x,e.y,20,'#a08050',160);groundStrike(e,x,y,72,1.1,e.dmg*1.9,'#d8b070',()=>{if(!blockedAt(x,y,e.r)){e.x=x;e.y=y;}G.shake=Math.max(G.shake,9);burst(x,y,30,'#c8a060',220);});},
-  sandspray(e){e.busy=0.9;for(let w=0;w<2;w++)bossLater(e,w*0.4,()=>{const a=aimAt(e);for(let k=-3;k<=3;k++)enemyShoot(e,a+k*0.14,250,'#e0c080',e.dmg*0.55,6,{slow:0.3});});},
+  sandspray(e){e.busy=0.9;for(let w=0;w<2;w++)bossLater(e,w*0.4,()=>{const a=e.coneA??aimAt(e);for(let k=-3;k<=3;k++)enemyShoot(e,a+k*0.14,250,'#e0c080',e.dmg*0.55,6,{slow:0.3});});},
   // three diving swoops along telegraphed lines
   divebomb(e){e.busy=2.4;for(let i=0;i<3;i++)bossLater(e,i*0.75,()=>{const a=aimAt(e),L=300;lineStrike(e,e.x,e.y,a,L,46,0.6,e.dmg*1.5,'#d8c8a0');
     bossLater(e,0.6,()=>{moveEnt(e,Math.cos(a)*L*0.85,Math.sin(a)*L*0.85);burst(e.x,e.y,14,'#c8b890',150);});});},
@@ -182,7 +182,7 @@ Object.assign(ZB_MOVES,{
       for(let k=0;k<3;k++){const m=makeEnemy('scarab',x+rand(-14,14),y+rand(-14,14),G.depth,false,e.pack);if(blockedAt(m.x,m.y,m.r)){m.x=x;m.y=y;}m.aggro=true;m.master=e;m.summoned=true;m.spawnT=0.3;G.enemies.push(m);}burst(x,y,12,'#d8e090',140);});}},
   acid(e){e.busy=0.8;for(let i=0;i<4;i++)bossLater(e,i*0.18,()=>{const [x,y]=i?near(150):[G.p.x,G.p.y];groundStrike(e,x,y,52,0.9,e.dmg*1,'#9fe04a',()=>addEHaz(x,y,46,4.5,e.dmg*0.35,'poison'));});},
   // two spinning blade sweeps, closing in between them
-  whirl(e){e.busy=1.8;for(let i=0;i<2;i++)bossLater(e,i*0.9,()=>{const a=aimAt(e),d=Math.min(160,Math.hypot(G.p.x-e.x,G.p.y-e.y)*0.6);moveEnt(e,Math.cos(a)*d,Math.sin(a)*d);groundStrike(e,e.x,e.y,115,0.6,e.dmg*1.4,'#e8e0d0');});},
+  whirl(e){e.busy=2.4;for(let i=0;i<2;i++)bossLater(e,i*1.2,()=>{const a=aimAt(e),d=Math.min(160,Math.hypot(G.p.x-e.x,G.p.y-e.y)*0.6);moveEnt(e,Math.cos(a)*d,Math.sin(a)*d);groundStrike(e,e.x,e.y,115,0.9,e.dmg*1.4,'#e8e0d0');});},
   traps(e){e.busy=0.7;const p=G.p;for(let k=0;k<6;k++){const a=k/6*TAU+rand(-0.2,0.2),r=rand(70,150),x=p.x+Math.cos(a)*r,y=p.y+Math.sin(a)*r;if(wallAt(Math.floor(x/TILE),Math.floor(y/TILE)))continue;
     groundStrike(e,x,y,40,1.1,e.dmg*1.1,'#b0a090',()=>addEHaz(x,y,34,5,e.dmg*0.3,'poison'));}}
 });

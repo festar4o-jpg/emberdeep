@@ -45,7 +45,7 @@ function aggroPack(e){if(e.aggro)return;for(const o of G.enemies)if(o.pack===e.p
 function killEnemy(e){
   e.dead=true;if(e.type==='boss'||e.zb)leFill(); /* lastember.js */if(e.type!=='boss')playSfx(['bone','ice','chitin'].includes(matOf(e))?'shatter':'kill');stainFloor(e);addCorpse(e);/* fx.js: a stain painted into the map */G.char.kills=(G.char.kills||0)+1;burst(e.x,e.y-bodyLift(e),e.type==='boss'?60:14,e.type==='boss'?'#ff5a3a':'#5a1a1a',e.type==='boss'?320:160);deathFx(e); /* fx.js: from the body, and its spirit rises */
   const T0=ETYPES[e.type];
-  if(T0.cloud)addEHaz(e.x,e.y,70,4,e.dmg*0.55,'poison'); // spore toads burst into a poison cloud
+  if(T0.cloud)toadCloud(e); // spore toads burst into a poison cloud
   affixDeath(e);
   if(hasPw('bloodrage'))healPlayer(G.stats.life*0.02,true);
   if(hasPw('plagueSpread'))plagueSpread(e); // uniques.js: Plaguebearer's Locket

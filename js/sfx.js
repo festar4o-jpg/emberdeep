@@ -42,6 +42,12 @@ const SFX={
   warn_line:(a,t)=>{tone(a,120,t,0.7,0.1,'sawtooth',320);tone(a,180,t+0.05,0.6,0.04,'sawtooth',480);},
   warn_slam:(a,t)=>{for(const d of [0,0.28]){tone(a,70,t+d,0.35,0.16,'sine',40);noise(a,t+d,0.2,0.1,'lowpass',400,100,1);}tone(a,98,t,0.5,0.05,'sawtooth');},
   warn_room:(a,t)=>{for(const f of [82,123,185])tone(a,f,t,1.6,0.06,'sawtooth');tone(a,370,t+0.2,1.3,0.03,'triangle');},
+  // v1.0.271: smaller warnings: a marked attack, a heavy swing, a toad about to burst, something under the sand, reflection turning on
+  warn_small:(a,t)=>{tone(a,196,t,0.4,0.07,'sawtooth',130);tone(a,294,t+0.03,0.3,0.03,'triangle');},
+  grunt:(a,t)=>{tone(a,vr(130),t,0.32,0.09,'sawtooth',75);noise(a,t,0.28,0.06,'lowpass',600,180,1,0.04);},
+  hiss:(a,t)=>{noise(a,t,0.8,0.12,'highpass',2500,6500,1,0.35);},
+  rumble:(a,t)=>{noise(a,t,0.75,0.2,'lowpass',160,420,1,0.3);tone(a,42,t,0.75,0.15,'sine',70);},
+  warn_reflect:(a,t)=>{for(const d of [0,0.22,0.44]){tone(a,1245,t+d,0.3,0.05,'triangle');tone(a,1865,t+d,0.25,0.025);}},
   // v1.0.172: boss entrances, one per act: a tolling bell, a rising wind, a wet burst, an ice crack, a deep boom
   entry_bell:(a,t)=>{for(const d of [0,0.9,1.8]){tone(a,196,t+d,1.6,0.1,'sine');tone(a,392,t+d,1.2,0.04,'sine');tone(a,59,t+d,0.5,0.12,'sine',40);}},
   entry_wind:(a,t)=>{noise(a,t,2.2,0.2,'bandpass',300,1800,1.5,0.6);tone(a,60,t,1.8,0.12,'sawtooth',90);},
@@ -127,9 +133,9 @@ const equipSfx=it=>playSfx(['ring','amulet','charm'].includes(it.slot)?'eq_soft'
 function craftSfx(){playSfx('hammer');playSfx('craft_ok',0.34);}
 // Minimum seconds between two plays of the same sound (anything not listed: 0.06).
 const GAP={swing:0.05,heavy:0.08,stab:0.05,flesh:0.045,bone:0.045,armor:0.06,ice:0.05,chitin:0.045,sap:0.05,magma:0.06,crit:0.06,kill:0.05,shatter:0.08,hurt:0.12,
-  heart:0.5,gold:0.09,pickup:0.05,click:0.04,hammer:0.3,craft_ok:0.3,craft_fail:0.3,coin_drop:0.15,chime:0.15,warn:0.3,warn_line:0.3,warn_slam:0.3,warn_room:0.3,levelup:0.5,unique:0.5,set:0.5};
+  heart:0.5,gold:0.09,pickup:0.05,click:0.04,hammer:0.3,craft_ok:0.3,craft_fail:0.3,coin_drop:0.15,chime:0.15,warn:0.3,warn_line:0.3,warn_slam:0.3,warn_room:0.3,warn_small:0.3,grunt:0.25,hiss:0.25,rumble:0.4,warn_reflect:0.6,levelup:0.5,unique:0.5,set:0.5};
 // Sounds that may cut in even when the voice limit is reached.
-const SFX_MUST=new Set(['grail','unique','set','rare','rune','warn','warn_line','warn_slam','warn_room','entry_bell','entry_wind','entry_squelch','entry_crack','entry_boom','phase','levelup','death','bossdie','portal']);
+const SFX_MUST=new Set(['grail','unique','set','rare','rune','warn','warn_line','warn_slam','warn_room','warn_small','warn_reflect','entry_bell','entry_wind','entry_squelch','entry_crack','entry_boom','phase','levelup','death','bossdie','portal']);
 // Recorded sounds (CC0, art/sfx/: one file holding every clip, packed by tools/sfx/build.sh from tools/sfx/clips.txt).
 // A key with clips (flesh1, flesh2...) plays one at random, a little re-pitched; keys without clips, and every key until
 // the file has loaded (or when it can't), use the synth above (MIX keys: both). THUMP keys get a low synth thump underneath, for weight.
