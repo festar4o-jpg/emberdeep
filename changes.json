@@ -1,6 +1,13 @@
 {
-  "latest": "1.0.265",
+  "latest": "1.0.266",
   "notes": [
+    {
+      "v": "1.0.266",
+      "t": [
+        "New in Atlas maps: Buried Relics. Tap Charge, then tap the ground to lay up to 6 explosives in a line over the mounds. Undo and Detonate are under your right thumb",
+        "Every mound the line crosses blows open and monsters climb out. They drop relics, which you spend at the new Relic merchant on the Atlas screen"
+      ]
+    },
     {
       "v": "1.0.265",
       "t": [

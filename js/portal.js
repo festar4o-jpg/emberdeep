@@ -86,7 +86,7 @@ function portalTick(dt){const p=G.p,C=p.tpCast;
     else{C.t+=dt;if(Math.random()<dt*30){const a=rand(0,TAU);G.parts.push({x:p.x+Math.cos(a)*26,y:p.y+Math.sin(a)*12,vx:-Math.cos(a)*20,vy:-40,life:0.5,max:0.5,col:'#8ac8ff',s:3});}
       if(C.t>=TP_CAST){p.tpCast=null;openPortal();return;}}}
   const T=G.tpBack;G.atTp=!!(G.inTown&&T&&!p.dead&&Math.hypot(p.x-T.x,p.y-T.y)<60);
-  const b=$('tpBtn');b.classList.toggle('hidden',!!G.inTown);b.classList.toggle('locked',bossFightOn());
+  digUI(); /* ev-relics.js: its buttons go away in town */const b=$('tpBtn');b.classList.toggle('hidden',!!G.inTown);b.classList.toggle('locked',bossFightOn());
   b.querySelector('.cd').style.setProperty('--p',p.tpCast?1-p.tpCast.t/TP_CAST:0);}
 // The return portal sits just below the stash (towns.js keeps the spot clear).
 function placeTpBack(){const c=G.char;G.tpBack=G.inTown&&G.stash&&c.tp&&ZONES[c.tp.zid]&&hasInstance(c.tp.zid)?{x:G.stash.x,y:G.stash.y+3*TILE,zid:c.tp.zid}:null;}

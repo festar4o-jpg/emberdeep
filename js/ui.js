@@ -80,14 +80,14 @@ function joyMove(x,y){const R=joyR(),m=R*1.2+6;let vx=x-joy.ox,vy=y-joy.oy,l=Mat
 function joyEnd(){joy.active=false;joy.id=null;joy.dx=joy.dy=0;placeJoy(null);}
 const hasTouch=(list,id)=>{for(const t of list)if(t.identifier===id)return true;return false;};
 cv.addEventListener('touchstart',ev=>{ev.preventDefault();if(joy.active&&joy.id!=null&&!hasTouch(ev.touches,joy.id))joyEnd(); // lost its touchend
-  for(const t of ev.changedTouches)joyStart(t.identifier,t.clientX,t.clientY);},{passive:false});
+  for(const t of ev.changedTouches)if(!digTap(t.clientX,t.clientY))/* ev-relics.js */joyStart(t.identifier,t.clientX,t.clientY);},{passive:false});
 addEventListener('touchmove',ev=>{if(!joy.active||joy.id==null)return;if(!hasTouch(ev.touches,joy.id)){joyEnd();return;}
   for(const t of ev.changedTouches)if(t.identifier===joy.id)joyMove(t.clientX,t.clientY);},{passive:true});
 const joyTouchEnd=ev=>{if(joy.id==null)return;if(hasTouch(ev.changedTouches,joy.id)||!hasTouch(ev.touches,joy.id))joyEnd();};
 addEventListener('touchend',joyTouchEnd);addEventListener('touchcancel',joyTouchEnd);
 addEventListener('blur',()=>releaseInputs());addEventListener('pagehide',()=>releaseInputs());
 let mouseJoy=false;
-cv.addEventListener('mousedown',ev=>{if(joyStart('mouse',ev.clientX,ev.clientY))mouseJoy=true;});
+cv.addEventListener('mousedown',ev=>{if(digTap(ev.clientX,ev.clientY))return;if(joyStart('mouse',ev.clientX,ev.clientY))mouseJoy=true;});
 addEventListener('mousemove',ev=>{if(mouseJoy)joyMove(ev.clientX,ev.clientY);});
 addEventListener('mouseup',()=>{if(mouseJoy){mouseJoy=false;joyEnd();}});
 addEventListener('keydown',ev=>{if(document.activeElement&&document.activeElement.tagName==='INPUT')return;

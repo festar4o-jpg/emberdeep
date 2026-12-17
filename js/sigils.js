@@ -155,11 +155,12 @@ function renderMapDevice(){const c=G.char,r=c.mapRun,M=c.maps||{done:0,best:0};
     if($('mapBack'))$('mapBack').onclick=()=>{closeMapDevice();closeWay();regMapZone(r);startZone('map',hasInstance('map')?'tp':'fresh');};
     if($('mapQuit'))$('mapQuit').onclick=()=>{endMap('abandon');renderMapDevice();};return;}
   if(mapTab==='help'){$('mapList').innerHTML=MAP_HELP;$('mapInfo').innerHTML='';$('mapInfo').style.display='none';return;}
-  if(mapTab==='atlas'||mapTab==='tree'||mapTab==='eng'){$('mapList').innerHTML=open+(mapTab==='atlas'?sunRow(c)+renderAtlas():mapTab==='eng'?renderEngs():renderTree());$('mapInfo').innerHTML='';$('mapInfo').style.display='none';
+  if(mapTab==='atlas'||mapTab==='tree'||mapTab==='eng'){$('mapList').innerHTML=open+(mapTab==='atlas'?`<div class="row" style="margin:0 0 6px"><div class="btn sm" id="relicGo">🏺 Relic merchant · ${relics(c)}</div></div>`+sunRow(c)+renderAtlas():mapTab==='eng'?renderEngs():renderTree());$('mapInfo').innerHTML='';$('mapInfo').style.display='none';
     $('mapList').querySelectorAll('[data-n]').forEach(el=>el.onclick=()=>{atlasSel=+el.dataset.n;const sc=$('mapList').querySelector('.atlasview'),st=sc?sc.scrollLeft:0,tp=sc?sc.scrollTop:0;renderMapDevice();const s2=$('mapList').querySelector('.atlasview');if(s2){s2.scrollLeft=st;s2.scrollTop=tp;}});
     $('mapList').querySelectorAll('[data-pick]').forEach(el=>el.onclick=()=>{mapSel=SIGILS[+el.dataset.pick];renderMapDevice();});
     if($('atlasGo'))$('atlasGo').onclick=()=>{if(!mapSel||!openMap(mapSel,atlasSel))toast('Can\'t open it','Finish or abandon your open map first');};
     $('mapList').querySelectorAll('[data-eng]').forEach(el=>el.onclick=()=>{if(placeEng(c,atlasSel,ENGS[+el.dataset.eng])){toast('Engraving placed','It changes the maps around this Beacon');renderMapDevice();}});
+    if($('relicGo'))$('relicGo').onclick=()=>evShop('relics');
     if($('sunGo'))$('sunGo').onclick=()=>{if(!openSun())toast('The crater stays shut','One fragment of each kind, and no open map');};
     if($('engTake'))$('engTake').onclick=()=>{if(takeEng(c,atlasSel))renderMapDevice();};
     $('mapList').querySelectorAll('[data-t]').forEach(el=>el.onclick=()=>{if(treeTake(c,el.dataset.t)){toast('Atlas tree',ATLAS_TREE.find(x=>x.id===el.dataset.t).name);renderMapDevice();}});
@@ -258,7 +259,7 @@ const MAP_HELP=`<div class="pinfo maphelp">
 <p>• <b>Atlas points</b> (special nodes, and every 4 new plain nodes) buy passives in the Atlas tree.</p>
 <p>• <b>Beacons ▲:</b> clear one, then put in an Engraving (map bosses drop them) to boost every map within 2 steps for a while.</p>
 <p>• <b>Citadels ♜</b> hold three guardians. Each drops a Fragment; with all three, open the crater of <b>The Hollow Sun</b>. They drop chase uniques found nowhere else.</p>
-<p>• <b>Events:</b> every Atlas map holds an event, sometimes two. 🔥 <b>Ember Breach</b>: open the crack, kill inside it until its boss comes. Its splinters craft rings, amulets and belts at the Crafting Bench. 🌫️ <b>Ash Fog</b>: touch the mirror and walk into the fog, deeper is harder and pays more. 100 fog shards bring its boss. 🩸 <b>Blood Rites</b>: win the fights at the altars for tribute, and spend it in the shop that opens when the map boss falls.</p>
+<p>• <b>Events:</b> every Atlas map holds an event, sometimes two. 🔥 <b>Ember Breach</b>: open the crack, kill inside it until its boss comes. Its splinters craft rings, amulets and belts at the Crafting Bench. 🌫️ <b>Ash Fog</b>: touch the mirror and walk into the fog, deeper is harder and pays more. 100 fog shards bring its boss. 🩸 <b>Blood Rites</b>: win the fights at the altars for tribute, and spend it in the shop that opens when the map boss falls. 🏺 <b>Buried Relics</b>: lay a line of explosives over the mounds and detonate. Spend the relics at the relic merchant on the Atlas tab.</p>
 <p>• The Endless Depths stay open as always.</p></div>`;
 function setMapTab(t){mapTab=t;renderMapDevice();}
 function renderAtlas(){const c=G.char,A=atlasOf(c),g=atlasGraph(A.seed),N=g.nodes,vis=N.filter(n=>nodeOpen(c,n.id));

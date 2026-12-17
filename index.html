@@ -52,6 +52,11 @@
   <div id="smithBtn" class="pe btn hidden bi i-smith">Smith</div>
   <div id="benchBtn" class="pe btn hidden bi i-bench">Crafting Bench</div>
   <div id="wayBtn" class="pe btn hidden bi i-way">Waystone</div>
+  <div id="digBar" class="pe hidden" style="position:absolute;right:max(12px,env(safe-area-inset-right));bottom:12px;z-index:6;width:220px;display:flex;flex-direction:column;gap:8px;padding:10px;border-radius:14px;background:rgba(10,7,5,.94);border:1px solid #6a5236">
+    <div id="digN" class="fdim" style="text-align:center"></div>
+    <div class="btn" id="digGo" style="min-height:58px;display:flex;align-items:center;justify-content:center;color:#ffb040"></div>
+    <div style="display:flex;gap:8px"><div class="btn" id="digUndo" style="flex:1;min-height:48px;display:flex;align-items:center;justify-content:center">Undo</div><div class="btn" id="digX" style="flex:1;min-height:48px;display:flex;align-items:center;justify-content:center">Cancel</div></div>
+  </div>
   <div id="useBtn" class="pe btn hidden bi i-use"></div>
 </div>
 <div id="toast"></div><div id="flash"></div>
@@ -209,7 +214,7 @@
   </div></div>
   <div class="btn wide" id="benchClose">Close</div>
 </div></div>
-<div id="evOv" class="overlay hidden"><div class="panel two">
+<div id="evOv" class="overlay hidden" style="z-index:13"><div class="panel two">
   <h2 id="evTitle"></h2>
   <p class="sub" style="margin-bottom:8px" id="evSub"></p>
   <div class="cols"><div class="col" id="evList" style="max-height:calc(100vh - 185px);overflow-y:auto"></div><div class="col" style="max-height:calc(100vh - 185px);overflow-y:auto"><div class="pinfo" id="evInfo"></div></div></div>
@@ -447,7 +452,7 @@
 <script src="js/sigils.js"></script>
 <script src="js/pinnacle.js"></script>
 <script src="js/rifts.js"></script>
-<script src="js/trials.js"></script><script src="js/events.js"></script><script src="js/ev-breach.js"></script><script src="js/ev-fog.js"></script><script src="js/ev-rites.js"></script><script src="js/curses.js"></script>
+<script src="js/trials.js"></script><script src="js/events.js"></script><script src="js/ev-breach.js"></script><script src="js/ev-fog.js"></script><script src="js/ev-rites.js"></script><script src="js/ev-relics.js"></script><script src="js/curses.js"></script>
 <script src="js/embers.js"></script>
 <script src="js/backup.js"></script>
 <script src="js/perf.js"></script>
