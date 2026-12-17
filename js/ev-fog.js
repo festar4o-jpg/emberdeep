@@ -33,7 +33,7 @@ EVENTS.fog={name:'Ash Fog',ic:'🌫️',col:'#b8b0d0',
   bossTick(e,dt){e.evT=(e.evT??2.5)-dt;if(e.evT>0)return;e.evT=4.5;const p=G.p,a0=rand(0,TAU);
     affStrike(p.x,p.y,85,1.2,e.dmg*0.9,'#b8b0d0',()=>slowPlayer(0.3,1.5),'cres');
     for(let k=0;k<5;k++){const a=a0+k*TAU/5;affStrike(p.x+Math.cos(a)*185,p.y+Math.sin(a)*185,70,1.5,e.dmg*0.7,'#8a7ab8',null,'cres');}},
-  bossDown(f,e){if(f&&f.state!=='open')return;if(f)f.state='over';if(!evFinish('fog'))return;
+  bossDown(f,e){if(f&&f.state!=='open')return;if(f)f.state='over';if(!evFinish('fog'))return;sigDrop('fog',e);
     const c=G.char,d=PD(),uq=Math.random()<(masterOn('f_uniq')?0.8:0.6);atlasOf(c).shards=0;
     for(let k=0,n=masterOn('f_twin')?5:3;k<n;k++)dropItem(e.x+rand(-50,50),e.y+rand(-50,50),rollDrop(c,d+3,3,k===0&&uq?3:2,{act:dropAct(d),top:true}));
     dropCurrency(e,'boss');saveChar();toast('The fog lifts','The Hollow Reflection is broken');playSfx('levelup');},

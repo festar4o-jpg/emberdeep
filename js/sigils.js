@@ -110,6 +110,7 @@ function mapComplete(e){const c=G.char,r=c.mapRun;if(!r||r.done)return;if(r.tria
   const item=(b,min)=>dropItem(...at(50),rollDrop(c,PD()+2,b,min,{act:5}));
   if(atl(c,'b1'))item(2,0);if(atl(c,'b4'))item(2,2);if(boss){for(let i=0;i<2+(atl(c,'b3')?2:0);i++)item(3,2);dropCurrency(e,'boss');}
   if(eg.hunt)for(let i=0;i<eg.hunt;i++)item(3,2);
+  for(let i=0,k=mapBonusN(r.sig.tier);i<k;i++)item(3,2); /* lootworth.js: harder maps */
   // Engravings: boss nodes always, Beacons' first clear always, other map bosses 15%
   {const firstB=r.node!=null&&isBeacon(c,r.node)&&!(beaconsOf(c)[r.node]&&beaconsOf(c)[r.node].lit);if(boss||firstB||Math.random()<0.15){const [x,y]=at();G.loot.push({x,y,eng:genEng(),t:0});playSfx('chime');}}
   if(atl(c,'b2'))dropCurrency(e,'chest');if(atl(c,'b5')){const cats=CUR_KEYS.filter(k=>CURS[k].cat),[x,y]=at();G.loot.push({x,y,cur:pick(cats),t:0});}

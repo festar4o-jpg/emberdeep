@@ -20,7 +20,7 @@ EVENTS.breach={name:'Ember Breach',ic:'🔥',col:'#ff6a1a',
     if(f.bar>=brNeed()){f.state='boss';evBoss('breach',f.x,f.y,'The Breachlord',masterOn('b_titan')?34:22);}},
   bossTick(e,dt){e.evT=(e.evT??2.5)-dt;if(e.evT>0)return;e.evT=4;const p=G.p,a=Math.atan2(p.y-e.y,p.x-e.x),L=Math.hypot(p.x-e.x,p.y-e.y);
     for(let k=1;k<=4;k++){const d=Math.max(L,200)*k/3;affStrike(e.x+Math.cos(a)*d,e.y+Math.sin(a)*d,78,0.8+k*0.18,e.dmg*0.8,'#ff6a1a',null,'fres');}},
-  bossDown(f,e){if(f)f.state='closed';if(!evFinish('breach'))return;
+  bossDown(f,e){if(f)f.state='closed';if(!evFinish('breach'))return;sigDrop('breach',e);
     brSplinters(e.x,e.y,Math.round(randi(...SPL_BOSS)*(masterOn('b_hoard')?1.3:1)*(masterOn('b_titan')?1.4:1)));
     const c=G.char,d=PD();for(let k=0,n=2+(masterOn('b_loot')?1:0);k<n;k++)dropItem(e.x+rand(-50,50),e.y+rand(-50,50),rollDrop(c,d+2,3,k?1:2,{act:dropAct(d)}));
     if(masterOn('b_cur'))dropCurrency(e,'boss');

@@ -82,8 +82,8 @@ function killEnemy(e){
   else if(e.type==='zboss'){zoneBossDown(e);earlyUnique(e);} /* zones.js; coach.js: a new hero's first unique */
   else if(earlyLoot(e)){} /* coach.js: a new hero's first magic and rare items */
   else if(e.su)superDown(e);
-  else if(e.elite){if(Math.random()<Math.min(1,(ELITE_DROP+(e.affs.length>=3?0.03:0))*lootHere().drop*riftDropMul()))dropItem(e.x+rand(-20,20),e.y+rand(-20,20),rollDrop(c,PD()+1,1,0,{act:dropAct(PD())}));}
-  else if(Math.random()<normalDrop(T)*lootHere().drop*riftDropMul())dropItem( /* rifts.js: half in a Rift */e.x,e.y,rollDrop(c,PD(),0,0,{act:dropAct(PD())}));
+  else if(e.elite){if(Math.random()<Math.min(1,(ELITE_DROP+(e.affs.length>=3?0.03:0))*lootHere().drop*riftDropMul())){const it=groundDrop(c,PD()+1,1,{act:dropAct(PD())});if(it)dropItem(e.x+rand(-20,20),e.y+rand(-20,20),it);}}
+  else if(Math.random()<normalDrop(T)*lootHere().drop*riftDropMul() /* rifts.js: half in a Rift */){const it=groundDrop(c,PD(),0,{act:dropAct(PD())});if(it)dropItem(e.x,e.y,it);} /* lootworth.js */
 }
 // Item drop chances (v1.0.77): normal monsters about 1.9-2.9% (tougher kinds more), champion/magic pack members 10%
 // (13% with 3+ affixes). Super uniques, zone bosses and act bosses drop fixed amounts (zones.js superDown/zoneBossDown,

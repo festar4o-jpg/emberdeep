@@ -37,7 +37,7 @@ function salvageMats(it){const mul=salvageMul(it)*(it.anc?2:1); // items.js: Anc
 // Auto-salvage on pickup (loot filter option): plain white items only; socketed whites are Runebind bases and are kept.
 const autoSalvages=(c,it)=>!!(c.filter&&c.filter.autoSalv)&&it.rarity===0&&!it.bq&&it.slot!=='charm'&&!it.sockets&&!it.lock;
 function autoSalvage(c,it){const gold=salvageValue(it);c.gold+=gold;return {gold,mats:grantSalvage(c,it)};}
-function grantSalvage(c,it){const g=salvageMats(it),m=matsOf(c);for(const k in g)m[k]+=g[k];return g;}
+function grantSalvage(c,it){shardSalvage(it); /* lootworth.js */const g=salvageMats(it),m=matsOf(c);for(const k in g)m[k]+=g[k];return g;}
 function addMats(a,b){for(const k in b)a[k]=(a[k]||0)+b[k];return a;}
 
 // ---------- operations ----------
@@ -197,8 +197,9 @@ const otherKind=(c,it)=>{if(it.slot==='weapon'){const w=c.w2||{},h=[c.equip.main
 const worseThanWorn=(c,it)=>{if(it.slot==='charm'||otherKind(c,it))return false;if(!fitsFor(c,it).length)return true;return power(calcStats(c,it))<power(calcStats(c))*0.999;};
 const QUICK=[{k:'r0',label:'Normal',col:RCOL[0],f:(c,it)=>it.rarity===0&&!it.sockets},{k:'r1',label:'Magic',col:RCOL[1],f:(c,it)=>it.rarity===1&&!it.sockets},
   {k:'r2',label:'Rare',col:RCOL[2],f:(c,it)=>it.rarity===2&&!it.sockets},{k:'sock',label:'With sockets',col:'#9a8a70',f:(c,it)=>!!it.sockets},
+  {k:'uq',label:'Uniques & sets',col:RCOL[3],all:1,f:(c,it)=>(it.rarity===3||it.rarity===5)&&it.slot!=='charm'&&!isLocked(it)&&!it.anc&&!it.sockets&&!fzOf(it)},
   {k:'worse',label:'Worse than worn',col:'#c06050',f:worseThanWorn}];
-const quickItems=(c,k)=>{const Q=QUICK.find(q=>q.k===k);return Q?c.bag.filter(it=>autoPickable(it)&&Q.f(c,it)):[];};
+const quickItems=(c,k)=>{const Q=QUICK.find(q=>q.k===k);return Q?c.bag.filter(it=>(Q.all||autoPickable(it))&&Q.f(c,it)):[];};
 function quickPick(c,k){for(const it of quickItems(c,k))salvPick.add(it);}
 function togglePick(it){if(salvPick.has(it))salvPick.delete(it);else if(!isLocked(it))salvPick.add(it);}
 // Drops picks that left the bag or got locked; returns the picked bag items in bag order.
@@ -225,7 +226,7 @@ function renderSalvageBar(){const c=G.char,el=$('smithBulk');
   el.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{if(b.dataset.q==='clear')salvPick.clear();else quickPick(c,b.dataset.q);renderSmith();});}
 function renderPickInfo(){const c=G.char,p=pickPreview(c);
   if(salvMode==='lock'){$('smithInfo').innerHTML=`<p class="fdim">Tap items to lock 🔒 or unlock them. Locked items are never salvaged and never picked by the quick buttons.</p>`;return;}
-  $('smithInfo').innerHTML=`<p class="fdim">Tap items to pick or unpick them, or use the quick buttons (they skip 🔒 locked items, charms, uniques, set items and Runebinds).</p>
+  $('smithInfo').innerHTML=`<p class="fdim">Tap items to pick or unpick them, or use the quick buttons (they skip 🔒 locked items, charms and Runebinds; uniques and set items have their own button).</p>${shardLine()}
     <div style="margin:8px 0"><b>${p.items.length}</b> selected${p.items.length?` · ${matLine(p.gold,p.mats)}`:''}${p.stones?` · ${p.stones} gems/runes back`:''}</div>
     <div class="row"><div class="btn sm red${p.items.length?'':' dis'}" id="smSalvPick">Salvage selected (${p.items.length})</div></div>`;
   $('smSalvPick').onclick=askPicked;}

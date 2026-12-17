@@ -240,7 +240,7 @@ function renderBossBook(){const c=G.char;
     return `<div class="slot rb${reached?'':' unk'}"><div class="info"><b style="color:${A.col}">${esc(A.boss)}</b> <span class="fdim">Act ${a+1} · depth ${a+1}-5${reached?'':' · not reached yet'}</span>
       ${ks.map(k=>{const U=UNIQUES[k];return `<div style="color:${RCOL[3]}">${BOOK.uqs[k]?'✓ ':''}${BOOK.anc['u:'+k]?'🔸 ':''}${esc(U.name)} <span class="fdim">(${TYPES[U.type].name})</span></div><div class="fdim">✦ ${esc(UPOW[U.pw[0]].t)}</div>${U.pw.length>1?`<div class="fdim">✦ plus ${U.pw.length>2?U.pw.length-1+' random traits':'a random trait'}, different from copy to copy</div>`:''}`;}).join('')}
       ${a===4?`<div class="fdim">Also: 40% extra Relics of the Ember Core piece</div>`:''}
-      <div class="fdim">Set pieces from: ${sets.map(esc).join(', ')||'none'}</div></div></div>`;}).join('');}
+      <div class="fdim">Set pieces from: ${sets.map(esc).join(', ')||'none'}</div></div></div>`;}).join('')+sigBookHtml(c);}
 tap('pouchBtn',()=>openPouch(null));
 tap('pouchClose',closePouch);
 tap('bookBtn',openBook);tap('bagBookBtn',openBook); // v1.0.168: the Book straight from the bag too (it was only inside the Pouch)

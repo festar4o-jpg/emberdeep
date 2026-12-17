@@ -56,6 +56,7 @@ function renderStash(){
   $('stashF').innerHTML=sel('slot')+sel('rar')+sel('tier')+`<div class="btn sm${stashF.sock?' on':''}" data-f="sock">● Sockets only</div>`+sel('sort')+(stashFiltered()?`<div class="btn sm" data-f="reset">✕</div>`:'');
   $('stashF').querySelectorAll('select').forEach(el=>el.onchange=()=>setStashFilter(el.dataset.f,el.value));
   $('stashF').querySelectorAll('.btn').forEach(el=>el.onclick=()=>{if(el.dataset.f==='reset'){stashF={slot:'all',rar:'all',tier:'all',sock:false,sort:'none'};renderStash();}else setStashFilter('sock',!stashF.sock);});
+  stashSalvBtn(); /* lootworth.js */
   const view=stashView(tab);
   $('stashGrid').innerHTML=view.length?view.map(i=>cellHtml(tab[i])).join(''):'<p class="fdim" style="grid-column:1/-1">Nothing in this tab matches.</p>';
   [...$('stashGrid').children].forEach((el,k)=>{const i=view[k];if(i==null||!tab[i])return;cellTaps(el,()=>openStashItem(tab[i],'stash'),()=>takeFromStash(i));});

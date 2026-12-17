@@ -19,7 +19,7 @@ function evPlace(take){const r=evRun();if(!r)return;
   if(!r.ev){r.ev={};for(const k of shuffle(Object.keys(EVENTS)).slice(0,Math.random()<EV_TWO?2:1))r.ev[k]={done:false};}
   for(const k in r.ev){const E=EVENTS[k];if(!E||r.ev[k].done)continue;
     for(let i=0,n=E.count?E.count():1;i<n;i++){const q=take();if(!q)break;G.feats.push(evFeat(k,q,i));}}}
-function evFinish(k){const c=G.char,r=c.mapRun;if(r&&r.ev&&r.ev[k]){if(r.ev[k].done)return false;r.ev[k].done=true;}
+function evFinish(k){const c=G.char,r=c.mapRun;if(r&&r.ev&&r.ev[k]){if(r.ev[k].done)return false;r.ev[k].done=true;evBonus(k);} /* lootworth.js */
   const A=atlasOf(c),n=A.ev||(A.ev={});n[k]=(n[k]||0)+1;recipeSync();saveChar();return true;}
 function evTick(dt){digUI();const r=evOn();if(!r||!G.p||G.p.dead)return;
   for(const k in r.ev||{}){const E=EVENTS[k];if(E&&E.mapTick)E.mapTick(r);}
@@ -29,6 +29,7 @@ function evTick(dt){digUI();const r=evOn();if(!r||!G.p||G.p.dead)return;
 function evKill(e){if(!evOn())return;
   if(e.evb){const f=G.feats.find(x=>x.kind==='ev'&&x.ev===e.evb);EVENTS[e.evb].bossDown(f,e);return;}
   if(e.summoned||e.noLoot||e.type==='thief')return;
+  {const E=e.evk&&G.char.mapRun.ev&&G.char.mapRun.ev[e.evk];if(E)E.kills=(E.kills||0)+1;}
   for(const f of G.feats)if(f.kind==='ev'){const E=EVENTS[f.ev];if(E.kill)E.kill(f,e);}}
 // A free spot for a monster between r0 and r1 from (x,y).
 function evSpot(x,y,r0,r1,rad){for(let k=0;k<24;k++){const a=rand(0,TAU),d=rand(r0,r1),qx=x+Math.cos(a)*d,qy=y+Math.sin(a)*d;if(!blockedAt(qx,qy,rad)&&G.terrain[tileIdx(qx,qy)]===0)return {x:qx,y:qy};}return {x,y};}
