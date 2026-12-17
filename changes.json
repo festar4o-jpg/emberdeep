@@ -1,6 +1,14 @@
 {
-  "latest": "1.0.262",
+  "latest": "1.0.263",
   "notes": [
+    {
+      "v": "1.0.263",
+      "t": [
+        "New in Atlas maps: the Ember Breach. Open the crack and kill monsters inside it: it widens as you kill, and a full bar brings the Breachlord",
+        "It pays Ember Splinters. At the Crafting Bench, 10 raise a stat on a ring, amulet or belt by a tier, and 40 forge a new rare one",
+        "Fixed: a blood altar or essence crystal turned into a dead chest if you closed the game and came back"
+      ]
+    },
     {
       "v": "1.0.262",
       "t": [

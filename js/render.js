@@ -56,6 +56,7 @@ function render(){
   for(const f of G.fx)if((f.type==='tele'||f.type==='tline')&&!f.own)drawWarning(f,f.t/f.max); // fx.js: enemy attacks, red/orange
   drawSplats(); // fx.js: blood that fades
   drawTrialFloor(onScreen); // trials.js: traps
+  evDrawFloor(onScreen); // events.js
   for(const f of G.fx)if(f.type==='tline'&&f.own){const t=f.t/f.max;ctx.save();ctx.translate(f.x,f.y);ctx.rotate(f.a);ctx.strokeStyle=f.col;ctx.globalAlpha=0.7;ctx.lineWidth=2;ctx.strokeRect(0,-f.w/2,f.len,f.w);ctx.globalAlpha=0.2;ctx.fillStyle=f.col;ctx.fillRect(0,-f.w/2,f.len*t,f.w);ctx.restore();ctx.globalAlpha=1;}
   for(const f of G.fx)if(f.type==='tele'&&f.own){const t=f.t/f.max;if(f.meteor)drawMeteorFall(f,t);ctx.strokeStyle=f.col;ctx.globalAlpha=0.8;ctx.lineWidth=2;ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,TAU);ctx.stroke();ctx.fillStyle=f.col;ctx.globalAlpha=0.18;ctx.beginPath();ctx.arc(f.x,f.y,f.r*t,0,TAU);ctx.fill();ctx.globalAlpha=1;}
   for(const h of G.ehaz){if(!onScreen(h.x,h.y,h.r))continue;const a=Math.min(1,h.t/h.max*2)*(0.8+0.2*Math.sin(G.time*5+h.x)),poi=h.kind==='poison',fr=h.kind==='frost';

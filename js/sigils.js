@@ -258,6 +258,7 @@ const MAP_HELP=`<div class="pinfo maphelp">
 <p>• <b>Atlas points</b> (special nodes, and every 4 new plain nodes) buy passives in the Atlas tree.</p>
 <p>• <b>Beacons ▲:</b> clear one, then put in an Engraving (map bosses drop them) to boost every map within 2 steps for a while.</p>
 <p>• <b>Citadels ♜</b> hold three guardians. Each drops a Fragment; with all three, open the crater of <b>The Hollow Sun</b>. They drop chase uniques found nowhere else.</p>
+<p>• <b>Events:</b> every Atlas map holds an event, sometimes two. 🔥 <b>Ember Breach</b>: open the crack, kill inside it until its boss comes. Its splinters craft rings, amulets and belts at the Crafting Bench.</p>
 <p>• The Endless Depths stay open as always.</p></div>`;
 function setMapTab(t){mapTab=t;renderMapDevice();}
 function renderAtlas(){const c=G.char,A=atlasOf(c),g=atlasGraph(A.seed),N=g.nodes,vis=N.filter(n=>nodeOpen(c,n.id));

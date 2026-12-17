@@ -75,7 +75,7 @@ const SHRINE_T=30;
 function shrineStats(s){const b=G.p&&G.p.shr;if(!b)return;
   if(b.dmg>0)s.dmg+=40;if(b.speed>0){s.move+=30;s.aspd+=30;s.cspd+=30;}if(b.armor>0)s.armor=s.armor*1.6+4*PD();}
 const shrineXp=v=>G.p&&G.p.shr&&G.p.shr.xp>0?v*1.5:v;
-function shrineText(){const b=G.p&&G.p.shr;if(!b)return omHud();return omHud()+Object.keys(SHRINES).filter(k=>b[k]>0).map(k=>`${SHRINES[k].icon} ${SHRINES[k].short} ${b[k]>9000?'(map)':Math.ceil(b[k])+'s'}`).join('  ');}
+function shrineText(){const b=G.p&&G.p.shr,h=omHud()+evHud();if(!b)return h;return h+Object.keys(SHRINES).filter(k=>b[k]>0).map(k=>`${SHRINES[k].icon} ${SHRINES[k].short} ${b[k]>9000?'(map)':Math.ceil(b[k])+'s'}`).join('  ');}
 
 // ---------- level placement ----------
 // Shrines (0-2), a cursed chest (not on boss depths) and, rarely, a treasure thief — each in its own room.
@@ -147,7 +147,7 @@ function encounterTick(dt){if(typeof inMap==='function'&&inMap())mapTick(); /* s
   G.walls=G.walls.filter(w=>w.t>0);
   for(const f of G.feats)if(f.kind==='chest')chestTick(f,dt);
   G.nearFeat=p.dead||G.inTown?null:nearFeat();
-  zoneTick(dt);elderTick();
+  zoneTick(dt);elderTick();evTick(dt); /* events.js */
   const lbl=G.inTown&&G.elderNear?G.elder.who.name:G.nearFeat?G.nearFeat.use?G.nearFeat.label:(G.nearFeat.kind==='shrine'?SHRINES[G.nearFeat.type].name:'Open Cursed Chest'):'';
   if(lbl!==useLabel){useLabel=lbl;$('useBtn').textContent=lbl;$('useBtn').classList.toggle('i-quest',!!(G.inTown&&G.elderNear));$('useBtn').classList.toggle('hidden',!lbl);}
 }

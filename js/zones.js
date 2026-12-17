@@ -199,6 +199,7 @@ function genZone(Z,mode){const zid=G.zone;let L=null;G.road=null;
     rollPack(depth,false).slice(0,3).forEach(type=>G.enemies.push(makeEnemy(type,q.x+rand(-60,60),q.y+rand(-60,60),depth,false,pk,null)));}
   // points of interest: shrines (and the odd cursed chest / thief) from the encounter system, then the zone's own
   const regs=L.regions.filter(r=>!used.has(r));placeEncounters(depth,regs,L.start,L.exit,false,spot);
+  if(Z.map)evPlace(()=>{const r=freeRegs()[0];if(!r)return null;used.add(r);return spot(r);}); /* events.js */
   const hide=L.hide.slice(),take=()=>{const h=hide.shift();return h?{x:(h[0]+0.5)*TILE,y:(h[1]+0.5)*TILE}:null;};
   // v1.0.124: a small layout can run out of free rooms (a5z4 did, 1 build in 16): the waypoint then shares a room
   const freeR=L.regions.filter(r=>!used.has(r)),wpPool=freeR.length?freeR:L.regions.filter(r=>r!==L.start&&r!==L.exit);

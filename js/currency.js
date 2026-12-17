@@ -79,6 +79,7 @@ function curBlock(k,it){if(it&&it.corrupt)return 'Corrupted: it can\'t be change
   if(CURS[k]&&CURS[k].om)return omBlock(k,it);
   if(CURS[k]&&CURS[k].bone)return boneBlock(k,it);
   if(k==='hammer')return hammerBlock(it);
+  if(k==='splinter')return splBlock(it); // ev-breach.js
   if(CURS[k]&&CURS[k].ess)return !curEditable(it)?'Only magic and rare gear':essBlock(k,it);
   if(k==='crucible')return !it||it.slot==='charm'||it.rarity>2||it.rb?'Only white, magic and rare gear':it.sunfire?'Already burned by a Crucible':null;
   if(!curEditable(it))return 'Only white, magic and rare gear and charms';
@@ -99,6 +100,7 @@ function useCur(k,it){if(curCount(k)<1||curBlock(k,it))return null;let msg='';co
   if(CURS[k].om){it.om=k;CUR[k]--;if(!CUR[k])delete CUR[k];storeCur();playSfx('chime');return 'Waiting: it works with the next '+OMENS[CURS[k].om].orb+' on this item';}
   if(CURS[k].cat){it.cat=k;CUR[k]--;if(!CUR[k])delete CUR[k];storeCur();playSfx('chime');return 'Ready: the next Spark, Crown, Shard or Cinder on this item uses it';}
   if(k==='corrupt'){msg=corruptItem(it,om);delete it.om;CUR[k]--;if(!CUR[k])delete CUR[k];storeCur();playSfx(/nothing happened/.test(msg)?'craft_fail':'phase');return msg;}
+  if(k==='splinter')return splUse(it);
   if(CURS[k].ess)msg=essUse(k,it);
   else if(CURS[k].bone)msg=boneUse(k,it);
   else if(k==='hammer')msg=hammerUse(it,om);
@@ -158,7 +160,7 @@ function renderBench(){const c=G.char,items=benchItems();if(benchSel&&!items.inc
   $('benchGrid').innerHTML=items.length?items.map(it=>cellHtml(it).replace('class="cell','class="cell'+(it===benchSel?' sel':''))).join(''):'<p class="fdim" style="grid-column:1/-1">Nothing to craft.</p>';
   [...$('benchGrid').children].forEach((el,i)=>{if(items[i])el.onclick=()=>{benchSel=items[i];renderBench();};});
   const it=benchSel;
-  if(!it){$('benchInfo').innerHTML='<p class="fdim">Pick an item on the left. Currency is shared by all your heroes.</p>';return;}
+  if(!it){$('benchInfo').innerHTML='<p class="fdim">Pick an item on the left. Currency is shared by all your heroes.</p>'+splForgeHtml();splForgeBind($('benchInfo'));return;} // ev-breach.js
   let h=tipCard(it,c);
   if(it.om&&CURS[it.om])h+=`<div class="slot" data-omoff="1"><div class="ic">${CURS[it.om].ic}</div><div class="info"><b style="color:${CURS[it.om].col}">${CURS[it.om].name} is waiting</b><div>${esc(CURS[it.om].desc)}</div><div class="fdim">Tap to take it back off</div></div></div>`;
   h+=desBench(it);

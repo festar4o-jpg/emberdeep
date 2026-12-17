@@ -61,6 +61,7 @@ function killEnemy(e){
     c.aggro=true;c.spawnT=0.25;c.noLoot=true;c.name=e.name;G.enemies.push(c);burst(x,y,8,'#dff4ff',140);}
   gainXp(Math.round(e.xp*(e.summoned?0.3:1)));
   if(!e.summoned){trophyKill(e);trRun('kill',e);G.char.namedSince=(G.char.namedSince||0)+1;} // kills since the last set/unique (items.js NAMED_PITY)
+  evKill(e); // events.js
   if(e.noLoot||e.summoned)return;
   if(e.type==='thief'){thiefLoot(e);return;}
   const dk=e.type==='boss'?'boss':e.elite?'elite':'normal';dropStones(e,dk);dropCharms(e,dk);{const kd=e.type==='boss'?'boss':e.zb?'zboss':e.su?'su':dk;dropCurrency(e,kd);sigilDrops(e,kd);dropSupport(kd);dropGem(kd);dropJewel(kd);dropEssence(e);omKill(e,kd);dropBone(e,kd);graveKill(e);dropHammer(e,kd); /* support.js, gems.js, jewels.js, essences.js, omens.js */} // gems, runes, charms, currency, Sigils (sigils.js)

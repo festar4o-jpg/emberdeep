@@ -22,7 +22,7 @@ function unpackEnemies(list,feats){for(const e of list){for(const k of ['master'
   e.wind=0;e.busy=0;e.dash=0;e.act=null;}return list;}
 const ZFEATS=['wp','hchest','seal','captive','key'];
 function packFeats(fs){return fs.map(f=>{const o={};for(const k in f)if(typeof f[k]!=='function')o[k]=f[k];return o;});}
-function unpackFeats(fs){for(const f of fs){if(ZFEATS.includes(f.kind)){f.use=FEAT_USE[f.kind];f.zdraw=FEAT_DRAW[f.kind];if(!f.use)delete f.use;}else if(f.kind==='ambush')f.zdraw=()=>{};}return fs;}
+function unpackFeats(fs){for(const f of fs){if(ZFEATS.includes(f.kind)){f.use=FEAT_USE[f.kind];f.zdraw=FEAT_DRAW[f.kind];if(!f.use)delete f.use;}else if(f.kind==='ambush')f.zdraw=()=>{};else evUnpack(f);/* events.js */}return fs;}
 // ---------- snapshots ----------
 function snapZone(){return {zid:G.zone,t:Date.now(),grid:G.grid,terrain:G.terrain,road:G.road,rooms:G.rooms,portal:G.portal,side:G.sidePortal,enemies:G.enemies,
   feats:G.feats,loot:G.loot.filter(l=>!l.taken),explored:G.explored,mapCv:G.mapCv,stand:G.stand,lights:G.lights,theme:G.zoneTheme,splats:G.splats||[],artSeed:G.artSeed,
