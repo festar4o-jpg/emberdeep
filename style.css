@@ -138,7 +138,8 @@ h2{color:var(--gold);text-align:center;font-weight:normal;letter-spacing:2px;mar
 .rchip{background:#5d6168;color:#ffd36b;border-radius:4px;padding:1px 7px;font-size:13px;}.rchip.q{color:#999;background:#333;}
 .slot.rb.unk{opacity:.7;}
 .cell .tier{position:absolute;top:1px;right:3px;font-size:9px;font-family:Georgia,serif;color:#cdb68a;text-shadow:0 0 2px #000;}
-.cell .better{position:absolute;top:0;left:3px;font-size:12px;color:#5f5;font-family:sans-serif;}
+.cell .better,.cell .worse{position:absolute;top:0;left:3px;font-size:12px;color:#5f5;font-family:sans-serif;}
+.cell .worse{color:#f55;}
 .cell .lbl{position:absolute;top:1px;left:0;right:0;text-align:center;font-size:9px;color:var(--dim);font-family:sans-serif;}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:2px 12px;font-size:13px;margin:10px 0;padding:8px;background:#0005;border-radius:6px;}
 .stats span{color:var(--dim);}
